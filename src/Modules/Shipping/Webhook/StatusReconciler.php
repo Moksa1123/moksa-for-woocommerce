@@ -12,8 +12,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * 為什麼需要：整個外掛的訂單狀態轉換都靠物流商主動打 IPN。IPN 只要掉一次
  * （網路瞬斷、回呼網址設錯、站台擋外部 POST、對方重送次數用盡），那筆訂單就
- * 永遠停在舊狀態 —— 沒有重試、沒有補查，商家只能手動改。實際發生過：包裹
- * 8/21 就到店了，訂單到月底還掛在「已出貨」。
+ * 永遠停在舊狀態 —— 沒有重試、沒有補查，商家只能手動改。
  *
  * 做法：每小時撈出「卡在轉運中狀態、且超過閾值沒更新」的訂單，向物流商查
  * 權威貨態，再走跟 IPN 同一條 StatusMapper。補查只是備援，IPN 仍是主要路徑。
@@ -54,9 +53,24 @@ final class StatusReconciler {
 			self::unschedule();
 			return;
 		}
-		if ( function_exists( 'as_has_scheduled_action' ) ) {
-			if ( ! as_has_scheduled_action( self::HOOK, [], 'moksa-for-woocommerce' ) ) {
-				as_schedule_recurring_action( time() + HOUR_IN_SECONDS, HOUR_IN_SECONDS, self::HOOK, [], 'moksa-for-woocommerce' );
+		if ( function_exists( 'as_get_scheduled_actions' ) ) {
+			// 兩個請求同時發現「還沒排」會各排一筆，之後每筆循環都會自己續排，變成每小時跑兩次；
+			// 多出來的就全部取消、重排一筆。
+			$pending = as_get_scheduled_actions(
+				[
+					'hook'     => self::HOOK,
+					'group'    => 'moksa-for-woocommerce',
+					'status'   => \ActionScheduler_Store::STATUS_PENDING,
+					'per_page' => 2,
+				],
+				'ids'
+			);
+			if ( count( $pending ) > 1 ) {
+				as_unschedule_all_actions( self::HOOK, [], 'moksa-for-woocommerce' );
+				$pending = [];
+			}
+			if ( empty( $pending ) ) {
+				as_schedule_recurring_action( time() + HOUR_IN_SECONDS, HOUR_IN_SECONDS, self::HOOK, [], 'moksa-for-woocommerce', true );
 			}
 			return;
 		}

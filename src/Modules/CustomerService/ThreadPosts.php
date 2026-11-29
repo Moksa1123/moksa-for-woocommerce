@@ -16,8 +16,8 @@ defined( 'ABSPATH' ) || exit;
  *   comment_approved = moksafowo_cs（自訂值：不進留言列表、小工具、RSS，也不計入留言數）。
  *   用 wp_insert_comment()：不會觸發留言通知信、Akismet。
  *
- * 對外回傳的陣列形狀與 LegacyThreads 相同（id、order_id、customer_ref、status、unread_staff、
- * created_at、updated_at；訊息是 id、sender、body、created_at）。
+ * 對外回傳的陣列：對話是 id、order_id、customer_ref、status、unread_staff、created_at、updated_at；
+ * 訊息是 id、sender、body、created_at。
  */
 final class ThreadPosts {
 

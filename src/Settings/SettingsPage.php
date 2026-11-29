@@ -5,7 +5,7 @@ namespace Moksafowo\Settings;
 
 use Moksafowo\Plugin;
 use Moksafowo\Modules\OrderLookup\Index\Backfill;
-use Moksafowo\Modules\OrderLookup\Index\Table;
+use Moksafowo\Modules\OrderLookup\Index\TermIndex;
 use Moksafowo\Http\Input;
 
 defined( 'ABSPATH' ) || exit;
@@ -49,7 +49,7 @@ final class SettingsPage extends \WC_Settings_Page {
 	 * 訂單查號索引的狀態 + 重建連結（HTML，含已逸出的 button 連結）。
 	 */
 	private static function order_index_status_html(): string {
-		if ( 'yes' !== get_option( Table::ENABLED_OPTION, 'no' ) ) {
+		if ( 'yes' !== get_option( TermIndex::ENABLED_OPTION, 'no' ) ) {
 			return '';
 		}
 		$status = Backfill::status();
@@ -60,12 +60,11 @@ final class SettingsPage extends \WC_Settings_Page {
 				$status['done'],
 				max( $status['total'], $status['done'] )
 			);
-		} else {
-			$rows = \Moksafowo\Modules\OrderLookup\Index\TermIndex::uses_terms()
-				? (int) $status['done']
-				: ( Table::exists() ? Table::count_orders() : 0 );
+		} elseif ( TermIndex::uses_terms() ) {
 			/* translators: %d: indexed order count */
-			$msg = sprintf( __( '%d orders indexed.', 'moksa-for-woocommerce' ), $rows );
+			$msg = sprintf( __( '%d orders indexed.', 'moksa-for-woocommerce' ), (int) $status['done'] );
+		} else {
+			$msg = __( 'The index has not been built yet. Searches use the standard order search until it is.', 'moksa-for-woocommerce' );
 		}
 		$url = wp_nonce_url(
 			add_query_arg( 'moksafowo_rebuild_order_index', '1' ),
@@ -685,10 +684,10 @@ final class SettingsPage extends \WC_Settings_Page {
 			],
 			[
 				'title'   => __( 'Speed up with an index (recommended for stores with many orders)', 'moksa-for-woocommerce' ),
-				'id'      => Table::ENABLED_OPTION,
+				'id'      => TermIndex::ENABLED_OPTION,
 				'type'    => 'checkbox',
 				'default' => 'no',
-				'desc'    => __( 'Store the searchable numbers in a dedicated index table so lookups stay fast as the store grows. The index is built in the background once enabled.', 'moksa-for-woocommerce' ),
+				'desc'    => __( 'Keep an index of the searchable numbers so lookups stay fast as the store grows. The index is built in the background once enabled.', 'moksa-for-woocommerce' ),
 			],
 			[
 				'type' => 'moksafowo_order_index_status',

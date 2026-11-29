@@ -44,13 +44,29 @@ final class Module extends AbstractModule {
 	public function boot(): void {
 		// 模組卡片（moksafowo_customer_service_enabled）是唯一的開關，見 AiAssistant\Module::boot()。
 		ThreadPosts::boot();
-		// 舊自有表只在還沒搬完時需要；新站直接用 CPT，不建表。
-		if ( Storage::CPT !== Storage::mode() ) {
-			Schema::maybe_install();
+		if ( is_admin() ) {
+			add_action( 'admin_notices', array( self::class, 'unmoved_messages_notice' ) );
 		}
-		Migration::boot();
 		add_action( 'rest_api_init', array( Rest::class, 'register' ) );
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue' ) );
+	}
+
+	/**
+	 * 舊資料表的客服訊息沒搬完就升上來的站（儲存模式停在 legacy／migrating）：外掛已不讀舊表，
+	 * 這些訊息在後台看不到，提醒店家。
+	 */
+	public static function unmoved_messages_notice(): void {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			return;
+		}
+		$mode = (string) get_option( 'moksafowo_cs_storage', '' );
+		if ( ! in_array( $mode, array( 'legacy', 'migrating' ), true ) ) {
+			return;
+		}
+		printf(
+			'<div class="notice notice-warning is-dismissible"><p>%s</p></div>',
+			esc_html__( 'Some storefront support messages were saved in old database tables and had not been moved to the new storage before this update, so they are not shown. To keep them, install version 1.28 of Moksa for WooCommerce, wait until the move finishes (WooCommerce > Status > Scheduled Actions), then update again.', 'moksa-for-woocommerce' )
+		);
 	}
 
 	public static function enqueue(): void {

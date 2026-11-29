@@ -15,7 +15,8 @@ defined( 'ABSPATH' ) || exit;
  * - 前綴：get_terms( name__like ) 只能做雙邊 LIKE（掃過這個 taxonomy 的 term）；因為名稱都以
  *   `{field}:` 開頭、三個 field 互不為後綴，`%invoice:AB%` 實際上就是前綴比對，結果再檢查一次開頭。
  *
- * 儲存模式 option（STORAGE_OPTION）：legacy（還在用舊表）／terms。建完才切換，舊表不清空，可回滾。
+ * 儲存模式 option（STORAGE_OPTION）：legacy（索引還沒建好）／terms。背景重建跑完才切到 terms，
+ * 在那之前查單改走一般搜尋。
  */
 final class TermIndex {
 
@@ -23,6 +24,11 @@ final class TermIndex {
 	public const STORAGE_OPTION = 'moksafowo_order_lookup_storage';
 	public const LEGACY         = 'legacy';
 	public const TERMS          = 'terms';
+	public const ENABLED_OPTION = 'moksafowo_order_lookup_index_enabled';
+
+	public static function is_enabled(): bool {
+		return 'yes' === get_option( self::ENABLED_OPTION, 'no' );
+	}
 
 	public static function boot(): void {
 		if ( did_action( 'init' ) ) {
@@ -67,14 +73,8 @@ final class TermIndex {
 	}
 
 	public static function storage(): string {
-		$mode = (string) get_option( self::STORAGE_OPTION, '' );
-		if ( self::LEGACY === $mode || self::TERMS === $mode ) {
-			return $mode;
-		}
-		// 第一次判斷：舊表存在就先沿用（等重建完才切換），否則直接用 taxonomy。
-		$mode = Table::exists() ? self::LEGACY : self::TERMS;
-		update_option( self::STORAGE_OPTION, $mode, false );
-		return $mode;
+		// 沒有這個設定時當作還沒建好：開著索引的站會由 Module 排一次背景重建，建完切到 terms。
+		return self::TERMS === (string) get_option( self::STORAGE_OPTION, '' ) ? self::TERMS : self::LEGACY;
 	}
 
 	public static function uses_terms(): bool {

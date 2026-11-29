@@ -6,7 +6,6 @@ namespace Moksafowo\Modules\AiAssistant\Admin;
 
 use Moksafowo\Modules\AiAssistant\Config;
 use Moksafowo\Modules\CustomerService\Admin\Inbox;
-use Moksafowo\Modules\CustomerService\Schema;
 use Moksafowo\Modules\CustomerService\Threads;
 use Moksafowo\Modules\CustomerService\Module as CustomerServiceModule;
 
@@ -117,9 +116,6 @@ final class Hub {
 			return;
 		}
 		\Moksafowo\Modules\CustomerService\ThreadPosts::boot();
-		if ( \Moksafowo\Modules\CustomerService\Storage::CPT !== \Moksafowo\Modules\CustomerService\Storage::mode() ) {
-			Schema::maybe_install();
-		}
 		// 店員（edit_shop_orders）只處理客服訊息；MCP、破壞性工具、前台提示詞與防暴力參數只有店長能改。
 		$can_manage = current_user_can( 'manage_woocommerce' );
 		if ( $can_manage && isset( $_POST['moksafowo_ai_hub_save'] ) ) {

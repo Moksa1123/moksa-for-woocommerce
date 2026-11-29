@@ -69,13 +69,15 @@ final class Backfill {
 		$progress['done']    = (int) $progress['done'] + count( $ids );
 		$still_running       = count( $ids ) >= self::BATCH;
 		$progress['running'] = $still_running;
+		// 最後一批先切到 terms 再標「沒在跑」：反過來的話，中間進來的請求會以為沒建好又重建一次。
+		if ( ! $still_running ) {
+			update_option( TermIndex::STORAGE_OPTION, TermIndex::TERMS, false );
+		}
 		update_option( self::PROGRESS_OPTION, $progress, false );
 
 		if ( $still_running ) {
 			self::schedule( $page + 1 );
-			return;
 		}
-		update_option( TermIndex::STORAGE_OPTION, TermIndex::TERMS, false );
 	}
 
 	private static function schedule( int $page ): void {

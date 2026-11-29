@@ -7,7 +7,7 @@ namespace Moksafowo\Modules\OrderLookup;
 use Moksafowo\Modules\AbstractModule;
 use Moksafowo\Modules\OrderLookup\Index\Backfill;
 use Moksafowo\Modules\OrderLookup\Index\Indexer;
-use Moksafowo\Modules\OrderLookup\Index\Table;
+use Moksafowo\Modules\OrderLookup\Index\TermIndex;
 use Moksafowo\Http\Input;
 
 defined( 'ABSPATH' ) || exit;
@@ -71,24 +71,21 @@ final class Module extends AbstractModule {
 
 		Backfill::boot();
 		Indexer::boot();
-		Index\TermIndex::boot();
-		if ( Table::is_enabled() && ! Index\TermIndex::uses_terms() ) {
-			Table::maybe_install();
-		}
+		TermIndex::boot();
 		// woocommerce_init 時 Action Scheduler 還沒準備好，等它好了再排。
 		\Moksafowo\Modules\Shared\Scheduler::when_ready( [ self::class, 'maybe_start_index_build' ] );
-		add_action( 'add_option_' . Table::ENABLED_OPTION, [ self::class, 'on_index_added' ], 10, 2 );
-		add_action( 'update_option_' . Table::ENABLED_OPTION, [ self::class, 'on_index_toggled' ], 10, 2 );
+		add_action( 'add_option_' . TermIndex::ENABLED_OPTION, [ self::class, 'on_index_added' ], 10, 2 );
+		add_action( 'update_option_' . TermIndex::ENABLED_OPTION, [ self::class, 'on_index_toggled' ], 10, 2 );
 		add_action( 'admin_init', [ self::class, 'maybe_handle_rebuild' ] );
 		add_action( 'admin_notices', [ self::class, 'maybe_rebuild_notice' ] );
 	}
 
 	/**
-	 * 舊站：查單還在用舊表就背景重建一次 taxonomy 索引，建完由 Backfill 收尾時切換；
+	 * 開著索引但還沒建好（升級上來或第一次開）就背景重建一次，建完由 Backfill 收尾時切換；
 	 * 停在「重建中」卻沒有排程時重新開始。加鎖：升級後第一波並發請求只啟動一次。
 	 */
 	public static function maybe_start_index_build(): void {
-		if ( ! Table::is_enabled() || Index\TermIndex::uses_terms() ) {
+		if ( ! TermIndex::is_enabled() || TermIndex::uses_terms() ) {
 			return;
 		}
 		$running = ! empty( Backfill::status()['running'] );

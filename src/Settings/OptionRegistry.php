@@ -4,9 +4,7 @@ declare( strict_types=1 );
 
 namespace Moksafowo\Settings;
 
-use Moksafowo\Modules\CustomerService\Schema;
 use Moksafowo\Modules\OrderLookup\Index\Backfill;
-use Moksafowo\Modules\OrderLookup\Index\Table;
 use Moksafowo\Plugin;
 
 defined( 'ABSPATH' ) || exit;
@@ -85,9 +83,12 @@ final class OptionRegistry {
 	 */
 	private static function known_unautoloaded(): array {
 		$names = [
-			Schema::DB_VERSION_OPTION,
-			Table::DB_VERSION_OPTION,
 			Backfill::PROGRESS_OPTION,
+			// 已不再使用的設定，解除安裝時一併清掉。
+			'moksafowo_customer_service_db_version',
+			'moksafowo_order_lookup_index_db_version',
+			'moksafowo_cs_storage',
+			'moksafowo_cs_migrate_cursor',
 			'moksafowo_option_keys_migrated_189',
 			'moksafowo_ai_master_migrated',
 			'moksafowo_tw_address_postcode_autofill',

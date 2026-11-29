@@ -39,7 +39,7 @@ final class Indexer {
 	 * @param mixed $order WC_Order（woocommerce_after_order_object_save 第一參數）。
 	 */
 	public static function on_save( $order ): void {
-		if ( ! Table::is_enabled() || ! $order instanceof \WC_Order ) {
+		if ( ! TermIndex::is_enabled() || ! $order instanceof \WC_Order ) {
 			return;
 		}
 		if ( 'shop_order' !== $order->get_type() ) {
@@ -52,7 +52,7 @@ final class Indexer {
 	 * @param mixed $order_id 訂單 ID。
 	 */
 	public static function on_delete( $order_id ): void {
-		if ( ! Table::is_enabled() ) {
+		if ( ! TermIndex::is_enabled() ) {
 			return;
 		}
 		$id = absint( $order_id );
@@ -61,20 +61,13 @@ final class Indexer {
 		}
 		// HPOS 刪單時 WP 不會自己清 term relationships。
 		TermIndex::delete_order( $id );
-		if ( ! TermIndex::uses_terms() ) {
-			Table::delete_order( $id );
-		}
 	}
 
 	/**
 	 * 重建單一訂單的索引列（先刪後插）。
 	 */
 	public static function reindex( \WC_Order $order ): void {
-		$pairs = SearchableKeys::index_pairs( $order );
-		// taxonomy 一律更新（重建期間也不漏）；還沒切換前舊表也照寫，查單仍用它。
-		TermIndex::replace_order( (int) $order->get_id(), $pairs );
-		if ( ! TermIndex::uses_terms() ) {
-			Table::replace_order( (int) $order->get_id(), $pairs );
-		}
+		// 重建期間也照寫，重建跑完時才不會漏掉中途存檔的訂單。
+		TermIndex::replace_order( (int) $order->get_id(), SearchableKeys::index_pairs( $order ) );
 	}
 }

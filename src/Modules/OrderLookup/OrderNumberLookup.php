@@ -4,14 +4,14 @@ declare( strict_types=1 );
 
 namespace Moksafowo\Modules\OrderLookup;
 
-use Moksafowo\Modules\OrderLookup\Index\Table;
+use Moksafowo\Modules\OrderLookup\Index\TermIndex;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * 號碼 → 訂單查詢核心。REST endpoint 與 Abilities API 共用同一份。
  *
- * 索引就緒時走加速索引表（單表 indexed lookup）；否則 fallback 回 wc_get_orders
+ * 索引就緒時走號碼索引（TermIndex）；否則 fallback 回 wc_get_orders
  * 的 's'（在 HPOS 下會把 SearchableKeys 加入的號碼 meta 一併納入）。
  */
 final class OrderNumberLookup {
@@ -80,16 +80,13 @@ final class OrderNumberLookup {
 		return array_slice( $direct, 0, max( 1, $limit ) );
 	}
 
-	/** 索引可用：已啟用、沒在重建；用 taxonomy 時不需要舊表，還沒切換時要舊表存在。 */
+	/** 索引可用：已啟用、已建好、沒在重建。 */
 	private static function index_ready(): bool {
-		if ( ! Table::is_enabled() || ! empty( Index\Backfill::status()['running'] ) ) {
-			return false;
-		}
-		return Index\TermIndex::uses_terms() || Table::exists();
+		return TermIndex::is_enabled() && TermIndex::uses_terms() && empty( Index\Backfill::status()['running'] );
 	}
 
 	/**
-	 * 索引表查詢路徑。
+	 * 索引查詢路徑。
 	 *
 	 * @param string $term  搜尋字串。
 	 * @param int    $limit 最多回傳幾筆。
@@ -100,9 +97,7 @@ final class OrderNumberLookup {
 		if ( empty( $fields ) ) {
 			return [];
 		}
-		$ids = Index\TermIndex::uses_terms()
-			? Index\TermIndex::search( $fields, $term, max( 1, $limit ) )
-			: Table::search( $fields, $term, max( 1, $limit ) );
+		$ids = TermIndex::search( $fields, $term, max( 1, $limit ) );
 		$out = [];
 		foreach ( $ids as $id ) {
 			$order = wc_get_order( $id );

@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.28.0
+Stable tag: 1.29.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -167,7 +167,11 @@ Deleting the plugin removes its settings, the customer-service messages and the 
 
 = I am upgrading from 1.21 or earlier. Do I need to do anything? =
 
-No. After the update, customer-service messages and the order-number search index move to the new storage in the background (you can follow it under WooCommerce > Status > Scheduled Actions). Until that finishes everything keeps working from the old tables, and the old tables are kept for now so you can go back to an earlier version.
+Update to 1.28 first and let it run for a day. That version moves customer-service messages from the old tables to the new storage in the background (you can follow it under WooCommerce > Status > Scheduled Actions). From 1.29 the plugin no longer reads the old tables, so messages that were never moved are not shown. The order-number search index does not need this: it is rebuilt from your orders in the background.
+
+= Can I delete the old tables? =
+
+Yes, once customer-service messages have moved (see above). Versions before 1.22 stored data in three tables: `{prefix}moksafowo_order_lookup`, `{prefix}moksafowo_cs_threads` and `{prefix}moksafowo_cs_messages`, where `{prefix}` is your database table prefix (often `wp_`). The plugin no longer uses them and does not delete them for you. Back up your database first, then remove them with your host's database tool (for example phpMyAdmin), or with WP-CLI: `wp db query "DROP TABLE IF EXISTS wp_moksafowo_order_lookup, wp_moksafowo_cs_threads, wp_moksafowo_cs_messages"` (replace `wp_` with your prefix).
 
 == Screenshots ==
 
@@ -178,6 +182,10 @@ No. After the update, customer-service messages and the order-number search inde
 5. Issuing an e-invoice from the order screen, including carrier type and mobile barcode entry.
 
 == Changelog ==
+
+= 1.29.0 - 2026-11-29 =
+* Changed: The plugin no longer reads or writes the tables used before 1.22. Customer-service messages and the order-number search index use WordPress data types only. See the FAQ on deleting the old tables.
+* Fixed: The hourly shipping status check no longer runs twice an hour on some stores.
 
 = 1.28.0 - 2026-11-26 =
 * New: PAYUNi credit card payments can take the card details on the checkout page (embedded PAYUNi form), including the first payment of subscriptions. Off by default; PAYUNi must enable the embedded card form for your store first.
@@ -339,6 +347,9 @@ No. After the update, customer-service messages and the order-number search inde
 * PAYUNi uncaptured card payments can be cancelled from the refund screen; refunds work for disabled payment methods; split shipments, PAYUNi printing, cash on delivery limits, checkout phone and invoice checks, SmilePay test mode and email fixes.
 
 == Upgrade Notice ==
+
+= 1.29.0 =
+Stops using the tables from before 1.22. Upgrading from 1.21 or earlier? Update to 1.28 first and let it run for a day.
 
 = 1.28.0 =
 Adds an optional embedded PAYUNi card form on the checkout page, off by default.
