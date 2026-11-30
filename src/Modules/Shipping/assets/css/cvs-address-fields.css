@@ -1,0 +1,22 @@
+/* 超商取貨：地址欄藏起來，姓名、電話照常顯示。body class 由 cvs-address-fields.js 依選的運送方式切換。 */
+
+/* 傳統結帳 */
+body.moksafowo-cvs-address-hidden .moksafowo-cvs-address-field {
+	display: none !important;
+}
+
+/* 區塊結帳：運送與帳單地址表單都只留姓名電話 */
+body.moksafowo-cvs-address-hidden :is(.wp-block-woocommerce-checkout-shipping-address-block, .wp-block-woocommerce-checkout-billing-address-block) :is(
+	.wc-block-components-address-form__country,
+	.wc-block-components-address-form__address_1,
+	.wc-block-components-address-form__address_2,
+	.wc-block-components-address-form__address_2-toggle,
+	.wc-block-components-address-form__city,
+	.wc-block-components-address-form__state,
+	.wc-block-components-address-form__postcode,
+	.wc-block-components-address-form__company,
+	.moksafowo-tw-district-wrapper,
+	.wc-block-components-select-input-moksafowo-district
+) {
+	display: none !important;
+}

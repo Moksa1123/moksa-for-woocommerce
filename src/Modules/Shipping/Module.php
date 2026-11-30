@@ -39,6 +39,7 @@ final class Module {
 		add_filter( 'woocommerce_transactional_emails_for_block_editor', [ __CLASS__, 'register_block_editor_emails' ] );
 		Emails\EmailTrackingSection::init();
 		Frontend\CvsStoreRequired::init();
+		Frontend\CvsAddressFields::init();
 		Frontend\CodAmountLimit::init();
 		add_filter( 'woocommerce_email_order_shipping_show_free_label', [ __CLASS__, 'free_label_for_zero_cost' ], 10, 2 );
 		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'register_frontend_assets' ] );

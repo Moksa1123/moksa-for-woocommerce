@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.29.0
+Stable tag: 1.30.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -183,6 +183,10 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 
 == Changelog ==
 
+= 1.30.0 - 2026-11-30 =
+* New: Convenience store pickup no longer asks for an address. With any Moksa store pickup method, the classic and block checkout hide the address fields; saved customer addresses are kept.
+* Fixed: Logged-in customers no longer lose their chosen shipping method and pickup store after picking a store on the ECPay, NewebPay or PAYUNi store map.
+
 = 1.29.0 - 2026-11-29 =
 * Changed: The plugin no longer reads or writes the tables used before 1.22. Customer-service messages and the order-number search index use WordPress data types only. See the FAQ on deleting the old tables.
 * Fixed: The hourly shipping status check no longer runs twice an hour on some stores.
@@ -347,6 +351,9 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 * PAYUNi uncaptured card payments can be cancelled from the refund screen; refunds work for disabled payment methods; split shipments, PAYUNi printing, cash on delivery limits, checkout phone and invoice checks, SmilePay test mode and email fixes.
 
 == Upgrade Notice ==
+
+= 1.30.0 =
+Store pickup orders no longer need an address, and logged-in customers keep their pickup store after using the store map.
 
 = 1.29.0 =
 Stops using the tables from before 1.22. Upgrading from 1.21 or earlier? Update to 1.28 first and let it run for a day.

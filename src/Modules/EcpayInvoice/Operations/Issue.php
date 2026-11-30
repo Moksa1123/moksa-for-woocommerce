@@ -79,7 +79,7 @@ final class Issue {
 		);
 		// 超商單可能隱藏了帳單地址，但列印發票時綠界要求買受人地址必填。
 		// 區塊結帳會把鄉鎮同步進 city，只看整串是否為空會送出只有「中正區」的地址。
-		$store_addr = (string) $order->get_meta( Keys::SHIPPING_CVS_STORE_ADDRESS );
+		$store_addr = \Moksafowo\Modules\Shipping\Frontend\CvsAddressFields::store_address( $order );
 		if ( $print && '' === trim( $order->get_billing_address_1() ) && '' !== $store_addr ) {
 			$customer_addr = $store_addr;
 		}

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Moksa for WooCommerce\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
-"PO-Revision-Date: 2026-11-29 00:00+0800\n"
+"PO-Revision-Date: 2026-11-30 00:00+0800\n"
 "Last-Translator: Moksa <support@moksaweb.com>\n"
 "Language-Team: Traditional Chinese (Taiwan)\n"
 "Language: zh_TW\n"
@@ -14000,6 +14000,10 @@ msgstr "查詢："
 msgid "%1$s%2$d items in total"
 msgstr "共%1$s%2$d 件"
 
+#: src/Modules/Shipping/Frontend/CvsAddressFields.php:170
+msgid "The shipping options have changed. Please check your shipping method and address, then place the order again."
+msgstr "運送選項有變動，請確認運送方式與地址後再下單一次。"
+
 #: src/Modules/Shipping/Frontend/CvsStoreRequired.php:136
 msgid "Please choose a pickup store before placing the order."
 msgstr "請先選擇取貨門市才能送出訂單。"
@@ -14160,8 +14164,8 @@ msgstr "<code>[moksafowo_addfee weight=\"20\"]</code> — 每公斤 20 元"
 msgid "Attributes: <code>temp_1</code> = ambient base, <code>temp_2</code> = chilled base, <code>temp_3</code> = frozen base, <code>cool</code> = added when anything needs refrigeration, <code>cool_2</code> = extra for chilled, <code>cool_3</code> = extra for frozen, <code>qty</code> = per item, <code>weight</code> = per kilogram."
 msgstr "屬性：<code>temp_1</code>=常溫 base、<code>temp_2</code>=冷藏 base、<code>temp_3</code>=冷凍 base、<code>cool</code>=任一冷的就加、<code>cool_2</code>=冷藏額外加、<code>cool_3</code>=冷凍額外加、<code>qty</code>=每件加、<code>weight</code>=每公斤加。"
 
-#: src/Modules/Shipping/Module.php:81
-#: src/Modules/Shipping/Module.php:92
+#: src/Modules/Shipping/Module.php:82
+#: src/Modules/Shipping/Module.php:93
 #: src/Modules/Shipping/Tracking/TrackingLink.php:241
 msgid "Copied"
 msgstr "已複製"
