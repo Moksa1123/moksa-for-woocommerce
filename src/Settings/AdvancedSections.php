@@ -24,6 +24,7 @@ final class AdvancedSections {
 	public const SHIPPING_COMMON = 'shipping_common';
 	public const ORDER_STATUSES  = 'order_statuses';
 	public const STATUS_COLORS   = 'status_colors';
+	public const STATUS_NAMES    = 'status_names';
 	public const TW_ADDRESS      = 'tw_address';
 	public const TW_FIELD_LAYOUT = 'tw_field_layout';
 	public const ORDER_LOOKUP    = 'order_lookup';

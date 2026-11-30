@@ -276,7 +276,7 @@ msgstr "僅預覽：透過此連線不會做任何變更。"
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:508
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:571
 #: src/Modules/Shipping/Admin/ListCreateButton.php:74
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:82
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:104
 #: src/Modules/SmilepayShipping/Admin/OrderMetaBox.php:35
 #: src/Modules/SmilepayShipping/Operations/PrintProxy.php:127
 #: src/Modules/SmilepayShipping/Operations/PrintProxy.php:193
@@ -2358,7 +2358,7 @@ msgid "Settings saved."
 msgstr "設定已儲存。"
 
 #: src/Modules/AiAssistant/Admin/Hub.php:141
-#: src/Plugin.php:85
+#: src/Plugin.php:87
 msgid "Settings"
 msgstr "設定"
 
@@ -3365,7 +3365,7 @@ msgstr "付款方式"
 #: src/Modules/Shared/Email/PersonalizationTags.php:98
 #: src/Modules/Smilepay/Module.php:32
 #: src/Modules/Smilepay/Settings/SettingsTab.php:138
-#: src/Settings/SettingsPage.php:657
+#: src/Settings/SettingsPage.php:714
 msgid "ATM virtual account"
 msgstr "ATM 虛擬帳號"
 
@@ -3375,7 +3375,7 @@ msgstr "ATM 虛擬帳號"
 #: src/Modules/OrderLookup/SearchableKeys.php:261
 #: src/Modules/Pchomepay/Frontend/CustomerPaymentInfo.php:52
 #: src/Modules/Shared/Email/PersonalizationTags.php:99
-#: src/Settings/SettingsPage.php:664
+#: src/Settings/SettingsPage.php:721
 msgid "Convenience store payment code"
 msgstr "超商繳費代碼"
 
@@ -3400,7 +3400,7 @@ msgstr "運送方式"
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:159
 #: src/Modules/Shared/Email/PersonalizationTags.php:55
 #: src/Modules/Shipping/Emails/EmailTrackingSection.php:66
-#: src/Settings/SettingsPage.php:636
+#: src/Settings/SettingsPage.php:693
 msgid "Tracking number"
 msgstr "物流單號"
 
@@ -5527,7 +5527,7 @@ msgstr "這張發票在綠界仍有效。"
 #: src/Modules/Shared/Email/PersonalizationTags.php:78
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:82
 #: src/Modules/Shared/Invoice/OrderListColumn.php:141
-#: src/Settings/SettingsPage.php:629
+#: src/Settings/SettingsPage.php:686
 msgid "Invoice number"
 msgstr "發票號碼"
 
@@ -6038,27 +6038,27 @@ msgstr "綠界 — 中華郵政"
 msgid "ECPay shipping"
 msgstr "綠界物流"
 
-#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:90
+#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:89
 #: src/Modules/NewebpayShipping/Frontend/StoreSelector.php:83
 #: src/Modules/SmilepayShipping/Frontend/StoreSelector.php:100
 msgid "Choose a pickup store"
 msgstr "選擇取貨門市"
 
-#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:91
+#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:90
 #: src/Modules/NewebpayShipping/Frontend/StoreSelector.php:84
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:284
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:322
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:921
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:299
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:337
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:936
 #: src/Modules/SmilepayShipping/Frontend/StoreSelector.php:101
 msgid "Change store"
 msgstr "更換門市"
 
-#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:92
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:323
+#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:91
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:338
 msgid "No store chosen yet"
 msgstr "尚未選擇門市"
 
-#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:93
+#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:92
 #: src/Modules/NewebpayShipping/Frontend/StoreSelector.php:87
 #: src/Modules/SmilepayShipping/Frontend/StoreSelector.php:103
 #: templates/emails/moksa-cvs-arrived.php:39
@@ -6066,17 +6066,17 @@ msgstr "尚未選擇門市"
 msgid "Store number"
 msgstr "門市代號"
 
-#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:94
+#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:93
 msgid "The ECPay store picker could not be opened. Please try again later."
 msgstr "無法開啟綠界選店畫面，請稍後再試。"
 
-#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:124
-#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:190
+#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:123
+#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:185
 msgid "This is not an ECPay shipping method."
 msgstr "不是綠界物流方式。"
 
-#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:129
-#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:194
+#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:128
+#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:189
 #: src/Modules/SmilepayShipping/Frontend/StoreSelector.php:132
 msgid "This shipping method does not need a store."
 msgstr "此物流方式不需選店。"
@@ -8052,8 +8052,8 @@ msgid "Choose a convenience store:"
 msgstr "請選擇取貨超商："
 
 #: src/Modules/NewebpayShipping/Frontend/StoreSelector.php:86
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:285
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:925
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:300
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:940
 #: src/Modules/SmilepayShipping/Frontend/StoreSelector.php:102
 msgid "No pickup store chosen yet"
 msgstr "尚未選擇取貨門市"
@@ -9311,7 +9311,7 @@ msgid "Order number lookup — invoice, tracking and payment transaction numbers
 msgstr "訂單查號搜尋 — 發票號 / 物流單號 / 金流交易編號"
 
 #: src/Modules/OrderLookup/Module.php:37
-#: src/Settings/SettingsPage.php:613
+#: src/Settings/SettingsPage.php:670
 msgid "Order number lookup"
 msgstr "訂單查號搜尋"
 
@@ -9470,7 +9470,7 @@ msgstr "訂單 #%1$s · %2$s · %3$s · %4$s"
 #: src/Modules/OrderLookup/SearchableKeys.php:88
 #: src/Modules/OrderLookup/SearchableKeys.php:94
 #: src/Modules/OrderLookup/SearchableKeys.php:258
-#: src/Settings/SettingsPage.php:643
+#: src/Settings/SettingsPage.php:700
 msgid "Payment transaction ID"
 msgstr "金流交易編號"
 
@@ -9481,7 +9481,7 @@ msgstr "金流交易編號"
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:114
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:226
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:527
-#: src/Settings/SettingsPage.php:650
+#: src/Settings/SettingsPage.php:707
 msgid "Tax ID"
 msgstr "統一編號"
 
@@ -9495,13 +9495,13 @@ msgstr "統一編號"
 #: src/Modules/Payuni/Gateways/SamsungPay.php:63
 #: src/Modules/Payuni/Gateways/TraitCreditInstallment.php:69
 #: src/Modules/Tappay/Api/IpnHandler.php:369
-#: src/Settings/SettingsPage.php:671
+#: src/Settings/SettingsPage.php:728
 msgid "Last four card digits"
 msgstr "卡末四碼"
 
 #: src/Modules/OrderLookup/SearchableKeys.php:214
 #: src/Modules/OrderLookup/SearchableKeys.php:263
-#: src/Settings/SettingsPage.php:678
+#: src/Settings/SettingsPage.php:735
 msgid "T-Cat tracking number"
 msgstr "黑貓物流單號"
 
@@ -10693,8 +10693,8 @@ msgid "Pay with the code at any 7-ELEVEN, FamilyMart, Hi-Life or OK Mart store."
 msgstr "取得超商代碼後到 7-11 / 全家 / 萊爾富 / OK 任一門市繳費。"
 
 #: src/Modules/Payuni/Gateways/Cvs.php:55
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:881
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:890
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:896
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:905
 msgid "Convenience store"
 msgstr "超商門市"
 
@@ -11658,111 +11658,111 @@ msgstr "列印失敗：%s"
 msgid "Something went wrong. Please try again later."
 msgstr "發生錯誤，請稍後再試"
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:283
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:321
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:324
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:926
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:298
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:336
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:339
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:941
 msgid "Choose a store"
 msgstr "選擇門市"
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:286
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:301
 msgid "Open the store map"
 msgstr "開啟超商地圖"
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:287
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:302
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:238
 msgid "Loading…"
 msgstr "載入中…"
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:288
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:326
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:303
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:341
 msgid "Loading failed. Please try again later"
 msgstr "載入失敗，請稍後再試"
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:289
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:304
 msgid "Store chosen"
 msgstr "已選門市"
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:290
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:305
 msgid "Store number:"
 msgstr "門市代號："
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:325
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:340
 msgid "Redirecting…"
 msgstr "跳轉中..."
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:327
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:342
 msgid "Store number: "
 msgstr "門市代號："
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:328
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:343
 msgid "Different recipient?"
 msgstr "不同的收件人資訊？"
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:329
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:344
 msgid "Ship to a different address?"
 msgstr "運送到不同的地址？"
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:344
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:359
 msgid "The cart is empty or the session has expired."
 msgstr "購物車為空或會話過期。"
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:349
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:364
 msgid "The chosen shipping method does not match the cart."
 msgstr "選取的運送方式與購物車不符。"
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:353
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:412
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:368
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:427
 msgid "Please choose a convenience store pickup method"
 msgstr "請選擇超商取貨運送方式"
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:521
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:528
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:536
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:543
 msgid "Returning to checkout…"
 msgstr "正在返回結帳頁面..."
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:522
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:537
 #: src/Modules/Shipping/Admin/CvsStoreEditor.php:405
 #: src/Modules/Shipping/Admin/CvsStoreEditor.php:406
 msgid "Store selected"
 msgstr "門市選擇完成"
 
 #. translators: %s: store name
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:525
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:540
 #, php-format
 msgid "Store chosen: %s"
 msgstr "選擇的門市：%s"
 
 #. translators: %s: store address
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:527
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:542
 #, php-format
 msgid "Store address: %s"
 msgstr "門市地址：%s"
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:556
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:571
 msgid "No store has been chosen yet."
 msgstr "尚未選擇門市。"
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:596
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:611
 msgid "This store selection link is no longer valid."
 msgstr "這個選店連結已失效。"
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:602
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:605
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:617
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:620
 msgid "The store selection has expired. Please choose the store again."
 msgstr "選店資料已過期，請重新選擇門市。"
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:625
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:640
 msgid "The store selection was cleared."
 msgstr "已清除選擇的門市。"
 
 #. translators: %s: convenience store ID
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:915
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:930
 #, php-format
 msgid "Store number: %s"
 msgstr "門市代號： %s"
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:917
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:932
 msgid "Outlying islands"
 msgstr "離島地區"
 
@@ -14000,7 +14000,7 @@ msgstr "查詢："
 msgid "%1$s%2$d items in total"
 msgstr "共%1$s%2$d 件"
 
-#: src/Modules/Shipping/Frontend/CvsAddressFields.php:170
+#: src/Modules/Shipping/Frontend/CvsAddressFields.php:175
 msgid "The shipping options have changed. Please check your shipping method and address, then place the order again."
 msgstr "運送選項有變動，請確認運送方式與地址後再下單一次。"
 
@@ -14164,86 +14164,98 @@ msgstr "<code>[moksafowo_addfee weight=\"20\"]</code> — 每公斤 20 元"
 msgid "Attributes: <code>temp_1</code> = ambient base, <code>temp_2</code> = chilled base, <code>temp_3</code> = frozen base, <code>cool</code> = added when anything needs refrigeration, <code>cool_2</code> = extra for chilled, <code>cool_3</code> = extra for frozen, <code>qty</code> = per item, <code>weight</code> = per kilogram."
 msgstr "屬性：<code>temp_1</code>=常溫 base、<code>temp_2</code>=冷藏 base、<code>temp_3</code>=冷凍 base、<code>cool</code>=任一冷的就加、<code>cool_2</code>=冷藏額外加、<code>cool_3</code>=冷凍額外加、<code>qty</code>=每件加、<code>weight</code>=每公斤加。"
 
-#: src/Modules/Shipping/Module.php:82
-#: src/Modules/Shipping/Module.php:93
+#: src/Modules/Shipping/Module.php:83
+#: src/Modules/Shipping/Module.php:94
 #: src/Modules/Shipping/Tracking/TrackingLink.php:241
 msgid "Copied"
 msgstr "已複製"
 
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:65
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:87
 msgid "Switch earlier plugin statuses to Moksa statuses"
 msgstr "把舊外掛的狀態轉成 Moksa 狀態"
 
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:94
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:117
 msgid "Switched from an earlier plugin's status (no email sent)."
 msgstr "已從舊外掛的狀態轉換（未寄信）。"
 
 #. translators: %d: number of orders
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:115
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:138
 #, php-format
 msgid "%d order was switched to a Moksa status."
 msgid_plural "%d orders were switched to Moksa statuses."
 msgstr[0] "已將 %d 筆訂單轉成 Moksa 狀態。"
 
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:125
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:148
 msgctxt "Order status"
 msgid "Awaiting pickup at store"
 msgstr "超商待取貨"
 
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:126
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:149
 msgctxt "Order status"
 msgid "Not picked up at store"
 msgstr "超商逾期未取"
 
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:127
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:150
 msgctxt "Order status"
 msgid "In transit"
 msgstr "運送中"
 
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:128
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:151
 msgctxt "Order status"
 msgid "Shipped (woomp)"
 msgstr "已出貨（woomp）"
 
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:129
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:152
 msgctxt "Order status"
 msgid "Out for delivery (woomp)"
 msgstr "配送中（woomp）"
 
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:153
+msgctxt "Order status"
+msgid "Shipped (earlier plugin)"
+msgstr "已出貨（舊外掛）"
+
 #. translators: %s: number of orders
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:137
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:161
 #, php-format
 msgid "Awaiting pickup at store <span class=\"count\">(%s)</span>"
 msgid_plural "Awaiting pickup at store <span class=\"count\">(%s)</span>"
 msgstr[0] "超商待取貨 <span class=\"count\">(%s)</span>"
 
 #. translators: %s: number of orders
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:139
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:163
 #, php-format
 msgid "Not picked up at store <span class=\"count\">(%s)</span>"
 msgid_plural "Not picked up at store <span class=\"count\">(%s)</span>"
 msgstr[0] "超商逾期未取 <span class=\"count\">(%s)</span>"
 
 #. translators: %s: number of orders
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:141
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:165
 #, php-format
 msgid "In transit <span class=\"count\">(%s)</span>"
 msgid_plural "In transit <span class=\"count\">(%s)</span>"
 msgstr[0] "運送中 <span class=\"count\">(%s)</span>"
 
 #. translators: %s: number of orders
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:143
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:167
 #, php-format
 msgid "Shipped (woomp) <span class=\"count\">(%s)</span>"
 msgid_plural "Shipped (woomp) <span class=\"count\">(%s)</span>"
 msgstr[0] "已出貨（woomp） <span class=\"count\">(%s)</span>"
 
 #. translators: %s: number of orders
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:145
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:169
 #, php-format
 msgid "Out for delivery (woomp) <span class=\"count\">(%s)</span>"
 msgid_plural "Out for delivery (woomp) <span class=\"count\">(%s)</span>"
 msgstr[0] "配送中（woomp） <span class=\"count\">(%s)</span>"
+
+#. translators: %s: number of orders
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:171
+#, php-format
+msgid "Shipped (earlier plugin) <span class=\"count\">(%s)</span>"
+msgid_plural "Shipped (earlier plugin) <span class=\"count\">(%s)</span>"
+msgstr[0] "已出貨（舊外掛） <span class=\"count\">(%s)</span>"
 
 #: src/Modules/Shipping/Statuses/Registrar.php:69
 #: src/Modules/ShoplinePayments/Api/Helper.php:45
@@ -14255,7 +14267,7 @@ msgstr "處理中"
 #: src/Modules/Shipping/Statuses/Registrar.php:223
 #: src/Modules/SmilepayShipping/Api/IpnHandler.php:150
 #: src/Modules/SmilepayShipping/Api/IpnHandler.php:181
-#: src/Settings/SettingsPage.php:424
+#: src/Settings/SettingsPage.php:464
 msgid "Shipped"
 msgstr "已出貨"
 
@@ -14328,6 +14340,7 @@ msgstr[0] "已出貨 <span class=\"count\">(%s)</span>"
 
 #. translators: %s: order status label
 #: src/Modules/Shipping/Statuses/Registrar.php:341
+#: src/Modules/Shipping/Statuses/StatusNames.php:54
 #, php-format
 msgid "Change status to: %s"
 msgstr "變更狀態為：%s"
@@ -16059,7 +16072,7 @@ msgstr "TapPay 卡片代碼"
 msgid "Enter both the TapPay card key and card token."
 msgstr "請填寫 TapPay 卡片金鑰與卡片代碼。"
 
-#: src/Plugin.php:98
+#: src/Plugin.php:100
 msgid "GitHub"
 msgstr "GitHub"
 
@@ -16287,7 +16300,7 @@ msgstr[0] "有 %d 張訂單的退款需要處理。"
 msgid "Review refunds"
 msgstr "查看退款待處理"
 
-#: src/Settings/AdvancedSections.php:62
+#: src/Settings/AdvancedSections.php:63
 msgid "Enable this section"
 msgstr "啟用這個區塊"
 
@@ -16375,261 +16388,289 @@ msgstr "總覽"
 msgid "Advanced settings"
 msgstr "進階設定"
 
-#: src/Settings/SettingsPage.php:349
+#: src/Settings/SettingsPage.php:370
 msgid "Shared shipping settings"
 msgstr "物流共用設定"
 
-#: src/Settings/SettingsPage.php:351
+#: src/Settings/SettingsPage.php:372
 msgid "Behavior settings shared by every shipping module."
 msgstr "所有物流模組共用的行為設定。"
 
-#: src/Settings/SettingsPage.php:356
+#: src/Settings/SettingsPage.php:377
 msgid "Turn this off to remove the bulk label printing tools from the order list. The shipping modules themselves keep working, and you can still create and print labels from an individual order."
 msgstr "關掉後訂單列表不再出現批次列印標籤的工具。物流模組本身照常運作，單張訂單裡仍然可以建立與列印標籤。"
 
-#: src/Settings/SettingsPage.php:359
+#: src/Settings/SettingsPage.php:380
 msgid "Bulk printing interface"
 msgstr "批次列印介面"
 
-#: src/Settings/SettingsPage.php:363
+#: src/Settings/SettingsPage.php:384
 msgid "Basic — use the built-in WooCommerce bulk actions dropdown: tick the orders, then pick the bulk action."
 msgstr "基本 — 走 WooCommerce 內建下拉選單，自己勾訂單再選批次操作。"
 
-#: src/Settings/SettingsPage.php:371
+#: src/Settings/SettingsPage.php:392
 msgid "Advanced — the “ECPay store / home delivery labels” toolbar button opens a dialog that hides already-printed orders, so you can tick them and print in one go without missing any."
 msgstr "進階 — 點工具列「綠界 超商/宅配標籤」按鈕後跳出彈窗，自動過濾未印單，一次勾選一鍵列印（防漏印）。"
 
-#: src/Settings/SettingsPage.php:382
+#: src/Settings/SettingsPage.php:403
+msgid "Convenience store pickup checkout"
+msgstr "超商取貨結帳"
+
+#: src/Settings/SettingsPage.php:408
+msgid "Hide address fields for store pickup"
+msgstr "超商取貨隱藏地址欄"
+
+#: src/Settings/SettingsPage.php:412
+msgid "When every package ships to a convenience store, hide the address fields at checkout and stop requiring them. Works with both classic and block checkout."
+msgstr "所有包裹都選超商取貨時，結帳頁隱藏地址欄位，也不必填寫。傳統結帳與區塊結帳都適用。"
+
+#: src/Settings/SettingsPage.php:413
+msgid "The order shows the chosen store instead of a delivery address. Logged-in customers keep the address saved in their account."
+msgstr "訂單會顯示選擇的門市，而不是收件地址。已登入的會員，帳號裡存的地址不會被清掉。"
+
+#: src/Settings/SettingsPage.php:422
 msgid "Shipping status follow-up"
 msgstr "貨態補查"
 
-#: src/Settings/SettingsPage.php:387
+#: src/Settings/SettingsPage.php:427
 msgid "Follow-up status check"
 msgstr "物流狀態補查"
 
-#: src/Settings/SettingsPage.php:391
+#: src/Settings/SettingsPage.php:431
 msgid "Check with the carrier once an hour for orders whose status has not moved, and apply whatever the carrier reports."
 msgstr "每小時向物流商查詢狀態沒有變動的訂單，並套用物流商回報的結果。"
 
-#: src/Settings/SettingsPage.php:392
+#: src/Settings/SettingsPage.php:432
 msgid "Carriers push status updates to this site, but a push can be lost — the order then sits on an old status for good. This looks those orders up instead of waiting. ECPay and PAYUNi are covered."
 msgstr "物流商會主動把貨態推送到本站，但推送可能遺失，訂單就會一直停在舊狀態。這個功能改為主動查詢，不再空等。目前支援綠界與 PAYUNi。"
 
-#: src/Settings/SettingsPage.php:395
+#: src/Settings/SettingsPage.php:435
 msgid "Wait before checking"
 msgstr "等待多久才查"
 
-#: src/Settings/SettingsPage.php:404
+#: src/Settings/SettingsPage.php:444
 msgid "hours since the order last changed"
 msgstr "小時（自訂單最後變動起算）"
 
-#: src/Settings/SettingsPage.php:405
+#: src/Settings/SettingsPage.php:445
 msgid "Give the carrier time to push the update itself first. Too short and the site keeps asking for news that is already on its way."
 msgstr "先留時間讓物流商自己推送。設得太短會一直去問那些其實正在路上的更新。"
 
-#: src/Settings/SettingsPage.php:414
+#: src/Settings/SettingsPage.php:454
 msgid "Custom order statuses"
 msgstr "自訂訂單狀態"
 
-#: src/Settings/SettingsPage.php:416
+#: src/Settings/SettingsPage.php:456
 msgid "Custom order statuses shared by the shipping modules. Once disabled they no longer appear on the order edit screen or in the bulk actions menu, but existing orders keep the status they already have."
 msgstr "物流模組共用的自訂訂單狀態。停用後不再出現在訂單編輯頁與批次操作選單，但既有訂單仍保留原狀態。"
 
-#: src/Settings/SettingsPage.php:421
+#: src/Settings/SettingsPage.php:461
 msgid "Turn this off to remove all of the custom statuses below in one go, whichever of them are ticked. Orders already using one keep it."
 msgstr "關掉後底下的自訂狀態一律不啟用，不管各自有沒有勾選。已經是這些狀態的訂單維持原狀。"
 
-#: src/Settings/SettingsPage.php:428
+#: src/Settings/SettingsPage.php:468
 msgid "The carrier has collected the parcel and delivery is under way"
 msgstr "物流商已收件並開始配送"
 
-#: src/Settings/SettingsPage.php:435
+#: src/Settings/SettingsPage.php:475
 msgid "Arrived at the store and waiting for pickup (convenience store pickup only)"
 msgstr "已到店待取（超商取貨流程專用）"
 
-#: src/Settings/SettingsPage.php:442
+#: src/Settings/SettingsPage.php:482
 msgid "Store closed (the convenience store has closed and another store must be chosen)"
 msgstr "門市關轉（超商門市關閉，需重選門市）"
 
-#: src/Settings/SettingsPage.php:449
+#: src/Settings/SettingsPage.php:489
 msgid "Not collected (the customer never picked the parcel up and it is on its way back)"
 msgstr "未取件（顧客沒有取貨，包裹正在退回）"
 
-#: src/Settings/SettingsPage.php:459
+#: src/Settings/SettingsPage.php:499
 msgid "Order status colors"
 msgstr "訂單狀態顏色"
 
-#: src/Settings/SettingsPage.php:461
+#: src/Settings/SettingsPage.php:501
 msgid "Background and text colors for the status labels in the WordPress order list. Click a swatch to pick a color with the built-in WordPress color picker; the preview on the right updates as you go."
 msgstr "WordPress 後台訂單列表狀態標籤的底色與文字顏色。點色塊用 WordPress 內建選色器選色，右邊即時預覽。"
 
-#: src/Settings/SettingsPage.php:466
+#: src/Settings/SettingsPage.php:506
 msgid "Turn this off to leave the order list using the WooCommerce status colors. Useful when these colors clash with your admin theme. Your chosen colors are kept and come back when you turn it on again."
 msgstr "關掉後訂單列表改用 WooCommerce 原本的狀態顏色。顏色跟後台佈景衝突時用得上。您設定的顏色會保留，重新打開就回來。"
 
-#: src/Settings/SettingsPage.php:479
+#: src/Settings/SettingsPage.php:519
+msgid "Order status names"
+msgstr "訂單狀態名稱"
+
+#: src/Settings/SettingsPage.php:521
+msgid "Rename order statuses to match how your shop talks about them, for example call “On hold” “New order”. Only the name shown changes: the status itself stays the same, so reports, emails and connected systems keep working. Leave a field empty to keep the original name."
+msgstr "依店裡的習慣改訂單狀態的名稱，例如把「保留」改叫「新訂單」。只換顯示的名稱，狀態本身不變，報表、通知信和串接的系統照常運作。欄位空白就用原本的名稱。"
+
+#: src/Settings/SettingsPage.php:526
+msgid "Turn this off to go back to the original names everywhere. The names you entered are kept and come back when you turn it on again."
+msgstr "關掉後各處都恢復原本的名稱。填過的名稱會保留，再打開就會套用。"
+
+#: src/Settings/SettingsPage.php:536
 msgid "Taiwan address tools"
 msgstr "台灣地址工具"
 
-#: src/Settings/SettingsPage.php:481
+#: src/Settings/SettingsPage.php:538
 msgid "Taiwan localization for the checkout address fields. Works with both classic and block checkout."
 msgstr "結帳頁地址欄位的台灣本地化加強。傳統結帳與區塊結帳都相容。"
 
-#: src/Settings/SettingsPage.php:486
+#: src/Settings/SettingsPage.php:543
 msgid "Turn this off to leave checkout addresses exactly as WooCommerce renders them, whichever options below are ticked. Turn it off first if another address plugin is fighting with these."
 msgstr "關掉後結帳地址完全照 WooCommerce 原樣呈現，不管底下有沒有勾選。跟其他地址外掛打架時，先關這個。"
 
-#: src/Settings/SettingsPage.php:489
+#: src/Settings/SettingsPage.php:546
 msgid "Enable Taiwan city and district dropdowns"
 msgstr "啟用台灣縣市/鄉鎮下拉選單"
 
-#: src/Settings/SettingsPage.php:493
+#: src/Settings/SettingsPage.php:550
 msgid "Turn the city and district address fields into dropdowns so customers cannot mistype them."
 msgstr "把地址欄位的「縣 / 市」「鄉 / 鎮 / 區」改成下拉選單，避免顧客手動拼錯。"
 
-#: src/Settings/SettingsPage.php:499
+#: src/Settings/SettingsPage.php:556
 msgid "Fill in the postcode automatically once the city and district are chosen, using the latest official postcode table"
 msgstr "選完縣市鄉鎮後自動帶入郵遞區號（依政府最新郵遞區號表）"
 
-#: src/Settings/SettingsPage.php:506
+#: src/Settings/SettingsPage.php:563
 msgid "Swap the name fields — change the WooCommerce default “First name / Last name” order to the Taiwanese “Last name / First name”."
 msgstr "姓名對調 — 把 WooCommerce 預設「名字 / 姓氏」順序改成台灣慣例「姓氏 / 名字」。"
 
-#: src/Settings/SettingsPage.php:513
+#: src/Settings/SettingsPage.php:570
 msgid "Hide the “Country / Region” field (for stores that only ship within Taiwan)"
 msgstr "隱藏「國家 / 地區」欄位（單一台灣站適用）"
 
-#: src/Settings/SettingsPage.php:524
+#: src/Settings/SettingsPage.php:581
 msgid "Phone number format"
 msgstr "電話號碼格式"
 
-#: src/Settings/SettingsPage.php:529
+#: src/Settings/SettingsPage.php:586
 msgid "Taiwanese mobile check"
 msgstr "台灣手機格式檢查"
 
-#: src/Settings/SettingsPage.php:532
+#: src/Settings/SettingsPage.php:589
 msgid "Check the phone number is a Taiwanese mobile — 10 digits starting with 09. Dashes, spaces and a +886 country code are cleaned up before the check, so a customer typing 0912-345-678 or +886912345678 is accepted and the order stores 0912345678. Landlines are rejected."
 msgstr "檢查電話是否為台灣手機號碼 —— 09 開頭共 10 碼。檢查前會先清掉連字號、空白與 +886 國碼，所以顧客輸入 0912-345-678 或 +886912345678 都會通過，訂單裡統一存成 0912345678。市話不接受。"
 
-#: src/Settings/SettingsPage.php:536
+#: src/Settings/SettingsPage.php:593
 msgid "Order screens"
 msgstr "訂單畫面"
 
-#: src/Settings/SettingsPage.php:539
+#: src/Settings/SettingsPage.php:596
 msgid "Add a Phone column to the order list, with the billing and shipping phone numbers"
 msgstr "訂單列表加「電話」欄，顯示帳單與運送電話"
 
-#: src/Settings/SettingsPage.php:546
+#: src/Settings/SettingsPage.php:603
 msgid "On the order edit screen, show Taiwan addresses on one line after the name (display only — emails and saved data are unchanged)"
 msgstr "訂單編輯頁的台灣地址在姓名下併成一行（只改顯示，信件與存的資料不變）"
 
-#: src/Settings/SettingsPage.php:556
+#: src/Settings/SettingsPage.php:613
 msgid "Default country"
 msgstr "預設國家"
 
-#: src/Settings/SettingsPage.php:561
+#: src/Settings/SettingsPage.php:618
 msgid "Single-country stores"
 msgstr "只賣一國的商店"
 
-#: src/Settings/SettingsPage.php:565
+#: src/Settings/SettingsPage.php:622
 msgid "If you sell or ship to only one country and the WooCommerce default customer location is left empty, start new customers in that country so shipping options show at checkout. Saved customer addresses are never changed."
 msgstr "銷售或運送國家只有一國，且 WooCommerce「預設顧客位置」沒設定時，新顧客的國家自動帶入那一國，結帳頁才會出現運送方式。已存的顧客地址不會被改。"
 
-#: src/Settings/SettingsPage.php:573
+#: src/Settings/SettingsPage.php:630
 msgid "My Account"
 msgstr "我的帳號"
 
-#: src/Settings/SettingsPage.php:578
+#: src/Settings/SettingsPage.php:635
 msgid "Hide Downloads"
 msgstr "隱藏「下載」"
 
-#: src/Settings/SettingsPage.php:581
+#: src/Settings/SettingsPage.php:638
 msgid "Remove \"Downloads\" from the My Account menu that customers see. Useful when you do not sell downloadable products."
 msgstr "把顧客「我的帳號」選單裡的「下載」拿掉。沒有販售可下載商品時適用。"
 
-#: src/Settings/SettingsPage.php:591
+#: src/Settings/SettingsPage.php:648
 msgid "Taiwan field order and widths"
 msgstr "台灣欄位順序與寬度"
 
-#: src/Settings/SettingsPage.php:593
+#: src/Settings/SettingsPage.php:650
 msgid "Drag to reorder the fields and pick a 50% or 100% width. Works on its own — it does not need the Taiwan address tools above."
 msgstr "拖曳重排欄位、選 50% 或 100% 寬度。這一區獨立運作，不需要開啟上方的台灣地址工具。"
 
-#: src/Settings/SettingsPage.php:598
+#: src/Settings/SettingsPage.php:655
 msgid "Turn this off to leave the checkout fields in the WooCommerce default order and width. Your layout is kept and comes back when you turn it on again."
 msgstr "關掉後結帳欄位維持 WooCommerce 預設的順序與寬度。您排好的版面會保留，重新打開就回來。"
 
-#: src/Settings/SettingsPage.php:601
+#: src/Settings/SettingsPage.php:658
 msgid "Field order and width"
 msgstr "欄位順序與寬度"
 
-#: src/Settings/SettingsPage.php:603
+#: src/Settings/SettingsPage.php:660
 msgid "Half-width fields sit side by side only in pairs (for example Last name 50% + First name 50% on one row). A 50% field left on its own falls back to 100%. Applies to both classic and block checkout, except the email field: block checkout keeps it in its own Contact information step, so moving it only changes the classic checkout."
 msgstr "半寬欄位需兩兩配對才會並排（例：姓氏 50% + 名字 50% → 同一行）。落單的 50% 會自動退回 100%。傳統與區塊結帳皆適用。（電子郵件例外：區塊結帳把它放在獨立的「聯絡資訊」步驟，移動它只會改到古典結帳。）"
 
-#: src/Settings/SettingsPage.php:615
+#: src/Settings/SettingsPage.php:672
 msgid "Let the WooCommerce order search box and the Ctrl+K command palette recognize Taiwan-specific numbers. Only numbers from enabled modules are searched."
 msgstr "讓 WooCommerce 訂單搜尋框與 Ctrl+K 命令面板認得台灣特有號碼。只搜尋已啟用模組的號碼。"
 
-#: src/Settings/SettingsPage.php:619
+#: src/Settings/SettingsPage.php:676
 msgid "Enable order number lookup"
 msgstr "啟用訂單查號搜尋"
 
-#: src/Settings/SettingsPage.php:623
+#: src/Settings/SettingsPage.php:680
 msgid "Once enabled you can look up orders by the numbers below from the order list search box and the command palette."
 msgstr "開啟後，可在訂單列表搜尋框與命令面板用下列號碼查訂單。"
 
-#: src/Settings/SettingsPage.php:628
+#: src/Settings/SettingsPage.php:685
 msgid "Number types to search"
 msgstr "搜尋號碼類型"
 
-#: src/Settings/SettingsPage.php:683
+#: src/Settings/SettingsPage.php:740
 msgid "Tick the number types to include in the search. The more fields, the slower the search — tick only the ones you actually use."
 msgstr "勾選要納入搜尋的號碼類型。欄位越多搜尋越慢，常用的勾起來即可。"
 
-#: src/Settings/SettingsPage.php:686
+#: src/Settings/SettingsPage.php:743
 msgid "Speed up with an index (recommended for stores with many orders)"
 msgstr "加速索引（大量訂單建議開啟）"
 
-#: src/Settings/SettingsPage.php:690
+#: src/Settings/SettingsPage.php:747
 msgid "Keep an index of the searchable numbers so lookups stay fast as the store grows. The index is built in the background once enabled."
 msgstr "替可搜尋的號碼建立索引，訂單變多時查單仍然很快。啟用後會在背景建立索引。"
 
-#: src/Settings/SettingsPage.php:730
+#: src/Settings/SettingsPage.php:787
 msgid "Payment modules"
 msgstr "金流模組"
 
-#: src/Settings/SettingsPage.php:731
+#: src/Settings/SettingsPage.php:788
 msgid "Shipping modules"
 msgstr "物流模組"
 
-#: src/Settings/SettingsPage.php:732
+#: src/Settings/SettingsPage.php:789
 msgid "E-invoice modules"
 msgstr "電子發票模組"
 
-#: src/Settings/SettingsPage.php:733
+#: src/Settings/SettingsPage.php:790
 msgid "Checkout tools"
 msgstr "結帳工具"
 
-#: src/Settings/SettingsPage.php:734
+#: src/Settings/SettingsPage.php:791
 msgid "Tools"
 msgstr "工具"
 
-#: src/Settings/SettingsPage.php:741
+#: src/Settings/SettingsPage.php:798
 msgid "Moksa — Taiwan toolkit"
 msgstr "Moksa — 台灣工具包"
 
-#: src/Settings/SettingsPage.php:742
+#: src/Settings/SettingsPage.php:799
 msgid "Enable the modules you need. Payment, shipping and e-invoicing can be mixed and matched freely."
 msgstr "啟用您需要的模組。金流、物流、發票可自由搭配組合。"
 
 #. translators: %s is the link to module overview
-#: src/Settings/SettingsPage.php:790
+#: src/Settings/SettingsPage.php:847
 #, php-format
 msgid "This module is disabled, so the settings below have no effect. Enable it in %s first."
 msgstr "此模組目前已停用，下方設定不會生效。請至 %s 啟用後再設定。"
 
-#: src/Settings/SettingsPage.php:791
+#: src/Settings/SettingsPage.php:848
 msgid "Module overview"
 msgstr "模組總覽"
 

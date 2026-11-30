@@ -342,6 +342,27 @@ final class SettingsPage extends \WC_Settings_Page {
 		// woocommerce_update_options_{tab} 由 WC_Admin_Settings::save() 在 woocommerce_settings_save_{tab} 之後觸發，這裡不必再觸發一次。
 	}
 
+	/**
+	 * 每個可改名的狀態一欄，標題與提示是原本的名稱。
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function status_name_fields(): array {
+		$defaults = \Moksafowo\Modules\Shipping\Statuses\StatusNames::default_names();
+		$fields   = [];
+		foreach ( $defaults as $slug => $name ) {
+			$fields[] = [
+				'title'       => $name,
+				'id'          => \Moksafowo\Modules\Shipping\Statuses\StatusNames::option( $slug ),
+				'type'        => 'text',
+				'default'     => '',
+				'placeholder' => $name,
+				'css'         => 'max-width:20em;',
+			];
+		}
+		return $fields;
+	}
+
 	private function advanced_fields(): array {
 		return [
 			// 物流共用
@@ -375,6 +396,25 @@ final class SettingsPage extends \WC_Settings_Page {
 			[
 				'type' => 'sectionend',
 				'id'   => 'moksafowo_shipping_common_section',
+			],
+
+			// 超商取貨結帳：不受批次列印總開關影響，自成一區。
+			[
+				'title' => __( 'Convenience store pickup checkout', 'moksa-for-woocommerce' ),
+				'type'  => 'title',
+				'id'    => 'moksafowo_cvs_checkout_section',
+			],
+			[
+				'title'    => __( 'Hide address fields for store pickup', 'moksa-for-woocommerce' ),
+				'id'       => \Moksafowo\Modules\Shipping\Frontend\CvsAddressFields::OPTION,
+				'type'     => 'checkbox',
+				'default'  => 'yes',
+				'desc'     => __( 'When every package ships to a convenience store, hide the address fields at checkout and stop requiring them. Works with both classic and block checkout.', 'moksa-for-woocommerce' ),
+				'desc_tip' => __( 'The order shows the chosen store instead of a delivery address. Logged-in customers keep the address saved in their account.', 'moksa-for-woocommerce' ),
+			],
+			[
+				'type' => 'sectionend',
+				'id'   => 'moksafowo_cvs_checkout_section',
 			],
 
 			// 貨態補查：不受上面批次列印總開關影響，自成一區才不會被一起變灰。
@@ -472,6 +512,23 @@ final class SettingsPage extends \WC_Settings_Page {
 			[
 				'type' => 'sectionend',
 				'id'   => 'moksafowo_shipping_status_color_section',
+			],
+
+			// 訂單狀態顯示名稱 — 每個狀態一個文字欄，空白用原名。
+			[
+				'title' => __( 'Order status names', 'moksa-for-woocommerce' ),
+				'type'  => 'title',
+				'desc'  => __( 'Rename order statuses to match how your shop talks about them, for example call “On hold” “New order”. Only the name shown changes: the status itself stays the same, so reports, emails and connected systems keep working. Leave a field empty to keep the original name.', 'moksa-for-woocommerce' ),
+				'id'    => 'moksafowo_order_status_names_section',
+			],
+			AdvancedSections::toggle_field(
+				AdvancedSections::STATUS_NAMES,
+				__( 'Turn this off to go back to the original names everywhere. The names you entered are kept and come back when you turn it on again.', 'moksa-for-woocommerce' )
+			),
+			...self::status_name_fields(),
+			[
+				'type' => 'sectionend',
+				'id'   => 'moksafowo_order_status_names_section',
 			],
 
 			// 台灣地址工具

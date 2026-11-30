@@ -8,7 +8,8 @@ use Moksafowo\Http\Input;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * 舊外掛的出貨訂單狀態：RY Tools 的三個超商狀態、woomp 的「已出貨」「配送中」。
+ * 舊外掛的出貨訂單狀態：RY Tools 的三個超商狀態、woomp 的「已出貨」「配送中」，
+ * 以及自訂訂單狀態外掛常用的「已出貨」（shipped）。
  * 舊外掛停用後沒人註冊，用這些狀態的訂單會從訂單列表消失；這裡在舊外掛沒有註冊時補上，
  * 名稱與「視為已付款」都跟原外掛一致，並可批次轉成 Moksa 狀態（不寄信）。
  */
@@ -23,20 +24,41 @@ final class LegacyStatuses {
 		'ry-transporting' => 'moksa-shipped',
 		'wmp-shipped'     => 'moksa-shipped',
 		'wmp-in-transit'  => 'moksa-shipped',
+		'shipped'         => 'moksa-shipped',
 	];
+
+	/**
+	 * 很多外掛都會用的通用代碼（不含 wc- 前綴）：只有 Moksa 自己補註冊時（原本的外掛已停用）才接手，
+	 * 別的外掛還在用的時候不算已付款、也不轉換，免得改到那個外掛管的訂單。
+	 */
+	private const GENERIC = [ 'shipped' ];
+
+	/** @var string[] 這次請求由 Moksa 補註冊的狀態（不含 wc- 前綴）。 */
+	private static array $registered = [];
 
 	/** 目前有幾張訂單停在舊狀態（批次轉換前先看數量）。 */
 	public static function count(): int {
 		$count = 0;
-		foreach ( array_keys( self::CONVERT ) as $status ) {
+		foreach ( array_keys( self::conversions() ) as $status ) {
 			$count += (int) wc_orders_count( $status );
 		}
 		return $count;
 	}
 
-	/** @return array<string,string> 舊狀態 => Moksa 狀態。 */
+	/** @return array<string,string> 舊狀態 => Moksa 狀態（別的外掛還在用的通用代碼不算）。 */
 	public static function conversions(): array {
-		return self::CONVERT;
+		$out = [];
+		foreach ( self::CONVERT as $from => $to ) {
+			if ( self::is_handled( $from ) ) {
+				$out[ $from ] = $to;
+			}
+		}
+		return $out;
+	}
+
+	/** @param string $status 不含 wc- 前綴。 */
+	private static function is_handled( string $status ): bool {
+		return ! in_array( $status, self::GENERIC, true ) || in_array( $status, self::$registered, true );
 	}
 
 	public static function init(): void {
@@ -82,15 +104,16 @@ final class LegacyStatuses {
 			wp_die( esc_html__( 'You do not have permission to do this.', 'moksa-for-woocommerce' ), 403 );
 		}
 		$done = 0;
+		$map  = self::conversions();
 		add_filter( 'pre_wp_mail', '__return_false', 999 );
 		try {
 			foreach ( (array) $ids as $id ) {
 				$order = wc_get_order( absint( $id ) );
-				if ( ! $order instanceof \WC_Order || ! isset( self::CONVERT[ $order->get_status() ] ) ) {
+				if ( ! $order instanceof \WC_Order || ! isset( $map[ $order->get_status() ] ) ) {
 					continue;
 				}
 				$order->update_status(
-					self::CONVERT[ $order->get_status() ],
+					$map[ $order->get_status() ],
 					__( 'Switched from an earlier plugin\'s status (no email sent).', 'moksa-for-woocommerce' )
 				);
 				++$done;
@@ -127,6 +150,7 @@ final class LegacyStatuses {
 			'wc-ry-transporting' => _x( 'In transit', 'Order status', 'moksa-for-woocommerce' ),
 			'wc-wmp-shipped'     => _x( 'Shipped (woomp)', 'Order status', 'moksa-for-woocommerce' ),
 			'wc-wmp-in-transit'  => _x( 'Out for delivery (woomp)', 'Order status', 'moksa-for-woocommerce' ),
+			'wc-shipped'         => _x( 'Shipped (earlier plugin)', 'Order status', 'moksa-for-woocommerce' ),
 		];
 	}
 
@@ -143,6 +167,8 @@ final class LegacyStatuses {
 			'wc-wmp-shipped'     => _n_noop( 'Shipped (woomp) <span class="count">(%s)</span>', 'Shipped (woomp) <span class="count">(%s)</span>', 'moksa-for-woocommerce' ),
 			/* translators: %s: number of orders */
 			'wc-wmp-in-transit'  => _n_noop( 'Out for delivery (woomp) <span class="count">(%s)</span>', 'Out for delivery (woomp) <span class="count">(%s)</span>', 'moksa-for-woocommerce' ),
+			/* translators: %s: number of orders */
+			'wc-shipped'         => _n_noop( 'Shipped (earlier plugin) <span class="count">(%s)</span>', 'Shipped (earlier plugin) <span class="count">(%s)</span>', 'moksa-for-woocommerce' ),
 		];
 	}
 
@@ -151,6 +177,7 @@ final class LegacyStatuses {
 			if ( null !== get_post_status_object( $slug ) ) {
 				continue;
 			}
+			self::$registered[] = substr( $slug, 3 );
 			register_post_status(
 				$slug,
 				[
@@ -171,7 +198,7 @@ final class LegacyStatuses {
 	 */
 	public static function add_to_list( array $statuses ): array {
 		foreach ( self::statuses() as $slug => $label ) {
-			if ( ! isset( $statuses[ $slug ] ) ) {
+			if ( ! isset( $statuses[ $slug ] ) && self::is_handled( substr( $slug, 3 ) ) ) {
 				$statuses[ $slug ] = $label;
 			}
 		}
@@ -185,7 +212,7 @@ final class LegacyStatuses {
 	public static function add_paid( array $statuses ): array {
 		foreach ( array_keys( self::statuses() ) as $slug ) {
 			$bare = substr( $slug, 3 );
-			if ( ! in_array( $bare, $statuses, true ) ) {
+			if ( self::is_handled( $bare ) && ! in_array( $bare, $statuses, true ) ) {
 				$statuses[] = $bare;
 			}
 		}

@@ -15,6 +15,7 @@ use Moksafowo\Modules\PayuniShipping\Utils\SingletonTrait;
 
 use Moksafowo\Modules\Shared\Frontend\Interstitial;
 use Moksafowo\Modules\Shipping\Admin\CvsStoreEditor;
+use Moksafowo\Modules\Shipping\Frontend\CvsAddressFields;
 use Moksafowo\Http\Input;
 
 defined( 'ABSPATH' ) || exit;
@@ -99,14 +100,26 @@ class StoreSelector {
 	}
 
 	public static function clear_addresses_for_cvs_order( \WC_Order $order, array $data ): void {
-		if ( get_option( 'moksafowo_payuni_shipping_hide_billing_address_fields', 'no' ) !== 'yes' ) {
+		if ( ! self::hide_billing_enabled() ) {
 			return;
 		}
 		self::clear_cvs_order_addresses( $order );
 	}
 
 	public static function clear_addresses_for_cvs_block_order( \WC_Order $order ): void {
+		if ( ! CvsAddressFields::enabled() ) {
+			return;
+		}
 		self::clear_cvs_order_addresses( $order );
+	}
+
+	/**
+	 * 「超商取貨隱藏帳單地址欄」：本模組的選項要勾，
+	 * 物流進階設定的「超商取貨隱藏地址欄」也要開（關掉代表超商取貨一律要填地址）。
+	 */
+	private static function hide_billing_enabled(): bool {
+		return CvsAddressFields::enabled()
+			&& 'yes' === get_option( 'moksafowo_payuni_shipping_hide_billing_address_fields', 'no' );
 	}
 
 	private static function clear_cvs_order_addresses( \WC_Order $order ): void {
@@ -157,7 +170,7 @@ class StoreSelector {
 		$shipping_method = $chosen[0] ?? '';
 		$method_id       = strpos( $shipping_method, ':' ) !== false ? explode( ':', $shipping_method )[0] : $shipping_method;
 		$is_cvs          = $method_id !== '' && PayuniShipping::needs_cvs( $method_id );
-		$hide_billing    = get_option( 'moksafowo_payuni_shipping_hide_billing_address_fields', 'no' ) === 'yes';
+		$hide_billing    = self::hide_billing_enabled();
 
 		// CVS + 隱藏設定：拒 autofill（避免 returning customer saved profile 灌進隱藏欄位）
 		if ( $is_cvs && $hide_billing ) {
@@ -197,10 +210,11 @@ class StoreSelector {
 	 * 幕前模式結帳頁不選門市、不載 store-selector.js，但選超商取貨時地址欄一樣要藏：
 	 * - 區塊結帳：跟幕後一樣一律藏（送單時伺服器本來就清空地址），共用 block-checkout-store.js 但關掉選店。
 	 * - 傳統結帳：照「超商取貨隱藏帳單地址欄」設定，有勾才載入。
+	 * 物流進階設定的「超商取貨隱藏地址欄」關掉時兩種都不藏。
 	 */
 	public static function enqueue_billing_toggle(): void {
 		$post = get_post();
-		if ( ! WC()->cart || ! WC()->cart->needs_shipping() ) {
+		if ( ! WC()->cart || ! WC()->cart->needs_shipping() || ! CvsAddressFields::enabled() ) {
 			return;
 		}
 		if ( $post instanceof \WP_Post && has_block( 'woocommerce/checkout', $post ) ) {
@@ -223,7 +237,7 @@ class StoreSelector {
 			);
 			return;
 		}
-		if ( get_option( 'moksafowo_payuni_shipping_hide_billing_address_fields', 'no' ) !== 'yes' ) {
+		if ( ! self::hide_billing_enabled() ) {
 			return;
 		}
 		$is_classic = is_checkout() || ( $post instanceof \WP_Post && ( has_shortcode( $post->post_content, 'woocommerce_checkout' ) || has_block( 'woocommerce/classic-shortcode', $post ) ) );
@@ -279,6 +293,7 @@ class StoreSelector {
 					'ajax_url'          => admin_url( 'admin-ajax.php' ),
 					'search_nonce'      => wp_create_nonce( 'moksafowo_payuni_store_search' ),
 					'cvs_method_prefix' => 'moksafowo_payuni_shipping_711',
+					'hide_address'      => CvsAddressFields::enabled() ? 'yes' : 'no',
 					'i18n'              => array(
 						'select'         => __( 'Choose a store', 'moksa-for-woocommerce' ),
 						'change'         => __( 'Change store', 'moksa-for-woocommerce' ),
@@ -316,7 +331,7 @@ JS
 				'nonce'                       => wp_create_nonce( 'moksafowo_payuni_store_search' ),
 				'return_url'                  => home_url( '/?payuni_store_return=1' ),
 				'stored_store_data'           => $stored_store_data,
-				'hide_billing_address_fields' => get_option( 'moksafowo_payuni_shipping_hide_billing_address_fields', 'no' ) === 'yes',
+				'hide_billing_address_fields' => self::hide_billing_enabled(),
 				'labels'                      => array(
 					'select_store'      => __( 'Choose a store', 'moksa-for-woocommerce' ),
 					'change_store'      => __( 'Change store', 'moksa-for-woocommerce' ),
@@ -936,17 +951,24 @@ JS
 	 *
 	 * 只放寬 Store API 請求（伺服器依當下運送方式驗證）。結帳頁本身不放寬：頁面上的 locale
 	 * 載入後就固定，若在頁面放寬，顧客從超商改選宅配時欄位仍標「選填」、縣市還會換成
-	 * WC 的「州/郡 (選填)」。頁面上被藏起來的欄位，前端驗證由 block-checkout-store.js 清掉。
+	 * WC 的「州/郡 (選填)」。頁面上被藏起來的欄位，前端驗證由共用的 cvs-address-fields.js 清掉。
+	 *
+	 * 每個包裹都是統一金流超商才放寬：有包裹走宅配時地址照常必填。
 	 */
 	public static function relax_tw_locale_for_cvs( $locale ) {
-		if ( ! is_array( $locale ) || ! WC()->session || ! self::is_block_checkout_context() ) {
+		if ( ! is_array( $locale ) || ! WC()->session || ! self::is_block_checkout_context() || ! CvsAddressFields::enabled() ) {
 			return $locale;
 		}
-		$chosen    = (array) WC()->session->get( 'chosen_shipping_methods', array() );
-		$method    = (string) ( $chosen[0] ?? '' );
-		$method_id = strpos( $method, ':' ) !== false ? explode( ':', $method )[0] : $method;
-		if ( '' === $method_id || ! PayuniShipping::needs_cvs( $method_id ) ) {
+		$chosen = (array) WC()->session->get( 'chosen_shipping_methods', array() );
+		if ( empty( $chosen ) ) {
 			return $locale;
+		}
+		foreach ( $chosen as $method ) {
+			$method    = (string) $method;
+			$method_id = strpos( $method, ':' ) !== false ? explode( ':', $method )[0] : $method;
+			if ( '' === $method_id || ! PayuniShipping::needs_cvs( $method_id ) ) {
+				return $locale;
+			}
 		}
 		foreach ( array( 'state', 'city', 'postcode', 'address_1' ) as $key ) {
 			$locale['TW'][ $key ]['required'] = false;
@@ -960,7 +982,7 @@ JS
 	}
 
 	public static function modify_billing_fields_for_cvs( $fields ) {
-		if ( get_option( 'moksafowo_payuni_shipping_hide_billing_address_fields', 'no' ) !== 'yes' ) {
+		if ( ! self::hide_billing_enabled() ) {
 			return $fields;
 		}
 
@@ -1013,7 +1035,7 @@ JS
 	}
 
 	public static function set_default_billing_address_for_cvs( $data ) {
-		if ( get_option( 'moksafowo_payuni_shipping_hide_billing_address_fields', 'no' ) !== 'yes' ) {
+		if ( ! self::hide_billing_enabled() ) {
 			return $data;
 		}
 

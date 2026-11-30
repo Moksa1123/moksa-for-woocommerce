@@ -10,6 +10,7 @@
  *   ensureHost(id)                        — 建立 / 定位卡片 host(塞進 step content)
  *   cardHtml({store, storeIdLabel, noneText, rightHtml, belowHtml})
  *   submitForm(apiUrl, formData)          — 建隱藏表單 POST(開外部地圖)
+ *   whenCartIdle(cb)                      — 等區塊結帳的運送方式寫回 session 再執行
  */
 ( function () {
 	'use strict';
@@ -130,7 +131,38 @@
 		return '';
 	}
 
+	/**
+	 * 區塊結帳切換運送方式要等 Store API 寫回 session。WC 的 session 是整筆讀寫，
+	 * 寫回前就打開地圖的請求會讀到舊的運送方式，所以等購物車沒有進行中的更新再呼叫 cb。
+	 * 傳統結帳沒有購物車 store，直接執行；最多等 5 秒。
+	 */
+	function whenCartIdle( cb ) {
+		var waited = 0;
+		var busy = function () {
+			try {
+				var cart = window.wp && window.wp.data ? window.wp.data.select( 'wc/store/cart' ) : null;
+				if ( ! cart ) {
+					return false;
+				}
+				return !! ( ( cart.isShippingRateBeingSelected && cart.isShippingRateBeingSelected() )
+					|| ( cart.isCustomerDataUpdating && cart.isCustomerDataUpdating() ) );
+			} catch ( e ) {
+				return false; // 購物車 store 還沒註冊。
+			}
+		};
+		var tick = function () {
+			if ( ! busy() || waited >= 5000 ) {
+				cb();
+				return;
+			}
+			waited += 100;
+			setTimeout( tick, 100 );
+		};
+		tick();
+	}
+
 	window.moksafowoCvsStore = {
+		whenCartIdle: whenCartIdle,
 		chosenMethod: chosenMethod,
 		escapeHtml: escapeHtml,
 		stepContainer: stepContainer,

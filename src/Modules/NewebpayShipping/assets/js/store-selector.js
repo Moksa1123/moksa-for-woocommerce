@@ -59,6 +59,13 @@
 	}
 
 	function openMap( shipType ) {
+		// 剛切換的運送方式還沒寫回 session 時，伺服器會讀到舊的，先等購物車更新完。
+		M.whenCartIdle( function () {
+			sendOpenMap( shipType );
+		} );
+	}
+
+	function sendOpenMap( shipType ) {
 		const fd = new FormData();
 		fd.append( 'action', 'moksafowo_newebpay_shipping_open_map' );
 		fd.append( 'shipping_method', chosenShippingMethod() );

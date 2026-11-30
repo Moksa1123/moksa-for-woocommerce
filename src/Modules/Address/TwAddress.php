@@ -301,10 +301,12 @@ final class TwAddress {
 			'company'    => '.wc-block-components-address-form__company',
 			'country'    => '.wc-block-components-address-form__country',
 			'address_1'  => '.wc-block-components-address-form__address_1',
-			'address_2'  => '.wc-block-components-address-form__address_2',
+			// 地址第二行收合時，WC 只顯示「新增」連結，連結也要跟著排。
+			'address_2'  => ':is(.wc-block-components-address-form__address_2,.wc-block-components-address-form__address_2-toggle)',
 			'state'      => '.wc-block-components-address-form__state',
-			// 鄉鎮是額外欄位。外層 class 由 JS 加上，React 重新渲染會洗掉，所以同時比對 WC 自己給的固定 class。
-			'city'       => ':is(.moksafowo-tw-district-wrapper,.wc-block-components-select-input-moksafowo-district)',
+			// 開鄉鎮下拉時是額外欄位：外層 class 由 JS 加上，React 重新渲染會洗掉，所以同時比對 WC 自己給的固定 class。
+			// 沒開下拉時就是 WC 原本的 city 欄位。
+			'city'       => ':is(.moksafowo-tw-district-wrapper,.wc-block-components-select-input-moksafowo-district,.wc-block-components-address-form__city)',
 			'postcode'   => '.wc-block-components-address-form__postcode',
 			'phone'      => '.wc-block-components-address-form__phone',
 		];

@@ -12,12 +12,11 @@ defined( 'ABSPATH' ) || exit;
 
 final class StoreSelector {
 
-	private const NONCE_ACTION        = 'moksafowo_ecpay_shipping_store';
-	private const TRANSIENT_PREFIX    = 'moksafowo_ecpay_store_';        // store data after callback (token).
-	private const STATE_PREFIX        = 'moksafowo_ecpay_state_';         // session-bound state for anti-tamper.
-	private const SESSION_KEY         = 'moksafowo_ecpay_shipping_store';
-	private const SESSION_PENDING_KEY = 'moksafowo_ecpay_shipping_pending_mtn';
-	private const TOKEN_QUERY         = 'moksafowo_ecpay_store';
+	private const NONCE_ACTION     = 'moksafowo_ecpay_shipping_store';
+	private const TRANSIENT_PREFIX = 'moksafowo_ecpay_store_';        // store data after callback (token).
+	private const STATE_PREFIX     = 'moksafowo_ecpay_state_';         // session-bound state for anti-tamper.
+	private const SESSION_KEY      = 'moksafowo_ecpay_shipping_store';
+	private const TOKEN_QUERY      = 'moksafowo_ecpay_store';
 
 	public static function init(): void {
 		// 門市 token 在「渲染結帳頁的那個請求」裡就兌換掉，不要等頁面載入後再發 AJAX。
@@ -149,10 +148,6 @@ final class StoreSelector {
 			],
 			30 * MINUTE_IN_SECONDS
 		);
-
-		if ( function_exists( 'WC' ) && WC()->session ) {
-			WC()->session->set( self::SESSION_PENDING_KEY, $mtn );
-		}
 
 		$payment       = sanitize_key( Input::post( 'payment_method' ) );
 		$is_collection = self::is_cod_enabled( $payment );

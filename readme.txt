@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.30.0
+Stable tag: 1.31.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -182,6 +182,11 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 5. Issuing an e-invoice from the order screen, including carrier type and mobile barcode entry.
 
 == Changelog ==
+
+= 1.31.0 - 2026-12-01 =
+* New: Rename order statuses (WooCommerce and Moksa shipping statuses) under Advanced settings; only the name shown changes. Orders left in a "shipped" status by an earlier plugin stay visible and can be switched to Moksa statuses in bulk.
+* New: A setting to turn off hiding the address fields for convenience store pickup.
+* Fixed: In block checkout, switching from store pickup back to home delivery checks the address again; picking a store right after choosing store pickup no longer switches the shipping method back. Also fixes the Taiwan field order in block checkout.
 
 = 1.30.0 - 2026-11-30 =
 * New: Convenience store pickup no longer asks for an address. With any Moksa store pickup method, the classic and block checkout hide the address fields; saved customer addresses are kept.

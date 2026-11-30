@@ -25,6 +25,9 @@ defined( 'ABSPATH' ) || exit;
  */
 final class CvsAddressFields {
 
+	/** 後台勾選框的 option，預設開。 */
+	public const OPTION = 'moksafowo_cvs_hide_address_fields';
+
 	private const SCRIPT      = 'moksafowo-cvs-address-fields';
 	private const BODY_CLASS  = 'moksafowo-cvs-address-hidden';
 	private const FIELD_CLASS = 'moksafowo-cvs-address-field';
@@ -57,10 +60,12 @@ final class CvsAddressFields {
 	}
 
 	/**
-	 * 網站管理者可用 moksafowo_cvs_hide_address_fields 關掉，回到超商取貨也要填地址。
+	 * 後台設定（物流進階設定「超商取貨結帳」）決定預設值，
+	 * 再經 moksafowo_cvs_hide_address_fields 讓程式可以覆寫。
 	 */
-	private static function enabled(): bool {
-		return (bool) apply_filters( 'moksafowo_cvs_hide_address_fields', true );
+	public static function enabled(): bool {
+		$on = wc_string_to_bool( (string) get_option( self::OPTION, 'yes' ) );
+		return (bool) apply_filters( 'moksafowo_cvs_hide_address_fields', $on );
 	}
 
 	/**

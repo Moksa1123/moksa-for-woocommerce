@@ -84,8 +84,11 @@ final class StoreValidation {
 		}
 
 		$instance = PayuniShipping::get_instance();
-		if ( $need_cvs ) {
+		if ( $need_cvs && \Moksafowo\Modules\Shipping\Frontend\CvsAddressFields::enabled() ) {
 			add_filter( 'woocommerce_checkout_fields', [ $instance, 'setup_cvs_shipping_fields_requirements' ], 9999 );
+		} elseif ( $need_cvs ) {
+			// 關掉「超商取貨隱藏地址欄」時地址照常必填，只保留超商要的收件人手機必填。
+			add_filter( 'woocommerce_checkout_fields', [ $instance, 'setup_hd_shipping_fields_requirements' ], 9999 );
 		} else {
 			add_filter( 'woocommerce_checkout_fields', [ $instance, 'remove_shipping_phone_required' ], 9999 );
 		}

@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Moksa for WooCommerce 1.29.0\n"
+"Project-Id-Version: Moksa for WooCommerce 1.31.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T07:15:00+00:00\n"
+"POT-Creation-Date: 2026-11-30T16:16:48+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: moksa-for-woocommerce\n"
@@ -275,7 +275,7 @@ msgstr ""
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:508
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:571
 #: src/Modules/Shipping/Admin/ListCreateButton.php:74
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:82
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:104
 #: src/Modules/SmilepayShipping/Admin/OrderMetaBox.php:35
 #: src/Modules/SmilepayShipping/Operations/PrintProxy.php:127
 #: src/Modules/SmilepayShipping/Operations/PrintProxy.php:193
@@ -2357,7 +2357,7 @@ msgid "Settings saved."
 msgstr ""
 
 #: src/Modules/AiAssistant/Admin/Hub.php:141
-#: src/Plugin.php:85
+#: src/Plugin.php:87
 msgid "Settings"
 msgstr ""
 
@@ -3364,7 +3364,7 @@ msgstr ""
 #: src/Modules/Shared/Email/PersonalizationTags.php:98
 #: src/Modules/Smilepay/Module.php:32
 #: src/Modules/Smilepay/Settings/SettingsTab.php:138
-#: src/Settings/SettingsPage.php:657
+#: src/Settings/SettingsPage.php:714
 msgid "ATM virtual account"
 msgstr ""
 
@@ -3374,7 +3374,7 @@ msgstr ""
 #: src/Modules/OrderLookup/SearchableKeys.php:261
 #: src/Modules/Pchomepay/Frontend/CustomerPaymentInfo.php:52
 #: src/Modules/Shared/Email/PersonalizationTags.php:99
-#: src/Settings/SettingsPage.php:664
+#: src/Settings/SettingsPage.php:721
 msgid "Convenience store payment code"
 msgstr ""
 
@@ -3399,7 +3399,7 @@ msgstr ""
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:159
 #: src/Modules/Shared/Email/PersonalizationTags.php:55
 #: src/Modules/Shipping/Emails/EmailTrackingSection.php:66
-#: src/Settings/SettingsPage.php:636
+#: src/Settings/SettingsPage.php:693
 msgid "Tracking number"
 msgstr ""
 
@@ -5526,7 +5526,7 @@ msgstr ""
 #: src/Modules/Shared/Email/PersonalizationTags.php:78
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:82
 #: src/Modules/Shared/Invoice/OrderListColumn.php:141
-#: src/Settings/SettingsPage.php:629
+#: src/Settings/SettingsPage.php:686
 msgid "Invoice number"
 msgstr ""
 
@@ -6037,27 +6037,27 @@ msgstr ""
 msgid "ECPay shipping"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:90
+#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:89
 #: src/Modules/NewebpayShipping/Frontend/StoreSelector.php:83
 #: src/Modules/SmilepayShipping/Frontend/StoreSelector.php:100
 msgid "Choose a pickup store"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:91
+#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:90
 #: src/Modules/NewebpayShipping/Frontend/StoreSelector.php:84
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:284
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:322
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:921
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:299
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:337
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:936
 #: src/Modules/SmilepayShipping/Frontend/StoreSelector.php:101
 msgid "Change store"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:92
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:323
+#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:91
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:338
 msgid "No store chosen yet"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:93
+#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:92
 #: src/Modules/NewebpayShipping/Frontend/StoreSelector.php:87
 #: src/Modules/SmilepayShipping/Frontend/StoreSelector.php:103
 #: templates/emails/moksa-cvs-arrived.php:39
@@ -6065,17 +6065,17 @@ msgstr ""
 msgid "Store number"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:94
+#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:93
 msgid "The ECPay store picker could not be opened. Please try again later."
 msgstr ""
 
-#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:124
-#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:190
+#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:123
+#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:185
 msgid "This is not an ECPay shipping method."
 msgstr ""
 
-#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:129
-#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:194
+#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:128
+#: src/Modules/EcpayShipping/Frontend/StoreSelector.php:189
 #: src/Modules/SmilepayShipping/Frontend/StoreSelector.php:132
 msgid "This shipping method does not need a store."
 msgstr ""
@@ -8051,8 +8051,8 @@ msgid "Choose a convenience store:"
 msgstr ""
 
 #: src/Modules/NewebpayShipping/Frontend/StoreSelector.php:86
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:285
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:925
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:300
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:940
 #: src/Modules/SmilepayShipping/Frontend/StoreSelector.php:102
 msgid "No pickup store chosen yet"
 msgstr ""
@@ -9312,7 +9312,7 @@ msgid "Order number lookup — invoice, tracking and payment transaction numbers
 msgstr ""
 
 #: src/Modules/OrderLookup/Module.php:37
-#: src/Settings/SettingsPage.php:613
+#: src/Settings/SettingsPage.php:670
 msgid "Order number lookup"
 msgstr ""
 
@@ -9471,7 +9471,7 @@ msgstr ""
 #: src/Modules/OrderLookup/SearchableKeys.php:88
 #: src/Modules/OrderLookup/SearchableKeys.php:94
 #: src/Modules/OrderLookup/SearchableKeys.php:258
-#: src/Settings/SettingsPage.php:643
+#: src/Settings/SettingsPage.php:700
 msgid "Payment transaction ID"
 msgstr ""
 
@@ -9482,7 +9482,7 @@ msgstr ""
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:114
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:226
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:527
-#: src/Settings/SettingsPage.php:650
+#: src/Settings/SettingsPage.php:707
 msgid "Tax ID"
 msgstr ""
 
@@ -9496,13 +9496,13 @@ msgstr ""
 #: src/Modules/Payuni/Gateways/SamsungPay.php:63
 #: src/Modules/Payuni/Gateways/TraitCreditInstallment.php:69
 #: src/Modules/Tappay/Api/IpnHandler.php:369
-#: src/Settings/SettingsPage.php:671
+#: src/Settings/SettingsPage.php:728
 msgid "Last four card digits"
 msgstr ""
 
 #: src/Modules/OrderLookup/SearchableKeys.php:214
 #: src/Modules/OrderLookup/SearchableKeys.php:263
-#: src/Settings/SettingsPage.php:678
+#: src/Settings/SettingsPage.php:735
 msgid "T-Cat tracking number"
 msgstr ""
 
@@ -10694,8 +10694,8 @@ msgid "Pay with the code at any 7-ELEVEN, FamilyMart, Hi-Life or OK Mart store."
 msgstr ""
 
 #: src/Modules/Payuni/Gateways/Cvs.php:55
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:881
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:890
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:896
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:905
 msgid "Convenience store"
 msgstr ""
 
@@ -11659,111 +11659,111 @@ msgstr ""
 msgid "Something went wrong. Please try again later."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:283
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:321
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:324
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:926
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:298
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:336
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:339
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:941
 msgid "Choose a store"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:286
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:301
 msgid "Open the store map"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:287
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:302
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:238
 msgid "Loading…"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:288
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:326
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:303
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:341
 msgid "Loading failed. Please try again later"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:289
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:304
 msgid "Store chosen"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:290
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:305
 msgid "Store number:"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:325
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:340
 msgid "Redirecting…"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:327
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:342
 msgid "Store number: "
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:328
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:343
 msgid "Different recipient?"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:329
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:344
 msgid "Ship to a different address?"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:344
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:359
 msgid "The cart is empty or the session has expired."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:349
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:364
 msgid "The chosen shipping method does not match the cart."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:353
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:412
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:368
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:427
 msgid "Please choose a convenience store pickup method"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:521
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:528
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:536
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:543
 msgid "Returning to checkout…"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:522
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:537
 #: src/Modules/Shipping/Admin/CvsStoreEditor.php:405
 #: src/Modules/Shipping/Admin/CvsStoreEditor.php:406
 msgid "Store selected"
 msgstr ""
 
 #. translators: %s: store name
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:525
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:540
 #, php-format
 msgid "Store chosen: %s"
 msgstr ""
 
 #. translators: %s: store address
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:527
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:542
 #, php-format
 msgid "Store address: %s"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:556
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:571
 msgid "No store has been chosen yet."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:596
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:611
 msgid "This store selection link is no longer valid."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:602
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:605
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:617
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:620
 msgid "The store selection has expired. Please choose the store again."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:625
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:640
 msgid "The store selection was cleared."
 msgstr ""
 
 #. translators: %s: convenience store ID
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:915
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:930
 #, php-format
 msgid "Store number: %s"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:917
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:932
 msgid "Outlying islands"
 msgstr ""
 
@@ -14005,7 +14005,7 @@ msgstr ""
 msgid "%1$s%2$d items in total"
 msgstr ""
 
-#: src/Modules/Shipping/Frontend/CvsAddressFields.php:170
+#: src/Modules/Shipping/Frontend/CvsAddressFields.php:175
 msgid "The shipping options have changed. Please check your shipping method and address, then place the order again."
 msgstr ""
 
@@ -14169,55 +14169,60 @@ msgstr ""
 msgid "Attributes: <code>temp_1</code> = ambient base, <code>temp_2</code> = chilled base, <code>temp_3</code> = frozen base, <code>cool</code> = added when anything needs refrigeration, <code>cool_2</code> = extra for chilled, <code>cool_3</code> = extra for frozen, <code>qty</code> = per item, <code>weight</code> = per kilogram."
 msgstr ""
 
-#: src/Modules/Shipping/Module.php:82
-#: src/Modules/Shipping/Module.php:93
+#: src/Modules/Shipping/Module.php:83
+#: src/Modules/Shipping/Module.php:94
 #: src/Modules/Shipping/Tracking/TrackingLink.php:241
 msgid "Copied"
 msgstr ""
 
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:65
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:87
 msgid "Switch earlier plugin statuses to Moksa statuses"
 msgstr ""
 
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:94
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:117
 msgid "Switched from an earlier plugin's status (no email sent)."
 msgstr ""
 
 #. translators: %d: number of orders
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:115
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:138
 #, php-format
 msgid "%d order was switched to a Moksa status."
 msgid_plural "%d orders were switched to Moksa statuses."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:125
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:148
 msgctxt "Order status"
 msgid "Awaiting pickup at store"
 msgstr ""
 
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:126
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:149
 msgctxt "Order status"
 msgid "Not picked up at store"
 msgstr ""
 
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:127
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:150
 msgctxt "Order status"
 msgid "In transit"
 msgstr ""
 
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:128
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:151
 msgctxt "Order status"
 msgid "Shipped (woomp)"
 msgstr ""
 
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:129
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:152
 msgctxt "Order status"
 msgid "Out for delivery (woomp)"
 msgstr ""
 
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:153
+msgctxt "Order status"
+msgid "Shipped (earlier plugin)"
+msgstr ""
+
 #. translators: %s: number of orders
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:137
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:161
 #, php-format
 msgid "Awaiting pickup at store <span class=\"count\">(%s)</span>"
 msgid_plural "Awaiting pickup at store <span class=\"count\">(%s)</span>"
@@ -14225,7 +14230,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of orders
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:139
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:163
 #, php-format
 msgid "Not picked up at store <span class=\"count\">(%s)</span>"
 msgid_plural "Not picked up at store <span class=\"count\">(%s)</span>"
@@ -14233,7 +14238,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of orders
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:141
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:165
 #, php-format
 msgid "In transit <span class=\"count\">(%s)</span>"
 msgid_plural "In transit <span class=\"count\">(%s)</span>"
@@ -14241,7 +14246,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of orders
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:143
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:167
 #, php-format
 msgid "Shipped (woomp) <span class=\"count\">(%s)</span>"
 msgid_plural "Shipped (woomp) <span class=\"count\">(%s)</span>"
@@ -14249,10 +14254,18 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of orders
-#: src/Modules/Shipping/Statuses/LegacyStatuses.php:145
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:169
 #, php-format
 msgid "Out for delivery (woomp) <span class=\"count\">(%s)</span>"
 msgid_plural "Out for delivery (woomp) <span class=\"count\">(%s)</span>"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of orders
+#: src/Modules/Shipping/Statuses/LegacyStatuses.php:171
+#, php-format
+msgid "Shipped (earlier plugin) <span class=\"count\">(%s)</span>"
+msgid_plural "Shipped (earlier plugin) <span class=\"count\">(%s)</span>"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -14266,7 +14279,7 @@ msgstr ""
 #: src/Modules/Shipping/Statuses/Registrar.php:223
 #: src/Modules/SmilepayShipping/Api/IpnHandler.php:150
 #: src/Modules/SmilepayShipping/Api/IpnHandler.php:181
-#: src/Settings/SettingsPage.php:424
+#: src/Settings/SettingsPage.php:464
 msgid "Shipped"
 msgstr ""
 
@@ -14343,6 +14356,7 @@ msgstr[1] ""
 
 #. translators: %s: order status label
 #: src/Modules/Shipping/Statuses/Registrar.php:341
+#: src/Modules/Shipping/Statuses/StatusNames.php:54
 #, php-format
 msgid "Change status to: %s"
 msgstr ""
@@ -16074,7 +16088,7 @@ msgstr ""
 msgid "Enter both the TapPay card key and card token."
 msgstr ""
 
-#: src/Plugin.php:98
+#: src/Plugin.php:100
 msgid "GitHub"
 msgstr ""
 
@@ -16306,7 +16320,7 @@ msgstr[1] ""
 msgid "Review refunds"
 msgstr ""
 
-#: src/Settings/AdvancedSections.php:62
+#: src/Settings/AdvancedSections.php:63
 msgid "Enable this section"
 msgstr ""
 
@@ -16394,261 +16408,289 @@ msgstr ""
 msgid "Advanced settings"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:349
+#: src/Settings/SettingsPage.php:370
 msgid "Shared shipping settings"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:351
+#: src/Settings/SettingsPage.php:372
 msgid "Behavior settings shared by every shipping module."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:356
+#: src/Settings/SettingsPage.php:377
 msgid "Turn this off to remove the bulk label printing tools from the order list. The shipping modules themselves keep working, and you can still create and print labels from an individual order."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:359
+#: src/Settings/SettingsPage.php:380
 msgid "Bulk printing interface"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:363
+#: src/Settings/SettingsPage.php:384
 msgid "Basic — use the built-in WooCommerce bulk actions dropdown: tick the orders, then pick the bulk action."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:371
+#: src/Settings/SettingsPage.php:392
 msgid "Advanced — the “ECPay store / home delivery labels” toolbar button opens a dialog that hides already-printed orders, so you can tick them and print in one go without missing any."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:382
+#: src/Settings/SettingsPage.php:403
+msgid "Convenience store pickup checkout"
+msgstr ""
+
+#: src/Settings/SettingsPage.php:408
+msgid "Hide address fields for store pickup"
+msgstr ""
+
+#: src/Settings/SettingsPage.php:412
+msgid "When every package ships to a convenience store, hide the address fields at checkout and stop requiring them. Works with both classic and block checkout."
+msgstr ""
+
+#: src/Settings/SettingsPage.php:413
+msgid "The order shows the chosen store instead of a delivery address. Logged-in customers keep the address saved in their account."
+msgstr ""
+
+#: src/Settings/SettingsPage.php:422
 msgid "Shipping status follow-up"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:387
+#: src/Settings/SettingsPage.php:427
 msgid "Follow-up status check"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:391
+#: src/Settings/SettingsPage.php:431
 msgid "Check with the carrier once an hour for orders whose status has not moved, and apply whatever the carrier reports."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:392
+#: src/Settings/SettingsPage.php:432
 msgid "Carriers push status updates to this site, but a push can be lost — the order then sits on an old status for good. This looks those orders up instead of waiting. ECPay and PAYUNi are covered."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:395
+#: src/Settings/SettingsPage.php:435
 msgid "Wait before checking"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:404
+#: src/Settings/SettingsPage.php:444
 msgid "hours since the order last changed"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:405
+#: src/Settings/SettingsPage.php:445
 msgid "Give the carrier time to push the update itself first. Too short and the site keeps asking for news that is already on its way."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:414
+#: src/Settings/SettingsPage.php:454
 msgid "Custom order statuses"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:416
+#: src/Settings/SettingsPage.php:456
 msgid "Custom order statuses shared by the shipping modules. Once disabled they no longer appear on the order edit screen or in the bulk actions menu, but existing orders keep the status they already have."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:421
+#: src/Settings/SettingsPage.php:461
 msgid "Turn this off to remove all of the custom statuses below in one go, whichever of them are ticked. Orders already using one keep it."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:428
+#: src/Settings/SettingsPage.php:468
 msgid "The carrier has collected the parcel and delivery is under way"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:435
+#: src/Settings/SettingsPage.php:475
 msgid "Arrived at the store and waiting for pickup (convenience store pickup only)"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:442
+#: src/Settings/SettingsPage.php:482
 msgid "Store closed (the convenience store has closed and another store must be chosen)"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:449
+#: src/Settings/SettingsPage.php:489
 msgid "Not collected (the customer never picked the parcel up and it is on its way back)"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:459
+#: src/Settings/SettingsPage.php:499
 msgid "Order status colors"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:461
+#: src/Settings/SettingsPage.php:501
 msgid "Background and text colors for the status labels in the WordPress order list. Click a swatch to pick a color with the built-in WordPress color picker; the preview on the right updates as you go."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:466
+#: src/Settings/SettingsPage.php:506
 msgid "Turn this off to leave the order list using the WooCommerce status colors. Useful when these colors clash with your admin theme. Your chosen colors are kept and come back when you turn it on again."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:479
-msgid "Taiwan address tools"
+#: src/Settings/SettingsPage.php:519
+msgid "Order status names"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:481
-msgid "Taiwan localization for the checkout address fields. Works with both classic and block checkout."
+#: src/Settings/SettingsPage.php:521
+msgid "Rename order statuses to match how your shop talks about them, for example call “On hold” “New order”. Only the name shown changes: the status itself stays the same, so reports, emails and connected systems keep working. Leave a field empty to keep the original name."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:486
-msgid "Turn this off to leave checkout addresses exactly as WooCommerce renders them, whichever options below are ticked. Turn it off first if another address plugin is fighting with these."
-msgstr ""
-
-#: src/Settings/SettingsPage.php:489
-msgid "Enable Taiwan city and district dropdowns"
-msgstr ""
-
-#: src/Settings/SettingsPage.php:493
-msgid "Turn the city and district address fields into dropdowns so customers cannot mistype them."
-msgstr ""
-
-#: src/Settings/SettingsPage.php:499
-msgid "Fill in the postcode automatically once the city and district are chosen, using the latest official postcode table"
-msgstr ""
-
-#: src/Settings/SettingsPage.php:506
-msgid "Swap the name fields — change the WooCommerce default “First name / Last name” order to the Taiwanese “Last name / First name”."
-msgstr ""
-
-#: src/Settings/SettingsPage.php:513
-msgid "Hide the “Country / Region” field (for stores that only ship within Taiwan)"
-msgstr ""
-
-#: src/Settings/SettingsPage.php:524
-msgid "Phone number format"
-msgstr ""
-
-#: src/Settings/SettingsPage.php:529
-msgid "Taiwanese mobile check"
-msgstr ""
-
-#: src/Settings/SettingsPage.php:532
-msgid "Check the phone number is a Taiwanese mobile — 10 digits starting with 09. Dashes, spaces and a +886 country code are cleaned up before the check, so a customer typing 0912-345-678 or +886912345678 is accepted and the order stores 0912345678. Landlines are rejected."
+#: src/Settings/SettingsPage.php:526
+msgid "Turn this off to go back to the original names everywhere. The names you entered are kept and come back when you turn it on again."
 msgstr ""
 
 #: src/Settings/SettingsPage.php:536
-msgid "Order screens"
+msgid "Taiwan address tools"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:539
-msgid "Add a Phone column to the order list, with the billing and shipping phone numbers"
+#: src/Settings/SettingsPage.php:538
+msgid "Taiwan localization for the checkout address fields. Works with both classic and block checkout."
+msgstr ""
+
+#: src/Settings/SettingsPage.php:543
+msgid "Turn this off to leave checkout addresses exactly as WooCommerce renders them, whichever options below are ticked. Turn it off first if another address plugin is fighting with these."
 msgstr ""
 
 #: src/Settings/SettingsPage.php:546
-msgid "On the order edit screen, show Taiwan addresses on one line after the name (display only — emails and saved data are unchanged)"
+msgid "Enable Taiwan city and district dropdowns"
+msgstr ""
+
+#: src/Settings/SettingsPage.php:550
+msgid "Turn the city and district address fields into dropdowns so customers cannot mistype them."
 msgstr ""
 
 #: src/Settings/SettingsPage.php:556
-msgid "Default country"
+msgid "Fill in the postcode automatically once the city and district are chosen, using the latest official postcode table"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:561
-msgid "Single-country stores"
+#: src/Settings/SettingsPage.php:563
+msgid "Swap the name fields — change the WooCommerce default “First name / Last name” order to the Taiwanese “Last name / First name”."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:565
-msgid "If you sell or ship to only one country and the WooCommerce default customer location is left empty, start new customers in that country so shipping options show at checkout. Saved customer addresses are never changed."
-msgstr ""
-
-#: src/Settings/SettingsPage.php:573
-msgid "My Account"
-msgstr ""
-
-#: src/Settings/SettingsPage.php:578
-msgid "Hide Downloads"
+#: src/Settings/SettingsPage.php:570
+msgid "Hide the “Country / Region” field (for stores that only ship within Taiwan)"
 msgstr ""
 
 #: src/Settings/SettingsPage.php:581
-msgid "Remove \"Downloads\" from the My Account menu that customers see. Useful when you do not sell downloadable products."
+msgid "Phone number format"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:591
-msgid "Taiwan field order and widths"
+#: src/Settings/SettingsPage.php:586
+msgid "Taiwanese mobile check"
+msgstr ""
+
+#: src/Settings/SettingsPage.php:589
+msgid "Check the phone number is a Taiwanese mobile — 10 digits starting with 09. Dashes, spaces and a +886 country code are cleaned up before the check, so a customer typing 0912-345-678 or +886912345678 is accepted and the order stores 0912345678. Landlines are rejected."
 msgstr ""
 
 #: src/Settings/SettingsPage.php:593
-msgid "Drag to reorder the fields and pick a 50% or 100% width. Works on its own — it does not need the Taiwan address tools above."
+msgid "Order screens"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:598
-msgid "Turn this off to leave the checkout fields in the WooCommerce default order and width. Your layout is kept and comes back when you turn it on again."
-msgstr ""
-
-#: src/Settings/SettingsPage.php:601
-msgid "Field order and width"
+#: src/Settings/SettingsPage.php:596
+msgid "Add a Phone column to the order list, with the billing and shipping phone numbers"
 msgstr ""
 
 #: src/Settings/SettingsPage.php:603
+msgid "On the order edit screen, show Taiwan addresses on one line after the name (display only — emails and saved data are unchanged)"
+msgstr ""
+
+#: src/Settings/SettingsPage.php:613
+msgid "Default country"
+msgstr ""
+
+#: src/Settings/SettingsPage.php:618
+msgid "Single-country stores"
+msgstr ""
+
+#: src/Settings/SettingsPage.php:622
+msgid "If you sell or ship to only one country and the WooCommerce default customer location is left empty, start new customers in that country so shipping options show at checkout. Saved customer addresses are never changed."
+msgstr ""
+
+#: src/Settings/SettingsPage.php:630
+msgid "My Account"
+msgstr ""
+
+#: src/Settings/SettingsPage.php:635
+msgid "Hide Downloads"
+msgstr ""
+
+#: src/Settings/SettingsPage.php:638
+msgid "Remove \"Downloads\" from the My Account menu that customers see. Useful when you do not sell downloadable products."
+msgstr ""
+
+#: src/Settings/SettingsPage.php:648
+msgid "Taiwan field order and widths"
+msgstr ""
+
+#: src/Settings/SettingsPage.php:650
+msgid "Drag to reorder the fields and pick a 50% or 100% width. Works on its own — it does not need the Taiwan address tools above."
+msgstr ""
+
+#: src/Settings/SettingsPage.php:655
+msgid "Turn this off to leave the checkout fields in the WooCommerce default order and width. Your layout is kept and comes back when you turn it on again."
+msgstr ""
+
+#: src/Settings/SettingsPage.php:658
+msgid "Field order and width"
+msgstr ""
+
+#: src/Settings/SettingsPage.php:660
 msgid "Half-width fields sit side by side only in pairs (for example Last name 50% + First name 50% on one row). A 50% field left on its own falls back to 100%. Applies to both classic and block checkout, except the email field: block checkout keeps it in its own Contact information step, so moving it only changes the classic checkout."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:615
+#: src/Settings/SettingsPage.php:672
 msgid "Let the WooCommerce order search box and the Ctrl+K command palette recognize Taiwan-specific numbers. Only numbers from enabled modules are searched."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:619
+#: src/Settings/SettingsPage.php:676
 msgid "Enable order number lookup"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:623
+#: src/Settings/SettingsPage.php:680
 msgid "Once enabled you can look up orders by the numbers below from the order list search box and the command palette."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:628
+#: src/Settings/SettingsPage.php:685
 msgid "Number types to search"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:683
+#: src/Settings/SettingsPage.php:740
 msgid "Tick the number types to include in the search. The more fields, the slower the search — tick only the ones you actually use."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:686
+#: src/Settings/SettingsPage.php:743
 msgid "Speed up with an index (recommended for stores with many orders)"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:690
+#: src/Settings/SettingsPage.php:747
 msgid "Keep an index of the searchable numbers so lookups stay fast as the store grows. The index is built in the background once enabled."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:730
+#: src/Settings/SettingsPage.php:787
 msgid "Payment modules"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:731
+#: src/Settings/SettingsPage.php:788
 msgid "Shipping modules"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:732
+#: src/Settings/SettingsPage.php:789
 msgid "E-invoice modules"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:733
+#: src/Settings/SettingsPage.php:790
 msgid "Checkout tools"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:734
+#: src/Settings/SettingsPage.php:791
 msgid "Tools"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:741
+#: src/Settings/SettingsPage.php:798
 msgid "Moksa — Taiwan toolkit"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:742
+#: src/Settings/SettingsPage.php:799
 msgid "Enable the modules you need. Payment, shipping and e-invoicing can be mixed and matched freely."
 msgstr ""
 
 #. translators: %s is the link to module overview
-#: src/Settings/SettingsPage.php:790
+#: src/Settings/SettingsPage.php:847
 #, php-format
 msgid "This module is disabled, so the settings below have no effect. Enable it in %s first."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:791
+#: src/Settings/SettingsPage.php:848
 msgid "Module overview"
 msgstr ""
 

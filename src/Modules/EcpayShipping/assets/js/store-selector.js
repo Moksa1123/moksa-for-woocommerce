@@ -105,16 +105,18 @@
 			payment = classicPay ? classicPay.value : '';
 		}
 		fd.append( 'payment_method', payment || '' );
-		fetch( cfg.ajax_url, { method: 'POST', body: fd, credentials: 'same-origin' } )
-			.then( function ( r ) { return r.json(); } )
-			.then( function ( resp ) {
-				if ( ! resp || ! resp.success ) {
-					alert( ( resp && resp.data && resp.data.message ) || cfg.i18n.error );
-					return;
-				}
-				window.moksafowoCvsStore.submitForm( resp.data.api_url, resp.data.form_data );
-			} )
-			.catch( function () { alert( cfg.i18n.error ); } );
+		window.moksafowoCvsStore.whenCartIdle( function () {
+			fetch( cfg.ajax_url, { method: 'POST', body: fd, credentials: 'same-origin' } )
+				.then( function ( r ) { return r.json(); } )
+				.then( function ( resp ) {
+					if ( ! resp || ! resp.success ) {
+						alert( ( resp && resp.data && resp.data.message ) || cfg.i18n.error );
+						return;
+					}
+					window.moksafowoCvsStore.submitForm( resp.data.api_url, resp.data.form_data );
+				} )
+				.catch( function () { alert( cfg.i18n.error ); } );
+		} );
 	}
 
 	function readToken() {

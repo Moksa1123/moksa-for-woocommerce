@@ -98,6 +98,11 @@
 
 	function onOpenMap( e ) {
 		e.preventDefault();
+		// 伺服器只接受 session 裡已選的運送方式；剛切換的還沒寫回時先等購物車更新完。
+		M.whenCartIdle( sendOpenMap );
+	}
+
+	function sendOpenMap() {
 		const checked = getCheckedRadio();
 		if ( ! checked ) {
 			return;
@@ -171,33 +176,30 @@
 			.catch( function () { cb( null ); } );
 	}
 
-	// 超商時地址欄只用 CSS 藏起來；結帳頁上它們仍是必填（頁面 locale 不放寬，切回宅配時標籤
-	// 才會正確），所以被藏起來那幾欄的前端驗證錯誤在這裡清掉。姓名電話照常驗證。
-	const HIDDEN_ADDRESS_ERROR = /^(shipping|billing)[_-](country|state|city|postcode|address_1|address_2|company)$/;
-	let cvsActive = false;
-
-	function clearHiddenAddressErrors() {
-		if ( ! cvsActive || ! window.wp || ! wp.data ) {
-			return;
-		}
+	// 藏起來那幾欄的前端驗證錯誤由共用的超商地址腳本（Shipping 的 cvs-address-fields.js）清掉，
+	// 切回宅配時也由它還原；這裡只切換統一金流自己的畫面 class。
+	// 多個包裹時，每個包裹都選統一金流超商才藏地址：有包裹走宅配就要填地址，
+	// 共用腳本也只在全部是超商時清驗證錯誤，兩邊要一致，否則會卡在看不見的欄位。
+	function allPackagesCvs() {
 		try {
-			const store  = 'wc/store/validation';
-			const errors = wp.data.select( store ).getValidationErrors();
-			const keys   = Object.keys( errors || {} ).filter( function ( k ) { return HIDDEN_ADDRESS_ERROR.test( k ); } );
-			if ( keys.length ) {
-				wp.data.dispatch( store ).clearValidationErrors( keys );
+			const packages = wp.data.select( 'wc/store/cart' ).getShippingRates() || [];
+			if ( packages.length < 2 ) {
+				return true;
 			}
-		} catch ( e ) {} // WC 的驗證 store 還沒註冊。
-	}
-
-	if ( window.wp && wp.data && wp.data.subscribe ) {
-		wp.data.subscribe( clearHiddenAddressErrors, 'wc/store/validation' );
+			return packages.every( function ( pkg ) {
+				return ( pkg.shipping_rates || [] ).some( function ( rate ) {
+					return rate.selected && isCvs( rate.rate_id || rate.method_id );
+				} );
+			} );
+		} catch ( e ) {
+			return true; // 購物車 store 還沒註冊，照單一包裹處理。
+		}
 	}
 
 	function setBodyCvsFlag( on ) {
-		cvsActive = !! on;
+		// 物流進階設定關掉「超商取貨隱藏地址欄」時，地址欄照常顯示與驗證。
+		const cvsActive = !! on && 'no' !== cfg.hide_address && allPackagesCvs();
 		document.body.classList.toggle( 'moksafowo-cvs-shipping-active', cvsActive );
-		clearHiddenAddressErrors();
 	}
 
 	let renderRequestId = 0;

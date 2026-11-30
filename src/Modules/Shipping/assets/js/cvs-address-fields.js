@@ -53,6 +53,9 @@
 		return picked;
 	}
 
+	// 超商時清掉的錯誤先記著：藏起來的欄位不會再被碰到，WC 不會自己重驗，切回宅配要還回去才擋得住空地址。
+	var clearedErrors = {};
+
 	function clearHiddenErrors() {
 		if ( ! blockActive ) {
 			return;
@@ -64,9 +67,42 @@
 				return HIDDEN_ERROR.test( k );
 			} );
 			if ( keys.length ) {
+				keys.forEach( function ( k ) {
+					clearedErrors[ k ] = errors[ k ];
+				} );
 				wp.data.dispatch( store ).clearValidationErrors( keys );
 			}
 		} catch ( e ) {} // 驗證 store 還沒註冊。
+	}
+
+	function addressValue( key ) {
+		var m = /^(shipping|billing)[_-](.+)$/.exec( key );
+		if ( ! m ) {
+			return '';
+		}
+		try {
+			var data = wp.data.select( 'wc/store/cart' ).getCustomerData() || {};
+			var addr = ( 'shipping' === m[ 1 ] ? data.shippingAddress : data.billingAddress ) || {};
+			return String( addr[ m[ 2 ] ] || '' ).trim();
+		} catch ( e ) {
+			return '';
+		}
+	}
+
+	function restoreClearedErrors() {
+		var restore = {};
+		Object.keys( clearedErrors ).forEach( function ( k ) {
+			if ( '' === addressValue( k ) ) {
+				// hidden：跟剛進頁面時一樣先不顯示，按下單才一起秀出來。
+				restore[ k ] = Object.assign( {}, clearedErrors[ k ], { hidden: true } );
+			}
+		} );
+		clearedErrors = {};
+		if ( Object.keys( restore ).length ) {
+			try {
+				wp.data.dispatch( 'wc/store/validation' ).setValidationErrors( restore );
+			} catch ( e ) {} // 驗證 store 還沒註冊。
+		}
 	}
 
 	function updateBlock() {
@@ -74,6 +110,9 @@
 		if ( on !== blockActive ) {
 			blockActive = on;
 			setActive( on );
+			if ( ! on ) {
+				restoreClearedErrors();
+			}
 		}
 		clearHiddenErrors();
 	}
