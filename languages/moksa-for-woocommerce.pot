@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Moksa for WooCommerce 1.31.0\n"
+"Project-Id-Version: Moksa for WooCommerce 1.33.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T03:18:53+00:00\n"
+"POT-Creation-Date: 2026-12-01T07:32:18+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: moksa-for-woocommerce\n"
@@ -2358,7 +2358,7 @@ msgid "Settings saved."
 msgstr ""
 
 #: src/Modules/AiAssistant/Admin/Hub.php:141
-#: src/Plugin.php:87
+#: src/Plugin.php:90
 msgid "Settings"
 msgstr ""
 
@@ -2960,7 +2960,7 @@ msgstr ""
 #: src/Modules/Paynow/Settings/SettingsTab.php:19
 #: src/Modules/PaynowInvoice/Settings/SettingsTab.php:19
 #: src/Modules/Payuni/Settings/SettingsTab.php:195
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:245
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:246
 #: src/Modules/Pchomepay/Settings/SettingsTab.php:19
 #: src/Modules/ShoplinePayments/Settings/SettingsTab.php:21
 #: src/Modules/Smilepay/Settings/SettingsTab.php:19
@@ -4666,7 +4666,7 @@ msgstr ""
 #: src/Modules/Newebpay/Settings/SettingsTab.php:13
 #: src/Modules/Paynow/Settings/SettingsTab.php:13
 #: src/Modules/Payuni/Settings/SettingsTab.php:189
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:239
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:240
 #: src/Modules/Pchomepay/Settings/SettingsTab.php:13
 #: src/Modules/ShoplinePayments/Settings/SettingsTab.php:15
 #: src/Modules/Smilepay/Settings/SettingsTab.php:13
@@ -4693,7 +4693,7 @@ msgstr ""
 #: src/Modules/Newebpay/Settings/SettingsTab.php:26
 #: src/Modules/NewebpayShipping/Settings/SettingsTab.php:49
 #: src/Modules/Payuni/Settings/SettingsTab.php:203
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:252
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:253
 #: src/Modules/Tappay/Settings/SettingsTab.php:44
 msgid "Test merchant ID"
 msgstr ""
@@ -4706,7 +4706,7 @@ msgstr ""
 #: src/Modules/Newebpay/Settings/SettingsTab.php:31
 #: src/Modules/NewebpayShipping/Settings/SettingsTab.php:54
 #: src/Modules/Payuni/Settings/SettingsTab.php:208
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:257
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:258
 msgid "Test hash key"
 msgstr ""
 
@@ -4718,7 +4718,7 @@ msgstr ""
 #: src/Modules/Newebpay/Settings/SettingsTab.php:36
 #: src/Modules/NewebpayShipping/Settings/SettingsTab.php:59
 #: src/Modules/Payuni/Settings/SettingsTab.php:213
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:262
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:263
 msgid "Test hash IV"
 msgstr ""
 
@@ -4730,7 +4730,7 @@ msgstr ""
 #: src/Modules/Newebpay/Settings/SettingsTab.php:41
 #: src/Modules/NewebpayShipping/Settings/SettingsTab.php:75
 #: src/Modules/Payuni/Settings/SettingsTab.php:218
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:267
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:268
 #: src/Modules/Tappay/Settings/SettingsTab.php:71
 msgid "Live merchant ID"
 msgstr ""
@@ -4743,7 +4743,7 @@ msgstr ""
 #: src/Modules/Newebpay/Settings/SettingsTab.php:46
 #: src/Modules/NewebpayShipping/Settings/SettingsTab.php:80
 #: src/Modules/Payuni/Settings/SettingsTab.php:223
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:272
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:273
 msgid "Live hash key"
 msgstr ""
 
@@ -4755,7 +4755,7 @@ msgstr ""
 #: src/Modules/Newebpay/Settings/SettingsTab.php:51
 #: src/Modules/NewebpayShipping/Settings/SettingsTab.php:85
 #: src/Modules/Payuni/Settings/SettingsTab.php:228
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:277
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:278
 msgid "Live hash IV"
 msgstr ""
 
@@ -7239,7 +7239,7 @@ msgstr ""
 
 #: src/Modules/Linepay/Settings/SettingsTab.php:161
 #: src/Modules/Payuni/Settings/SettingsTab.php:309
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:355
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:356
 msgid "View logs"
 msgstr ""
 
@@ -12020,7 +12020,7 @@ msgstr ""
 #: src/Modules/PayuniShipping/Returns/Admin.php:99
 #: src/Modules/PayuniShipping/Returns/Admin.php:106
 #: src/Modules/PayuniShipping/Returns/CustomerView.php:63
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:214
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:215
 msgid "Returns"
 msgstr ""
 
@@ -12458,35 +12458,35 @@ msgstr ""
 msgid "Portrait (B2C only)"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:216
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:217
 msgid "Create returns from the order page. PAYUNi must first enable the back-end logistics API for your store; 7-ELEVEN return codes also need 7-ELEVEN merchant shipping. Returns never change the order status or refund the customer."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:220
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:221
 msgid "7-ELEVEN return codes"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:223
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:224
 msgid "Create a 12-digit return code that the customer enters at an ibon kiosk to send the parcel back."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:227
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:228
 msgid "T-Cat return pickups"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:230
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:231
 msgid "Book a T-Cat driver to collect the return from the customer."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:241
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:242
 msgid "Copy these from the PAYUNi dashboard under Member area → Integration settings. They are the same credentials the payment module uses."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:248
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:249
 msgid "For use before going live. While this is ticked every shipment runs against the test environment and nothing is really dispatched. This is the same switch as PAYUNi payments, so both always use the same environment."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:293
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:294
 msgid "No change"
 msgstr ""
 
@@ -16093,7 +16093,7 @@ msgstr ""
 msgid "Enter both the TapPay card key and card token."
 msgstr ""
 
-#: src/Plugin.php:100
+#: src/Plugin.php:103
 msgid "GitHub"
 msgstr ""
 

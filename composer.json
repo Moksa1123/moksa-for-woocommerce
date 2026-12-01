@@ -45,6 +45,7 @@
         "allow-plugins": {
             "dealerdirect/phpcodesniffer-composer-installer": true
         },
+        "autoloader-suffix": "moksafowo",
         "platform": {
             "php": "8.2"
         },

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1deb5e78ef10a8cfb7dffc929efe7ea6",
+    "content-hash": "f35b03eaf25dbcae1b581acc76442645",
     "packages": [
         {
             "name": "ecpay/sdk",

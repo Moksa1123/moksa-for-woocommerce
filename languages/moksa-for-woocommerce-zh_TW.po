@@ -2359,7 +2359,7 @@ msgid "Settings saved."
 msgstr "設定已儲存。"
 
 #: src/Modules/AiAssistant/Admin/Hub.php:141
-#: src/Plugin.php:87
+#: src/Plugin.php:90
 msgid "Settings"
 msgstr "設定"
 
@@ -2961,7 +2961,7 @@ msgstr "AMEGO 光貿電子發票串接。已內建公開測試帳號，勾選測
 #: src/Modules/Paynow/Settings/SettingsTab.php:19
 #: src/Modules/PaynowInvoice/Settings/SettingsTab.php:19
 #: src/Modules/Payuni/Settings/SettingsTab.php:195
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:245
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:246
 #: src/Modules/Pchomepay/Settings/SettingsTab.php:19
 #: src/Modules/ShoplinePayments/Settings/SettingsTab.php:21
 #: src/Modules/Smilepay/Settings/SettingsTab.php:19
@@ -4667,7 +4667,7 @@ msgstr "無卡分期"
 #: src/Modules/Newebpay/Settings/SettingsTab.php:13
 #: src/Modules/Paynow/Settings/SettingsTab.php:13
 #: src/Modules/Payuni/Settings/SettingsTab.php:189
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:239
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:240
 #: src/Modules/Pchomepay/Settings/SettingsTab.php:13
 #: src/Modules/ShoplinePayments/Settings/SettingsTab.php:15
 #: src/Modules/Smilepay/Settings/SettingsTab.php:13
@@ -4694,7 +4694,7 @@ msgstr "上線前用，勾選後所有交易走測試環境不會真扣款。上
 #: src/Modules/Newebpay/Settings/SettingsTab.php:26
 #: src/Modules/NewebpayShipping/Settings/SettingsTab.php:49
 #: src/Modules/Payuni/Settings/SettingsTab.php:203
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:252
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:253
 #: src/Modules/Tappay/Settings/SettingsTab.php:44
 msgid "Test merchant ID"
 msgstr "測試 MerchantID"
@@ -4707,7 +4707,7 @@ msgstr "測試 MerchantID"
 #: src/Modules/Newebpay/Settings/SettingsTab.php:31
 #: src/Modules/NewebpayShipping/Settings/SettingsTab.php:54
 #: src/Modules/Payuni/Settings/SettingsTab.php:208
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:257
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:258
 msgid "Test hash key"
 msgstr "測試 HashKey"
 
@@ -4719,7 +4719,7 @@ msgstr "測試 HashKey"
 #: src/Modules/Newebpay/Settings/SettingsTab.php:36
 #: src/Modules/NewebpayShipping/Settings/SettingsTab.php:59
 #: src/Modules/Payuni/Settings/SettingsTab.php:213
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:262
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:263
 msgid "Test hash IV"
 msgstr "測試 HashIV"
 
@@ -4731,7 +4731,7 @@ msgstr "測試 HashIV"
 #: src/Modules/Newebpay/Settings/SettingsTab.php:41
 #: src/Modules/NewebpayShipping/Settings/SettingsTab.php:75
 #: src/Modules/Payuni/Settings/SettingsTab.php:218
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:267
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:268
 #: src/Modules/Tappay/Settings/SettingsTab.php:71
 msgid "Live merchant ID"
 msgstr "正式 MerchantID"
@@ -4744,7 +4744,7 @@ msgstr "正式 MerchantID"
 #: src/Modules/Newebpay/Settings/SettingsTab.php:46
 #: src/Modules/NewebpayShipping/Settings/SettingsTab.php:80
 #: src/Modules/Payuni/Settings/SettingsTab.php:223
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:272
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:273
 msgid "Live hash key"
 msgstr "正式 HashKey"
 
@@ -4756,7 +4756,7 @@ msgstr "正式 HashKey"
 #: src/Modules/Newebpay/Settings/SettingsTab.php:51
 #: src/Modules/NewebpayShipping/Settings/SettingsTab.php:85
 #: src/Modules/Payuni/Settings/SettingsTab.php:228
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:277
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:278
 msgid "Live hash IV"
 msgstr "正式 HashIV"
 
@@ -7240,7 +7240,7 @@ msgstr "以 LINE Pay 自動扣 WooCommerce Subscriptions 的續訂款項"
 
 #: src/Modules/Linepay/Settings/SettingsTab.php:161
 #: src/Modules/Payuni/Settings/SettingsTab.php:309
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:355
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:356
 msgid "View logs"
 msgstr "檢視日誌"
 
@@ -12019,7 +12019,7 @@ msgstr "統一金流建立後無法取消退貨。確定要建立嗎？"
 #: src/Modules/PayuniShipping/Returns/Admin.php:99
 #: src/Modules/PayuniShipping/Returns/Admin.php:106
 #: src/Modules/PayuniShipping/Returns/CustomerView.php:63
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:214
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:215
 msgid "Returns"
 msgstr "退貨"
 
@@ -12457,35 +12457,35 @@ msgstr "A4 版型"
 msgid "Portrait (B2C only)"
 msgstr "直立式（僅 B2C 適用）"
 
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:216
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:217
 msgid "Create returns from the order page. PAYUNi must first enable the back-end logistics API for your store; 7-ELEVEN return codes also need 7-ELEVEN merchant shipping. Returns never change the order status or refund the customer."
 msgstr "在訂單頁建立退貨。要先請統一金流替商店開通「物流幕後 API」；7-11 退貨便還要開通 7-11 大宗寄倉。退貨不會改訂單狀態，也不會自動退款。"
 
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:220
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:221
 msgid "7-ELEVEN return codes"
 msgstr "7-11 退貨便"
 
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:223
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:224
 msgid "Create a 12-digit return code that the customer enters at an ibon kiosk to send the parcel back."
 msgstr "產生 12 碼退貨便代碼，顧客到 ibon 輸入後就能寄回包裹。"
 
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:227
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:228
 msgid "T-Cat return pickups"
 msgstr "黑貓收退件"
 
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:230
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:231
 msgid "Book a T-Cat driver to collect the return from the customer."
 msgstr "預約黑貓司機到顧客那邊收退件。"
 
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:241
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:242
 msgid "Copy these from the PAYUNi dashboard under Member area → Integration settings. They are the same credentials the payment module uses."
 msgstr "從 PAYUNi 後台「會員專區 → 整合設定」複製過來。跟金流憑證共用同一組。"
 
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:248
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:249
 msgid "For use before going live. While this is ticked every shipment runs against the test environment and nothing is really dispatched. This is the same switch as PAYUNi payments, so both always use the same environment."
 msgstr "上線前測試用。勾選時所有物流單都在測試環境建立，不會真的出貨。這個開關與 PAYUNi 金流共用，兩邊一律使用同一個環境。"
 
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:293
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:294
 msgid "No change"
 msgstr "不變更"
 
@@ -16077,7 +16077,7 @@ msgstr "TapPay 卡片代碼"
 msgid "Enter both the TapPay card key and card token."
 msgstr "請填寫 TapPay 卡片金鑰與卡片代碼。"
 
-#: src/Plugin.php:100
+#: src/Plugin.php:103
 msgid "GitHub"
 msgstr "GitHub"
 

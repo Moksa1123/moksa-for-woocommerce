@@ -18,6 +18,12 @@ CHANGELOG.md
 CREDITS.md
 docs/
 
+# readme 的翻譯 WordPress 不會讀（介紹頁翻譯走 translate.wordpress.org），不出貨
+languages/moksa-for-woocommerce-readme-zh_TW.po
+
+# translate.wordpress.org 匯入用的繁中檔（使用者登入後自己匯入，不進外掛包）
+wporg-import/
+
 # 區塊 JS 原始碼（發佈的是 assets/blocks/build/ 的產物）
 assets/blocks/src/
 
@@ -38,3 +44,8 @@ node_modules/
 # pressship 內建預設會排除任何 build/ 目錄，這裡明確救回發佈必需的區塊 bundle
 !assets/blocks/build/
 !assets/blocks/build/**
+
+# 作業系統、編輯器產生的雜檔（出貨資料夾裡有也不打包）
+Thumbs.db
+*.swp
+*~

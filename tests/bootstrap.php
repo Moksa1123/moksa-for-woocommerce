@@ -53,4 +53,30 @@ if ( ! function_exists( 'shortcode_atts' ) ) {
 	}
 }
 
+// 自帶翻譯測試用：記下 load_textdomain 的呼叫順序。
+if ( ! function_exists( 'load_textdomain' ) ) {
+	function load_textdomain( $domain, $mofile, $locale = null ) {
+		$GLOBALS['moksafowo_test_loaded'][] = array( $domain, $mofile, $locale );
+		return true;
+	}
+}
+
+if ( ! function_exists( 'determine_locale' ) ) {
+	function determine_locale() {
+		return 'zh_TW';
+	}
+}
+
+if ( ! function_exists( 'wp_normalize_path' ) ) {
+	function wp_normalize_path( $path ) {
+		return str_replace( '\\', '/', (string) $path );
+	}
+}
+
+if ( ! function_exists( 'trailingslashit' ) ) {
+	function trailingslashit( $value ) {
+		return rtrim( (string) $value, '/\\' ) . '/';
+	}
+}
+
 require __DIR__ . '/../vendor/autoload.php';
