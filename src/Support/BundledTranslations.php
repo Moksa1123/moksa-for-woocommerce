@@ -20,6 +20,7 @@ final class BundledTranslations {
 		add_filter( 'lang_dir_for_domain', [ self::class, 'lang_dir' ], 10, 3 );
 		add_filter( 'override_load_textdomain', [ self::class, 'load_with_fallback' ], 10, 4 );
 		add_filter( 'load_script_translation_file', [ self::class, 'script_file' ], 10, 3 );
+		add_filter( 'load_script_translations', [ self::class, 'script_with_fallback' ], 10, 4 );
 	}
 
 	/**
@@ -40,11 +41,54 @@ final class BundledTranslations {
 		if ( null === $bundled || str_starts_with( wp_normalize_path( $mofile ), wp_normalize_path( self::dir() ) ) ) {
 			return false;
 		}
+		global $wp_textdomain_registry;
 		self::$loading = true;
 		$official      = load_textdomain( $domain, $mofile, $locale );
+		// 每次 load_textdomain 都會把實際載入的檔案所在資料夾記成這個網域的語言資料夾，而 JS 翻譯沒指定路徑時
+		// 會先去那裡找 .json。先記下官方那次的資料夾，載完自帶後再改回去，JS 字串才會先用官方的。
+		$official_dir  = $official ? $wp_textdomain_registry->get( $domain, $locale ) : false;
 		$own           = load_textdomain( $domain, $bundled, $locale );
 		self::$loading = false;
+		if ( is_string( $official_dir ) && '' !== $official_dir ) {
+			$wp_textdomain_registry->set( $domain, $locale, $official_dir );
+		}
 		return $official || $own;
+	}
+
+	/**
+	 * JS 翻譯讀到官方的 .json 時，用自帶的同名 .json 補官方沒有的字串；官方有的照官方。
+	 *
+	 * @param string|false $translations WordPress 讀到的 JSON 內容。
+	 * @param string|false $file         讀取的檔案。
+	 * @param string       $handle       腳本 handle。
+	 * @param string       $domain       文字網域。
+	 * @return string|false
+	 */
+	public static function script_with_fallback( $translations, $file, $handle, $domain ) {
+		unset( $handle );
+		if ( self::DOMAIN !== $domain || ! is_string( $translations ) || ! is_string( $file ) ) {
+			return $translations;
+		}
+		$bundled_file = self::dir() . basename( $file );
+		if ( wp_normalize_path( $bundled_file ) === wp_normalize_path( $file ) || ! is_readable( $bundled_file ) ) {
+			return $translations;
+		}
+		$official = json_decode( $translations, true );
+		$bundled  = wp_json_file_decode( $bundled_file, [ 'associative' => true ] );
+		if ( ! is_array( $official ) ) {
+			// 官方檔讀得到但內容是空的或壞的（例如語言包沒下載完整）：改用自帶的，不讓字串變英文。
+			$raw = is_array( $bundled ) ? wp_json_encode( $bundled, JSON_UNESCAPED_UNICODE ) : false;
+			return is_string( $raw ) ? $raw : $translations;
+		}
+		$key    = isset( $official['locale_data'][ $domain ] ) ? $domain : 'messages';
+		$theirs = $official['locale_data'][ $key ] ?? null;
+		$ours   = is_array( $bundled ) ? ( $bundled['locale_data'][ $domain ] ?? $bundled['locale_data']['messages'] ?? null ) : null;
+		if ( ! is_array( $theirs ) || ! is_array( $ours ) ) {
+			return $translations;
+		}
+		$official['locale_data'][ $key ] = $theirs + $ours;
+		$merged                          = wp_json_encode( $official, JSON_UNESCAPED_UNICODE );
+		return is_string( $merged ) ? $merged : $translations;
 	}
 
 	/** 自帶的 .mo 路徑；這個語系沒有自帶翻譯時回傳 null。 */

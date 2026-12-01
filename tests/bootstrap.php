@@ -57,7 +57,24 @@ if ( ! function_exists( 'shortcode_atts' ) ) {
 if ( ! function_exists( 'load_textdomain' ) ) {
 	function load_textdomain( $domain, $mofile, $locale = null ) {
 		$GLOBALS['moksafowo_test_loaded'][] = array( $domain, $mofile, $locale );
+		// 跟核心一樣：載入成功就把檔案所在資料夾記成這個網域的語言資料夾。
+		if ( isset( $GLOBALS['wp_textdomain_registry'] ) ) {
+			$GLOBALS['wp_textdomain_registry']->set( $domain, $locale, rtrim( dirname( $mofile ), '/' ) . '/' );
+		}
 		return true;
+	}
+}
+
+if ( ! function_exists( 'wp_json_encode' ) ) {
+	function wp_json_encode( $value, $flags = 0, $depth = 512 ) {
+		return json_encode( $value, $flags, $depth );
+	}
+}
+
+if ( ! function_exists( 'wp_json_file_decode' ) ) {
+	function wp_json_file_decode( $filename, $options = array() ) {
+		$raw = is_readable( $filename ) ? file_get_contents( $filename ) : false;
+		return false === $raw ? null : json_decode( $raw, ! empty( $options['associative'] ) );
 	}
 }
 
