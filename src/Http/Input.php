@@ -29,6 +29,11 @@ final class Input {
 		return self::scalar( filter_input( INPUT_POST, $key, FILTER_UNSAFE_RAW ) );
 	}
 
+	/** Cookie 的原始字串；不存在或不是字串時回空字串。 */
+	public static function cookie( string $key ): string {
+		return self::scalar( filter_input( INPUT_COOKIE, $key, FILTER_UNSAFE_RAW ) );
+	}
+
 	/** 先看 POST 再看 GET，取代 $_REQUEST（不含 cookie）。 */
 	public static function request( string $key ): string {
 		return self::has_post( $key ) ? self::post( $key ) : self::get( $key );

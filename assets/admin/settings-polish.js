@@ -1,11 +1,31 @@
 // WC settings 沒提供 wrapper hook，用 JS 把 h2 + p + form-table 三組元素打包成 .moksafowo-section-card
 (function(){
+	// 收合狀態記在 cookie，伺服器端（Ui::render_card_open）直接輸出成收合的卡片，頁面一出來就是對的。
+	// cookie 裡只存卡片的短代號（PHP 由標題算出、放在 data-moksafowo-key），不存整段標題。
+	var COOKIE = 'moksafowo_settings_collapsed';
 	var STORAGE_KEY = 'moksafowo_settings_collapsed_v1';
+	// 瀏覽器儲存空間裡用標題記的收合紀錄：讀到就轉成 cookie 後刪除。
+	var stored = null;
+	var migrated = [];
+	try { stored = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch(e){ stored = null; }
+	function cookiePath(){
+		// 網站裝在子目錄時後台是 /<子目錄>/wp-admin/，cookie 路徑要跟著。
+		var m = location.pathname.match(/^.*?\/wp-admin\//);
+		return m ? m[0] : '/';
+	}
 	function loadCollapsed(){
-		try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch(e){ return {}; }
+		var m = document.cookie.match(new RegExp('(?:^|; )' + COOKIE + '=([^;]*)'));
+		var list = null;
+		if(m){ try { list = JSON.parse(decodeURIComponent(m[1])); } catch(e){ list = null; } }
+		var state = {};
+		if(Array.isArray(list)){
+			list.forEach(function(k){ if(typeof k === 'string') state[k] = 1; });
+		}
+		return state;
 	}
 	function saveCollapsed(state){
-		try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){}
+		var value = encodeURIComponent(JSON.stringify(Object.keys(state)));
+		document.cookie = COOKIE + '=' + value + '; path=' + cookiePath() + '; max-age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
 	}
 	// 卡片外框由 PHP 輸出（Ui::as_cards），這裡只補標題文字外層、收合狀態與鍵盤操作。
 	function setup(card, h2, collapsedState){
@@ -18,9 +38,11 @@
 			while(h2.firstChild) span.appendChild(h2.firstChild);
 			h2.appendChild(span);
 		}
-		// 用 heading 文字當 stable key（i18n 後仍同名）
-		var key = h2.querySelector('.moksafowo-h2-text').textContent.trim();
+		// 伺服器端輸出的卡片已經帶好代號；JS 包出來的卡片用標題文字。
+		var title = h2.querySelector('.moksafowo-h2-text').textContent.trim();
+		var key = card.getAttribute('data-moksafowo-key') || title;
 		card.setAttribute('data-moksafowo-key', key);
+		if(stored && stored[title]){ collapsedState[key] = 1; migrated.push(title); }
 		if(collapsedState[key]) card.classList.add('is-collapsed');
 		bindToggle(card, h2, key, collapsedState);
 	}
@@ -51,6 +73,14 @@
 			}
 			setup(card, h2, collapsedState);
 		});
+		if(stored && migrated.length){
+			saveCollapsed(collapsedState);
+			migrated.forEach(function(t){ delete stored[t]; });
+			try {
+				if(Object.keys(stored).length) localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+				else localStorage.removeItem(STORAGE_KEY);
+			} catch(e){}
+		}
 	}
 	function bindToggle(card, h2, key, collapsedState){
 		// click toggle + a11y
@@ -86,30 +116,8 @@
 			});
 		});
 	}
-	// 區塊總開關關掉時，把同一區其餘設定變灰 —— 讓人一眼看出「這些現在不會生效」。
-	// 真正的停用在伺服器端（AdvancedSections::is_on），這裡純粹是視覺提示，
-	// 所以不 disable 欄位：disable 掉的 checkbox 不會送出，儲存時會被當成取消勾選。
-	function bindSectionMasters(){
-		var masters = document.querySelectorAll('input.moksafowo-section-master[type="checkbox"]');
-		masters.forEach(function(master){
-			var table = master.closest('table.form-table');
-			if(!table) return;
-			var ownRow = master.closest('tr');
-			var rows = Array.prototype.filter.call(table.querySelectorAll('tr'), function(tr){
-				return tr !== ownRow;
-			});
-			if(!rows.length) return;
-
-			var apply = function(){
-				rows.forEach(function(tr){
-					tr.classList.toggle('moksafowo-section-off', !master.checked);
-				});
-			};
-			master.addEventListener('change', apply);
-			apply();
-		});
-	}
-	function init(){ group(); bindMutualExclusion(); bindSectionMasters(); }
+	// 區塊總開關關掉時其餘設定變灰：由 settings-polish.css 依開關狀態處理，頁面一出來就是對的。
+	function init(){ group(); bindMutualExclusion(); }
 	if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init);
 	else init();
 })();

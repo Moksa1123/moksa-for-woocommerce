@@ -4,9 +4,14 @@ declare( strict_types=1 );
 
 namespace Moksafowo\Settings;
 
+use Moksafowo\Http\Input;
+
 defined( 'ABSPATH' ) || exit;
 
 final class Ui {
+
+	/** 收合卡片的 cookie 名稱（settings-polish.js 寫入，內容是卡片代號的 JSON 陣列）。 */
+	public const COLLAPSED_COOKIE = 'moksafowo_settings_collapsed';
 
 	/**
 	 * Shell CSS 已改走 enqueue（SettingsPage::enqueue_assets 載入
@@ -50,7 +55,10 @@ final class Ui {
 				$card   = '' !== (string) ( $field['title'] ?? '' );
 				$open[] = $card;
 				if ( $card ) {
-					$out[] = [ 'type' => 'moksafowo_card_open' ];
+					$out[] = [
+						'type' => 'moksafowo_card_open',
+						'key'  => self::card_key( (string) $field['title'] ),
+					];
 				}
 				$out[] = $field;
 				continue;
@@ -63,8 +71,45 @@ final class Ui {
 		return $out;
 	}
 
-	public static function render_card_open(): void {
-		echo '<div class="moksafowo-section-card">';
+	/** 卡片的短代號（標題純文字的雜湊），收合 cookie 只存這個，不存整段標題。 */
+	private static function card_key( string $title ): string {
+		return substr( md5( trim( html_entity_decode( wp_strip_all_tags( $title ), ENT_QUOTES, 'UTF-8' ) ) ), 0, 10 );
+	}
+
+	/**
+	 * 收合過的卡片直接輸出成收合的樣子，頁面一出來就是對的，不會先展開再收起。
+	 * 收合狀態由 settings-polish.js 記在 cookie（只影響畫面，不影響任何設定）。
+	 *
+	 * @param array<string,mixed> $field 插入的卡片開頭欄位。
+	 */
+	public static function render_card_open( array $field = [] ): void {
+		$key       = (string) ( $field['key'] ?? '' );
+		$collapsed = '' !== $key && in_array( $key, self::collapsed_keys(), true );
+		printf(
+			'<div class="moksafowo-section-card%1$s" data-moksafowo-key="%2$s">',
+			$collapsed ? ' is-collapsed' : '',
+			esc_attr( $key )
+		);
+	}
+
+	/** @return string[] 使用者收合的卡片。 */
+	private static function collapsed_keys(): array {
+		static $keys = null;
+		if ( null !== $keys ) {
+			return $keys;
+		}
+		$keys = [];
+		$raw  = Input::cookie( self::COLLAPSED_COOKIE );
+		$list = '' !== $raw ? json_decode( $raw, true ) : null;
+		if ( is_array( $list ) ) {
+			// 只收卡片代號的格式，其他內容一律略過；只拿來比對，不會輸出。
+			foreach ( $list as $item ) {
+				if ( is_string( $item ) && 1 === preg_match( '/^[a-f0-9]{10}$/', $item ) ) {
+					$keys[] = $item;
+				}
+			}
+		}
+		return $keys;
 	}
 
 	public static function render_card_close(): void {

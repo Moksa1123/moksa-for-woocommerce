@@ -10,33 +10,7 @@ jQuery(function ($) {
 		 * Initialize.
 		 */
 		init: function () {
-			$(document.body).on('change', '#moksafowo_linepay_sandboxmode_enabled', function () {
-				var sandbox_channel_id = $('#moksafowo_linepay_sandbox_channel_id').parents('tr').eq(0),
-					sandbox_channel_secret = $('#moksafowo_linepay_sandbox_channel_secret').parents('tr').eq(0),
-
-					channel_id = $('#moksafowo_linepay_channel_id').parents('tr').eq(0),
-					channel_secret = $('#moksafowo_linepay_channel_secret').parents('tr').eq(0);
-
-
-				if ($(this).is(':checked')) {
-					sandbox_channel_id.show();
-					sandbox_channel_secret.show();
-
-					channel_id.hide();
-					channel_secret.hide();
-
-				} else {
-					sandbox_channel_id.hide();
-					sandbox_channel_secret.hide();
-
-					channel_id.show();
-					channel_secret.show();
-
-				}
-			});
-
-			$('#moksafowo_linepay_sandboxmode_enabled').trigger('change');
-
+			// 測試／正式欄位的顯示由設定頁的 CSS 依開關決定（Settings\EnvBanner），這裡不處理。
 			$( document ).on( 'click', '.moksafowo-linepay-confirm-btn', function( event ){
 				event.preventDefault();
 				if ( ! window.confirm( moksafowo_linepay.confirm_msg ) ) {

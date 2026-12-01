@@ -26,6 +26,8 @@ final class SettingsPage extends \WC_Settings_Page {
 		parent::__construct();
 
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_assets' ] );
+		// 測試／正式提示的樣式：LINE Pay、PAYUNi 在自己的設定分頁，所以每個 WooCommerce 設定頁都帶。
+		add_action( 'admin_enqueue_scripts', [ EnvBanner::class, 'enqueue' ] );
 		// 自訂 settings field：訂單查號索引狀態 + 重建鈕（乾淨的 <tr>，不破版）。
 		add_action( 'woocommerce_admin_field_moksafowo_order_index_status', [ $this, 'render_index_status' ] );
 	}
@@ -86,8 +88,6 @@ final class SettingsPage extends \WC_Settings_Page {
 		if ( SettingsTab::TAB_ID !== $tab ) {
 			return;
 		}
-		$section = sanitize_key( Input::get( 'section' ) );
-
 		// 全 Moksa tab 共用視覺優化 — section 包成 card + 可收合（CSS/JS 走 enqueue）
 		$css_path = MOKSAFOWO_PLUGIN_DIR . 'assets/admin/settings-polish.css';
 		$css_ver  = file_exists( $css_path ) ? (string) filemtime( $css_path ) : MOKSAFOWO_VERSION;
@@ -98,39 +98,6 @@ final class SettingsPage extends \WC_Settings_Page {
 		$js_path = MOKSAFOWO_PLUGIN_DIR . 'assets/admin/settings-polish.js';
 		$js_ver  = file_exists( $js_path ) ? (string) filemtime( $js_path ) : MOKSAFOWO_VERSION;
 		wp_enqueue_script( 'moksafowo-settings-polish', MOKSAFOWO_PLUGIN_URL . 'assets/admin/settings-polish.js', [], $js_ver, true );
-
-		// 只在 ECPay 三組子 section + PAYUNi shipping 載入
-		if ( ! in_array( $section, [ 'ecpay', 'ecpay-shipping', 'ecpay-invoice', 'moksafowo-payuni-shipping' ], true ) ) {
-			return;
-		}
-		// 用 filemtime 當版號，admin JS 改動每次自動 cache-bust，不靠 plugin VERSION bump。
-		$path    = MOKSAFOWO_PLUGIN_DIR . 'assets/admin/ecpay-sandbox-toggle.js';
-		$version = file_exists( $path ) ? (string) filemtime( $path ) : MOKSAFOWO_VERSION;
-		wp_enqueue_script(
-			'moksafowo-ecpay-sandbox-toggle',
-			MOKSAFOWO_PLUGIN_URL . 'assets/admin/ecpay-sandbox-toggle.js',
-			[],
-			$version,
-			true
-		);
-		wp_localize_script(
-			'moksafowo-ecpay-sandbox-toggle',
-			'moksafowoSandboxToggle',
-			[
-				'labels'       => [
-					'ecpay'          => __( 'ECPay payments', 'moksa-for-woocommerce' ),
-					'ecpay_shipping' => __( 'ECPay shipping', 'moksa-for-woocommerce' ),
-					'ecpay_invoice'  => __( 'ECPay e-invoices', 'moksa-for-woocommerce' ),
-					'payuni'         => __( 'PAYUNi shipping', 'moksa-for-woocommerce' ),
-				],
-				/* translators: %s: module name */
-				'sandbox_head' => __( '%s: using the test environment details', 'moksa-for-woocommerce' ),
-				'sandbox_note' => __( 'The production fields below are not read. You can keep them filled in for when you go live.', 'moksa-for-woocommerce' ),
-				/* translators: %s: module name */
-				'live_head'    => __( '%s: using the production details', 'moksa-for-woocommerce' ),
-				'live_note'    => __( 'The test fields below are not read.', 'moksa-for-woocommerce' ),
-			]
-		);
 	}
 
 	/**
@@ -377,7 +344,9 @@ final class SettingsPage extends \WC_Settings_Page {
 		Ui::open_shell();
 		KitScreen::render_refused( $section );
 		$this->render_subsection_banner( $section );
-		\WC_Admin_Settings::output_fields( Ui::as_cards( SecretFields::mask( $this->get_settings( $section ) ) ) );
+		// PAYUNi 物流跟金流共用測試模式開關，物流頁的提示用物流的名稱。
+		$labels = 'moksafowo-payuni-shipping' === $section ? [ 'moksafowo_payuni_payment_testmode_enabled' => __( 'PAYUNi shipping', 'moksa-for-woocommerce' ) ] : [];
+		\WC_Admin_Settings::output_fields( Ui::as_cards( EnvBanner::decorate( SecretFields::mask( $this->get_settings( $section ) ), $labels ) ) );
 		Ui::close_shell();
 	}
 

@@ -337,7 +337,9 @@ class SettingsTab extends \WC_Settings_Page {
 		}
 
 		$settings = $this->get_settings( $current_section );
-		\WC_Admin_Settings::output_fields( \Moksafowo\Settings\Ui::as_cards( \Moksafowo\Settings\SecretFields::mask( $settings ) ) );
+		// 測試模式開關跟 PAYUNi 金流共用，這一頁的提示用物流的名稱。
+		$labels = [ 'moksafowo_payuni_payment_testmode_enabled' => __( 'PAYUNi shipping', 'moksa-for-woocommerce' ) ];
+		\WC_Admin_Settings::output_fields( \Moksafowo\Settings\Ui::as_cards( \Moksafowo\Settings\EnvBanner::decorate( \Moksafowo\Settings\SecretFields::mask( $settings ), $labels ) ) );
 	}
 
 	public function save() {
