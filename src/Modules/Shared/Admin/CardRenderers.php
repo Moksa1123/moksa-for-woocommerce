@@ -29,7 +29,7 @@ final class CardRenderers {
 	}
 
 	public static function enqueue_tracking_copy_script( string $hook ): void {
-		if ( ! in_array( $hook, [ 'post.php', 'post-new.php', 'woocommerce_page_wc-orders' ], true ) ) {
+		if ( ! AdminScreen::is_order_edit( $hook ) ) {
 			return;
 		}
 		wp_enqueue_script( 'moksafowo-tracking-copy' );

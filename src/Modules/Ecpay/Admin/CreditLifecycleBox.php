@@ -172,8 +172,7 @@ final class CreditLifecycleBox {
 	}
 
 	public static function enqueue( string $hook ): void {
-		$ok_screens = [ 'post.php', 'post-new.php', 'woocommerce_page_wc-orders' ];
-		if ( ! in_array( $hook, $ok_screens, true ) ) {
+		if ( ! \Moksafowo\Modules\Shared\Admin\AdminScreen::is_order_edit( $hook ) ) {
 			return;
 		}
 		$path = MOKSAFOWO_PLUGIN_DIR . 'assets/admin/ecpay-credit-lifecycle.js';

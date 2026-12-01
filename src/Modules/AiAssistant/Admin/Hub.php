@@ -171,10 +171,10 @@ final class Hub {
 		) . '</p>';
 		echo '</div>';
 
-		// id="mainform" —— settings-polish.js 用這個選擇器把 h2 + form-table 打包成卡片，
-		// 讓這頁跟「Moksa 電商工具」的各 provider 分頁長得一樣。
+		// 卡片由 Ui::as_cards 直接輸出；id="mainform" 讓 settings-polish.js 綁定收合，
+		// 這頁跟「Moksa 電商工具」的各 provider 分頁長得一樣。
 		echo '<div class="moksafowo-ai-settings"><form id="mainform" method="post" action="">';
-		\WC_Admin_Settings::output_fields( self::fields() );
+		\WC_Admin_Settings::output_fields( \Moksafowo\Settings\Ui::as_cards( self::fields() ) );
 		wp_nonce_field( 'moksafowo_ai_hub_save' );
 		echo '<p class="submit"><button type="submit" class="button button-primary" name="moksafowo_ai_hub_save" value="1">' . esc_html__( 'Save settings', 'moksa-for-woocommerce' ) . '</button></p>';
 		echo '</form></div>';

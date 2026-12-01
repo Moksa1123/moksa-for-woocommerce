@@ -248,7 +248,7 @@ abstract class AbstractAdminMetaBox {
 	}
 
 	public static function enqueue( string $hook ): void {
-		if ( ! in_array( $hook, [ 'post.php', 'post-new.php', 'woocommerce_page_wc-orders' ], true ) ) {
+		if ( ! \Moksafowo\Modules\Shared\Admin\AdminScreen::is_order_edit( $hook ) ) {
 			return;
 		}
 		$handle = 'moksafowo-invoice-admin-meta-box';

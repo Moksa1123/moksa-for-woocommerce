@@ -106,6 +106,9 @@ final class Plugin {
 		self::migrate_ai_master_switch();
 		self::migrate_option_key_mismatches();
 		Settings\SettingsTab::register();
+		// 設定頁存檔交給 moksa-kit（REST 只存改過的欄位）；後台與 REST 請求才登記。
+		add_action( 'admin_init', [ Settings\KitScreen::class, 'register_admin' ] );
+		add_action( 'rest_api_init', [ Settings\KitScreen::class, 'register_rest' ], 5 );
 		Modules\Shipping\Module::boot();
 		Modules\Address\TwAddress::init();
 		// 退款關卡、發票連動、待處理清單：不分金流，所有退款都經過。

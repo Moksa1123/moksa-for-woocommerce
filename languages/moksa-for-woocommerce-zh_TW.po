@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Moksa for WooCommerce\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
-"PO-Revision-Date: 2026-11-30 00:00+0800\n"
+"PO-Revision-Date: 2026-12-01 00:00+0800\n"
 "Last-Translator: Moksa <support@moksaweb.com>\n"
 "Language-Team: Traditional Chinese (Taiwan)\n"
 "Language: zh_TW\n"
@@ -263,7 +263,7 @@ msgstr "僅預覽：透過此連線不會做任何變更。"
 #: src/Modules/OrderLookup/Ability.php:1367
 #: src/Modules/OrderLookup/AddOrderNote.php:25
 #: src/Modules/Payuni/Embed/Embed.php:436
-#: src/Modules/Payuni/PayuniPayment.php:217
+#: src/Modules/Payuni/PayuniPayment.php:218
 #: src/Modules/PayuniShipping/Operations/PrintProxy.php:89
 #: src/Modules/Shared/Admin/PaymentQuery.php:71
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:338
@@ -2354,6 +2354,7 @@ msgid "Go to the module list"
 msgstr "前往模組列表"
 
 #: src/Modules/AiAssistant/Admin/Hub.php:124
+#: src/Settings/KitScreen.php:778
 msgid "Settings saved."
 msgstr "設定已儲存。"
 
@@ -2630,6 +2631,7 @@ msgstr "確認執行"
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:178
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:185
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:237
+#: src/Settings/KitScreen.php:794
 msgid "Cancel"
 msgstr "取消"
 
@@ -2641,7 +2643,7 @@ msgstr "Amego"
 #: src/Modules/EcpayInvoice/Operations/Query.php:71
 #: src/Modules/EzpayInvoice/Admin/OrderMetaBox.php:75
 #: src/Modules/EzpayInvoice/Operations/Query.php:76
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:108
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:107
 #: src/Modules/SmilepayInvoice/Admin/OrderMetaBox.php:53
 msgid "Random code"
 msgstr "隨機碼"
@@ -2668,7 +2670,7 @@ msgstr "AMEGO 光貿電子發票 — B2C / B2B / 手機條碼 / 自然人憑證 
 #: src/Modules/AmegoInvoice/Module.php:30
 #: src/Modules/OrderLookup/ChannelOps.php:91
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:25
-#: src/Settings/SettingsPage.php:199
+#: src/Settings/SettingsPage.php:250
 msgid "Amego e-invoice"
 msgstr "AMEGO 電子發票"
 
@@ -2918,7 +2920,7 @@ msgstr "Amego 發票已開立 — 號碼 %1$s 隨機碼 %2$s"
 #: src/Modules/PayuniShipping/Settings/TCat/HDFrozenFields.php:22
 #: src/Modules/PayuniShipping/Settings/TCat/HDNormalFields.php:22
 #: src/Modules/PayuniShipping/Settings/TCat/HDRefrigeratedFields.php:22
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:173
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:172
 #: src/Modules/Shipping/Methods/AbstractShippingMethod.php:77
 #: src/Modules/SmilepayInvoice/Operations/Issue.php:242
 msgid "Shipping"
@@ -3279,7 +3281,7 @@ msgstr "有部分前台客服訊息存在舊的資料表，更新前還沒搬到
 #: src/Modules/OrderLookup/Ability.php:854
 #: src/Modules/OrderLookup/Ability.php:1321
 #: src/Modules/OrderLookup/OrderNumberLookup.php:36
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:68
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:69
 msgid "Order number"
 msgstr "訂單編號"
 
@@ -3301,7 +3303,7 @@ msgid "Look up"
 msgstr "查詢"
 
 #: src/Modules/CustomerService/Module.php:107
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:194
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:193
 msgid "Looking that up…"
 msgstr "查詢中…"
 
@@ -3327,7 +3329,7 @@ msgstr "未付款"
 
 #: src/Modules/CustomerService/Module.php:112
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:231
-#: src/Modules/Shipping/Statuses/Registrar.php:154
+#: src/Modules/Shipping/Statuses/Registrar.php:157
 msgid "Order status"
 msgstr "訂單狀態"
 
@@ -3365,7 +3367,7 @@ msgstr "付款方式"
 #: src/Modules/Shared/Email/PersonalizationTags.php:98
 #: src/Modules/Smilepay/Module.php:32
 #: src/Modules/Smilepay/Settings/SettingsTab.php:138
-#: src/Settings/SettingsPage.php:714
+#: src/Settings/SettingsPage.php:799
 msgid "ATM virtual account"
 msgstr "ATM 虛擬帳號"
 
@@ -3375,12 +3377,12 @@ msgstr "ATM 虛擬帳號"
 #: src/Modules/OrderLookup/SearchableKeys.php:261
 #: src/Modules/Pchomepay/Frontend/CustomerPaymentInfo.php:52
 #: src/Modules/Shared/Email/PersonalizationTags.php:99
-#: src/Settings/SettingsPage.php:721
+#: src/Settings/SettingsPage.php:806
 msgid "Convenience store payment code"
 msgstr "超商繳費代碼"
 
 #: src/Modules/CustomerService/Module.php:117
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:70
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:71
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:62
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:67
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:230
@@ -3396,11 +3398,11 @@ msgstr "運送方式"
 #: src/Modules/OrderLookup/SearchableKeys.php:118
 #: src/Modules/OrderLookup/SearchableKeys.php:257
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:75
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:73
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:159
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:74
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:158
 #: src/Modules/Shared/Email/PersonalizationTags.php:55
 #: src/Modules/Shipping/Emails/EmailTrackingSection.php:66
-#: src/Settings/SettingsPage.php:693
+#: src/Settings/SettingsPage.php:778
 msgid "Tracking number"
 msgstr "物流單號"
 
@@ -3535,19 +3537,19 @@ msgstr "綠界 %1$s 成功（金額 NT$%2$d）。"
 msgid "ECPay authorization cancelled"
 msgstr "綠界信用卡已放棄授權"
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:195
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:194
 msgid "Cancel this authorization? The hold on the customer's card is released and this cannot be undone."
 msgstr "確定要取消這筆授權？此動作會把銀行扣的額度退回給顧客，且無法復原。"
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:196
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:195
 msgid "Capture this payment? The customer's card will actually be charged."
 msgstr "確定要請款？銀行會實際扣顧客款項。"
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:197
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:196
 msgid "Issue a refund? Amount:"
 msgstr "確定要退款？金額："
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:198
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:197
 #: src/Modules/Ecpay/Gateways/AbstractEcpayGateway.php:74
 #: src/Modules/Ecpay/Gateways/CreditBind.php:302
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:39
@@ -3557,25 +3559,25 @@ msgstr "確定要退款？金額："
 msgid "The refund amount must be greater than 0."
 msgstr "退款金額需大於 0。"
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:199
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:198
 msgid "The action failed:"
 msgstr "操作失敗："
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:223
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:222
 #: src/Modules/Linepay/Admin/OrderMetaBox.php:52
 msgid "Transaction status"
 msgstr "交易狀態"
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:229
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:228
 msgid "Authorized amount"
 msgstr "授權金額"
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:232
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:231
 #: src/Modules/Payuni/Api/PaymentRequest.php:368
 msgid "Captured amount"
 msgstr "已請款金額"
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:236
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:235
 #: src/Modules/Payuni/Gateways/ApplePay.php:61
 #: src/Modules/Payuni/Gateways/Credit.php:190
 #: src/Modules/Payuni/Gateways/CreditUnionPay.php:60
@@ -3585,72 +3587,72 @@ msgstr "已請款金額"
 msgid "Authorized at"
 msgstr "授權時間"
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:242
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:241
 msgid "Transaction history"
 msgstr "交易歷史"
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:261
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:260
 msgid "This payment is authorized but not captured. Capture it to charge the customer, or cancel the authorization to release the hold."
 msgstr "此筆已授權但未請款，可請款後扣顧客款項，或取消授權退回額度。"
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:264
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:323
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:263
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:322
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:113
 msgid "Cancel authorization"
 msgstr "取消授權"
 
 #. translators: %d: 請款金額
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:270
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:269
 #, php-format
 msgid "Capture NT$%d"
 msgstr "請款 NT$%d"
 
 #. translators: %d: 已請款金額
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:277
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:276
 #, php-format
 msgid "NT$%d captured. You can refund part or all of it."
 msgstr "已請款 NT$%d，可部分或全額退款。"
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:285
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:325
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:284
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:324
 #: src/Modules/EcpayInvoice/Operations/LegacyAllowance.php:147
 #: src/Modules/EzpayInvoice/Operations/Issue.php:251
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:129
 #: src/Modules/PaynowInvoice/Operations/Issue.php:249
-#: src/Modules/Shipping/Statuses/Registrar.php:76
+#: src/Modules/Shipping/Statuses/Registrar.php:75
 #: src/Modules/SmilepayInvoice/Operations/Issue.php:261
 msgid "Refund"
 msgstr "退款"
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:289
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:288
 msgid "No actions are available in this state."
 msgstr "此狀態無可用動作。"
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:296
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:295
 msgid "Check again"
 msgstr "重新查詢"
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:324
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:323
 msgid "Capture"
 msgstr "請款"
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:331
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:330
 msgid "Authorized (not captured)"
 msgstr "已授權（未請款）"
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:332
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:331
 #: src/Modules/Linepay/Admin/OrderMetaBox.php:38
 #: src/Modules/Payuni/Utils/CloseStatus.php:19
 #: src/Modules/Shared/Admin/CardRenderers.php:666
 msgid "Captured"
 msgstr "已請款"
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:333
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:332
 #: src/Modules/Payuni/Utils/CloseStatus.php:23
 msgid "Capture in progress"
 msgstr "請款處理中"
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:334
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:333
 #: src/Modules/Linepay/Admin/OrderMetaBox.php:40
 #: src/Modules/Newebpay/Module.php:129
 #: src/Modules/Shared/Admin/CardRenderers.php:668
@@ -3659,19 +3661,19 @@ msgstr "請款處理中"
 msgid "Refunded"
 msgstr "已退刷"
 
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:334
 #: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:335
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:336
 msgid "Authorization cancelled"
 msgstr "已取消授權"
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:337
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:336
 #: src/Modules/Linepay/Admin/OrderMetaBox.php:41
 #: src/Modules/Shared/Admin/CardRenderers.php:669
 #: src/Refund/PendingPage.php:109
 msgid "Failed"
 msgstr "失敗"
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:339
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:338
 msgid "Unknown"
 msgstr "未知"
 
@@ -4360,8 +4362,8 @@ msgstr "綠界金流 — 信用卡 / ATM / 超商代碼 / 超商條碼 / 網路 
 #: src/Modules/OrderLookup/ChannelOps.php:27
 #: src/Modules/OrderLookup/PaymentMethodOps.php:24
 #: src/Settings/SettingsPage.php:121
-#: src/Settings/SettingsPage.php:140
-#: src/Settings/SettingsPage.php:141
+#: src/Settings/SettingsPage.php:191
+#: src/Settings/SettingsPage.php:192
 msgid "ECPay payments"
 msgstr "綠界金流"
 
@@ -5117,7 +5119,7 @@ msgid "Individual"
 msgstr "個人"
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:201
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:58
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:59
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:276
 msgid "Updating…"
 msgstr "更新中…"
@@ -5328,8 +5330,8 @@ msgstr "綠界電子發票 — B2C / B2B / 手機條碼 / 自然人憑證 / 會�
 #: src/Modules/EcpayInvoice/Module.php:28
 #: src/Modules/OrderLookup/ChannelOps.php:79
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:21
-#: src/Settings/SettingsPage.php:156
-#: src/Settings/SettingsPage.php:157
+#: src/Settings/SettingsPage.php:207
+#: src/Settings/SettingsPage.php:208
 msgid "ECPay e-invoice"
 msgstr "綠界電子發票"
 
@@ -5523,11 +5525,11 @@ msgstr "這張發票在綠界仍有效。"
 #: src/Modules/Payuni/Admin/OrderMetaBoxes.php:81
 #: src/Modules/Payuni/Api/PaymentResponse.php:89
 #: src/Modules/Payuni/Gateways/GatewayBase.php:121
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:106
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:105
 #: src/Modules/Shared/Email/PersonalizationTags.php:78
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:82
 #: src/Modules/Shared/Invoice/OrderListColumn.php:141
-#: src/Settings/SettingsPage.php:686
+#: src/Settings/SettingsPage.php:771
 msgid "Invoice number"
 msgstr "發票號碼"
 
@@ -5535,7 +5537,7 @@ msgstr "發票號碼"
 #: src/Modules/EzpayInvoice/Operations/Query.php:74
 #: src/Modules/Payuni/Admin/OrderMetaBoxes.php:83
 #: src/Modules/Payuni/Gateways/GatewayBase.php:123
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:107
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:106
 msgid "Issued at"
 msgstr "開立時間"
 
@@ -5850,9 +5852,9 @@ msgid "The status could not be looked up: "
 msgstr "查詢失敗："
 
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:351
-#: src/Modules/Linepay/LinePay.php:154
+#: src/Modules/Linepay/LinePay.php:155
 #: src/Modules/Payuni/Embed/Embed.php:422
-#: src/Modules/Payuni/PayuniPayment.php:209
+#: src/Modules/Payuni/PayuniPayment.php:210
 #: src/Modules/Shared/Admin/PaymentQuery.php:133
 msgid "Connection error. Please try again later."
 msgstr "連線錯誤，請稍後再試。"
@@ -5860,7 +5862,7 @@ msgstr "連線錯誤，請稍後再試。"
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:389
 #: src/Modules/EcpayShipping/Module.php:34
 #: src/Modules/NewebpayShipping/Module.php:34
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:63
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:64
 #: src/Modules/SmilepayShipping/Module.php:34
 msgid "7-ELEVEN pickup"
 msgstr "7-11 取貨"
@@ -5908,7 +5910,7 @@ msgstr "OK 大宗"
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:398
 #: src/Modules/EcpayShipping/Methods/HomeTcat.php:41
 #: src/Modules/EcpayShipping/Module.php:38
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:62
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:63
 #: src/Modules/PayuniShipping/Providers/TCat/HDUnified.php:30
 #: src/Modules/PayuniShipping/Settings/SettingsTab.php:177
 #: src/Modules/PayuniShipping/Utils/ShipType.php:26
@@ -5964,7 +5966,7 @@ msgstr "查詢到的綠界物流狀態：狀態碼 %s"
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:91
 #: src/Modules/PayuniShipping/Frontend/CustomerOrderView.php:110
 #: src/Modules/PayuniShipping/Frontstage.php:329
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:168
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:167
 #: src/Modules/SmilepayShipping/Frontend/CustomerOrderView.php:95
 #: templates/emails/block/moksa-cvs-arrived.php:34
 #: templates/emails/moksa-cvs-arrived.php:36
@@ -5975,7 +5977,7 @@ msgstr "取貨門市"
 #: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:157
 #: src/Modules/NewebpayShipping/Operations/PickupNotice.php:154
 #: src/Modules/PayuniShipping/Frontend/CustomerOrderView.php:132
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:69
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:70
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:229
 #: src/Modules/SmilepayShipping/Frontend/CustomerOrderView.php:117
 msgid "Recipient"
@@ -6033,8 +6035,8 @@ msgstr "綠界 — 中華郵政"
 #: src/Modules/EcpayShipping/Module.php:25
 #: src/Modules/OrderLookup/ChannelOps.php:63
 #: src/Settings/SettingsPage.php:122
-#: src/Settings/SettingsPage.php:148
-#: src/Settings/SettingsPage.php:149
+#: src/Settings/SettingsPage.php:199
+#: src/Settings/SettingsPage.php:200
 msgid "ECPay shipping"
 msgstr "綠界物流"
 
@@ -6598,7 +6600,7 @@ msgstr "ezPay 電子發票 — B2C / B2B / 手機條碼 / 自然人憑證 / 會�
 #: src/Modules/EzpayInvoice/Module.php:28
 #: src/Modules/OrderLookup/ChannelOps.php:83
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:22
-#: src/Settings/SettingsPage.php:178
+#: src/Settings/SettingsPage.php:229
 msgid "ezPay e-invoice"
 msgstr "ezPay 電子發票"
 
@@ -6801,7 +6803,7 @@ msgstr "已授權（待請款）"
 #: src/Modules/ShoplinePayments/Api/Helper.php:36
 #: src/Modules/ShoplinePayments/Module.php:33
 #: src/Modules/ShoplinePayments/Settings/SettingsTab.php:119
-#: src/Settings/SettingsPage.php:206
+#: src/Settings/SettingsPage.php:257
 #: assets/blocks/build/methods/linepay/index.js:1
 #: src/Modules/Linepay/assets/js/blocks/linepay.js:7
 msgid "LINE Pay"
@@ -6979,7 +6981,7 @@ msgstr "已收到您的訂單，但尚未付款，請重新付款。"
 
 #: src/Modules/Linepay/LinePay.php:86
 #: src/Modules/Payuni/Embed/Embed.php:174
-#: src/Modules/Payuni/PayuniPayment.php:227
+#: src/Modules/Payuni/PayuniPayment.php:228
 msgid "That order could not be found."
 msgstr "找不到此訂單。"
 
@@ -6997,7 +6999,7 @@ msgstr "確認付款成功。"
 msgid "LINE Pay could not confirm the payment: %s"
 msgstr "LINE Pay 確認付款失敗：%s"
 
-#: src/Modules/Linepay/LinePay.php:153
+#: src/Modules/Linepay/LinePay.php:154
 msgid "Capture the payment on this LINE Pay order? This cannot be undone."
 msgstr "確定要對這筆 LINE Pay 訂單請款？此動作不可復原。"
 
@@ -7006,7 +7008,7 @@ msgid "LINE Pay Taiwan — card payments"
 msgstr "LINE Pay 台灣 — 信用卡付款"
 
 #: src/Modules/Linepay/Module.php:28
-#: src/Settings/SettingsPage.php:207
+#: src/Settings/SettingsPage.php:258
 msgid "LINE Pay Taiwan"
 msgstr "LINE Pay 台灣"
 
@@ -7876,7 +7878,7 @@ msgstr "藍新金流 — 信用卡 / 信用卡分期 / ATM / WebATM / 超商代�
 #: src/Modules/Newebpay/Module.php:21
 #: src/Modules/OrderLookup/ChannelOps.php:31
 #: src/Modules/OrderLookup/PaymentMethodOps.php:25
-#: src/Settings/SettingsPage.php:164
+#: src/Settings/SettingsPage.php:215
 msgid "NewebPay payments"
 msgstr "藍新金流"
 
@@ -8095,7 +8097,7 @@ msgstr "藍新物流 — 超商取貨（搭配藍新超商代碼付款效果最�
 
 #: src/Modules/NewebpayShipping/Module.php:25
 #: src/Modules/OrderLookup/ChannelOps.php:67
-#: src/Settings/SettingsPage.php:171
+#: src/Settings/SettingsPage.php:222
 msgid "NewebPay shipping"
 msgstr "藍新物流"
 
@@ -8228,7 +8230,7 @@ msgid "Pickup store closed, choose another store"
 msgstr "取貨門市關店，請重新選取"
 
 #: src/Modules/NewebpayShipping/Operations/StatusMapper.php:62
-#: src/Modules/Shipping/Statuses/Registrar.php:71
+#: src/Modules/Shipping/Statuses/Registrar.php:70
 msgid "Arrived at the store, waiting for pickup"
 msgstr "已到店待取"
 
@@ -8307,7 +8309,7 @@ msgstr "勾選時一律在測試環境執行，不會真的出貨。這個頁面
 
 #: src/Modules/NewebpayShipping/Settings/SettingsTab.php:26
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:100
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:160
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:159
 msgid "Shipping type"
 msgstr "物流類型"
 
@@ -8976,7 +8978,7 @@ msgstr "這看起來不像門市代號：%s。門市代號只會是英文字母�
 
 #: src/Modules/OrderLookup/ChannelOps.php:35
 #: src/Modules/OrderLookup/PaymentMethodOps.php:27
-#: src/Settings/SettingsPage.php:237
+#: src/Settings/SettingsPage.php:288
 msgid "SmilePay payments"
 msgstr "速買配金流"
 
@@ -8989,7 +8991,7 @@ msgstr "速買配金流"
 #: src/Modules/PayuniShipping/Settings/SettingsTab.php:14
 #: src/Modules/Shipping/Admin/ShipmentCreator.php:25
 #: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:144
-#: src/Settings/SettingsPage.php:215
+#: src/Settings/SettingsPage.php:266
 #: assets/blocks/build/methods/payuni/index.js:1
 msgid "PAYUNi"
 msgstr "PAYUNi 付款"
@@ -9000,7 +9002,7 @@ msgstr "PAYUNi 付款"
 #: src/Modules/Paynow/Module.php:21
 #: src/Modules/PaynowInvoice/Admin/OrderMetaBox.php:21
 #: src/Modules/PaynowInvoice/Operations/AutoInvalid.php:20
-#: src/Settings/SettingsPage.php:258
+#: src/Settings/SettingsPage.php:309
 #: assets/blocks/build/methods/paynow/index.js:1
 msgid "PayNow"
 msgstr "立吉富付款"
@@ -9008,7 +9010,7 @@ msgstr "立吉富付款"
 #: src/Modules/OrderLookup/ChannelOps.php:51
 #: src/Modules/OrderLookup/PaymentMethodOps.php:29
 #: src/Modules/Pchomepay/Module.php:21
-#: src/Settings/SettingsPage.php:244
+#: src/Settings/SettingsPage.php:295
 #: assets/blocks/build/methods/pchomepay/index.js:1
 msgid "PChomePay"
 msgstr "支付連付款"
@@ -9017,7 +9019,7 @@ msgstr "支付連付款"
 #: src/Modules/OrderLookup/PaymentMethodOps.php:109
 #: src/Modules/Tappay/Module.php:22
 #: src/Modules/Tappay/Module.php:131
-#: src/Settings/SettingsPage.php:251
+#: src/Settings/SettingsPage.php:302
 msgid "TapPay"
 msgstr "TapPay 拍付"
 
@@ -9025,7 +9027,7 @@ msgstr "TapPay 拍付"
 #: src/Modules/OrderLookup/PaymentMethodOps.php:30
 #: src/Modules/ShoplinePayments/Gateways/SessionGateway.php:21
 #: src/Modules/ShoplinePayments/Module.php:21
-#: src/Settings/SettingsPage.php:265
+#: src/Settings/SettingsPage.php:316
 #: assets/blocks/build/methods/shopline-payments/index.js:1
 msgid "Shopline Payments"
 msgstr "Shopline Payments"
@@ -9034,29 +9036,29 @@ msgstr "Shopline Payments"
 #: src/Modules/PayuniShipping/Frontend/CustomerOrderView.php:212
 #: src/Modules/PayuniShipping/Module.php:26
 #: src/Settings/SettingsPage.php:124
-#: src/Settings/SettingsPage.php:222
-#: src/Settings/SettingsPage.php:223
+#: src/Settings/SettingsPage.php:273
+#: src/Settings/SettingsPage.php:274
 msgid "PAYUNi shipping"
 msgstr "PAYUNi 物流"
 
 #: src/Modules/OrderLookup/ChannelOps.php:75
 #: src/Modules/SmilepayShipping/Frontend/CustomerOrderView.php:188
 #: src/Modules/SmilepayShipping/Module.php:25
-#: src/Settings/SettingsPage.php:230
+#: src/Settings/SettingsPage.php:281
 msgid "SmilePay shipping"
 msgstr "速買配物流"
 
 #: src/Modules/OrderLookup/ChannelOps.php:87
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:24
 #: src/Modules/PaynowInvoice/Module.php:30
-#: src/Settings/SettingsPage.php:192
+#: src/Settings/SettingsPage.php:243
 msgid "PayNow e-invoice"
 msgstr "PayNow 電子發票"
 
 #: src/Modules/OrderLookup/ChannelOps.php:95
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:23
 #: src/Modules/SmilepayInvoice/Module.php:28
-#: src/Settings/SettingsPage.php:185
+#: src/Settings/SettingsPage.php:236
 msgid "SmilePay e-invoice"
 msgstr "速買配電子發票"
 
@@ -9311,7 +9313,7 @@ msgid "Order number lookup — invoice, tracking and payment transaction numbers
 msgstr "訂單查號搜尋 — 發票號 / 物流單號 / 金流交易編號"
 
 #: src/Modules/OrderLookup/Module.php:37
-#: src/Settings/SettingsPage.php:670
+#: src/Settings/SettingsPage.php:755
 msgid "Order number lookup"
 msgstr "訂單查號搜尋"
 
@@ -9470,7 +9472,7 @@ msgstr "訂單 #%1$s · %2$s · %3$s · %4$s"
 #: src/Modules/OrderLookup/SearchableKeys.php:88
 #: src/Modules/OrderLookup/SearchableKeys.php:94
 #: src/Modules/OrderLookup/SearchableKeys.php:258
-#: src/Settings/SettingsPage.php:700
+#: src/Settings/SettingsPage.php:785
 msgid "Payment transaction ID"
 msgstr "金流交易編號"
 
@@ -9481,7 +9483,7 @@ msgstr "金流交易編號"
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:114
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:226
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:527
-#: src/Settings/SettingsPage.php:707
+#: src/Settings/SettingsPage.php:792
 msgid "Tax ID"
 msgstr "統一編號"
 
@@ -9495,13 +9497,13 @@ msgstr "統一編號"
 #: src/Modules/Payuni/Gateways/SamsungPay.php:63
 #: src/Modules/Payuni/Gateways/TraitCreditInstallment.php:69
 #: src/Modules/Tappay/Api/IpnHandler.php:369
-#: src/Settings/SettingsPage.php:728
+#: src/Settings/SettingsPage.php:813
 msgid "Last four card digits"
 msgstr "卡末四碼"
 
 #: src/Modules/OrderLookup/SearchableKeys.php:214
 #: src/Modules/OrderLookup/SearchableKeys.php:263
-#: src/Settings/SettingsPage.php:735
+#: src/Settings/SettingsPage.php:820
 msgid "T-Cat tracking number"
 msgstr "黑貓物流單號"
 
@@ -10255,7 +10257,7 @@ msgstr "PAYUNi 已產生繳費資訊，等待顧客付款。"
 
 #: src/Modules/Payuni/Embed/Embed.php:164
 #: src/Modules/Payuni/Embed/Embed.php:439
-#: src/Modules/Payuni/PayuniPayment.php:220
+#: src/Modules/Payuni/PayuniPayment.php:221
 msgid "The security check failed. Please refresh the page and try again."
 msgstr "安全驗證失敗，請重新整理後再試。"
 
@@ -10929,16 +10931,16 @@ msgstr "退款金額"
 msgid "Refund Time"
 msgstr "退款時間"
 
-#: src/Modules/Payuni/PayuniPayment.php:237
+#: src/Modules/Payuni/PayuniPayment.php:238
 msgid "The PAYUNi order lookup succeeded."
 msgstr "PAYUNi 訂單查詢成功。"
 
-#: src/Modules/Payuni/PayuniPayment.php:243
+#: src/Modules/Payuni/PayuniPayment.php:244
 msgid "The PAYUNi order lookup failed. See the order notes for details."
 msgstr "PAYUNi 訂單查詢失敗，詳情請見訂單備註。"
 
 #. translators: %s: error message
-#: src/Modules/Payuni/PayuniPayment.php:249
+#: src/Modules/Payuni/PayuniPayment.php:250
 #, php-format
 msgid "The PAYUNi order lookup failed: %s"
 msgstr "PAYUNi 訂單查詢失敗，結果：%s"
@@ -11016,7 +11018,7 @@ msgid "The language the PAYUNi checkout is shown in."
 msgstr "PAYUNi 收銀台的顯示語言。"
 
 #: src/Modules/Payuni/Settings/SettingsTab.php:81
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:153
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:152
 #: src/Modules/Shared/Email/PersonalizationTags.php:48
 #: src/Modules/Shared/Invoice/CheckoutAssets.php:35
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:184
@@ -11319,7 +11321,7 @@ msgid "Product type"
 msgstr "商品類型"
 
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:108
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:72
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:73
 #: src/Modules/PayuniShipping/Returns/Admin.php:240
 msgid "Parcel size"
 msgstr "包裹規格"
@@ -11547,25 +11549,25 @@ msgstr "PAYUNi — 7-11 B2C 常溫"
 msgid "PAYUNi — 7-ELEVEN B2C frozen"
 msgstr "PAYUNi — 7-11 B2C 冷凍"
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:56
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:57
 msgid "The shipping status could not be updated."
 msgstr "物流狀態更新失敗。"
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:57
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:58
 msgid "The shipment could not be cancelled."
 msgstr "取消物流單失敗。"
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:59
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:60
 msgid "Updated"
 msgstr "已更新"
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:60
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:61
 msgid "Update failed"
 msgstr "更新失敗"
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:61
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:62
 #: src/Modules/PayuniShipping/Returns/Admin.php:66
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:65
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:64
 #: src/Modules/Shared/Invoice/OrderListColumn.php:82
 #: src/Modules/Shipping/Admin/ListCreateButton.php:122
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:39
@@ -11574,24 +11576,24 @@ msgid "The request failed. Please try again."
 msgstr "連線失敗，請再試一次。"
 
 #. translators: %s: shipping method name, e.g. T-Cat home delivery
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:65
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:66
 #, php-format
 msgid "Batch print %s labels"
 msgstr "批次列印 %s 標籤"
 
 #. translators: %s: shipping method name
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:67
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:68
 #, php-format
 msgid "%s orders (up to 50 shown)"
 msgstr "%s 訂單（最多顯示 50 筆）"
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:71
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:72
 #: src/Modules/PayuniShipping/Returns/Admin.php:162
 #: src/Modules/PayuniShipping/Returns/CustomerView.php:42
 #: src/Modules/PayuniShipping/Returns/CustomerView.php:52
 #: src/Modules/Pchomepay/Module.php:101
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:120
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:161
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:119
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:160
 #: src/Modules/ShoplinePayments/Module.php:146
 #: src/Modules/Tappay/Module.php:100
 #: src/Refund/PendingPage.php:128
@@ -11599,62 +11601,62 @@ msgid "Status"
 msgstr "狀態"
 
 #. translators: %s: shipping method name
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:75
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:76
 #, php-format
 msgid "There are no %s orders to print."
 msgstr "沒有可列印的 %s 訂單"
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:76
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:77
 msgid "The orders could not be loaded. Please try again later."
 msgstr "載入訂單失敗，請稍後再試"
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:77
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:78
 msgid "No orders match the filter."
 msgstr "沒有符合過濾條件的訂單"
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:78
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:79
 msgid "All"
 msgstr "全部"
 
 #. translators: 1: orders shown, 2: all orders
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:80
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:81
 #, php-format
 msgid "Filtered: showing %1$s of %2$s orders"
 msgstr "已過濾：顯示 %1$s / %2$s 筆訂單"
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:81
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:82
 msgid "To batch print T-Cat labels, all orders must have the same temperature and parcel size. Use the filter or select the orders again."
 msgstr "批次列印黑貓宅配標籤時，所有訂單必須有相同的溫層和包裹規格。請使用過濾功能或重新選擇訂單。"
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:82
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:83
 msgid "Processing…"
 msgstr "處理中…"
 
 #. translators: 1: processed order count, 2: failed order count
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:84
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:85
 #, php-format
 msgid "%1$s orders processed, %2$s failed"
 msgstr "成功處理 %1$s 筆訂單，%2$s 筆失敗"
 
 #. translators: %s: processed order count
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:86
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:87
 #, php-format
 msgid "%s orders processed"
 msgstr "成功處理 %s 筆訂單"
 
 #. translators: %s: print page URL
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:88
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:89
 #, php-format
 msgid "The browser blocked the pop-up window. Allow pop-ups, or open this link yourself: %s"
 msgstr "瀏覽器阻擋了彈出視窗，請允許彈出視窗或手動開啟這個連結：%s"
 
 #. translators: %s: error message from PAYUNi
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:90
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:91
 #, php-format
 msgid "Printing failed: %s"
 msgstr "列印失敗：%s"
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:91
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:92
 msgid "Something went wrong. Please try again later."
 msgstr "發生錯誤，請稍後再試"
 
@@ -11671,6 +11673,7 @@ msgstr "開啟超商地圖"
 
 #: src/Modules/PayuniShipping/Frontend/StoreSelector.php:302
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:238
+#: src/Settings/KitScreen.php:800
 msgid "Loading…"
 msgstr "載入中…"
 
@@ -13205,66 +13208,66 @@ msgstr "查詢付款狀態失敗："
 msgid "%s is in test mode. Payments reported in test mode are not real, so those orders are put on hold instead of being marked as paid. Turn off test mode before taking real payments."
 msgstr "%s 目前是測試模式。測試模式的付款不會實際收款，這些訂單會改成保留中，不會標成已付款。正式收款前請關掉測試模式。"
 
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:51
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:50
 msgid "Reason for voiding (up to 20 characters). The invoice is voided at ECPay right away and cannot be undone."
 msgstr "作廢原因（20 字以內）。送出後會立即在綠界作廢，無法復原。"
 
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:57
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:56
 msgid "Allowance amount (whole NT dollars). The allowance is issued at ECPay right away."
 msgstr "折讓金額（新台幣整數）。送出後會立即在綠界開立折讓。"
 
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:62
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:61
 msgid "Void this allowance at ECPay?"
 msgstr "要在綠界作廢這張折讓嗎？"
 
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:64
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:63
 msgid "Working…"
 msgstr "處理中…"
 
 #. translators: %s: allowance number
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:117
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:116
 #, php-format
 msgid "Allowance %s"
 msgstr "折讓 %s"
 
 #. translators: %s: allowance number
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:117
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:116
 msgid "(voided)"
 msgstr "（已作廢）"
 
 #. translators: %s: void time
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:122
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:121
 #, php-format
 msgid "Voided in Moksa at %s"
 msgstr "已於 %s 在 Moksa 作廢"
 
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:132
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:131
 msgid "Issue an allowance"
 msgstr "開立折讓"
 
 #. translators: %s: allowance number
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:143
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:142
 #, php-format
 msgid "Void allowance %s"
 msgstr "作廢折讓 %s"
 
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:150
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:149
 msgid "Void this invoice"
 msgstr "作廢這張發票"
 
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:169
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:168
 #: templates/emails/moksa-cvs-arrived.php:42
 #: templates/emails/plain/moksa-cvs-arrived.php:26
 msgid "Store address"
 msgstr "門市地址"
 
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:173
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:172
 #: src/Modules/Shared/Compat/LegacyOrderData.php:75
 msgid "RY Tools"
 msgstr "RY Tools"
 
 #. translators: %s: plugin name
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:186
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:185
 #, php-format
 msgid "Recorded by the %s (read-only)"
 msgstr "%s留下的紀錄（唯讀）"
@@ -14257,89 +14260,91 @@ msgid "Shipped (earlier plugin) <span class=\"count\">(%s)</span>"
 msgid_plural "Shipped (earlier plugin) <span class=\"count\">(%s)</span>"
 msgstr[0] "已出貨（舊外掛） <span class=\"count\">(%s)</span>"
 
-#: src/Modules/Shipping/Statuses/Registrar.php:69
+#: src/Modules/Shipping/Statuses/Registrar.php:68
 #: src/Modules/ShoplinePayments/Api/Helper.php:45
 #: src/Modules/ShoplinePayments/Gateways/TradePayload.php:85
 msgid "Processing"
 msgstr "處理中"
 
-#: src/Modules/Shipping/Statuses/Registrar.php:70
-#: src/Modules/Shipping/Statuses/Registrar.php:223
+#: src/Modules/Shipping/Statuses/Registrar.php:69
+#: src/Modules/Shipping/Statuses/Registrar.php:202
 #: src/Modules/SmilepayShipping/Api/IpnHandler.php:150
 #: src/Modules/SmilepayShipping/Api/IpnHandler.php:181
-#: src/Settings/SettingsPage.php:464
+#: src/Settings/SettingsPage.php:549
 msgid "Shipped"
 msgstr "已出貨"
 
-#: src/Modules/Shipping/Statuses/Registrar.php:72
-#: src/Modules/Shipping/Statuses/Registrar.php:227
+#: src/Modules/Shipping/Statuses/Registrar.php:71
+#: src/Modules/Shipping/Statuses/Registrar.php:206
 msgid "Store closed"
 msgstr "門市關轉"
 
-#: src/Modules/Shipping/Statuses/Registrar.php:73
-#: src/Modules/Shipping/Statuses/Registrar.php:229
+#: src/Modules/Shipping/Statuses/Registrar.php:72
+#: src/Modules/Shipping/Statuses/Registrar.php:208
 msgid "Not collected"
 msgstr "未取件"
 
-#: src/Modules/Shipping/Statuses/Registrar.php:74
+#: src/Modules/Shipping/Statuses/Registrar.php:73
 #: src/Modules/Tappay/Api/Helper.php:50
 msgid "Completed"
 msgstr "完成"
 
-#: src/Modules/Shipping/Statuses/Registrar.php:75
+#: src/Modules/Shipping/Statuses/Registrar.php:74
 msgid "Cancelled / failed"
 msgstr "已取消 / 失敗"
 
-#: src/Modules/Shipping/Statuses/Registrar.php:77
+#: src/Modules/Shipping/Statuses/Registrar.php:76
 msgid "On hold / pending payment"
 msgstr "保留 / 待付款"
 
-#: src/Modules/Shipping/Statuses/Registrar.php:155
+#: src/Modules/Shipping/Statuses/Registrar.php:158
+#: src/Settings/KitScreen.php:315
 msgid "Background"
 msgstr "背景"
 
-#: src/Modules/Shipping/Statuses/Registrar.php:156
+#: src/Modules/Shipping/Statuses/Registrar.php:159
+#: src/Settings/KitScreen.php:316
 msgid "Text"
 msgstr "文字"
 
-#: src/Modules/Shipping/Statuses/Registrar.php:157
+#: src/Modules/Shipping/Statuses/Registrar.php:160
 msgid "Preview"
 msgstr "預覽"
 
-#: src/Modules/Shipping/Statuses/Registrar.php:225
+#: src/Modules/Shipping/Statuses/Registrar.php:204
 msgid "Arrived at store"
 msgstr "已到店待取"
 
 #. translators: %s: number of orders in this status
-#: src/Modules/Shipping/Statuses/Registrar.php:243
+#: src/Modules/Shipping/Statuses/Registrar.php:222
 #, php-format
 msgid "Arrived at store <span class=\"count\">(%s)</span>"
 msgid_plural "Arrived at store <span class=\"count\">(%s)</span>"
 msgstr[0] "已到店待取 <span class=\"count\">(%s)</span>"
 
 #. translators: %s: number of orders in this status
-#: src/Modules/Shipping/Statuses/Registrar.php:246
+#: src/Modules/Shipping/Statuses/Registrar.php:225
 #, php-format
 msgid "Store closed <span class=\"count\">(%s)</span>"
 msgid_plural "Store closed <span class=\"count\">(%s)</span>"
 msgstr[0] "門市關轉 <span class=\"count\">(%s)</span>"
 
 #. translators: %s: number of orders in this status
-#: src/Modules/Shipping/Statuses/Registrar.php:249
+#: src/Modules/Shipping/Statuses/Registrar.php:228
 #, php-format
 msgid "Not collected <span class=\"count\">(%s)</span>"
 msgid_plural "Not collected <span class=\"count\">(%s)</span>"
 msgstr[0] "未取件 <span class=\"count\">(%s)</span>"
 
 #. translators: %s: number of orders in this status
-#: src/Modules/Shipping/Statuses/Registrar.php:253
+#: src/Modules/Shipping/Statuses/Registrar.php:232
 #, php-format
 msgid "Shipped <span class=\"count\">(%s)</span>"
 msgid_plural "Shipped <span class=\"count\">(%s)</span>"
 msgstr[0] "已出貨 <span class=\"count\">(%s)</span>"
 
 #. translators: %s: order status label
-#: src/Modules/Shipping/Statuses/Registrar.php:341
+#: src/Modules/Shipping/Statuses/Registrar.php:320
 #: src/Modules/Shipping/Statuses/StatusNames.php:54
 #, php-format
 msgid "Change status to: %s"
@@ -16304,23 +16309,139 @@ msgstr "查看退款待處理"
 msgid "Enable this section"
 msgstr "啟用這個區塊"
 
-#: src/Settings/SecretFields.php:65
+#: src/Settings/KitScreen.php:707
+msgid "Nothing was saved: the settings saver did not load. Reload the page and try again; if it keeps happening, reinstall the plugin."
+msgstr "這次什麼都沒有儲存：設定存檔元件沒有載入。請重新整理頁面再試；一直發生的話請重新安裝外掛。"
+
+#: src/Settings/KitScreen.php:716
+msgid "Nothing was saved. Fix these settings and save again:"
+msgstr "這次什麼都沒有儲存。請修正下列設定後再儲存："
+
+#: src/Settings/KitScreen.php:779
+msgid "Settings saved. Reload the page to see every change."
+msgstr "設定已儲存。重新整理頁面後才會看到所有變更。"
+
+#: src/Settings/KitScreen.php:780
+msgid "Reload"
+msgstr "重新整理"
+
+#: src/Settings/KitScreen.php:781
+msgid "1 unsaved change"
+msgstr "1 項未儲存"
+
+#. translators: %d: number of settings with unsaved changes (two or more).
+#: src/Settings/KitScreen.php:783
+#, php-format
+msgid "%d unsaved changes"
+msgstr "%d 項未儲存"
+
+#: src/Settings/KitScreen.php:784
+msgid "Some values were not accepted. Check the highlighted settings; nothing was saved."
+msgstr "有些值不符合規定，請檢查標示的設定；這次什麼都沒有儲存。"
+
+#: src/Settings/KitScreen.php:785
+msgid "These settings were changed by someone else"
+msgstr "這些設定已被別人修改"
+
+#: src/Settings/KitScreen.php:786
+msgid "They were saved after you opened this page. Nothing has been saved yet."
+msgstr "在你開啟這個頁面之後有人存過。你的變更還沒有儲存。"
+
+#: src/Settings/KitScreen.php:787
+msgid "now saved as:"
+msgstr "目前儲存的是："
+
+#: src/Settings/KitScreen.php:788
+msgid "On"
+msgstr "開啟"
+
+#: src/Settings/KitScreen.php:789
+msgid "Off"
+msgstr "關閉"
+
+#: src/Settings/KitScreen.php:790
+msgid "(empty)"
+msgstr "（空白）"
+
+#: src/Settings/KitScreen.php:791
+msgid "replaced by someone else"
+msgstr "已被別人更換"
+
+#: src/Settings/KitScreen.php:792
+msgid "Keep my changes"
+msgstr "保留我的變更"
+
+#: src/Settings/KitScreen.php:793
+msgid "Use the saved values"
+msgstr "改用已儲存的值"
+
+#: src/Settings/KitScreen.php:795
+msgid "Your login has expired. Log in again, then save; your changes are still on this page."
+msgstr "登入已過期。請重新登入後再儲存；你的變更還留在這個頁面上。"
+
+#: src/Settings/KitScreen.php:796
+msgid "Could not save. Check your connection and try again."
+msgstr "無法儲存。請檢查網路連線後再試一次。"
+
+#: src/Settings/KitScreen.php:797
+msgid "Try again"
+msgstr "再試一次"
+
+#. translators: %s: time of day the settings were saved, e.g. 12:03.
+#: src/Settings/KitScreen.php:799
+#, php-format
+msgid "Saved · %s"
+msgstr "已儲存 · %s"
+
+#: src/Settings/KitScreen.php:801
+msgid "Could not load this section."
+msgstr "無法載入這個區塊。"
+
+#: src/Settings/KitScreen.php:813
+msgid "This setting cannot be empty."
+msgstr "這個設定不能空白。"
+
+#: src/Settings/KitScreen.php:814
+msgid "Choose one of the listed options."
+msgstr "請從列出的選項中選擇。"
+
+#: src/Settings/KitScreen.php:815
+msgid "The value is out of the allowed range."
+msgstr "數值超出允許的範圍。"
+
+#: src/Settings/KitScreen.php:816
+msgid "The value is too long."
+msgstr "內容太長。"
+
+#: src/Settings/KitScreen.php:817
+msgid "The value is not in a valid format."
+msgstr "格式不正確。"
+
+#: src/Settings/KitScreen.php:818
+msgid "You do not have permission to change this setting."
+msgstr "你沒有修改這個設定的權限。"
+
+#: src/Settings/KitScreen.php:819
+msgid "This setting cannot be saved here."
+msgstr "這個設定不能在這裡儲存。"
+
+#: src/Settings/SecretFields.php:66
 msgid "Saved"
 msgstr "已設定"
 
-#: src/Settings/SecretFields.php:67
+#: src/Settings/SecretFields.php:68
 msgid "Replace"
 msgstr "更換"
 
-#: src/Settings/SecretFields.php:68
+#: src/Settings/SecretFields.php:69
 msgid "Enter the new value"
 msgstr "輸入新的值"
 
-#: src/Settings/SecretFields.php:71
+#: src/Settings/SecretFields.php:72
 msgid "Remove"
 msgstr "清除"
 
-#: src/Settings/SecretFields.php:72
+#: src/Settings/SecretFields.php:73
 msgid "For security the saved value is not shown. Leave it as is to keep it."
 msgstr "為了安全，不顯示已存的值。不動就維持原本的設定。"
 
@@ -16376,313 +16497,317 @@ msgstr "%s：目前使用「正式環境」資料"
 msgid "The test fields below are not read."
 msgstr "下方「測試環境」欄位不會被讀取。"
 
-#: src/Settings/SettingsPage.php:214
+#: src/Settings/SettingsPage.php:265
 msgid "PAYUNi payments"
 msgstr "PAYUNi 金流"
 
-#: src/Settings/SettingsPage.php:275
+#: src/Settings/SettingsPage.php:326
 msgid "Overview"
 msgstr "總覽"
 
-#: src/Settings/SettingsPage.php:276
+#: src/Settings/SettingsPage.php:327
 msgid "Advanced settings"
 msgstr "進階設定"
 
-#: src/Settings/SettingsPage.php:370
+#: src/Settings/SettingsPage.php:455
 msgid "Shared shipping settings"
 msgstr "物流共用設定"
 
-#: src/Settings/SettingsPage.php:372
+#: src/Settings/SettingsPage.php:457
 msgid "Behavior settings shared by every shipping module."
 msgstr "所有物流模組共用的行為設定。"
 
-#: src/Settings/SettingsPage.php:377
+#: src/Settings/SettingsPage.php:462
 msgid "Turn this off to remove the bulk label printing tools from the order list. The shipping modules themselves keep working, and you can still create and print labels from an individual order."
 msgstr "關掉後訂單列表不再出現批次列印標籤的工具。物流模組本身照常運作，單張訂單裡仍然可以建立與列印標籤。"
 
-#: src/Settings/SettingsPage.php:380
+#: src/Settings/SettingsPage.php:465
 msgid "Bulk printing interface"
 msgstr "批次列印介面"
 
-#: src/Settings/SettingsPage.php:384
+#: src/Settings/SettingsPage.php:469
 msgid "Basic — use the built-in WooCommerce bulk actions dropdown: tick the orders, then pick the bulk action."
 msgstr "基本 — 走 WooCommerce 內建下拉選單，自己勾訂單再選批次操作。"
 
-#: src/Settings/SettingsPage.php:392
+#: src/Settings/SettingsPage.php:477
 msgid "Advanced — the “ECPay store / home delivery labels” toolbar button opens a dialog that hides already-printed orders, so you can tick them and print in one go without missing any."
 msgstr "進階 — 點工具列「綠界 超商/宅配標籤」按鈕後跳出彈窗，自動過濾未印單，一次勾選一鍵列印（防漏印）。"
 
-#: src/Settings/SettingsPage.php:403
+#: src/Settings/SettingsPage.php:488
 msgid "Convenience store pickup checkout"
 msgstr "超商取貨結帳"
 
-#: src/Settings/SettingsPage.php:408
+#: src/Settings/SettingsPage.php:493
 msgid "Hide address fields for store pickup"
 msgstr "超商取貨隱藏地址欄"
 
-#: src/Settings/SettingsPage.php:412
+#: src/Settings/SettingsPage.php:497
 msgid "When every package ships to a convenience store, hide the address fields at checkout and stop requiring them. Works with both classic and block checkout."
 msgstr "所有包裹都選超商取貨時，結帳頁隱藏地址欄位，也不必填寫。傳統結帳與區塊結帳都適用。"
 
-#: src/Settings/SettingsPage.php:413
+#: src/Settings/SettingsPage.php:498
 msgid "The order shows the chosen store instead of a delivery address. Logged-in customers keep the address saved in their account."
 msgstr "訂單會顯示選擇的門市，而不是收件地址。已登入的會員，帳號裡存的地址不會被清掉。"
 
-#: src/Settings/SettingsPage.php:422
+#: src/Settings/SettingsPage.php:507
 msgid "Shipping status follow-up"
 msgstr "貨態補查"
 
-#: src/Settings/SettingsPage.php:427
+#: src/Settings/SettingsPage.php:512
 msgid "Follow-up status check"
 msgstr "物流狀態補查"
 
-#: src/Settings/SettingsPage.php:431
+#: src/Settings/SettingsPage.php:516
 msgid "Check with the carrier once an hour for orders whose status has not moved, and apply whatever the carrier reports."
 msgstr "每小時向物流商查詢狀態沒有變動的訂單，並套用物流商回報的結果。"
 
-#: src/Settings/SettingsPage.php:432
+#: src/Settings/SettingsPage.php:517
 msgid "Carriers push status updates to this site, but a push can be lost — the order then sits on an old status for good. This looks those orders up instead of waiting. ECPay and PAYUNi are covered."
 msgstr "物流商會主動把貨態推送到本站，但推送可能遺失，訂單就會一直停在舊狀態。這個功能改為主動查詢，不再空等。目前支援綠界與 PAYUNi。"
 
-#: src/Settings/SettingsPage.php:435
+#: src/Settings/SettingsPage.php:520
 msgid "Wait before checking"
 msgstr "等待多久才查"
 
-#: src/Settings/SettingsPage.php:444
+#: src/Settings/SettingsPage.php:529
 msgid "hours since the order last changed"
 msgstr "小時（自訂單最後變動起算）"
 
-#: src/Settings/SettingsPage.php:445
+#: src/Settings/SettingsPage.php:530
 msgid "Give the carrier time to push the update itself first. Too short and the site keeps asking for news that is already on its way."
 msgstr "先留時間讓物流商自己推送。設得太短會一直去問那些其實正在路上的更新。"
 
-#: src/Settings/SettingsPage.php:454
+#: src/Settings/SettingsPage.php:539
 msgid "Custom order statuses"
 msgstr "自訂訂單狀態"
 
-#: src/Settings/SettingsPage.php:456
+#: src/Settings/SettingsPage.php:541
 msgid "Custom order statuses shared by the shipping modules. Once disabled they no longer appear on the order edit screen or in the bulk actions menu, but existing orders keep the status they already have."
 msgstr "物流模組共用的自訂訂單狀態。停用後不再出現在訂單編輯頁與批次操作選單，但既有訂單仍保留原狀態。"
 
-#: src/Settings/SettingsPage.php:461
+#: src/Settings/SettingsPage.php:546
 msgid "Turn this off to remove all of the custom statuses below in one go, whichever of them are ticked. Orders already using one keep it."
 msgstr "關掉後底下的自訂狀態一律不啟用，不管各自有沒有勾選。已經是這些狀態的訂單維持原狀。"
 
-#: src/Settings/SettingsPage.php:468
+#: src/Settings/SettingsPage.php:553
 msgid "The carrier has collected the parcel and delivery is under way"
 msgstr "物流商已收件並開始配送"
 
-#: src/Settings/SettingsPage.php:475
+#: src/Settings/SettingsPage.php:560
 msgid "Arrived at the store and waiting for pickup (convenience store pickup only)"
 msgstr "已到店待取（超商取貨流程專用）"
 
-#: src/Settings/SettingsPage.php:482
+#: src/Settings/SettingsPage.php:567
 msgid "Store closed (the convenience store has closed and another store must be chosen)"
 msgstr "門市關轉（超商門市關閉，需重選門市）"
 
-#: src/Settings/SettingsPage.php:489
+#: src/Settings/SettingsPage.php:574
 msgid "Not collected (the customer never picked the parcel up and it is on its way back)"
 msgstr "未取件（顧客沒有取貨，包裹正在退回）"
 
-#: src/Settings/SettingsPage.php:499
+#: src/Settings/SettingsPage.php:584
 msgid "Order status colors"
 msgstr "訂單狀態顏色"
 
-#: src/Settings/SettingsPage.php:501
+#: src/Settings/SettingsPage.php:586
 msgid "Background and text colors for the status labels in the WordPress order list. Click a swatch to pick a color with the built-in WordPress color picker; the preview on the right updates as you go."
 msgstr "WordPress 後台訂單列表狀態標籤的底色與文字顏色。點色塊用 WordPress 內建選色器選色，右邊即時預覽。"
 
-#: src/Settings/SettingsPage.php:506
+#: src/Settings/SettingsPage.php:591
 msgid "Turn this off to leave the order list using the WooCommerce status colors. Useful when these colors clash with your admin theme. Your chosen colors are kept and come back when you turn it on again."
 msgstr "關掉後訂單列表改用 WooCommerce 原本的狀態顏色。顏色跟後台佈景衝突時用得上。您設定的顏色會保留，重新打開就回來。"
 
-#: src/Settings/SettingsPage.php:519
+#: src/Settings/SettingsPage.php:604
 msgid "Order status names"
 msgstr "訂單狀態名稱"
 
-#: src/Settings/SettingsPage.php:521
+#: src/Settings/SettingsPage.php:606
 msgid "Rename order statuses to match how your shop talks about them, for example call “On hold” “New order”. Only the name shown changes: the status itself stays the same, so reports, emails and connected systems keep working. Leave a field empty to keep the original name."
 msgstr "依店裡的習慣改訂單狀態的名稱，例如把「保留」改叫「新訂單」。只換顯示的名稱，狀態本身不變，報表、通知信和串接的系統照常運作。欄位空白就用原本的名稱。"
 
-#: src/Settings/SettingsPage.php:526
+#: src/Settings/SettingsPage.php:611
 msgid "Turn this off to go back to the original names everywhere. The names you entered are kept and come back when you turn it on again."
 msgstr "關掉後各處都恢復原本的名稱。填過的名稱會保留，再打開就會套用。"
 
-#: src/Settings/SettingsPage.php:536
+#: src/Settings/SettingsPage.php:621
 msgid "Taiwan address tools"
 msgstr "台灣地址工具"
 
-#: src/Settings/SettingsPage.php:538
+#: src/Settings/SettingsPage.php:623
 msgid "Taiwan localization for the checkout address fields. Works with both classic and block checkout."
 msgstr "結帳頁地址欄位的台灣本地化加強。傳統結帳與區塊結帳都相容。"
 
-#: src/Settings/SettingsPage.php:543
+#: src/Settings/SettingsPage.php:628
 msgid "Turn this off to leave checkout addresses exactly as WooCommerce renders them, whichever options below are ticked. Turn it off first if another address plugin is fighting with these."
 msgstr "關掉後結帳地址完全照 WooCommerce 原樣呈現，不管底下有沒有勾選。跟其他地址外掛打架時，先關這個。"
 
-#: src/Settings/SettingsPage.php:546
+#: src/Settings/SettingsPage.php:631
 msgid "Enable Taiwan city and district dropdowns"
 msgstr "啟用台灣縣市/鄉鎮下拉選單"
 
-#: src/Settings/SettingsPage.php:550
+#: src/Settings/SettingsPage.php:635
 msgid "Turn the city and district address fields into dropdowns so customers cannot mistype them."
 msgstr "把地址欄位的「縣 / 市」「鄉 / 鎮 / 區」改成下拉選單，避免顧客手動拼錯。"
 
-#: src/Settings/SettingsPage.php:556
+#: src/Settings/SettingsPage.php:641
 msgid "Fill in the postcode automatically once the city and district are chosen, using the latest official postcode table"
 msgstr "選完縣市鄉鎮後自動帶入郵遞區號（依政府最新郵遞區號表）"
 
-#: src/Settings/SettingsPage.php:563
+#: src/Settings/SettingsPage.php:648
 msgid "Swap the name fields — change the WooCommerce default “First name / Last name” order to the Taiwanese “Last name / First name”."
 msgstr "姓名對調 — 把 WooCommerce 預設「名字 / 姓氏」順序改成台灣慣例「姓氏 / 名字」。"
 
-#: src/Settings/SettingsPage.php:570
+#: src/Settings/SettingsPage.php:655
 msgid "Hide the “Country / Region” field (for stores that only ship within Taiwan)"
 msgstr "隱藏「國家 / 地區」欄位（單一台灣站適用）"
 
-#: src/Settings/SettingsPage.php:581
+#: src/Settings/SettingsPage.php:666
 msgid "Phone number format"
 msgstr "電話號碼格式"
 
-#: src/Settings/SettingsPage.php:586
+#: src/Settings/SettingsPage.php:671
 msgid "Taiwanese mobile check"
 msgstr "台灣手機格式檢查"
 
-#: src/Settings/SettingsPage.php:589
+#: src/Settings/SettingsPage.php:674
 msgid "Check the phone number is a Taiwanese mobile — 10 digits starting with 09. Dashes, spaces and a +886 country code are cleaned up before the check, so a customer typing 0912-345-678 or +886912345678 is accepted and the order stores 0912345678. Landlines are rejected."
 msgstr "檢查電話是否為台灣手機號碼 —— 09 開頭共 10 碼。檢查前會先清掉連字號、空白與 +886 國碼，所以顧客輸入 0912-345-678 或 +886912345678 都會通過，訂單裡統一存成 0912345678。市話不接受。"
 
-#: src/Settings/SettingsPage.php:593
+#: src/Settings/SettingsPage.php:678
 msgid "Order screens"
 msgstr "訂單畫面"
 
-#: src/Settings/SettingsPage.php:596
+#: src/Settings/SettingsPage.php:681
 msgid "Add a Phone column to the order list, with the billing and shipping phone numbers"
 msgstr "訂單列表加「電話」欄，顯示帳單與運送電話"
 
-#: src/Settings/SettingsPage.php:603
+#: src/Settings/SettingsPage.php:688
 msgid "On the order edit screen, show Taiwan addresses on one line after the name (display only — emails and saved data are unchanged)"
 msgstr "訂單編輯頁的台灣地址在姓名下併成一行（只改顯示，信件與存的資料不變）"
 
-#: src/Settings/SettingsPage.php:613
+#: src/Settings/SettingsPage.php:698
 msgid "Default country"
 msgstr "預設國家"
 
-#: src/Settings/SettingsPage.php:618
+#: src/Settings/SettingsPage.php:703
 msgid "Single-country stores"
 msgstr "只賣一國的商店"
 
-#: src/Settings/SettingsPage.php:622
+#: src/Settings/SettingsPage.php:707
 msgid "If you sell or ship to only one country and the WooCommerce default customer location is left empty, start new customers in that country so shipping options show at checkout. Saved customer addresses are never changed."
 msgstr "銷售或運送國家只有一國，且 WooCommerce「預設顧客位置」沒設定時，新顧客的國家自動帶入那一國，結帳頁才會出現運送方式。已存的顧客地址不會被改。"
 
-#: src/Settings/SettingsPage.php:630
+#: src/Settings/SettingsPage.php:715
 msgid "My Account"
 msgstr "我的帳號"
 
-#: src/Settings/SettingsPage.php:635
+#: src/Settings/SettingsPage.php:720
 msgid "Hide Downloads"
 msgstr "隱藏「下載」"
 
-#: src/Settings/SettingsPage.php:638
+#: src/Settings/SettingsPage.php:723
 msgid "Remove \"Downloads\" from the My Account menu that customers see. Useful when you do not sell downloadable products."
 msgstr "把顧客「我的帳號」選單裡的「下載」拿掉。沒有販售可下載商品時適用。"
 
-#: src/Settings/SettingsPage.php:648
+#: src/Settings/SettingsPage.php:733
 msgid "Taiwan field order and widths"
 msgstr "台灣欄位順序與寬度"
 
-#: src/Settings/SettingsPage.php:650
+#: src/Settings/SettingsPage.php:735
 msgid "Drag to reorder the fields and pick a 50% or 100% width. Works on its own — it does not need the Taiwan address tools above."
 msgstr "拖曳重排欄位、選 50% 或 100% 寬度。這一區獨立運作，不需要開啟上方的台灣地址工具。"
 
-#: src/Settings/SettingsPage.php:655
+#: src/Settings/SettingsPage.php:740
 msgid "Turn this off to leave the checkout fields in the WooCommerce default order and width. Your layout is kept and comes back when you turn it on again."
 msgstr "關掉後結帳欄位維持 WooCommerce 預設的順序與寬度。您排好的版面會保留，重新打開就回來。"
 
-#: src/Settings/SettingsPage.php:658
+#: src/Settings/SettingsPage.php:743
 msgid "Field order and width"
 msgstr "欄位順序與寬度"
 
-#: src/Settings/SettingsPage.php:660
+#: src/Settings/SettingsPage.php:745
 msgid "Half-width fields sit side by side only in pairs (for example Last name 50% + First name 50% on one row). A 50% field left on its own falls back to 100%. Applies to both classic and block checkout, except the email field: block checkout keeps it in its own Contact information step, so moving it only changes the classic checkout."
 msgstr "半寬欄位需兩兩配對才會並排（例：姓氏 50% + 名字 50% → 同一行）。落單的 50% 會自動退回 100%。傳統與區塊結帳皆適用。（電子郵件例外：區塊結帳把它放在獨立的「聯絡資訊」步驟，移動它只會改到古典結帳。）"
 
-#: src/Settings/SettingsPage.php:672
+#: src/Settings/SettingsPage.php:757
 msgid "Let the WooCommerce order search box and the Ctrl+K command palette recognize Taiwan-specific numbers. Only numbers from enabled modules are searched."
 msgstr "讓 WooCommerce 訂單搜尋框與 Ctrl+K 命令面板認得台灣特有號碼。只搜尋已啟用模組的號碼。"
 
-#: src/Settings/SettingsPage.php:676
+#: src/Settings/SettingsPage.php:761
 msgid "Enable order number lookup"
 msgstr "啟用訂單查號搜尋"
 
-#: src/Settings/SettingsPage.php:680
+#: src/Settings/SettingsPage.php:765
 msgid "Once enabled you can look up orders by the numbers below from the order list search box and the command palette."
 msgstr "開啟後，可在訂單列表搜尋框與命令面板用下列號碼查訂單。"
 
-#: src/Settings/SettingsPage.php:685
+#: src/Settings/SettingsPage.php:770
 msgid "Number types to search"
 msgstr "搜尋號碼類型"
 
-#: src/Settings/SettingsPage.php:740
+#: src/Settings/SettingsPage.php:825
 msgid "Tick the number types to include in the search. The more fields, the slower the search — tick only the ones you actually use."
 msgstr "勾選要納入搜尋的號碼類型。欄位越多搜尋越慢，常用的勾起來即可。"
 
-#: src/Settings/SettingsPage.php:743
+#: src/Settings/SettingsPage.php:828
 msgid "Speed up with an index (recommended for stores with many orders)"
 msgstr "加速索引（大量訂單建議開啟）"
 
-#: src/Settings/SettingsPage.php:747
+#: src/Settings/SettingsPage.php:832
 msgid "Keep an index of the searchable numbers so lookups stay fast as the store grows. The index is built in the background once enabled."
 msgstr "替可搜尋的號碼建立索引，訂單變多時查單仍然很快。啟用後會在背景建立索引。"
 
-#: src/Settings/SettingsPage.php:787
+#: src/Settings/SettingsPage.php:872
 msgid "Payment modules"
 msgstr "金流模組"
 
-#: src/Settings/SettingsPage.php:788
+#: src/Settings/SettingsPage.php:873
 msgid "Shipping modules"
 msgstr "物流模組"
 
-#: src/Settings/SettingsPage.php:789
+#: src/Settings/SettingsPage.php:874
 msgid "E-invoice modules"
 msgstr "電子發票模組"
 
-#: src/Settings/SettingsPage.php:790
+#: src/Settings/SettingsPage.php:875
 msgid "Checkout tools"
 msgstr "結帳工具"
 
-#: src/Settings/SettingsPage.php:791
+#: src/Settings/SettingsPage.php:876
 msgid "Tools"
 msgstr "工具"
 
-#: src/Settings/SettingsPage.php:798
+#: src/Settings/SettingsPage.php:883
 msgid "Moksa — Taiwan toolkit"
 msgstr "Moksa — 台灣工具包"
 
-#: src/Settings/SettingsPage.php:799
+#: src/Settings/SettingsPage.php:884
 msgid "Enable the modules you need. Payment, shipping and e-invoicing can be mixed and matched freely."
 msgstr "啟用您需要的模組。金流、物流、發票可自由搭配組合。"
 
 #. translators: %s is the link to module overview
-#: src/Settings/SettingsPage.php:847
+#: src/Settings/SettingsPage.php:933
 #, php-format
 msgid "This module is disabled, so the settings below have no effect. Enable it in %s first."
 msgstr "此模組目前已停用，下方設定不會生效。請至 %s 啟用後再設定。"
 
-#: src/Settings/SettingsPage.php:848
+#: src/Settings/SettingsPage.php:934
 msgid "Module overview"
 msgstr "模組總覽"
 
-#: src/Settings/Ui.php:82
+#: src/Settings/Ui.php:27
+msgid "Save changes"
+msgstr "儲存變更"
+
+#: src/Settings/Ui.php:130
 msgid "Settings →"
 msgstr "設定 →"
 
-#: src/Settings/Ui.php:103
+#: src/Settings/Ui.php:151
 msgid "Enabled"
 msgstr "已啟用"
 
-#: src/Settings/Ui.php:105
+#: src/Settings/Ui.php:153
 msgid "Disabled"
 msgstr "已停用"
 

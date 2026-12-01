@@ -203,6 +203,7 @@ class SettingsTab extends \WC_Settings_Page {
 						'1' => __( 'A4', 'moksa-for-woocommerce' ),
 						'2' => __( 'Portrait (B2C only)', 'moksa-for-woocommerce' ),
 					),
+					'default' => '1',
 					'id'      => 'moksafowo_payuni_shipping_cvs_label_mode',
 				),
 				array(
@@ -336,7 +337,7 @@ class SettingsTab extends \WC_Settings_Page {
 		}
 
 		$settings = $this->get_settings( $current_section );
-		\WC_Admin_Settings::output_fields( \Moksafowo\Settings\SecretFields::mask( $settings ) );
+		\WC_Admin_Settings::output_fields( \Moksafowo\Settings\Ui::as_cards( \Moksafowo\Settings\SecretFields::mask( $settings ) ) );
 	}
 
 	public function save() {

@@ -191,9 +191,10 @@ class PayuniPayment {
 	}
 
 
-	public function moksafowo_payuni_admin_scripts() {
-		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! $screen || ! in_array( $screen->id, [ 'shop_order', 'woocommerce_page_wc-orders', 'woocommerce_page_wc-settings' ], true ) ) {
+	public function moksafowo_payuni_admin_scripts( $hook = '' ) {
+		// 只用在訂單編輯頁的 metabox 與外掛自己的設定分頁（金鑰欄位切換）。
+		$hook = (string) $hook;
+		if ( ! \Moksafowo\Modules\Shared\Admin\AdminScreen::is_order_edit( $hook ) && ! \Moksafowo\Modules\Shared\Admin\AdminScreen::is_moksa_settings( $hook ) ) {
 			return;
 		}
 

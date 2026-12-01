@@ -207,6 +207,37 @@ final class FieldManager {
 		return $original;
 	}
 
+	/**
+	 * 設定頁存檔時檢查改過的版面（存的仍是原本的 JSON 字串）：空字串＝用預設；否則要是欄位清單，
+	 * 每項的 key 是已知欄位且不重複、width 是 50 或 100。
+	 *
+	 * @param mixed $value 清過的值（JSON 字串）。
+	 */
+	public static function validate_layout( $value ): bool|string {
+		if ( ! is_string( $value ) ) {
+			return 'bad_format';
+		}
+		if ( '' === $value ) {
+			return true;
+		}
+		$decoded = json_decode( $value, true );
+		if ( ! is_array( $decoded ) || ! array_is_list( $decoded ) ) {
+			return 'bad_format';
+		}
+		$seen = [];
+		foreach ( $decoded as $item ) {
+			$key = is_array( $item ) && isset( $item['key'] ) && is_string( $item['key'] ) ? $item['key'] : '';
+			if ( ! in_array( $key, self::FIELD_KEYS, true ) || isset( $seen[ $key ] ) ) {
+				return 'bad_format';
+			}
+			if ( isset( $item['width'] ) && ! in_array( $item['width'], [ 50, 100, '50', '100' ], true ) ) {
+				return 'bad_format';
+			}
+			$seen[ $key ] = true;
+		}
+		return true;
+	}
+
 	public static function get_layout(): array {
 		$raw = get_option( self::OPTION_LAYOUT, '' );
 		if ( empty( $raw ) ) {

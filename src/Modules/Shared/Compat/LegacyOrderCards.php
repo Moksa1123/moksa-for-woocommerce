@@ -30,8 +30,7 @@ final class LegacyOrderCards {
 	}
 
 	public static function enqueue( string $hook ): void {
-		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! $screen || ! in_array( $screen->id, [ 'shop_order', 'woocommerce_page_wc-orders' ], true ) ) {
+		if ( ! \Moksafowo\Modules\Shared\Admin\AdminScreen::is_order_edit( $hook ) ) {
 			return;
 		}
 		if ( 'yes' !== get_option( 'moksafowo_ecpay_invoice_enabled', 'no' ) ) {

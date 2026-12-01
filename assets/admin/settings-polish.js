@@ -7,52 +7,39 @@
 	function saveCollapsed(state){
 		try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){}
 	}
+	// 卡片外框由 PHP 輸出（Ui::as_cards），這裡只補標題文字外層、收合狀態與鍵盤操作。
+	function setup(card, h2, collapsedState){
+		if(card.getAttribute('data-moksafowo-bound')) return;
+		card.setAttribute('data-moksafowo-bound', '1');
+		// 把 h2 內的文字節點包進 span — accent line 跟著文字寬度延伸
+		if(!h2.querySelector('.moksafowo-h2-text')){
+			var span = document.createElement('span');
+			span.className = 'moksafowo-h2-text';
+			while(h2.firstChild) span.appendChild(h2.firstChild);
+			h2.appendChild(span);
+		}
+		// 用 heading 文字當 stable key（i18n 後仍同名）
+		var key = h2.querySelector('.moksafowo-h2-text').textContent.trim();
+		card.setAttribute('data-moksafowo-key', key);
+		if(collapsedState[key]) card.classList.add('is-collapsed');
+		bindToggle(card, h2, key, collapsedState);
+	}
 	function group(){
 		var collapsedState = loadCollapsed();
 		var heads = document.querySelectorAll('#mainform h2');
-		heads.forEach(function(h2, idx){
-			if(h2.classList.contains('screen-reader-text') || h2.closest('.moksafowo-section-card') || h2.closest('.moksafowo-intro') || h2.closest('.moksafowo-subsection-banner')) return;
-			// 把 h2 內的文字節點包進 span — accent line 跟著文字寬度延伸
-			if(!h2.querySelector('.moksafowo-h2-text')){
-				var span = document.createElement('span');
-				span.className = 'moksafowo-h2-text';
-				while(h2.firstChild) span.appendChild(h2.firstChild);
-				h2.appendChild(span);
+		heads.forEach(function(h2){
+			if(h2.classList.contains('screen-reader-text') || h2.closest('.moksafowo-intro') || h2.closest('.moksafowo-subsection-banner')) return;
+			var parent = h2.parentElement;
+			if(parent && parent.classList.contains('moksafowo-section-card')){
+				setup(parent, h2, collapsedState);
+				return;
 			}
-			// chevron icon for collapse indicator
-			if(!h2.querySelector('.moksafowo-h2-chevron')){
-				var chev = document.createElement('span');
-				chev.className = 'moksafowo-h2-chevron';
-				chev.setAttribute('aria-hidden', 'true');
-				h2.appendChild(chev);
-			}
+			if(h2.closest('.moksafowo-section-card')) return;
+			// 還沒改成 PHP 輸出卡片的頁面：照舊把 h2 + 說明 + form-table 包起來。
 			var card = document.createElement('div');
 			card.className = 'moksafowo-section-card';
-			// 用 heading 文字當 stable key（i18n 後仍同名）
-			var key = h2.querySelector('.moksafowo-h2-text').textContent.trim();
-			card.setAttribute('data-moksafowo-key', key);
-			if(collapsedState[key]) card.classList.add('is-collapsed');
 			h2.parentNode.insertBefore(card, h2);
 			card.appendChild(h2);
-			// click toggle + a11y
-			h2.setAttribute('role','button');
-			h2.setAttribute('tabindex','0');
-			h2.setAttribute('aria-expanded', collapsedState[key] ? 'false' : 'true');
-			function toggle(){
-				card.classList.toggle('is-collapsed');
-				var nowCollapsed = card.classList.contains('is-collapsed');
-				h2.setAttribute('aria-expanded', nowCollapsed ? 'false' : 'true');
-				var st = loadCollapsed();
-				if(nowCollapsed) st[key] = 1; else delete st[key];
-				saveCollapsed(st);
-			}
-			h2.addEventListener('click', toggle);
-			h2.addEventListener('keydown', function(e){
-				if(e.key === 'Enter' || e.key === ' '){
-					e.preventDefault();
-					toggle();
-				}
-			});
 			var next = card.nextElementSibling;
 			while(next){
 				var isDesc  = (next.tagName === 'P' || next.tagName === 'DIV') && !next.classList.contains('moksafowo-section-card');
@@ -61,6 +48,28 @@
 				var temp = next.nextElementSibling;
 				card.appendChild(next);
 				next = temp;
+			}
+			setup(card, h2, collapsedState);
+		});
+	}
+	function bindToggle(card, h2, key, collapsedState){
+		// click toggle + a11y
+		h2.setAttribute('role','button');
+		h2.setAttribute('tabindex','0');
+		h2.setAttribute('aria-expanded', collapsedState[key] ? 'false' : 'true');
+		function toggle(){
+			card.classList.toggle('is-collapsed');
+			var nowCollapsed = card.classList.contains('is-collapsed');
+			h2.setAttribute('aria-expanded', nowCollapsed ? 'false' : 'true');
+			var st = loadCollapsed();
+			if(nowCollapsed) st[key] = 1; else delete st[key];
+			saveCollapsed(st);
+		}
+		h2.addEventListener('click', toggle);
+		h2.addEventListener('keydown', function(e){
+			if(e.key === 'Enter' || e.key === ' '){
+				e.preventDefault();
+				toggle();
 			}
 		});
 	}

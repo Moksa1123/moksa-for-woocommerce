@@ -61,7 +61,6 @@ final class Registrar {
 		// 顏色設定欄位本身一定要註冊，否則關掉顏色後那一區就畫不出來、也存不回去
 		add_action( 'woocommerce_admin_field_moksafowo_status_color_grid', [ __CLASS__, 'render_color_grid_field' ] );
 		add_action( 'admin_enqueue_scripts', [ __CLASS__, 'enqueue_color_grid_assets' ] );
-		add_action( 'woocommerce_update_options_' . \Moksafowo\Settings\SettingsTab::TAB_ID, [ __CLASS__, 'save_color_grid' ] );
 	}
 
 	public static function color_status_labels(): array {
@@ -125,11 +124,15 @@ jQuery(function($){
 		var fg = $row.find('input[data-target="fg"]').val() || '#1e40af';
 		$row.find('.moksafowo-preview').css({background: bg, color: fg});
 	}
+	// 色票是程式改值，不會發 input 事件；補發一個（不用 change，色票自己也聽 change），設定頁才算到「未儲存」。
+	function notify(el){
+		if (el && el.dispatchEvent) { el.dispatchEvent(new Event('input', {bubbles: true})); }
+	}
 	$('.moksafowo-status-color-input').each(function(){
 		var $input = $(this);
 		$input.wpColorPicker({
-			change: function(e, ui){ setTimeout(function(){ updatePreview($(e.target)); }, 0); },
-			clear: function(){ setTimeout(function(){ updatePreview($input); }, 0); }
+			change: function(e, ui){ setTimeout(function(){ updatePreview($(e.target)); notify(e.target); }, 0); },
+			clear: function(){ setTimeout(function(){ updatePreview($input); notify($input[0]); }, 0); }
 		});
 	});
 });
@@ -166,8 +169,8 @@ JS;
 					?>
 					<tr data-status="<?php echo esc_attr( $slug ); ?>">
 						<td class="moksafowo-status-name"><?php echo esc_html( $label ); ?></td>
-						<td><input type="text" class="moksafowo-status-color-input" data-target="bg" name="<?php echo esc_attr( $key . '_bg' ); ?>" value="<?php echo esc_attr( $bg ); ?>" data-default-color="<?php echo esc_attr( $def_bg ); ?>"></td>
-						<td><input type="text" class="moksafowo-status-color-input" data-target="fg" name="<?php echo esc_attr( $key . '_fg' ); ?>" value="<?php echo esc_attr( $fg ); ?>" data-default-color="<?php echo esc_attr( $def_fg ); ?>"></td>
+						<td><input type="text" class="moksafowo-status-color-input" data-target="bg" id="<?php echo esc_attr( $key . '_bg' ); ?>" name="<?php echo esc_attr( $key . '_bg' ); ?>" value="<?php echo esc_attr( $bg ); ?>" data-default-color="<?php echo esc_attr( $def_bg ); ?>"></td>
+						<td><input type="text" class="moksafowo-status-color-input" data-target="fg" id="<?php echo esc_attr( $key . '_fg' ); ?>" name="<?php echo esc_attr( $key . '_fg' ); ?>" value="<?php echo esc_attr( $fg ); ?>" data-default-color="<?php echo esc_attr( $def_fg ); ?>"></td>
 						<td><span class="moksafowo-preview" style="background:<?php echo esc_attr( $bg ); ?>;color:<?php echo esc_attr( $fg ); ?>;"><?php echo esc_html( $label ); ?></span></td>
 					</tr>
 				<?php endforeach; ?>
@@ -175,30 +178,6 @@ JS;
 		</table>
 		<?php
 		echo '</td></tr>';
-	}
-
-	public static function save_color_grid(): void {
-		// 與 WC core 的 WC_Admin_Settings::save() 驗同一顆 settings nonce，同一種寫法。
-		if ( ! isset( $_POST['_wpnonce'] )
-			|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( (string) $_POST['_wpnonce'] ) ), 'woocommerce-settings' ) ) {
-			return;
-		}
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			return;
-		}
-		foreach ( array_keys( self::color_status_labels() ) as $slug ) {
-			$key = 'moksafowo_status_color_' . str_replace( '-', '_', $slug );
-			foreach ( [ '_bg', '_fg' ] as $suffix ) {
-				$post_key = $key . $suffix;
-				if ( ! isset( $_POST[ $post_key ] ) ) {
-					continue;
-				}
-				$val = sanitize_hex_color( wp_unslash( $_POST[ $post_key ] ) );
-				if ( $val ) {
-					update_option( $post_key, $val );
-				}
-			}
-		}
 	}
 
 	/**

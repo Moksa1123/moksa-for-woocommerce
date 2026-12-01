@@ -92,11 +92,12 @@ abstract class AbstractMowcGateway extends \WC_Payment_Gateway {
 		if ( 0 === $min && 0 === $max ) {
 			return true;
 		}
-		// 付款頁（失敗後重付）要看那張訂單的金額，購物車通常是空的；get_order_total() 兩種情況都會處理。
-		$total = (float) $this->get_order_total();
-		if ( 0.0 === $total && ! WC()->cart ) {
+		// 沒有購物車也不是付款頁（後台、REST、排程）時沒有金額可比；get_order_total() 這時會讀空的購物車而發出警告。
+		if ( ! WC()->cart && 0 === absint( get_query_var( 'order-pay' ) ) ) {
 			return true;
 		}
+		// 付款頁（失敗後重付）要看那張訂單的金額，購物車通常是空的；get_order_total() 兩種情況都會處理。
+		$total = (float) $this->get_order_total();
 		if ( $min > 0 && $total < $min ) {
 			return false;
 		}

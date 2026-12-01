@@ -13,10 +13,11 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * WooCommerce 的 text 欄位會把值原樣印在頁面原始碼裡，所以這裡把 SecretMap 列的金鑰欄位
- * 換成自己的欄位型別（輸出時呼叫 mask()），存檔時：
- * - 留空 → 不變（WooCommerce 的 sanitize 篩選回 null 就不存）。
- * - 勾「清除」（同名勾選框送出 CLEAR）→ 存空字串。
+ * 換成自己的欄位型別（輸出時呼叫 mask()）。存檔由 KitScreen 經 moksa-kit 處理：
+ * - 留空 → 不變。
+ * - 勾「移除」（<id>__clear）→ 存空字串。
  * - 有填 → 存新值。
+ * 下面的 sanitize 篩選留給還經 WC_Admin_Settings::save_fields() 存這些 option 的程式：留空一樣不變。
  */
 final class SecretFields {
 
@@ -67,8 +68,8 @@ final class SecretFields {
 						<summary style="cursor:pointer;color:#2271b1;"><?php esc_html_e( 'Replace', 'moksa-for-woocommerce' ); ?></summary>
 						<input type="password" name="<?php echo esc_attr( $id ); ?>" id="<?php echo esc_attr( $id ); ?>" value="" autocomplete="new-password" class="regular-text" style="margin-top:6px;" placeholder="<?php esc_attr_e( 'Enter the new value', 'moksa-for-woocommerce' ); ?>" />
 					</details>
-					<?php // 同名欄位、放在輸入框後面：勾了就由它的值勝出（PHP 取最後一個同名值）。 ?>
-					<label><input type="checkbox" name="<?php echo esc_attr( $id ); ?>" value="<?php echo esc_attr( self::CLEAR ); ?>" /> <?php esc_html_e( 'Remove', 'moksa-for-woocommerce' ); ?></label>
+					<?php // <id>__clear：moksa-kit 的 REST 存檔和表單存檔都讀這個名稱。 ?>
+					<label><input type="checkbox" name="<?php echo esc_attr( $id . '__clear' ); ?>" value="1" /> <?php esc_html_e( 'Remove', 'moksa-for-woocommerce' ); ?></label>
 					<p class="description"><?php esc_html_e( 'For security the saved value is not shown. Leave it as is to keep it.', 'moksa-for-woocommerce' ); ?></p>
 				<?php else : ?>
 					<input type="password" name="<?php echo esc_attr( $id ); ?>" id="<?php echo esc_attr( $id ); ?>" value="" autocomplete="new-password" class="regular-text" />

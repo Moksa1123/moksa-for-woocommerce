@@ -135,9 +135,10 @@ final class LinePay {
 		wp_enqueue_style( 'moksafowo-linepay-public', MOKSAFOWO_PLUGIN_URL . 'src/Modules/Linepay/assets/css/moksafowo-linepay-public.css', array(), MOKSAFOWO_VERSION );
 	}
 
-	public function admin_scripts(): void {
-		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! $screen || ! in_array( $screen->id, [ 'shop_order', 'woocommerce_page_wc-orders', 'woocommerce_page_wc-settings' ], true ) ) {
+	public function admin_scripts( $hook = '' ): void {
+		// 只用在訂單編輯頁的 metabox 與外掛自己的設定分頁（金鑰欄位切換）。
+		$hook = (string) $hook;
+		if ( ! \Moksafowo\Modules\Shared\Admin\AdminScreen::is_order_edit( $hook ) && ! \Moksafowo\Modules\Shared\Admin\AdminScreen::is_moksa_settings( $hook ) ) {
 			return;
 		}
 

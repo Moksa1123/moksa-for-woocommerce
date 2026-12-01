@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T16:16:48+00:00\n"
+"POT-Creation-Date: 2026-12-01T03:18:53+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: moksa-for-woocommerce\n"
@@ -262,7 +262,7 @@ msgstr ""
 #: src/Modules/OrderLookup/Ability.php:1367
 #: src/Modules/OrderLookup/AddOrderNote.php:25
 #: src/Modules/Payuni/Embed/Embed.php:436
-#: src/Modules/Payuni/PayuniPayment.php:217
+#: src/Modules/Payuni/PayuniPayment.php:218
 #: src/Modules/PayuniShipping/Operations/PrintProxy.php:89
 #: src/Modules/Shared/Admin/PaymentQuery.php:71
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:338
@@ -2353,6 +2353,7 @@ msgid "Go to the module list"
 msgstr ""
 
 #: src/Modules/AiAssistant/Admin/Hub.php:124
+#: src/Settings/KitScreen.php:778
 msgid "Settings saved."
 msgstr ""
 
@@ -2629,6 +2630,7 @@ msgstr ""
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:178
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:185
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:237
+#: src/Settings/KitScreen.php:794
 msgid "Cancel"
 msgstr ""
 
@@ -2640,7 +2642,7 @@ msgstr ""
 #: src/Modules/EcpayInvoice/Operations/Query.php:71
 #: src/Modules/EzpayInvoice/Admin/OrderMetaBox.php:75
 #: src/Modules/EzpayInvoice/Operations/Query.php:76
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:108
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:107
 #: src/Modules/SmilepayInvoice/Admin/OrderMetaBox.php:53
 msgid "Random code"
 msgstr ""
@@ -2667,7 +2669,7 @@ msgstr ""
 #: src/Modules/AmegoInvoice/Module.php:30
 #: src/Modules/OrderLookup/ChannelOps.php:91
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:25
-#: src/Settings/SettingsPage.php:199
+#: src/Settings/SettingsPage.php:250
 msgid "Amego e-invoice"
 msgstr ""
 
@@ -2917,7 +2919,7 @@ msgstr ""
 #: src/Modules/PayuniShipping/Settings/TCat/HDFrozenFields.php:22
 #: src/Modules/PayuniShipping/Settings/TCat/HDNormalFields.php:22
 #: src/Modules/PayuniShipping/Settings/TCat/HDRefrigeratedFields.php:22
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:173
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:172
 #: src/Modules/Shipping/Methods/AbstractShippingMethod.php:77
 #: src/Modules/SmilepayInvoice/Operations/Issue.php:242
 msgid "Shipping"
@@ -3278,7 +3280,7 @@ msgstr ""
 #: src/Modules/OrderLookup/Ability.php:854
 #: src/Modules/OrderLookup/Ability.php:1321
 #: src/Modules/OrderLookup/OrderNumberLookup.php:36
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:68
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:69
 msgid "Order number"
 msgstr ""
 
@@ -3300,7 +3302,7 @@ msgid "Look up"
 msgstr ""
 
 #: src/Modules/CustomerService/Module.php:107
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:194
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:193
 msgid "Looking that up…"
 msgstr ""
 
@@ -3326,7 +3328,7 @@ msgstr ""
 
 #: src/Modules/CustomerService/Module.php:112
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:231
-#: src/Modules/Shipping/Statuses/Registrar.php:154
+#: src/Modules/Shipping/Statuses/Registrar.php:157
 msgid "Order status"
 msgstr ""
 
@@ -3364,7 +3366,7 @@ msgstr ""
 #: src/Modules/Shared/Email/PersonalizationTags.php:98
 #: src/Modules/Smilepay/Module.php:32
 #: src/Modules/Smilepay/Settings/SettingsTab.php:138
-#: src/Settings/SettingsPage.php:714
+#: src/Settings/SettingsPage.php:799
 msgid "ATM virtual account"
 msgstr ""
 
@@ -3374,12 +3376,12 @@ msgstr ""
 #: src/Modules/OrderLookup/SearchableKeys.php:261
 #: src/Modules/Pchomepay/Frontend/CustomerPaymentInfo.php:52
 #: src/Modules/Shared/Email/PersonalizationTags.php:99
-#: src/Settings/SettingsPage.php:721
+#: src/Settings/SettingsPage.php:806
 msgid "Convenience store payment code"
 msgstr ""
 
 #: src/Modules/CustomerService/Module.php:117
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:70
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:71
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:62
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:67
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:230
@@ -3395,11 +3397,11 @@ msgstr ""
 #: src/Modules/OrderLookup/SearchableKeys.php:118
 #: src/Modules/OrderLookup/SearchableKeys.php:257
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:75
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:73
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:159
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:74
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:158
 #: src/Modules/Shared/Email/PersonalizationTags.php:55
 #: src/Modules/Shipping/Emails/EmailTrackingSection.php:66
-#: src/Settings/SettingsPage.php:693
+#: src/Settings/SettingsPage.php:778
 msgid "Tracking number"
 msgstr ""
 
@@ -3534,19 +3536,19 @@ msgstr ""
 msgid "ECPay authorization cancelled"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:195
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:194
 msgid "Cancel this authorization? The hold on the customer's card is released and this cannot be undone."
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:196
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:195
 msgid "Capture this payment? The customer's card will actually be charged."
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:197
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:196
 msgid "Issue a refund? Amount:"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:198
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:197
 #: src/Modules/Ecpay/Gateways/AbstractEcpayGateway.php:74
 #: src/Modules/Ecpay/Gateways/CreditBind.php:302
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:39
@@ -3556,25 +3558,25 @@ msgstr ""
 msgid "The refund amount must be greater than 0."
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:199
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:198
 msgid "The action failed:"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:223
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:222
 #: src/Modules/Linepay/Admin/OrderMetaBox.php:52
 msgid "Transaction status"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:229
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:228
 msgid "Authorized amount"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:232
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:231
 #: src/Modules/Payuni/Api/PaymentRequest.php:368
 msgid "Captured amount"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:236
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:235
 #: src/Modules/Payuni/Gateways/ApplePay.php:61
 #: src/Modules/Payuni/Gateways/Credit.php:190
 #: src/Modules/Payuni/Gateways/CreditUnionPay.php:60
@@ -3584,72 +3586,72 @@ msgstr ""
 msgid "Authorized at"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:242
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:241
 msgid "Transaction history"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:261
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:260
 msgid "This payment is authorized but not captured. Capture it to charge the customer, or cancel the authorization to release the hold."
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:264
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:323
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:263
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:322
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:113
 msgid "Cancel authorization"
 msgstr ""
 
 #. translators: %d: 請款金額
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:270
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:269
 #, php-format
 msgid "Capture NT$%d"
 msgstr ""
 
 #. translators: %d: 已請款金額
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:277
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:276
 #, php-format
 msgid "NT$%d captured. You can refund part or all of it."
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:285
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:325
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:284
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:324
 #: src/Modules/EcpayInvoice/Operations/LegacyAllowance.php:147
 #: src/Modules/EzpayInvoice/Operations/Issue.php:251
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:129
 #: src/Modules/PaynowInvoice/Operations/Issue.php:249
-#: src/Modules/Shipping/Statuses/Registrar.php:76
+#: src/Modules/Shipping/Statuses/Registrar.php:75
 #: src/Modules/SmilepayInvoice/Operations/Issue.php:261
 msgid "Refund"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:289
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:288
 msgid "No actions are available in this state."
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:296
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:295
 msgid "Check again"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:324
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:323
 msgid "Capture"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:331
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:330
 msgid "Authorized (not captured)"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:332
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:331
 #: src/Modules/Linepay/Admin/OrderMetaBox.php:38
 #: src/Modules/Payuni/Utils/CloseStatus.php:19
 #: src/Modules/Shared/Admin/CardRenderers.php:666
 msgid "Captured"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:333
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:332
 #: src/Modules/Payuni/Utils/CloseStatus.php:23
 msgid "Capture in progress"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:334
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:333
 #: src/Modules/Linepay/Admin/OrderMetaBox.php:40
 #: src/Modules/Newebpay/Module.php:129
 #: src/Modules/Shared/Admin/CardRenderers.php:668
@@ -3658,19 +3660,19 @@ msgstr ""
 msgid "Refunded"
 msgstr ""
 
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:334
 #: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:335
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:336
 msgid "Authorization cancelled"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:337
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:336
 #: src/Modules/Linepay/Admin/OrderMetaBox.php:41
 #: src/Modules/Shared/Admin/CardRenderers.php:669
 #: src/Refund/PendingPage.php:109
 msgid "Failed"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:339
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:338
 msgid "Unknown"
 msgstr ""
 
@@ -4359,8 +4361,8 @@ msgstr ""
 #: src/Modules/OrderLookup/ChannelOps.php:27
 #: src/Modules/OrderLookup/PaymentMethodOps.php:24
 #: src/Settings/SettingsPage.php:121
-#: src/Settings/SettingsPage.php:140
-#: src/Settings/SettingsPage.php:141
+#: src/Settings/SettingsPage.php:191
+#: src/Settings/SettingsPage.php:192
 msgid "ECPay payments"
 msgstr ""
 
@@ -5116,7 +5118,7 @@ msgid "Individual"
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:201
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:58
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:59
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:276
 msgid "Updating…"
 msgstr ""
@@ -5327,8 +5329,8 @@ msgstr ""
 #: src/Modules/EcpayInvoice/Module.php:28
 #: src/Modules/OrderLookup/ChannelOps.php:79
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:21
-#: src/Settings/SettingsPage.php:156
-#: src/Settings/SettingsPage.php:157
+#: src/Settings/SettingsPage.php:207
+#: src/Settings/SettingsPage.php:208
 msgid "ECPay e-invoice"
 msgstr ""
 
@@ -5522,11 +5524,11 @@ msgstr ""
 #: src/Modules/Payuni/Admin/OrderMetaBoxes.php:81
 #: src/Modules/Payuni/Api/PaymentResponse.php:89
 #: src/Modules/Payuni/Gateways/GatewayBase.php:121
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:106
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:105
 #: src/Modules/Shared/Email/PersonalizationTags.php:78
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:82
 #: src/Modules/Shared/Invoice/OrderListColumn.php:141
-#: src/Settings/SettingsPage.php:686
+#: src/Settings/SettingsPage.php:771
 msgid "Invoice number"
 msgstr ""
 
@@ -5534,7 +5536,7 @@ msgstr ""
 #: src/Modules/EzpayInvoice/Operations/Query.php:74
 #: src/Modules/Payuni/Admin/OrderMetaBoxes.php:83
 #: src/Modules/Payuni/Gateways/GatewayBase.php:123
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:107
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:106
 msgid "Issued at"
 msgstr ""
 
@@ -5849,9 +5851,9 @@ msgid "The status could not be looked up: "
 msgstr ""
 
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:351
-#: src/Modules/Linepay/LinePay.php:154
+#: src/Modules/Linepay/LinePay.php:155
 #: src/Modules/Payuni/Embed/Embed.php:422
-#: src/Modules/Payuni/PayuniPayment.php:209
+#: src/Modules/Payuni/PayuniPayment.php:210
 #: src/Modules/Shared/Admin/PaymentQuery.php:133
 msgid "Connection error. Please try again later."
 msgstr ""
@@ -5859,7 +5861,7 @@ msgstr ""
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:389
 #: src/Modules/EcpayShipping/Module.php:34
 #: src/Modules/NewebpayShipping/Module.php:34
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:63
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:64
 #: src/Modules/SmilepayShipping/Module.php:34
 msgid "7-ELEVEN pickup"
 msgstr ""
@@ -5907,7 +5909,7 @@ msgstr ""
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:398
 #: src/Modules/EcpayShipping/Methods/HomeTcat.php:41
 #: src/Modules/EcpayShipping/Module.php:38
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:62
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:63
 #: src/Modules/PayuniShipping/Providers/TCat/HDUnified.php:30
 #: src/Modules/PayuniShipping/Settings/SettingsTab.php:177
 #: src/Modules/PayuniShipping/Utils/ShipType.php:26
@@ -5963,7 +5965,7 @@ msgstr ""
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:91
 #: src/Modules/PayuniShipping/Frontend/CustomerOrderView.php:110
 #: src/Modules/PayuniShipping/Frontstage.php:329
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:168
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:167
 #: src/Modules/SmilepayShipping/Frontend/CustomerOrderView.php:95
 #: templates/emails/block/moksa-cvs-arrived.php:34
 #: templates/emails/moksa-cvs-arrived.php:36
@@ -5974,7 +5976,7 @@ msgstr ""
 #: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:157
 #: src/Modules/NewebpayShipping/Operations/PickupNotice.php:154
 #: src/Modules/PayuniShipping/Frontend/CustomerOrderView.php:132
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:69
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:70
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:229
 #: src/Modules/SmilepayShipping/Frontend/CustomerOrderView.php:117
 msgid "Recipient"
@@ -6032,8 +6034,8 @@ msgstr ""
 #: src/Modules/EcpayShipping/Module.php:25
 #: src/Modules/OrderLookup/ChannelOps.php:63
 #: src/Settings/SettingsPage.php:122
-#: src/Settings/SettingsPage.php:148
-#: src/Settings/SettingsPage.php:149
+#: src/Settings/SettingsPage.php:199
+#: src/Settings/SettingsPage.php:200
 msgid "ECPay shipping"
 msgstr ""
 
@@ -6597,7 +6599,7 @@ msgstr ""
 #: src/Modules/EzpayInvoice/Module.php:28
 #: src/Modules/OrderLookup/ChannelOps.php:83
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:22
-#: src/Settings/SettingsPage.php:178
+#: src/Settings/SettingsPage.php:229
 msgid "ezPay e-invoice"
 msgstr ""
 
@@ -6800,7 +6802,7 @@ msgstr ""
 #: src/Modules/ShoplinePayments/Api/Helper.php:36
 #: src/Modules/ShoplinePayments/Module.php:33
 #: src/Modules/ShoplinePayments/Settings/SettingsTab.php:119
-#: src/Settings/SettingsPage.php:206
+#: src/Settings/SettingsPage.php:257
 #: assets/blocks/build/methods/linepay/index.js:1
 #: src/Modules/Linepay/assets/js/blocks/linepay.js:7
 msgid "LINE Pay"
@@ -6978,7 +6980,7 @@ msgstr ""
 
 #: src/Modules/Linepay/LinePay.php:86
 #: src/Modules/Payuni/Embed/Embed.php:174
-#: src/Modules/Payuni/PayuniPayment.php:227
+#: src/Modules/Payuni/PayuniPayment.php:228
 msgid "That order could not be found."
 msgstr ""
 
@@ -6996,7 +6998,7 @@ msgstr ""
 msgid "LINE Pay could not confirm the payment: %s"
 msgstr ""
 
-#: src/Modules/Linepay/LinePay.php:153
+#: src/Modules/Linepay/LinePay.php:154
 msgid "Capture the payment on this LINE Pay order? This cannot be undone."
 msgstr ""
 
@@ -7005,7 +7007,7 @@ msgid "LINE Pay Taiwan — card payments"
 msgstr ""
 
 #: src/Modules/Linepay/Module.php:28
-#: src/Settings/SettingsPage.php:207
+#: src/Settings/SettingsPage.php:258
 msgid "LINE Pay Taiwan"
 msgstr ""
 
@@ -7875,7 +7877,7 @@ msgstr ""
 #: src/Modules/Newebpay/Module.php:21
 #: src/Modules/OrderLookup/ChannelOps.php:31
 #: src/Modules/OrderLookup/PaymentMethodOps.php:25
-#: src/Settings/SettingsPage.php:164
+#: src/Settings/SettingsPage.php:215
 msgid "NewebPay payments"
 msgstr ""
 
@@ -8094,7 +8096,7 @@ msgstr ""
 
 #: src/Modules/NewebpayShipping/Module.php:25
 #: src/Modules/OrderLookup/ChannelOps.php:67
-#: src/Settings/SettingsPage.php:171
+#: src/Settings/SettingsPage.php:222
 msgid "NewebPay shipping"
 msgstr ""
 
@@ -8227,7 +8229,7 @@ msgid "Pickup store closed, choose another store"
 msgstr ""
 
 #: src/Modules/NewebpayShipping/Operations/StatusMapper.php:62
-#: src/Modules/Shipping/Statuses/Registrar.php:71
+#: src/Modules/Shipping/Statuses/Registrar.php:70
 msgid "Arrived at the store, waiting for pickup"
 msgstr ""
 
@@ -8306,7 +8308,7 @@ msgstr ""
 
 #: src/Modules/NewebpayShipping/Settings/SettingsTab.php:26
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:100
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:160
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:159
 msgid "Shipping type"
 msgstr ""
 
@@ -8977,7 +8979,7 @@ msgstr ""
 
 #: src/Modules/OrderLookup/ChannelOps.php:35
 #: src/Modules/OrderLookup/PaymentMethodOps.php:27
-#: src/Settings/SettingsPage.php:237
+#: src/Settings/SettingsPage.php:288
 msgid "SmilePay payments"
 msgstr ""
 
@@ -8990,7 +8992,7 @@ msgstr ""
 #: src/Modules/PayuniShipping/Settings/SettingsTab.php:14
 #: src/Modules/Shipping/Admin/ShipmentCreator.php:25
 #: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:144
-#: src/Settings/SettingsPage.php:215
+#: src/Settings/SettingsPage.php:266
 #: assets/blocks/build/methods/payuni/index.js:1
 msgid "PAYUNi"
 msgstr ""
@@ -9001,7 +9003,7 @@ msgstr ""
 #: src/Modules/Paynow/Module.php:21
 #: src/Modules/PaynowInvoice/Admin/OrderMetaBox.php:21
 #: src/Modules/PaynowInvoice/Operations/AutoInvalid.php:20
-#: src/Settings/SettingsPage.php:258
+#: src/Settings/SettingsPage.php:309
 #: assets/blocks/build/methods/paynow/index.js:1
 msgid "PayNow"
 msgstr ""
@@ -9009,7 +9011,7 @@ msgstr ""
 #: src/Modules/OrderLookup/ChannelOps.php:51
 #: src/Modules/OrderLookup/PaymentMethodOps.php:29
 #: src/Modules/Pchomepay/Module.php:21
-#: src/Settings/SettingsPage.php:244
+#: src/Settings/SettingsPage.php:295
 #: assets/blocks/build/methods/pchomepay/index.js:1
 msgid "PChomePay"
 msgstr ""
@@ -9018,7 +9020,7 @@ msgstr ""
 #: src/Modules/OrderLookup/PaymentMethodOps.php:109
 #: src/Modules/Tappay/Module.php:22
 #: src/Modules/Tappay/Module.php:131
-#: src/Settings/SettingsPage.php:251
+#: src/Settings/SettingsPage.php:302
 msgid "TapPay"
 msgstr ""
 
@@ -9026,7 +9028,7 @@ msgstr ""
 #: src/Modules/OrderLookup/PaymentMethodOps.php:30
 #: src/Modules/ShoplinePayments/Gateways/SessionGateway.php:21
 #: src/Modules/ShoplinePayments/Module.php:21
-#: src/Settings/SettingsPage.php:265
+#: src/Settings/SettingsPage.php:316
 #: assets/blocks/build/methods/shopline-payments/index.js:1
 msgid "Shopline Payments"
 msgstr ""
@@ -9035,29 +9037,29 @@ msgstr ""
 #: src/Modules/PayuniShipping/Frontend/CustomerOrderView.php:212
 #: src/Modules/PayuniShipping/Module.php:26
 #: src/Settings/SettingsPage.php:124
-#: src/Settings/SettingsPage.php:222
-#: src/Settings/SettingsPage.php:223
+#: src/Settings/SettingsPage.php:273
+#: src/Settings/SettingsPage.php:274
 msgid "PAYUNi shipping"
 msgstr ""
 
 #: src/Modules/OrderLookup/ChannelOps.php:75
 #: src/Modules/SmilepayShipping/Frontend/CustomerOrderView.php:188
 #: src/Modules/SmilepayShipping/Module.php:25
-#: src/Settings/SettingsPage.php:230
+#: src/Settings/SettingsPage.php:281
 msgid "SmilePay shipping"
 msgstr ""
 
 #: src/Modules/OrderLookup/ChannelOps.php:87
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:24
 #: src/Modules/PaynowInvoice/Module.php:30
-#: src/Settings/SettingsPage.php:192
+#: src/Settings/SettingsPage.php:243
 msgid "PayNow e-invoice"
 msgstr ""
 
 #: src/Modules/OrderLookup/ChannelOps.php:95
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:23
 #: src/Modules/SmilepayInvoice/Module.php:28
-#: src/Settings/SettingsPage.php:185
+#: src/Settings/SettingsPage.php:236
 msgid "SmilePay e-invoice"
 msgstr ""
 
@@ -9312,7 +9314,7 @@ msgid "Order number lookup — invoice, tracking and payment transaction numbers
 msgstr ""
 
 #: src/Modules/OrderLookup/Module.php:37
-#: src/Settings/SettingsPage.php:670
+#: src/Settings/SettingsPage.php:755
 msgid "Order number lookup"
 msgstr ""
 
@@ -9471,7 +9473,7 @@ msgstr ""
 #: src/Modules/OrderLookup/SearchableKeys.php:88
 #: src/Modules/OrderLookup/SearchableKeys.php:94
 #: src/Modules/OrderLookup/SearchableKeys.php:258
-#: src/Settings/SettingsPage.php:700
+#: src/Settings/SettingsPage.php:785
 msgid "Payment transaction ID"
 msgstr ""
 
@@ -9482,7 +9484,7 @@ msgstr ""
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:114
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:226
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:527
-#: src/Settings/SettingsPage.php:707
+#: src/Settings/SettingsPage.php:792
 msgid "Tax ID"
 msgstr ""
 
@@ -9496,13 +9498,13 @@ msgstr ""
 #: src/Modules/Payuni/Gateways/SamsungPay.php:63
 #: src/Modules/Payuni/Gateways/TraitCreditInstallment.php:69
 #: src/Modules/Tappay/Api/IpnHandler.php:369
-#: src/Settings/SettingsPage.php:728
+#: src/Settings/SettingsPage.php:813
 msgid "Last four card digits"
 msgstr ""
 
 #: src/Modules/OrderLookup/SearchableKeys.php:214
 #: src/Modules/OrderLookup/SearchableKeys.php:263
-#: src/Settings/SettingsPage.php:735
+#: src/Settings/SettingsPage.php:820
 msgid "T-Cat tracking number"
 msgstr ""
 
@@ -10256,7 +10258,7 @@ msgstr ""
 
 #: src/Modules/Payuni/Embed/Embed.php:164
 #: src/Modules/Payuni/Embed/Embed.php:439
-#: src/Modules/Payuni/PayuniPayment.php:220
+#: src/Modules/Payuni/PayuniPayment.php:221
 msgid "The security check failed. Please refresh the page and try again."
 msgstr ""
 
@@ -10930,16 +10932,16 @@ msgstr ""
 msgid "Refund Time"
 msgstr ""
 
-#: src/Modules/Payuni/PayuniPayment.php:237
+#: src/Modules/Payuni/PayuniPayment.php:238
 msgid "The PAYUNi order lookup succeeded."
 msgstr ""
 
-#: src/Modules/Payuni/PayuniPayment.php:243
+#: src/Modules/Payuni/PayuniPayment.php:244
 msgid "The PAYUNi order lookup failed. See the order notes for details."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/Payuni/PayuniPayment.php:249
+#: src/Modules/Payuni/PayuniPayment.php:250
 #, php-format
 msgid "The PAYUNi order lookup failed: %s"
 msgstr ""
@@ -11017,7 +11019,7 @@ msgid "The language the PAYUNi checkout is shown in."
 msgstr ""
 
 #: src/Modules/Payuni/Settings/SettingsTab.php:81
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:153
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:152
 #: src/Modules/Shared/Email/PersonalizationTags.php:48
 #: src/Modules/Shared/Invoice/CheckoutAssets.php:35
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:184
@@ -11320,7 +11322,7 @@ msgid "Product type"
 msgstr ""
 
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:108
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:72
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:73
 #: src/Modules/PayuniShipping/Returns/Admin.php:240
 msgid "Parcel size"
 msgstr ""
@@ -11548,25 +11550,25 @@ msgstr ""
 msgid "PAYUNi — 7-ELEVEN B2C frozen"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:56
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:57
 msgid "The shipping status could not be updated."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:57
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:58
 msgid "The shipment could not be cancelled."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:59
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:60
 msgid "Updated"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:60
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:61
 msgid "Update failed"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:61
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:62
 #: src/Modules/PayuniShipping/Returns/Admin.php:66
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:65
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:64
 #: src/Modules/Shared/Invoice/OrderListColumn.php:82
 #: src/Modules/Shipping/Admin/ListCreateButton.php:122
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:39
@@ -11575,24 +11577,24 @@ msgid "The request failed. Please try again."
 msgstr ""
 
 #. translators: %s: shipping method name, e.g. T-Cat home delivery
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:65
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:66
 #, php-format
 msgid "Batch print %s labels"
 msgstr ""
 
 #. translators: %s: shipping method name
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:67
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:68
 #, php-format
 msgid "%s orders (up to 50 shown)"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:71
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:72
 #: src/Modules/PayuniShipping/Returns/Admin.php:162
 #: src/Modules/PayuniShipping/Returns/CustomerView.php:42
 #: src/Modules/PayuniShipping/Returns/CustomerView.php:52
 #: src/Modules/Pchomepay/Module.php:101
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:120
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:161
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:119
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:160
 #: src/Modules/ShoplinePayments/Module.php:146
 #: src/Modules/Tappay/Module.php:100
 #: src/Refund/PendingPage.php:128
@@ -11600,62 +11602,62 @@ msgid "Status"
 msgstr ""
 
 #. translators: %s: shipping method name
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:75
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:76
 #, php-format
 msgid "There are no %s orders to print."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:76
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:77
 msgid "The orders could not be loaded. Please try again later."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:77
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:78
 msgid "No orders match the filter."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:78
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:79
 msgid "All"
 msgstr ""
 
 #. translators: 1: orders shown, 2: all orders
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:80
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:81
 #, php-format
 msgid "Filtered: showing %1$s of %2$s orders"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:81
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:82
 msgid "To batch print T-Cat labels, all orders must have the same temperature and parcel size. Use the filter or select the orders again."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:82
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:83
 msgid "Processing…"
 msgstr ""
 
 #. translators: 1: processed order count, 2: failed order count
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:84
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:85
 #, php-format
 msgid "%1$s orders processed, %2$s failed"
 msgstr ""
 
 #. translators: %s: processed order count
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:86
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:87
 #, php-format
 msgid "%s orders processed"
 msgstr ""
 
 #. translators: %s: print page URL
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:88
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:89
 #, php-format
 msgid "The browser blocked the pop-up window. Allow pop-ups, or open this link yourself: %s"
 msgstr ""
 
 #. translators: %s: error message from PAYUNi
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:90
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:91
 #, php-format
 msgid "Printing failed: %s"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:91
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:92
 msgid "Something went wrong. Please try again later."
 msgstr ""
 
@@ -11672,6 +11674,7 @@ msgstr ""
 
 #: src/Modules/PayuniShipping/Frontend/StoreSelector.php:302
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:238
+#: src/Settings/KitScreen.php:800
 msgid "Loading…"
 msgstr ""
 
@@ -13207,66 +13210,66 @@ msgstr ""
 msgid "%s is in test mode. Payments reported in test mode are not real, so those orders are put on hold instead of being marked as paid. Turn off test mode before taking real payments."
 msgstr ""
 
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:51
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:50
 msgid "Reason for voiding (up to 20 characters). The invoice is voided at ECPay right away and cannot be undone."
 msgstr ""
 
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:57
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:56
 msgid "Allowance amount (whole NT dollars). The allowance is issued at ECPay right away."
 msgstr ""
 
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:62
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:61
 msgid "Void this allowance at ECPay?"
 msgstr ""
 
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:64
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:63
 msgid "Working…"
 msgstr ""
 
 #. translators: %s: allowance number
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:117
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:116
 #, php-format
 msgid "Allowance %s"
 msgstr ""
 
 #. translators: %s: allowance number
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:117
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:116
 msgid "(voided)"
 msgstr ""
 
 #. translators: %s: void time
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:122
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:121
 #, php-format
 msgid "Voided in Moksa at %s"
 msgstr ""
 
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:132
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:131
 msgid "Issue an allowance"
 msgstr ""
 
 #. translators: %s: allowance number
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:143
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:142
 #, php-format
 msgid "Void allowance %s"
 msgstr ""
 
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:150
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:149
 msgid "Void this invoice"
 msgstr ""
 
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:169
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:168
 #: templates/emails/moksa-cvs-arrived.php:42
 #: templates/emails/plain/moksa-cvs-arrived.php:26
 msgid "Store address"
 msgstr ""
 
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:173
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:172
 #: src/Modules/Shared/Compat/LegacyOrderData.php:75
 msgid "RY Tools"
 msgstr ""
 
 #. translators: %s: plugin name
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:186
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:185
 #, php-format
 msgid "Recorded by the %s (read-only)"
 msgstr ""
@@ -14269,61 +14272,63 @@ msgid_plural "Shipped (earlier plugin) <span class=\"count\">(%s)</span>"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Modules/Shipping/Statuses/Registrar.php:69
+#: src/Modules/Shipping/Statuses/Registrar.php:68
 #: src/Modules/ShoplinePayments/Api/Helper.php:45
 #: src/Modules/ShoplinePayments/Gateways/TradePayload.php:85
 msgid "Processing"
 msgstr ""
 
-#: src/Modules/Shipping/Statuses/Registrar.php:70
-#: src/Modules/Shipping/Statuses/Registrar.php:223
+#: src/Modules/Shipping/Statuses/Registrar.php:69
+#: src/Modules/Shipping/Statuses/Registrar.php:202
 #: src/Modules/SmilepayShipping/Api/IpnHandler.php:150
 #: src/Modules/SmilepayShipping/Api/IpnHandler.php:181
-#: src/Settings/SettingsPage.php:464
+#: src/Settings/SettingsPage.php:549
 msgid "Shipped"
 msgstr ""
 
-#: src/Modules/Shipping/Statuses/Registrar.php:72
-#: src/Modules/Shipping/Statuses/Registrar.php:227
+#: src/Modules/Shipping/Statuses/Registrar.php:71
+#: src/Modules/Shipping/Statuses/Registrar.php:206
 msgid "Store closed"
 msgstr ""
 
-#: src/Modules/Shipping/Statuses/Registrar.php:73
-#: src/Modules/Shipping/Statuses/Registrar.php:229
+#: src/Modules/Shipping/Statuses/Registrar.php:72
+#: src/Modules/Shipping/Statuses/Registrar.php:208
 msgid "Not collected"
 msgstr ""
 
-#: src/Modules/Shipping/Statuses/Registrar.php:74
+#: src/Modules/Shipping/Statuses/Registrar.php:73
 #: src/Modules/Tappay/Api/Helper.php:50
 msgid "Completed"
 msgstr ""
 
-#: src/Modules/Shipping/Statuses/Registrar.php:75
+#: src/Modules/Shipping/Statuses/Registrar.php:74
 msgid "Cancelled / failed"
 msgstr ""
 
-#: src/Modules/Shipping/Statuses/Registrar.php:77
+#: src/Modules/Shipping/Statuses/Registrar.php:76
 msgid "On hold / pending payment"
 msgstr ""
 
-#: src/Modules/Shipping/Statuses/Registrar.php:155
+#: src/Modules/Shipping/Statuses/Registrar.php:158
+#: src/Settings/KitScreen.php:315
 msgid "Background"
 msgstr ""
 
-#: src/Modules/Shipping/Statuses/Registrar.php:156
+#: src/Modules/Shipping/Statuses/Registrar.php:159
+#: src/Settings/KitScreen.php:316
 msgid "Text"
 msgstr ""
 
-#: src/Modules/Shipping/Statuses/Registrar.php:157
+#: src/Modules/Shipping/Statuses/Registrar.php:160
 msgid "Preview"
 msgstr ""
 
-#: src/Modules/Shipping/Statuses/Registrar.php:225
+#: src/Modules/Shipping/Statuses/Registrar.php:204
 msgid "Arrived at store"
 msgstr ""
 
 #. translators: %s: number of orders in this status
-#: src/Modules/Shipping/Statuses/Registrar.php:243
+#: src/Modules/Shipping/Statuses/Registrar.php:222
 #, php-format
 msgid "Arrived at store <span class=\"count\">(%s)</span>"
 msgid_plural "Arrived at store <span class=\"count\">(%s)</span>"
@@ -14331,7 +14336,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of orders in this status
-#: src/Modules/Shipping/Statuses/Registrar.php:246
+#: src/Modules/Shipping/Statuses/Registrar.php:225
 #, php-format
 msgid "Store closed <span class=\"count\">(%s)</span>"
 msgid_plural "Store closed <span class=\"count\">(%s)</span>"
@@ -14339,7 +14344,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of orders in this status
-#: src/Modules/Shipping/Statuses/Registrar.php:249
+#: src/Modules/Shipping/Statuses/Registrar.php:228
 #, php-format
 msgid "Not collected <span class=\"count\">(%s)</span>"
 msgid_plural "Not collected <span class=\"count\">(%s)</span>"
@@ -14347,7 +14352,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of orders in this status
-#: src/Modules/Shipping/Statuses/Registrar.php:253
+#: src/Modules/Shipping/Statuses/Registrar.php:232
 #, php-format
 msgid "Shipped <span class=\"count\">(%s)</span>"
 msgid_plural "Shipped <span class=\"count\">(%s)</span>"
@@ -14355,7 +14360,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: order status label
-#: src/Modules/Shipping/Statuses/Registrar.php:341
+#: src/Modules/Shipping/Statuses/Registrar.php:320
 #: src/Modules/Shipping/Statuses/StatusNames.php:54
 #, php-format
 msgid "Change status to: %s"
@@ -16324,23 +16329,139 @@ msgstr ""
 msgid "Enable this section"
 msgstr ""
 
-#: src/Settings/SecretFields.php:65
+#: src/Settings/KitScreen.php:707
+msgid "Nothing was saved: the settings saver did not load. Reload the page and try again; if it keeps happening, reinstall the plugin."
+msgstr ""
+
+#: src/Settings/KitScreen.php:716
+msgid "Nothing was saved. Fix these settings and save again:"
+msgstr ""
+
+#: src/Settings/KitScreen.php:779
+msgid "Settings saved. Reload the page to see every change."
+msgstr ""
+
+#: src/Settings/KitScreen.php:780
+msgid "Reload"
+msgstr ""
+
+#: src/Settings/KitScreen.php:781
+msgid "1 unsaved change"
+msgstr ""
+
+#. translators: %d: number of settings with unsaved changes (two or more).
+#: src/Settings/KitScreen.php:783
+#, php-format
+msgid "%d unsaved changes"
+msgstr ""
+
+#: src/Settings/KitScreen.php:784
+msgid "Some values were not accepted. Check the highlighted settings; nothing was saved."
+msgstr ""
+
+#: src/Settings/KitScreen.php:785
+msgid "These settings were changed by someone else"
+msgstr ""
+
+#: src/Settings/KitScreen.php:786
+msgid "They were saved after you opened this page. Nothing has been saved yet."
+msgstr ""
+
+#: src/Settings/KitScreen.php:787
+msgid "now saved as:"
+msgstr ""
+
+#: src/Settings/KitScreen.php:788
+msgid "On"
+msgstr ""
+
+#: src/Settings/KitScreen.php:789
+msgid "Off"
+msgstr ""
+
+#: src/Settings/KitScreen.php:790
+msgid "(empty)"
+msgstr ""
+
+#: src/Settings/KitScreen.php:791
+msgid "replaced by someone else"
+msgstr ""
+
+#: src/Settings/KitScreen.php:792
+msgid "Keep my changes"
+msgstr ""
+
+#: src/Settings/KitScreen.php:793
+msgid "Use the saved values"
+msgstr ""
+
+#: src/Settings/KitScreen.php:795
+msgid "Your login has expired. Log in again, then save; your changes are still on this page."
+msgstr ""
+
+#: src/Settings/KitScreen.php:796
+msgid "Could not save. Check your connection and try again."
+msgstr ""
+
+#: src/Settings/KitScreen.php:797
+msgid "Try again"
+msgstr ""
+
+#. translators: %s: time of day the settings were saved, e.g. 12:03.
+#: src/Settings/KitScreen.php:799
+#, php-format
+msgid "Saved · %s"
+msgstr ""
+
+#: src/Settings/KitScreen.php:801
+msgid "Could not load this section."
+msgstr ""
+
+#: src/Settings/KitScreen.php:813
+msgid "This setting cannot be empty."
+msgstr ""
+
+#: src/Settings/KitScreen.php:814
+msgid "Choose one of the listed options."
+msgstr ""
+
+#: src/Settings/KitScreen.php:815
+msgid "The value is out of the allowed range."
+msgstr ""
+
+#: src/Settings/KitScreen.php:816
+msgid "The value is too long."
+msgstr ""
+
+#: src/Settings/KitScreen.php:817
+msgid "The value is not in a valid format."
+msgstr ""
+
+#: src/Settings/KitScreen.php:818
+msgid "You do not have permission to change this setting."
+msgstr ""
+
+#: src/Settings/KitScreen.php:819
+msgid "This setting cannot be saved here."
+msgstr ""
+
+#: src/Settings/SecretFields.php:66
 msgid "Saved"
 msgstr ""
 
-#: src/Settings/SecretFields.php:67
+#: src/Settings/SecretFields.php:68
 msgid "Replace"
 msgstr ""
 
-#: src/Settings/SecretFields.php:68
+#: src/Settings/SecretFields.php:69
 msgid "Enter the new value"
 msgstr ""
 
-#: src/Settings/SecretFields.php:71
+#: src/Settings/SecretFields.php:72
 msgid "Remove"
 msgstr ""
 
-#: src/Settings/SecretFields.php:72
+#: src/Settings/SecretFields.php:73
 msgid "For security the saved value is not shown. Leave it as is to keep it."
 msgstr ""
 
@@ -16396,313 +16517,317 @@ msgstr ""
 msgid "The test fields below are not read."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:214
+#: src/Settings/SettingsPage.php:265
 msgid "PAYUNi payments"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:275
+#: src/Settings/SettingsPage.php:326
 msgid "Overview"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:276
+#: src/Settings/SettingsPage.php:327
 msgid "Advanced settings"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:370
+#: src/Settings/SettingsPage.php:455
 msgid "Shared shipping settings"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:372
+#: src/Settings/SettingsPage.php:457
 msgid "Behavior settings shared by every shipping module."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:377
+#: src/Settings/SettingsPage.php:462
 msgid "Turn this off to remove the bulk label printing tools from the order list. The shipping modules themselves keep working, and you can still create and print labels from an individual order."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:380
+#: src/Settings/SettingsPage.php:465
 msgid "Bulk printing interface"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:384
+#: src/Settings/SettingsPage.php:469
 msgid "Basic — use the built-in WooCommerce bulk actions dropdown: tick the orders, then pick the bulk action."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:392
+#: src/Settings/SettingsPage.php:477
 msgid "Advanced — the “ECPay store / home delivery labels” toolbar button opens a dialog that hides already-printed orders, so you can tick them and print in one go without missing any."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:403
+#: src/Settings/SettingsPage.php:488
 msgid "Convenience store pickup checkout"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:408
+#: src/Settings/SettingsPage.php:493
 msgid "Hide address fields for store pickup"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:412
+#: src/Settings/SettingsPage.php:497
 msgid "When every package ships to a convenience store, hide the address fields at checkout and stop requiring them. Works with both classic and block checkout."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:413
+#: src/Settings/SettingsPage.php:498
 msgid "The order shows the chosen store instead of a delivery address. Logged-in customers keep the address saved in their account."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:422
+#: src/Settings/SettingsPage.php:507
 msgid "Shipping status follow-up"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:427
+#: src/Settings/SettingsPage.php:512
 msgid "Follow-up status check"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:431
+#: src/Settings/SettingsPage.php:516
 msgid "Check with the carrier once an hour for orders whose status has not moved, and apply whatever the carrier reports."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:432
+#: src/Settings/SettingsPage.php:517
 msgid "Carriers push status updates to this site, but a push can be lost — the order then sits on an old status for good. This looks those orders up instead of waiting. ECPay and PAYUNi are covered."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:435
+#: src/Settings/SettingsPage.php:520
 msgid "Wait before checking"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:444
+#: src/Settings/SettingsPage.php:529
 msgid "hours since the order last changed"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:445
+#: src/Settings/SettingsPage.php:530
 msgid "Give the carrier time to push the update itself first. Too short and the site keeps asking for news that is already on its way."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:454
+#: src/Settings/SettingsPage.php:539
 msgid "Custom order statuses"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:456
+#: src/Settings/SettingsPage.php:541
 msgid "Custom order statuses shared by the shipping modules. Once disabled they no longer appear on the order edit screen or in the bulk actions menu, but existing orders keep the status they already have."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:461
+#: src/Settings/SettingsPage.php:546
 msgid "Turn this off to remove all of the custom statuses below in one go, whichever of them are ticked. Orders already using one keep it."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:468
+#: src/Settings/SettingsPage.php:553
 msgid "The carrier has collected the parcel and delivery is under way"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:475
+#: src/Settings/SettingsPage.php:560
 msgid "Arrived at the store and waiting for pickup (convenience store pickup only)"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:482
+#: src/Settings/SettingsPage.php:567
 msgid "Store closed (the convenience store has closed and another store must be chosen)"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:489
+#: src/Settings/SettingsPage.php:574
 msgid "Not collected (the customer never picked the parcel up and it is on its way back)"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:499
+#: src/Settings/SettingsPage.php:584
 msgid "Order status colors"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:501
+#: src/Settings/SettingsPage.php:586
 msgid "Background and text colors for the status labels in the WordPress order list. Click a swatch to pick a color with the built-in WordPress color picker; the preview on the right updates as you go."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:506
+#: src/Settings/SettingsPage.php:591
 msgid "Turn this off to leave the order list using the WooCommerce status colors. Useful when these colors clash with your admin theme. Your chosen colors are kept and come back when you turn it on again."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:519
+#: src/Settings/SettingsPage.php:604
 msgid "Order status names"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:521
+#: src/Settings/SettingsPage.php:606
 msgid "Rename order statuses to match how your shop talks about them, for example call “On hold” “New order”. Only the name shown changes: the status itself stays the same, so reports, emails and connected systems keep working. Leave a field empty to keep the original name."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:526
+#: src/Settings/SettingsPage.php:611
 msgid "Turn this off to go back to the original names everywhere. The names you entered are kept and come back when you turn it on again."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:536
+#: src/Settings/SettingsPage.php:621
 msgid "Taiwan address tools"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:538
+#: src/Settings/SettingsPage.php:623
 msgid "Taiwan localization for the checkout address fields. Works with both classic and block checkout."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:543
+#: src/Settings/SettingsPage.php:628
 msgid "Turn this off to leave checkout addresses exactly as WooCommerce renders them, whichever options below are ticked. Turn it off first if another address plugin is fighting with these."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:546
+#: src/Settings/SettingsPage.php:631
 msgid "Enable Taiwan city and district dropdowns"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:550
+#: src/Settings/SettingsPage.php:635
 msgid "Turn the city and district address fields into dropdowns so customers cannot mistype them."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:556
+#: src/Settings/SettingsPage.php:641
 msgid "Fill in the postcode automatically once the city and district are chosen, using the latest official postcode table"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:563
+#: src/Settings/SettingsPage.php:648
 msgid "Swap the name fields — change the WooCommerce default “First name / Last name” order to the Taiwanese “Last name / First name”."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:570
+#: src/Settings/SettingsPage.php:655
 msgid "Hide the “Country / Region” field (for stores that only ship within Taiwan)"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:581
+#: src/Settings/SettingsPage.php:666
 msgid "Phone number format"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:586
+#: src/Settings/SettingsPage.php:671
 msgid "Taiwanese mobile check"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:589
+#: src/Settings/SettingsPage.php:674
 msgid "Check the phone number is a Taiwanese mobile — 10 digits starting with 09. Dashes, spaces and a +886 country code are cleaned up before the check, so a customer typing 0912-345-678 or +886912345678 is accepted and the order stores 0912345678. Landlines are rejected."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:593
+#: src/Settings/SettingsPage.php:678
 msgid "Order screens"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:596
+#: src/Settings/SettingsPage.php:681
 msgid "Add a Phone column to the order list, with the billing and shipping phone numbers"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:603
+#: src/Settings/SettingsPage.php:688
 msgid "On the order edit screen, show Taiwan addresses on one line after the name (display only — emails and saved data are unchanged)"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:613
+#: src/Settings/SettingsPage.php:698
 msgid "Default country"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:618
+#: src/Settings/SettingsPage.php:703
 msgid "Single-country stores"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:622
+#: src/Settings/SettingsPage.php:707
 msgid "If you sell or ship to only one country and the WooCommerce default customer location is left empty, start new customers in that country so shipping options show at checkout. Saved customer addresses are never changed."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:630
+#: src/Settings/SettingsPage.php:715
 msgid "My Account"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:635
+#: src/Settings/SettingsPage.php:720
 msgid "Hide Downloads"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:638
+#: src/Settings/SettingsPage.php:723
 msgid "Remove \"Downloads\" from the My Account menu that customers see. Useful when you do not sell downloadable products."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:648
+#: src/Settings/SettingsPage.php:733
 msgid "Taiwan field order and widths"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:650
+#: src/Settings/SettingsPage.php:735
 msgid "Drag to reorder the fields and pick a 50% or 100% width. Works on its own — it does not need the Taiwan address tools above."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:655
+#: src/Settings/SettingsPage.php:740
 msgid "Turn this off to leave the checkout fields in the WooCommerce default order and width. Your layout is kept and comes back when you turn it on again."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:658
+#: src/Settings/SettingsPage.php:743
 msgid "Field order and width"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:660
+#: src/Settings/SettingsPage.php:745
 msgid "Half-width fields sit side by side only in pairs (for example Last name 50% + First name 50% on one row). A 50% field left on its own falls back to 100%. Applies to both classic and block checkout, except the email field: block checkout keeps it in its own Contact information step, so moving it only changes the classic checkout."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:672
+#: src/Settings/SettingsPage.php:757
 msgid "Let the WooCommerce order search box and the Ctrl+K command palette recognize Taiwan-specific numbers. Only numbers from enabled modules are searched."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:676
+#: src/Settings/SettingsPage.php:761
 msgid "Enable order number lookup"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:680
+#: src/Settings/SettingsPage.php:765
 msgid "Once enabled you can look up orders by the numbers below from the order list search box and the command palette."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:685
+#: src/Settings/SettingsPage.php:770
 msgid "Number types to search"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:740
+#: src/Settings/SettingsPage.php:825
 msgid "Tick the number types to include in the search. The more fields, the slower the search — tick only the ones you actually use."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:743
+#: src/Settings/SettingsPage.php:828
 msgid "Speed up with an index (recommended for stores with many orders)"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:747
+#: src/Settings/SettingsPage.php:832
 msgid "Keep an index of the searchable numbers so lookups stay fast as the store grows. The index is built in the background once enabled."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:787
+#: src/Settings/SettingsPage.php:872
 msgid "Payment modules"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:788
+#: src/Settings/SettingsPage.php:873
 msgid "Shipping modules"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:789
+#: src/Settings/SettingsPage.php:874
 msgid "E-invoice modules"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:790
+#: src/Settings/SettingsPage.php:875
 msgid "Checkout tools"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:791
+#: src/Settings/SettingsPage.php:876
 msgid "Tools"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:798
+#: src/Settings/SettingsPage.php:883
 msgid "Moksa — Taiwan toolkit"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:799
+#: src/Settings/SettingsPage.php:884
 msgid "Enable the modules you need. Payment, shipping and e-invoicing can be mixed and matched freely."
 msgstr ""
 
 #. translators: %s is the link to module overview
-#: src/Settings/SettingsPage.php:847
+#: src/Settings/SettingsPage.php:933
 #, php-format
 msgid "This module is disabled, so the settings below have no effect. Enable it in %s first."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:848
+#: src/Settings/SettingsPage.php:934
 msgid "Module overview"
 msgstr ""
 
-#: src/Settings/Ui.php:82
+#: src/Settings/Ui.php:27
+msgid "Save changes"
+msgstr ""
+
+#: src/Settings/Ui.php:130
 msgid "Settings →"
 msgstr ""
 
-#: src/Settings/Ui.php:103
+#: src/Settings/Ui.php:151
 msgid "Enabled"
 msgstr ""
 
-#: src/Settings/Ui.php:105
+#: src/Settings/Ui.php:153
 msgid "Disabled"
 msgstr ""
 

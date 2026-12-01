@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.31.0
+Stable tag: 1.32.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -183,6 +183,11 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 
 == Changelog ==
 
+= 1.32.0 - 2026-12-01 =
+* New: The settings pages save only the settings you changed, without reloading the page. Unsaved changes are counted, a value that is not accepted is marked on its field and nothing is saved, and if someone else saved the same setting after you opened the page you can choose whose value to keep. Saving still works with JavaScript turned off.
+* Changed: A status color left empty is now reported instead of being skipped silently.
+* Fixed: The settings page no longer flashes the plain WooCommerce layout before showing the cards, and its scripts load only on the pages that use them. The block editor no longer loads the PAYUNi payment script. Checking which payment methods are available outside the cart no longer logs a PHP warning.
+
 = 1.31.0 - 2026-12-01 =
 * New: Rename order statuses (WooCommerce and Moksa shipping statuses) under Advanced settings; only the name shown changes. Orders left in a "shipped" status by an earlier plugin stay visible and can be switched to Moksa statuses in bulk.
 * New: A setting to turn off hiding the address fields for convenience store pickup.
@@ -356,6 +361,9 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 * PAYUNi uncaptured card payments can be cancelled from the refund screen; refunds work for disabled payment methods; split shipments, PAYUNi printing, cash on delivery limits, checkout phone and invoice checks, SmilePay test mode and email fixes.
 
 == Upgrade Notice ==
+
+= 1.32.0 =
+Settings pages save only what you changed. Your current settings are kept as they are. An empty status color is now reported instead of being skipped.
 
 = 1.30.0 =
 Store pickup orders no longer need an address, and logged-in customers keep their pickup store after using the store map.

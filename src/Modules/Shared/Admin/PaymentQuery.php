@@ -115,7 +115,7 @@ final class PaymentQuery {
 	}
 
 	public static function enqueue( string $hook ): void {
-		if ( ! in_array( $hook, [ 'post.php', 'woocommerce_page_wc-orders' ], true ) ) {
+		if ( ! AdminScreen::is_order_edit( $hook ) ) {
 			return;
 		}
 		wp_register_script( 'moksafowo-payment-query', false, [ 'jquery' ], MOKSAFOWO_VERSION, true );

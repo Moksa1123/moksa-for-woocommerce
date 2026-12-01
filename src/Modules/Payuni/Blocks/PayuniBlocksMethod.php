@@ -62,7 +62,13 @@ final class PayuniBlocksMethod extends AbstractPaymentMethodType {
 		if ( ! wp_script_is( $embed, 'registered' ) ) {
 			$embed_asset = MOKSAFOWO_PLUGIN_DIR . 'assets/blocks/build/methods/payuni-embed/index.asset.php';
 			$embed_deps  = file_exists( $embed_asset ) ? ( ( require $embed_asset )['dependencies'] ?? [] ) : [];
-			\Moksafowo\Modules\Payuni\Embed\Embed::register_sdk();
+			if ( is_admin() ) {
+				// 後台只有區塊編輯器會用到這支，編輯器顯示的是靜態說明（edit），不會開卡片欄位，
+				// 不載外部 SDK（統一金流的網域也不允許從後台載入）。
+				$embed_deps = array_values( array_diff( $embed_deps, [ 'moksafowo-payuni-sdk' ] ) );
+			} else {
+				\Moksafowo\Modules\Payuni\Embed\Embed::register_sdk();
+			}
 			wp_register_script(
 				$embed,
 				MOKSAFOWO_PLUGIN_URL . 'assets/blocks/build/methods/payuni-embed/index.js',
@@ -71,12 +77,23 @@ final class PayuniBlocksMethod extends AbstractPaymentMethodType {
 				true
 			);
 			$css = MOKSAFOWO_PLUGIN_DIR . 'src/Modules/Payuni/assets/css/embed.css';
-			wp_enqueue_style(
+			wp_register_style(
 				'moksafowo-payuni-embed',
 				MOKSAFOWO_PLUGIN_URL . 'src/Modules/Payuni/assets/css/embed.css',
 				[],
 				file_exists( $css ) ? MOKSAFOWO_VERSION . '.' . filemtime( $css ) : MOKSAFOWO_VERSION
 			);
+			// WC 在每個後台頁都會收集付款方式的腳本；後台只有區塊編輯器（結帳頁預覽）用得到這份樣式。
+			if ( ! is_admin() || did_action( 'enqueue_block_editor_assets' ) ) {
+				wp_enqueue_style( 'moksafowo-payuni-embed' );
+			} else {
+				add_action(
+					'enqueue_block_editor_assets',
+					static function (): void {
+						wp_enqueue_style( 'moksafowo-payuni-embed' );
+					}
+				);
+			}
 		}
 		return [ $handle, $embed ];
 	}

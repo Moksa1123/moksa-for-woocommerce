@@ -289,7 +289,7 @@ class SettingsTab extends \WC_Settings_Page {
 		}
 
 		$settings = $this->get_settings( $current_section );
-		\WC_Admin_Settings::output_fields( \Moksafowo\Settings\SecretFields::mask( $settings ) );
+		\WC_Admin_Settings::output_fields( \Moksafowo\Settings\Ui::as_cards( \Moksafowo\Settings\SecretFields::mask( $settings ) ) );
 	}
 
 

@@ -15,8 +15,8 @@ final class SettingsPage extends \WC_Settings_Page {
 	/**
 	 * 不在「模組總覽」放卡片的模組 —— 它們的開關在別的分頁。
 	 *
-	 * ⚠️ 渲染與儲存必須用同一份清單。只在渲染端排除、儲存端照樣迭代，
-	 * 會讓沒有卡片的模組每次儲存都被設成 'no'（沒有 POST 值就當作沒勾）。
+	 * ⚠️ 渲染與儲存必須用同一份清單（儲存端由 overview_module_keys() 交給 KitScreen）。只在渲染端排除、
+	 * 儲存端照樣迭代，會讓沒有卡片的模組每次儲存都被設成 'no'（沒有 POST 值就當作沒勾）。
 	 */
 	private const OVERVIEW_EXCLUDED = [ 'order_lookup' ];
 
@@ -131,6 +131,57 @@ final class SettingsPage extends \WC_Settings_Page {
 				'live_note'    => __( 'The test fields below are not read.', 'moksa-for-woocommerce' ),
 			]
 		);
+	}
+
+	/**
+	 * 進階與各模組區段的 slug（kit 的頁名；總覽另計）。
+	 *
+	 * @return string[]
+	 */
+	public static function kit_sections(): array {
+		return array_merge( [ 'advanced' ], array_map( 'strval', array_keys( self::module_descriptors() ) ) );
+	}
+
+	/**
+	 * 一個區段的 WooCommerce 設定陣列，不建立頁面物件（不註冊 hook）。REST 請求也能用。
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function settings_for_section( string $section ): array {
+		if ( ! in_array( $section, self::kit_sections(), true ) ) {
+			return [];
+		}
+		$page = ( new \ReflectionClass( self::class ) )->newInstanceWithoutConstructor();
+		return $page->get_settings( $section );
+	}
+
+	/**
+	 * 總覽頁有卡片的模組代號（存檔只寫這些，沒有卡片的模組不會被關掉）。
+	 *
+	 * @return string[]
+	 */
+	public static function overview_module_keys(): array {
+		return array_keys( self::overview_module_names() );
+	}
+
+	/**
+	 * 總覽頁有卡片的模組：代號 => 名稱。
+	 *
+	 * @return array<string,string>
+	 */
+	public static function overview_module_names(): array {
+		static $out = null;
+		if ( null !== $out ) {
+			return $out;
+		}
+		$out = [];
+		foreach ( Plugin::instance()->modules()->all() as $key => $class ) {
+			if ( in_array( $key, self::OVERVIEW_EXCLUDED, true ) || ! class_exists( $class ) ) {
+				continue;
+			}
+			$out[ (string) $key ] = ( new $class() )->name();
+		}
+		return $out;
 	}
 
 	private static function module_descriptors(): array {
@@ -324,22 +375,56 @@ final class SettingsPage extends \WC_Settings_Page {
 		}
 
 		Ui::open_shell();
+		KitScreen::render_refused( $section );
 		$this->render_subsection_banner( $section );
-		\WC_Admin_Settings::output_fields( SecretFields::mask( $this->get_settings( $section ) ) );
+		\WC_Admin_Settings::output_fields( Ui::as_cards( SecretFields::mask( $this->get_settings( $section ) ) ) );
 		Ui::close_shell();
 	}
 
+	/**
+	 * 沒有 JS 時的表單存檔（有 JS 時 moksa-kit 經 REST 存，不會進來）。跟 REST 同一套規則：
+	 * 只寫改過的欄位、改過的有任何不合規就整批不寫並導回指出欄位（見 KitScreen::save_form()）。
+	 * 成功後由 WooCommerce 照原流程觸發 woocommerce_update_options_{tab} 等 hook。
+	 */
 	public function save(): void {
 		global $current_section;
 		$section = (string) $current_section;
 
-		if ( '' === $section ) {
-			$this->save_general_section();
+		// 與 WC core 的 WC_Admin_Settings::save() 驗同一顆 settings nonce，同一種寫法。
+		if ( ! isset( $_POST['_wpnonce'] )
+			|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( (string) $_POST['_wpnonce'] ) ), 'woocommerce-settings' ) ) {
 			return;
 		}
+		if ( ! current_user_can( KitScreen::CAP ) ) {
+			return;
+		}
+		// WooCommerce 在 wp_loaded 就存設定，比 admin_init 早，這時 kit 可能還沒登記。
+		if ( ! KitScreen::ready() ) {
+			KitScreen::register();
+		}
+		if ( ! KitScreen::ready() ) {
+			// kit 沒載入（不該發生）：什麼都不寫，導回並說明沒有儲存，不能顯示「已儲存」。
+			KitScreen::fail_unavailable( $section );
+		}
 
-		\WC_Admin_Settings::save_fields( $this->get_settings( $section ) );
-		// woocommerce_update_options_{tab} 由 WC_Admin_Settings::save() 在 woocommerce_settings_save_{tab} 之後觸發，這裡不必再觸發一次。
+		$posted = [];
+		foreach ( KitScreen::writable_types( $section ) as $id => $type ) {
+			if ( ! empty( $_POST[ $id . '__clear' ] ) ) {
+				$posted[ $id . '__clear' ] = '1';
+			}
+			if ( ! isset( $_POST[ $id ] ) ) {
+				continue;
+			}
+			if ( is_array( $_POST[ $id ] ) ) {
+				$posted[ $id ] = map_deep( wp_unslash( $_POST[ $id ] ), 'sanitize_text_field' );
+			} elseif ( 'textarea' === $type ) {
+				// 多行文字保留換行和基本標記；kit 存檔時再照 WC 的 wp_kses_post( trim() ) 清一次。
+				$posted[ $id ] = trim( wp_kses_post( wp_unslash( (string) $_POST[ $id ] ) ) );
+			} else {
+				$posted[ $id ] = sanitize_text_field( wp_unslash( (string) $_POST[ $id ] ) );
+			}
+		}
+		KitScreen::save_form( $section, $posted );
 	}
 
 	/**
@@ -798,6 +883,7 @@ final class SettingsPage extends \WC_Settings_Page {
 			__( 'Moksa — Taiwan toolkit', 'moksa-for-woocommerce' ),
 			__( 'Enable the modules you need. Payment, shipping and e-invoicing can be mixed and matched freely.', 'moksa-for-woocommerce' )
 		);
+		KitScreen::render_refused( '' );
 
 		foreach ( $by_category as $category => $entries ) {
 			if ( $entries === [] ) {
@@ -851,29 +937,6 @@ final class SettingsPage extends \WC_Settings_Page {
 				</p>
 			</div>
 			<?php
-		}
-	}
-
-	private function save_general_section(): void {
-		// 與 WC core 的 WC_Admin_Settings::save() 驗同一顆 settings nonce，同一種寫法。
-		if ( ! isset( $_POST['_wpnonce'] )
-			|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( (string) $_POST['_wpnonce'] ) ), 'woocommerce-settings' ) ) {
-			return;
-		}
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			return;
-		}
-		$registry = Plugin::instance()->modules();
-		$posted   = wp_unslash( $_POST );
-		foreach ( $registry->all() as $key => $class ) {
-			// 只寫「這一頁真的有卡片」的模組。沒渲染的模組不會有 POST 值，
-			// 照樣寫入等於每次按儲存就把它關掉（例如訂單查號搜尋的開關在「進階設定」）。
-			if ( in_array( $key, self::OVERVIEW_EXCLUDED, true ) ) {
-				continue;
-			}
-			$option = sprintf( 'moksafowo_%s_enabled', $key );
-			$value  = isset( $posted[ $option ] ) && 'yes' === $posted[ $option ] ? 'yes' : 'no';
-			update_option( $option, $value );
 		}
 	}
 }

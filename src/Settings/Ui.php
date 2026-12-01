@@ -21,8 +21,56 @@ final class Ui {
 	}
 
 	public static function close_shell(): void {
+		// WooCommerce 的存檔鈕預設 disabled，要它自己的 JS 才會啟用；瀏覽器沒開 JS 時改用這顆送出。
+		// WooCommerce 只看 $_POST['save'] 有沒有值，存檔照原流程（驗 nonce、權限）。
+		echo '<noscript><p class="submit"><button type="submit" name="save" value="1" class="button button-primary">'
+			. esc_html__( 'Save changes', 'moksa-for-woocommerce' )
+			. '</button></p></noscript>';
 		echo '</div>';
 	}
+
+	/**
+	 * 只在輸出時，在每個有標題的區塊前後插入卡片的開頭與結尾，頁面一出來就是卡片，
+	 * 不會先閃一下 WC 原本的樣式。區塊本身（title／sectionend 與它們的 hook）照 WC 原樣輸出。
+	 * 插入的欄位沒有 id，WC 儲存時會略過；儲存用的設定陣列也不經過這裡。
+	 *
+	 * @param array<int,array<string,mixed>> $settings WC 設定欄位。
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function as_cards( array $settings ): array {
+		if ( ! has_action( 'woocommerce_admin_field_moksafowo_card_open', [ __CLASS__, 'render_card_open' ] ) ) {
+			add_action( 'woocommerce_admin_field_moksafowo_card_open', [ __CLASS__, 'render_card_open' ] );
+			add_action( 'woocommerce_admin_field_moksafowo_card_close', [ __CLASS__, 'render_card_close' ] );
+		}
+		$out  = [];
+		$open = []; // 每個區塊開頭有沒有開卡片，結尾照著關（區塊不會巢狀，保險起見用堆疊）。
+		foreach ( array_values( $settings ) as $field ) {
+			$type = $field['type'] ?? '';
+			if ( 'title' === $type ) {
+				$card   = '' !== (string) ( $field['title'] ?? '' );
+				$open[] = $card;
+				if ( $card ) {
+					$out[] = [ 'type' => 'moksafowo_card_open' ];
+				}
+				$out[] = $field;
+				continue;
+			}
+			$out[] = $field;
+			if ( 'sectionend' === $type && array_pop( $open ) ) {
+				$out[] = [ 'type' => 'moksafowo_card_close' ];
+			}
+		}
+		return $out;
+	}
+
+	public static function render_card_open(): void {
+		echo '<div class="moksafowo-section-card">';
+	}
+
+	public static function render_card_close(): void {
+		echo '</div>';
+	}
+
 
 	public static function intro( string $title, string $description ): void {
 		?>
@@ -83,7 +131,7 @@ final class Ui {
 				<?php endif; ?>
 				<?php if ( $toggle_name !== '' ) : ?>
 					<label class="moksafowo-toggle">
-						<input type="checkbox" name="<?php echo esc_attr( $toggle_name ); ?>" value="yes"<?php checked( $enabled ); ?> />
+						<input type="checkbox" id="<?php echo esc_attr( $toggle_name ); ?>" name="<?php echo esc_attr( $toggle_name ); ?>" value="yes"<?php checked( $enabled ); ?> />
 						<span class="moksafowo-toggle__slider"></span>
 					</label>
 				<?php endif; ?>

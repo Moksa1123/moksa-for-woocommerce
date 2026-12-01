@@ -20,6 +20,8 @@
 				data.push( { key, width, enabled, required } );
 			} );
 			$hidden.val( JSON.stringify( data ) );
+			// 程式改值不會發事件；補發 input，設定頁才算到「未儲存」。
+			$hidden[ 0 ].dispatchEvent( new Event( 'input', { bubbles: true } ) );
 		}
 
 		function syncEnableState( $li ) {
