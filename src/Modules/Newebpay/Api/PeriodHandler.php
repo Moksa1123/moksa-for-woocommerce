@@ -36,6 +36,7 @@ final class PeriodHandler {
 		add_action( 'woocommerce_api_moksafowo_newebpay_period_return', [ self::class, 'handle_return' ] );
 		add_action( 'woocommerce_api_moksafowo_newebpay_period_notify', [ self::class, 'handle_notify' ] );
 		WpsPeriod::boot();
+		SignupMandate::boot();
 		if ( ! Subscriptions::active() ) {
 			return;
 		}
@@ -64,8 +65,22 @@ final class PeriodHandler {
 			$order = wc_get_order( $order_id );
 		}
 
+		// 首期已另外用一般刷卡付款、只是委託沒建成：回訂單完成頁，那裡有「設定自動扣款」可以再試。
+		// 這種訂單一律不回付款頁，免得顧客把首期再刷一次。
+		$upfront = SignupMandate::upfront_order( $order );
+		if ( $upfront && null !== $payload && 'SUCCESS' !== $payload['Status'] ) {
+			if ( SignupMandate::DUPLICATE_STATUS === $payload['Status'] ) {
+				wc_add_notice( __( 'Automatic payments for this order were already submitted to NewebPay. This page updates once NewebPay confirms them.', 'moksa-for-woocommerce' ), 'notice' );
+			} elseif ( SignupMandate::pending( $order ) ) {
+				wc_add_notice(
+					/* translators: %s: NewebPay message */
+					sprintf( __( 'Automatic payments were not set up: %s', 'moksa-for-woocommerce' ), $payload['Message'] ),
+					'error'
+				);
+			}
+		}
 		// 幕後通知可能正拿著鎖處理同一筆；藍新回報成功就先帶到訂單完成頁。
-		if ( $order->is_paid() || ( null !== $payload && 'SUCCESS' === $payload['Status'] ) ) {
+		if ( $upfront || $order->is_paid() || ( null !== $payload && 'SUCCESS' === $payload['Status'] ) ) {
 			wp_safe_redirect( $order->get_checkout_order_received_url() );
 			exit;
 		}
@@ -165,7 +180,10 @@ final class PeriodHandler {
 		$trade_no  = (string) ( $result['TradeNo'] ?? '' );
 		$code      = (string) ( $result['RespondCode'] ?? '00' );
 		if ( 'SUCCESS' !== $payload['Status'] || '' === $period_no || '' === $trade_no || '00' !== $code ) {
-			if ( ! $order->is_paid() ) {
+			// 先收首期的訂單：首期由一般刷卡付款，委託沒建成不影響訂單狀態（付款通知可能比這筆晚到）。
+			if ( SignupMandate::upfront_order( $order ) ) {
+				SignupMandate::creation_failed( $order, $payload['Status'], $payload['Message'] );
+			} elseif ( ! $order->is_paid() ) {
 				$order->update_status(
 					'failed',
 					sprintf(
@@ -188,7 +206,12 @@ final class PeriodHandler {
 			self::terminate_foreign( $order, $mer_order_no, $period_no, $trade_no );
 			return;
 		}
-		if ( $order->is_paid() ) {
+		if ( SignupMandate::pending( $order ) ) {
+			SignupMandate::apply_creation( $order, $result, $period_no, $mer_order_no );
+			return;
+		}
+		// 先收首期的訂單：委託已記下（同一張委託的導回與幕後通知各來一次），首期由一般刷卡的付款通知入帳。
+		if ( SignupMandate::is_upfront( $order ) || $order->is_paid() ) {
 			return;
 		}
 
@@ -291,7 +314,17 @@ final class PeriodHandler {
 			return;
 		}
 
-		if ( $times <= 1 ) {
+		// 首期另外付清、但委託沒記到訂單上（建立通知沒收到）：確認委託後補記，再照續訂流程走。
+		// 這種訂單的退款單號一律保留一般刷卡那筆，不能換成委託的扣款單號。
+		if ( '' === $stored && SignupMandate::pending( $order ) ) {
+			if ( ! SignupMandate::adopt_from_charge( $order, $result, $period_no, $times ) ) {
+				return;
+			}
+			$order = wc_get_order( $order->get_id() );
+		}
+
+		// 首期另外付清的委託，第 1 次扣款就是下一期，要建續訂單。
+		if ( $times <= 1 && ! SignupMandate::is_upfront( $order ) ) {
 			if ( '' !== $order_no ) {
 				// 每期交易在藍新的訂單編號是「委託單號_期數」，退款、查詢都要用它。
 				Helper::remember_mtn( $order, $order_no );
@@ -521,10 +554,28 @@ final class PeriodHandler {
 		$handled = $order->get_meta( Keys::NEWEBPAY_PERIOD_FOREIGN );
 		$handled = is_array( $handled ) ? $handled : [];
 		if ( in_array( $period_no, $handled, true ) ) {
+			// 已試過終止，但沒開通修改委託時終止不了，之後每扣一次都要讓商家知道並退款。
+			if ( '' !== $trade_no && ! in_array( $trade_no, $handled, true ) ) {
+				$handled[] = $trade_no;
+				$order->update_meta_data( Keys::NEWEBPAY_PERIOD_FOREIGN, array_slice( $handled, -40 ) );
+				$order->save();
+				$order->add_order_note(
+					sprintf(
+						/* translators: 1: NewebPay mandate number, 2: NewebPay trade number */
+						__( 'The second NewebPay mandate %1$s charged the card again (trade number %2$s). Terminate it in the NewebPay dashboard and refund this payment.', 'moksa-for-woocommerce' ),
+						$period_no,
+						$trade_no
+					)
+				);
+				self::notify_admin( $order );
+			}
 			return;
 		}
 		$handled[] = $period_no;
-		$order->update_meta_data( Keys::NEWEBPAY_PERIOD_FOREIGN, array_slice( $handled, -20 ) );
+		if ( '' !== $trade_no ) {
+			$handled[] = $trade_no;
+		}
+		$order->update_meta_data( Keys::NEWEBPAY_PERIOD_FOREIGN, array_slice( $handled, -40 ) );
 		$order->save();
 		$resp = '' !== $mer_order_no ? Period::alter_status( $mer_order_no, $period_no, 'terminate' ) : [
 			'ok'      => false,

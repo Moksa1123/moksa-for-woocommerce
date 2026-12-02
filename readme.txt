@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.33.2
+Stable tag: 1.34.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -182,6 +182,9 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 5. Issuing an e-invoice from the order screen, including carrier type and mobile barcode entry.
 
 == Changelog ==
+
+= 1.34.0 - 2026-12-02 =
+* New: NewebPay recurring card payments support a WPSubscription sign-up fee. The customer pays the fee and the first payment by card, then sets up the monthly charges on NewebPay, which start from the next billing date. Other cart fees still hide this payment method.
 
 = 1.33.2 - 2026-12-02 =
 * Fixed: Settings pages no longer flicker as they load. Every payment, shipping and e-invoice module with separate test and live credentials now shows which credentials are in use and only the set that is actually read, collapsed sections stay collapsed, and switched-off sections on the Advanced page are greyed out straight away.
@@ -371,6 +374,9 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 * PAYUNi uncaptured card payments can be cancelled from the refund screen; refunds work for disabled payment methods; split shipments, PAYUNi printing, cash on delivery limits, checkout phone and invoice checks, SmilePay test mode and email fixes.
 
 == Upgrade Notice ==
+
+= 1.34.0 =
+NewebPay recurring card payments now work with WPSubscription sign-up fees.
 
 = 1.33.2 =
 Settings pages load without flickering and show only the test or live credentials in use.

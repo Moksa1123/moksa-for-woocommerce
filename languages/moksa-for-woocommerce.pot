@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Moksa for WooCommerce 1.33.0\n"
+"Project-Id-Version: Moksa for WooCommerce 1.33.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T07:32:18+00:00\n"
+"POT-Creation-Date: 2026-12-02T08:42:49+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: moksa-for-woocommerce\n"
@@ -80,7 +80,7 @@ msgstr ""
 msgid "The new card was not saved, so your subscription keeps using the current payment method. Please try again or contact the store."
 msgstr ""
 
-#: src/Compatibility/WpSubscription.php:284
+#: src/Compatibility/WpSubscription.php:307
 msgid "No renewal order could be created because this subscription has no paid order to copy from."
 msgstr ""
 
@@ -2669,7 +2669,8 @@ msgstr ""
 #: src/Modules/AmegoInvoice/Module.php:30
 #: src/Modules/OrderLookup/ChannelOps.php:91
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:25
-#: src/Settings/SettingsPage.php:250
+#: src/Settings/EnvBanner.php:49
+#: src/Settings/SettingsPage.php:217
 msgid "Amego e-invoice"
 msgstr ""
 
@@ -3366,7 +3367,7 @@ msgstr ""
 #: src/Modules/Shared/Email/PersonalizationTags.php:98
 #: src/Modules/Smilepay/Module.php:32
 #: src/Modules/Smilepay/Settings/SettingsTab.php:138
-#: src/Settings/SettingsPage.php:799
+#: src/Settings/SettingsPage.php:768
 msgid "ATM virtual account"
 msgstr ""
 
@@ -3376,7 +3377,7 @@ msgstr ""
 #: src/Modules/OrderLookup/SearchableKeys.php:261
 #: src/Modules/Pchomepay/Frontend/CustomerPaymentInfo.php:52
 #: src/Modules/Shared/Email/PersonalizationTags.php:99
-#: src/Settings/SettingsPage.php:806
+#: src/Settings/SettingsPage.php:775
 msgid "Convenience store payment code"
 msgstr ""
 
@@ -3401,7 +3402,7 @@ msgstr ""
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:158
 #: src/Modules/Shared/Email/PersonalizationTags.php:55
 #: src/Modules/Shipping/Emails/EmailTrackingSection.php:66
-#: src/Settings/SettingsPage.php:778
+#: src/Settings/SettingsPage.php:747
 msgid "Tracking number"
 msgstr ""
 
@@ -3860,7 +3861,8 @@ msgstr ""
 #: src/Modules/Ecpay/Api/BindHandler.php:138
 #: src/Modules/Ecpay/Api/BindHandler.php:191
 #: src/Modules/Ecpay/Gateways/CreditBind.php:266
-#: src/Modules/Newebpay/Api/PeriodHandler.php:76
+#: src/Modules/Newebpay/Api/PeriodHandler.php:91
+#: src/Modules/Newebpay/Api/SignupMandate.php:108
 #: src/Modules/ShoplinePayments/Blocks/ShoplinePaymentsBlocksMethod.php:50
 #: src/Modules/ShoplinePayments/Module.php:108
 msgid "The card payment did not go through. Please check the card and try again."
@@ -4360,9 +4362,9 @@ msgstr ""
 #: src/Modules/Ecpay/Module.php:22
 #: src/Modules/OrderLookup/ChannelOps.php:27
 #: src/Modules/OrderLookup/PaymentMethodOps.php:24
-#: src/Settings/SettingsPage.php:121
-#: src/Settings/SettingsPage.php:191
-#: src/Settings/SettingsPage.php:192
+#: src/Settings/EnvBanner.php:29
+#: src/Settings/SettingsPage.php:158
+#: src/Settings/SettingsPage.php:159
 msgid "ECPay payments"
 msgstr ""
 
@@ -5329,8 +5331,8 @@ msgstr ""
 #: src/Modules/EcpayInvoice/Module.php:28
 #: src/Modules/OrderLookup/ChannelOps.php:79
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:21
-#: src/Settings/SettingsPage.php:207
-#: src/Settings/SettingsPage.php:208
+#: src/Settings/SettingsPage.php:174
+#: src/Settings/SettingsPage.php:175
 msgid "ECPay e-invoice"
 msgstr ""
 
@@ -5528,7 +5530,7 @@ msgstr ""
 #: src/Modules/Shared/Email/PersonalizationTags.php:78
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:82
 #: src/Modules/Shared/Invoice/OrderListColumn.php:141
-#: src/Settings/SettingsPage.php:771
+#: src/Settings/SettingsPage.php:740
 msgid "Invoice number"
 msgstr ""
 
@@ -6033,9 +6035,9 @@ msgstr ""
 #: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:244
 #: src/Modules/EcpayShipping/Module.php:25
 #: src/Modules/OrderLookup/ChannelOps.php:63
-#: src/Settings/SettingsPage.php:122
-#: src/Settings/SettingsPage.php:199
-#: src/Settings/SettingsPage.php:200
+#: src/Settings/EnvBanner.php:31
+#: src/Settings/SettingsPage.php:166
+#: src/Settings/SettingsPage.php:167
 msgid "ECPay shipping"
 msgstr ""
 
@@ -6599,7 +6601,8 @@ msgstr ""
 #: src/Modules/EzpayInvoice/Module.php:28
 #: src/Modules/OrderLookup/ChannelOps.php:83
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:22
-#: src/Settings/SettingsPage.php:229
+#: src/Settings/EnvBanner.php:48
+#: src/Settings/SettingsPage.php:196
 msgid "ezPay e-invoice"
 msgstr ""
 
@@ -6802,7 +6805,8 @@ msgstr ""
 #: src/Modules/ShoplinePayments/Api/Helper.php:36
 #: src/Modules/ShoplinePayments/Module.php:33
 #: src/Modules/ShoplinePayments/Settings/SettingsTab.php:119
-#: src/Settings/SettingsPage.php:257
+#: src/Settings/EnvBanner.php:41
+#: src/Settings/SettingsPage.php:224
 #: assets/blocks/build/methods/linepay/index.js:1
 #: src/Modules/Linepay/assets/js/blocks/linepay.js:7
 msgid "LINE Pay"
@@ -7007,7 +7011,7 @@ msgid "LINE Pay Taiwan — card payments"
 msgstr ""
 
 #: src/Modules/Linepay/Module.php:28
-#: src/Settings/SettingsPage.php:258
+#: src/Settings/SettingsPage.php:225
 msgid "LINE Pay Taiwan"
 msgstr ""
 
@@ -7239,7 +7243,7 @@ msgstr ""
 
 #: src/Modules/Linepay/Settings/SettingsTab.php:161
 #: src/Modules/Payuni/Settings/SettingsTab.php:309
-#: src/Modules/PayuniShipping/Settings/SettingsTab.php:356
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:358
 msgid "View logs"
 msgstr ""
 
@@ -7324,9 +7328,9 @@ msgstr ""
 
 #. translators: 1: paid amount, 2: order total
 #: src/Modules/Newebpay/Api/IpnHandler.php:163
-#: src/Modules/Newebpay/Api/PeriodHandler.php:248
-#: src/Modules/Newebpay/Api/PeriodHandler.php:397
-#: src/Modules/Newebpay/Api/WpsPeriod.php:161
+#: src/Modules/Newebpay/Api/PeriodHandler.php:270
+#: src/Modules/Newebpay/Api/PeriodHandler.php:429
+#: src/Modules/Newebpay/Api/WpsPeriod.php:184
 #, php-format
 msgid "NewebPay reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order."
 msgstr ""
@@ -7379,156 +7383,241 @@ msgstr ""
 msgid "The response from NewebPay could not be read."
 msgstr ""
 
+#: src/Modules/Newebpay/Api/PeriodHandler.php:73
+msgid "Automatic payments for this order were already submitted to NewebPay. This page updates once NewebPay confirms them."
+msgstr ""
+
 #. translators: %s: NewebPay message
-#: src/Modules/Newebpay/Api/PeriodHandler.php:75
+#: src/Modules/Newebpay/Api/PeriodHandler.php:77
+#, php-format
+msgid "Automatic payments were not set up: %s"
+msgstr ""
+
+#. translators: %s: NewebPay message
+#: src/Modules/Newebpay/Api/PeriodHandler.php:90
 #, php-format
 msgid "The NewebPay recurring payment was not set up: %s"
 msgstr ""
 
 #. translators: 1: NewebPay status, 2: message
-#: src/Modules/Newebpay/Api/PeriodHandler.php:173
+#: src/Modules/Newebpay/Api/PeriodHandler.php:191
 #, php-format
 msgid "The NewebPay recurring payment was not set up (%1$s): %2$s"
 msgstr ""
 
 #. translators: %s: NewebPay mandate number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:207
+#: src/Modules/Newebpay/Api/PeriodHandler.php:229
 #, php-format
 msgid "A NewebPay recurring payment notice for mandate %s did not match the mandate status at NewebPay. Check it in the NewebPay dashboard before fulfilling the order."
 msgstr ""
 
 #. translators: 1: NewebPay mandate number, 2: authorized periods
-#: src/Modules/Newebpay/Api/PeriodHandler.php:262
+#: src/Modules/Newebpay/Api/PeriodHandler.php:284
 #, php-format
 msgid "NewebPay recurring payment set up — mandate %1$s, %2$d payments scheduled. This order is the first payment."
 msgstr ""
 
 #. translators: %s: NewebPay order number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:336
-#: src/Modules/Newebpay/Api/WpsPeriod.php:96
+#: src/Modules/Newebpay/Api/PeriodHandler.php:368
+#: src/Modules/Newebpay/Api/WpsPeriod.php:119
 #, php-format
 msgid "A NewebPay renewal notice (%s) did not match the mandate status at NewebPay, so no renewal order was created. Check the mandate in the NewebPay dashboard."
 msgstr ""
 
 #. translators: 1: payment number, 2: NewebPay trade number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:378
-#: src/Modules/Newebpay/Api/WpsPeriod.php:148
+#: src/Modules/Newebpay/Api/PeriodHandler.php:410
+#: src/Modules/Newebpay/Api/WpsPeriod.php:171
 #, php-format
 msgid "NewebPay charged payment %1$d (trade number %2$s) although this subscription was already cancelled. Refund this order and make sure the mandate is terminated in the NewebPay dashboard."
 msgstr ""
 
 #. translators: 1: payment number, 2: total payments, 3: NewebPay trade number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:407
-#: src/Modules/Newebpay/Api/WpsPeriod.php:174
+#: src/Modules/Newebpay/Api/PeriodHandler.php:439
+#: src/Modules/Newebpay/Api/WpsPeriod.php:199
 #, php-format
 msgid "NewebPay recurring payment %1$d of %2$d completed — trade number %3$s"
 msgstr ""
 
 #. translators: 1: payment number, 2: NewebPay message
-#: src/Modules/Newebpay/Api/PeriodHandler.php:420
-#: src/Modules/Newebpay/Api/WpsPeriod.php:138
+#: src/Modules/Newebpay/Api/PeriodHandler.php:452
+#: src/Modules/Newebpay/Api/WpsPeriod.php:161
 #, php-format
 msgid "NewebPay recurring payment %1$d failed: %2$s. NewebPay will still try the next scheduled payment."
 msgstr ""
 
 #. translators: %d: number of payments
-#: src/Modules/Newebpay/Api/PeriodHandler.php:453
-#: src/Modules/Newebpay/Api/WpsPeriod.php:190
+#: src/Modules/Newebpay/Api/PeriodHandler.php:485
+#: src/Modules/Newebpay/Api/WpsPeriod.php:215
 #, php-format
 msgid "The NewebPay mandate has finished all %d payments, so nothing more will be charged. Ask the customer to subscribe again to continue."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:466
-#: src/Modules/Newebpay/Api/WpsPeriod.php:200
+#: src/Modules/Newebpay/Api/PeriodHandler.php:498
+#: src/Modules/Newebpay/Api/WpsPeriod.php:225
 msgid "NewebPay updated the card expiry date for this subscription. Payments continue as scheduled."
 msgstr ""
 
 #. translators: %s: NewebPay card status
-#: src/Modules/Newebpay/Api/PeriodHandler.php:476
+#: src/Modules/Newebpay/Api/PeriodHandler.php:508
 #, php-format
 msgid "NewebPay stopped this recurring payment because the card can no longer be charged (%s). Ask the customer to subscribe again with another card."
 msgstr ""
 
 #. translators: %s: NewebPay mandate number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:497
+#: src/Modules/Newebpay/Api/PeriodHandler.php:529
 #, php-format
 msgid "NewebPay could not confirm recurring payment mandate %s, so this order was not marked as paid. Check it in the NewebPay dashboard before fulfilling the order."
 msgstr ""
 
+#. translators: 1: NewebPay mandate number, 2: NewebPay trade number
+#: src/Modules/Newebpay/Api/PeriodHandler.php:564
+#, php-format
+msgid "The second NewebPay mandate %1$s charged the card again (trade number %2$s). Terminate it in the NewebPay dashboard and refund this payment."
+msgstr ""
+
 #. translators: 1: NewebPay mandate number, 2: result, 3: NewebPay trade number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:536
+#: src/Modules/Newebpay/Api/PeriodHandler.php:586
 #, php-format
 msgid "NewebPay created a second mandate (%1$s) for this order. Termination: %2$s. If it charged the card (trade number %3$s), refund that payment in the NewebPay dashboard."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:538
+#: src/Modules/Newebpay/Api/PeriodHandler.php:588
 msgid "done"
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:538
+#: src/Modules/Newebpay/Api/PeriodHandler.php:588
 msgid "failed"
 msgstr ""
 
 #. translators: %s: order number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:551
+#: src/Modules/Newebpay/Api/PeriodHandler.php:601
 #, php-format
 msgid "[NewebPay] Order #%s needs a refund check"
 msgstr ""
 
 #. translators: %s: order edit URL
-#: src/Modules/Newebpay/Api/PeriodHandler.php:556
+#: src/Modules/Newebpay/Api/PeriodHandler.php:606
 #, php-format
 msgid "NewebPay charged a recurring payment that should not have been charged. Open the order, read the latest note and refund the payment in the NewebPay dashboard if needed: %s"
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:606
+#: src/Modules/Newebpay/Api/PeriodHandler.php:656
 msgid "This subscription cannot be reactivated because its NewebPay mandate has ended. Ask the customer to subscribe again."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:619
-#: src/Modules/Newebpay/Api/WpsPeriod.php:302
+#: src/Modules/Newebpay/Api/PeriodHandler.php:669
+#: src/Modules/Newebpay/Api/WpsPeriod.php:327
 msgid "The NewebPay mandate could not be restarted, so the subscription was put back on hold. Restart it in the NewebPay dashboard first."
 msgstr ""
 
 #. translators: 1: action, 2: NewebPay message
-#: src/Modules/Newebpay/Api/PeriodHandler.php:670
-#: src/Modules/Newebpay/Api/WpsPeriod.php:326
+#: src/Modules/Newebpay/Api/PeriodHandler.php:720
+#: src/Modules/Newebpay/Api/WpsPeriod.php:351
 #, php-format
 msgid "NewebPay mandate updated (%1$s): %2$s"
 msgstr ""
 
 #. translators: 1: action, 2: NewebPay message
-#: src/Modules/Newebpay/Api/PeriodHandler.php:672
-#: src/Modules/Newebpay/Api/WpsPeriod.php:328
+#: src/Modules/Newebpay/Api/PeriodHandler.php:722
+#: src/Modules/Newebpay/Api/WpsPeriod.php:353
 #, php-format
 msgid "The NewebPay mandate could not be updated (%1$s): %2$s. Update it in the NewebPay dashboard so the customer is charged correctly."
 msgstr ""
 
+#: src/Modules/Newebpay/Api/SignupMandate.php:114
+msgid "We are still confirming your card payment. Once it is confirmed, this page shows a button to set up automatic payments."
+msgstr ""
+
+#: src/Modules/Newebpay/Api/SignupMandate.php:167
+#: src/Modules/Newebpay/Api/SignupMandate.php:379
+msgid "Set up automatic payments"
+msgstr ""
+
+#: src/Modules/Newebpay/Api/SignupMandate.php:169
+msgid "Your payment is complete. Taking you to NewebPay to set up automatic payments for the next billing dates. Please enter your card again there."
+msgstr ""
+
+#: src/Modules/Newebpay/Api/SignupMandate.php:174
+msgid "Continue to NewebPay"
+msgstr ""
+
+#. translators: %s: NewebPay mandate number
+#: src/Modules/Newebpay/Api/SignupMandate.php:240
+#, php-format
+msgid "A NewebPay notice for mandate %s did not match the mandate status at NewebPay, so automatic payments were not set up. Check it in the NewebPay dashboard."
+msgstr ""
+
+#. translators: 1: NewebPay mandate number, 2: first charge date, 3: amount per payment, 4: number of payments
+#: src/Modules/Newebpay/Api/SignupMandate.php:254
+#, php-format
+msgid "NewebPay automatic payments set up — mandate %1$s. Starting %2$s, NewebPay charges %3$s each time, %4$d payments. This order already paid the sign-up fee and the first payment."
+msgstr ""
+
+#. translators: %s: NewebPay mandate number
+#: src/Modules/Newebpay/Api/SignupMandate.php:266
+#, php-format
+msgid "NewebPay could not be reached to confirm mandate %s. It was recorded on this order so no second mandate is created; check in the NewebPay dashboard that it is active. Each renewal is still confirmed with NewebPay before a renewal order is created."
+msgstr ""
+
+#. translators: 1: NewebPay mandate number, 2: first charge date
+#: src/Modules/Newebpay/Api/SignupMandate.php:277
+#, php-format
+msgid "NewebPay scheduled the first charge of mandate %1$s on %2$s, but this order already paid the first payment. Check the mandate in the NewebPay dashboard and refund a double charge if there is one."
+msgstr ""
+
+#. translators: %s: NewebPay mandate number
+#: src/Modules/Newebpay/Api/SignupMandate.php:302
+#, php-format
+msgid "NewebPay sent a charge for mandate %s, which is not recorded on this order and could not be confirmed with NewebPay. No renewal order was created. Check the mandate in the NewebPay dashboard."
+msgstr ""
+
+#. translators: %s: NewebPay mandate number
+#: src/Modules/Newebpay/Api/SignupMandate.php:312
+#, php-format
+msgid "NewebPay automatic payments recorded from the first charge of mandate %s. This order already paid the sign-up fee and the first payment."
+msgstr ""
+
+#. translators: 1: NewebPay status, 2: message
+#: src/Modules/Newebpay/Api/SignupMandate.php:346
+#, php-format
+msgid "NewebPay automatic payments were not set up (%1$s): %2$s. The customer can try again from the order page."
+msgstr ""
+
+#. translators: %s: order number
+#: src/Modules/Newebpay/Api/SignupMandate.php:360
+#, php-format
+msgid "[NewebPay] Order #%s: check the automatic payment mandate"
+msgstr ""
+
+#: src/Modules/Newebpay/Api/SignupMandate.php:378
+msgid "Automatic payments for the next billing dates are not set up yet. Set them up now so the subscription keeps running."
+msgstr ""
+
 #. translators: 1: payment number, 2: NewebPay trade number
-#: src/Modules/Newebpay/Api/WpsPeriod.php:114
+#: src/Modules/Newebpay/Api/WpsPeriod.php:137
 #, php-format
 msgid "NewebPay charged payment %1$d (trade number %2$s), but no renewal order could be created because the subscription has no paid order to copy from. Record this payment manually."
 msgstr ""
 
 #. translators: %s: NewebPay card status
-#: src/Modules/Newebpay/Api/WpsPeriod.php:207
+#: src/Modules/Newebpay/Api/WpsPeriod.php:232
 #, php-format
 msgid "NewebPay stopped this recurring payment because the card can no longer be charged (%s). The subscription ends after the current period; ask the customer to subscribe again with another card."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/WpsPeriod.php:226
+#: src/Modules/Newebpay/Api/WpsPeriod.php:251
 msgid "The NewebPay mandate for this subscription has ended, so NewebPay will not charge this order. Ask the customer to pay it or to subscribe again."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/WpsPeriod.php:227
+#: src/Modules/Newebpay/Api/WpsPeriod.php:252
 msgid "NewebPay charges this renewal on its own schedule. The order is updated when NewebPay sends the payment notice."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/WpsPeriod.php:271
+#: src/Modules/Newebpay/Api/WpsPeriod.php:296
 msgid "This subscription is on hold, but NewebPay keeps charging the card because mandate status changes are not enabled. Cancel the subscription instead if the customer should not be charged."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/WpsPeriod.php:289
+#: src/Modules/Newebpay/Api/WpsPeriod.php:314
 msgid "This subscription cannot be reactivated because its NewebPay mandate has ended, so it was set back to pending cancellation. Ask the customer to subscribe again."
 msgstr ""
 
@@ -7652,7 +7741,7 @@ msgid "Alipay"
 msgstr ""
 
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:259
-#: src/Modules/Newebpay/Gateways/CreditPeriod.php:76
+#: src/Modules/Newebpay/Gateways/CreditPeriod.php:89
 #: src/Modules/Paynow/Gateways/AbstractPaynowGateway.php:41
 #: src/Modules/Payuni/Embed/Trade.php:54
 #: src/Modules/Payuni/Gateways/Credit.php:109
@@ -7669,7 +7758,7 @@ msgid "The order could not be found"
 msgstr ""
 
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:350
-#: src/Modules/Newebpay/Gateways/CreditPeriod.php:150
+#: src/Modules/Newebpay/Gateways/CreditPeriod.php:167
 msgid "Pay with NewebPay"
 msgstr ""
 
@@ -7767,17 +7856,17 @@ msgstr ""
 msgid "Tick the instalment plans to offer. Each must be approved by the card issuer first."
 msgstr ""
 
-#: src/Modules/Newebpay/Gateways/CreditPeriod.php:34
+#: src/Modules/Newebpay/Gateways/CreditPeriod.php:39
 #: src/Modules/Newebpay/Settings/SettingsTab.php:173
 msgid "NewebPay recurring credit card"
 msgstr ""
 
-#: src/Modules/Newebpay/Gateways/CreditPeriod.php:38
-msgid "For WooCommerce Subscriptions or WPSubscription. NewebPay charges the card automatically on each billing date. Works for one subscription per order with no free trial or sign-up fee, billed every N days (2 or more), weekly, monthly or yearly. NewebPay must enable recurring payments for your store."
+#: src/Modules/Newebpay/Gateways/CreditPeriod.php:43
+msgid "For WooCommerce Subscriptions or WPSubscription. NewebPay charges the card automatically on each billing date. NewebPay must enable recurring payments for your store. With a WPSubscription sign-up fee, the customer first pays the fee and the first payment by card, then enters the card again on NewebPay to set up the monthly charges, which start from the next billing date. This payment method is hidden at checkout when: the cart has more than one item or a product that is not a subscription; the plan has a free trial; the order has shipping costs; a coupon discounts only the first payment; the cart has a fee other than the WPSubscription sign-up fee, such as a payment or packing fee; a WooCommerce Subscriptions product has a sign-up fee; the plan is billed every month or year other than every 1, or every N days with N under 2; or the plan has more than 99 payments."
 msgstr ""
 
-#: src/Modules/Newebpay/Gateways/CreditPeriod.php:79
-msgid "NewebPay recurring payments only work for one subscription billed every N days (2 or more), weekly, monthly or yearly, with no free trial or sign-up fee. Please choose another payment method."
+#: src/Modules/Newebpay/Gateways/CreditPeriod.php:92
+msgid "NewebPay recurring payments only work for one subscription billed every N days (2 or more), weekly, monthly or yearly, with no free trial or shipping costs. Please choose another payment method."
 msgstr ""
 
 #: src/Modules/Newebpay/Gateways/Cvs.php:20
@@ -7877,7 +7966,8 @@ msgstr ""
 #: src/Modules/Newebpay/Module.php:21
 #: src/Modules/OrderLookup/ChannelOps.php:31
 #: src/Modules/OrderLookup/PaymentMethodOps.php:25
-#: src/Settings/SettingsPage.php:215
+#: src/Settings/EnvBanner.php:36
+#: src/Settings/SettingsPage.php:182
 msgid "NewebPay payments"
 msgstr ""
 
@@ -8096,7 +8186,8 @@ msgstr ""
 
 #: src/Modules/NewebpayShipping/Module.php:25
 #: src/Modules/OrderLookup/ChannelOps.php:67
-#: src/Settings/SettingsPage.php:222
+#: src/Settings/EnvBanner.php:47
+#: src/Settings/SettingsPage.php:189
 msgid "NewebPay shipping"
 msgstr ""
 
@@ -8979,7 +9070,7 @@ msgstr ""
 
 #: src/Modules/OrderLookup/ChannelOps.php:35
 #: src/Modules/OrderLookup/PaymentMethodOps.php:27
-#: src/Settings/SettingsPage.php:288
+#: src/Settings/SettingsPage.php:255
 msgid "SmilePay payments"
 msgstr ""
 
@@ -8992,7 +9083,7 @@ msgstr ""
 #: src/Modules/PayuniShipping/Settings/SettingsTab.php:14
 #: src/Modules/Shipping/Admin/ShipmentCreator.php:25
 #: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:144
-#: src/Settings/SettingsPage.php:266
+#: src/Settings/SettingsPage.php:233
 #: assets/blocks/build/methods/payuni/index.js:1
 msgid "PAYUNi"
 msgstr ""
@@ -9003,7 +9094,8 @@ msgstr ""
 #: src/Modules/Paynow/Module.php:21
 #: src/Modules/PaynowInvoice/Admin/OrderMetaBox.php:21
 #: src/Modules/PaynowInvoice/Operations/AutoInvalid.php:20
-#: src/Settings/SettingsPage.php:309
+#: src/Settings/EnvBanner.php:37
+#: src/Settings/SettingsPage.php:276
 #: assets/blocks/build/methods/paynow/index.js:1
 msgid "PayNow"
 msgstr ""
@@ -9011,7 +9103,8 @@ msgstr ""
 #: src/Modules/OrderLookup/ChannelOps.php:51
 #: src/Modules/OrderLookup/PaymentMethodOps.php:29
 #: src/Modules/Pchomepay/Module.php:21
-#: src/Settings/SettingsPage.php:295
+#: src/Settings/EnvBanner.php:38
+#: src/Settings/SettingsPage.php:262
 #: assets/blocks/build/methods/pchomepay/index.js:1
 msgid "PChomePay"
 msgstr ""
@@ -9020,7 +9113,8 @@ msgstr ""
 #: src/Modules/OrderLookup/PaymentMethodOps.php:109
 #: src/Modules/Tappay/Module.php:22
 #: src/Modules/Tappay/Module.php:131
-#: src/Settings/SettingsPage.php:302
+#: src/Settings/EnvBanner.php:40
+#: src/Settings/SettingsPage.php:269
 msgid "TapPay"
 msgstr ""
 
@@ -9028,7 +9122,8 @@ msgstr ""
 #: src/Modules/OrderLookup/PaymentMethodOps.php:30
 #: src/Modules/ShoplinePayments/Gateways/SessionGateway.php:21
 #: src/Modules/ShoplinePayments/Module.php:21
-#: src/Settings/SettingsPage.php:316
+#: src/Settings/EnvBanner.php:39
+#: src/Settings/SettingsPage.php:283
 #: assets/blocks/build/methods/shopline-payments/index.js:1
 msgid "Shopline Payments"
 msgstr ""
@@ -9036,30 +9131,33 @@ msgstr ""
 #: src/Modules/OrderLookup/ChannelOps.php:71
 #: src/Modules/PayuniShipping/Frontend/CustomerOrderView.php:212
 #: src/Modules/PayuniShipping/Module.php:26
-#: src/Settings/SettingsPage.php:124
-#: src/Settings/SettingsPage.php:273
-#: src/Settings/SettingsPage.php:274
+#: src/Modules/PayuniShipping/Settings/SettingsTab.php:341
+#: src/Settings/SettingsPage.php:240
+#: src/Settings/SettingsPage.php:241
+#: src/Settings/SettingsPage.php:348
 msgid "PAYUNi shipping"
 msgstr ""
 
 #: src/Modules/OrderLookup/ChannelOps.php:75
 #: src/Modules/SmilepayShipping/Frontend/CustomerOrderView.php:188
 #: src/Modules/SmilepayShipping/Module.php:25
-#: src/Settings/SettingsPage.php:281
+#: src/Settings/SettingsPage.php:248
 msgid "SmilePay shipping"
 msgstr ""
 
 #: src/Modules/OrderLookup/ChannelOps.php:87
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:24
 #: src/Modules/PaynowInvoice/Module.php:30
-#: src/Settings/SettingsPage.php:243
+#: src/Settings/EnvBanner.php:50
+#: src/Settings/SettingsPage.php:210
 msgid "PayNow e-invoice"
 msgstr ""
 
 #: src/Modules/OrderLookup/ChannelOps.php:95
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:23
 #: src/Modules/SmilepayInvoice/Module.php:28
-#: src/Settings/SettingsPage.php:236
+#: src/Settings/EnvBanner.php:51
+#: src/Settings/SettingsPage.php:203
 msgid "SmilePay e-invoice"
 msgstr ""
 
@@ -9314,7 +9412,7 @@ msgid "Order number lookup — invoice, tracking and payment transaction numbers
 msgstr ""
 
 #: src/Modules/OrderLookup/Module.php:37
-#: src/Settings/SettingsPage.php:755
+#: src/Settings/SettingsPage.php:724
 msgid "Order number lookup"
 msgstr ""
 
@@ -9473,7 +9571,7 @@ msgstr ""
 #: src/Modules/OrderLookup/SearchableKeys.php:88
 #: src/Modules/OrderLookup/SearchableKeys.php:94
 #: src/Modules/OrderLookup/SearchableKeys.php:258
-#: src/Settings/SettingsPage.php:785
+#: src/Settings/SettingsPage.php:754
 msgid "Payment transaction ID"
 msgstr ""
 
@@ -9484,7 +9582,7 @@ msgstr ""
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:114
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:226
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:527
-#: src/Settings/SettingsPage.php:792
+#: src/Settings/SettingsPage.php:761
 msgid "Tax ID"
 msgstr ""
 
@@ -9498,13 +9596,13 @@ msgstr ""
 #: src/Modules/Payuni/Gateways/SamsungPay.php:63
 #: src/Modules/Payuni/Gateways/TraitCreditInstallment.php:69
 #: src/Modules/Tappay/Api/IpnHandler.php:369
-#: src/Settings/SettingsPage.php:813
+#: src/Settings/SettingsPage.php:782
 msgid "Last four card digits"
 msgstr ""
 
 #: src/Modules/OrderLookup/SearchableKeys.php:214
 #: src/Modules/OrderLookup/SearchableKeys.php:263
-#: src/Settings/SettingsPage.php:820
+#: src/Settings/SettingsPage.php:789
 msgid "T-Cat tracking number"
 msgstr ""
 
@@ -14282,7 +14380,7 @@ msgstr ""
 #: src/Modules/Shipping/Statuses/Registrar.php:202
 #: src/Modules/SmilepayShipping/Api/IpnHandler.php:150
 #: src/Modules/SmilepayShipping/Api/IpnHandler.php:181
-#: src/Settings/SettingsPage.php:549
+#: src/Settings/SettingsPage.php:518
 msgid "Shipped"
 msgstr ""
 
@@ -16329,6 +16427,35 @@ msgstr ""
 msgid "Enable this section"
 msgstr ""
 
+#: src/Settings/EnvBanner.php:35
+msgid "ECPay e-invoices"
+msgstr ""
+
+#: src/Settings/EnvBanner.php:43
+#: src/Settings/SettingsPage.php:232
+msgid "PAYUNi payments"
+msgstr ""
+
+#. translators: %s: module name
+#: src/Settings/EnvBanner.php:126
+#, php-format
+msgid "%s: using the test environment details"
+msgstr ""
+
+#. translators: %s: module name
+#: src/Settings/EnvBanner.php:128
+#, php-format
+msgid "%s: using the production details"
+msgstr ""
+
+#: src/Settings/EnvBanner.php:136
+msgid "The production fields below are not read. You can keep them filled in for when you go live."
+msgstr ""
+
+#: src/Settings/EnvBanner.php:138
+msgid "The test fields below are not read."
+msgstr ""
+
 #: src/Settings/KitScreen.php:707
 msgid "Nothing was saved: the settings saver did not load. Reload the page and try again; if it keeps happening, reinstall the plugin."
 msgstr ""
@@ -16469,365 +16596,337 @@ msgstr ""
 msgid "Moksa E-Commerce Tools"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:42
+#: src/Settings/SettingsPage.php:44
 msgid "Index status"
 msgstr ""
 
 #. translators: 1: processed count, 2: total count
-#: src/Settings/SettingsPage.php:59
+#: src/Settings/SettingsPage.php:61
 #, php-format
 msgid "Building the index… %1$d / %2$d orders processed (refresh to see progress)."
 msgstr ""
 
 #. translators: %d: indexed order count
-#: src/Settings/SettingsPage.php:65
+#: src/Settings/SettingsPage.php:67
 #, php-format
 msgid "%d orders indexed."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:67
+#: src/Settings/SettingsPage.php:69
 msgid "The index has not been built yet. Searches use the standard order search until it is."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:76
+#: src/Settings/SettingsPage.php:78
 msgid "Rebuild index"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:123
-msgid "ECPay e-invoices"
-msgstr ""
-
-#. translators: %s: module name
-#: src/Settings/SettingsPage.php:127
-#, php-format
-msgid "%s: using the test environment details"
-msgstr ""
-
-#: src/Settings/SettingsPage.php:128
-msgid "The production fields below are not read. You can keep them filled in for when you go live."
-msgstr ""
-
-#. translators: %s: module name
-#: src/Settings/SettingsPage.php:130
-#, php-format
-msgid "%s: using the production details"
-msgstr ""
-
-#: src/Settings/SettingsPage.php:131
-msgid "The test fields below are not read."
-msgstr ""
-
-#: src/Settings/SettingsPage.php:265
-msgid "PAYUNi payments"
-msgstr ""
-
-#: src/Settings/SettingsPage.php:326
+#: src/Settings/SettingsPage.php:293
 msgid "Overview"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:327
+#: src/Settings/SettingsPage.php:294
 msgid "Advanced settings"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:455
+#: src/Settings/SettingsPage.php:424
 msgid "Shared shipping settings"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:457
+#: src/Settings/SettingsPage.php:426
 msgid "Behavior settings shared by every shipping module."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:462
+#: src/Settings/SettingsPage.php:431
 msgid "Turn this off to remove the bulk label printing tools from the order list. The shipping modules themselves keep working, and you can still create and print labels from an individual order."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:465
+#: src/Settings/SettingsPage.php:434
 msgid "Bulk printing interface"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:469
+#: src/Settings/SettingsPage.php:438
 msgid "Basic — use the built-in WooCommerce bulk actions dropdown: tick the orders, then pick the bulk action."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:477
+#: src/Settings/SettingsPage.php:446
 msgid "Advanced — the “ECPay store / home delivery labels” toolbar button opens a dialog that hides already-printed orders, so you can tick them and print in one go without missing any."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:488
+#: src/Settings/SettingsPage.php:457
 msgid "Convenience store pickup checkout"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:493
+#: src/Settings/SettingsPage.php:462
 msgid "Hide address fields for store pickup"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:497
+#: src/Settings/SettingsPage.php:466
 msgid "When every package ships to a convenience store, hide the address fields at checkout and stop requiring them. Works with both classic and block checkout."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:498
+#: src/Settings/SettingsPage.php:467
 msgid "The order shows the chosen store instead of a delivery address. Logged-in customers keep the address saved in their account."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:507
+#: src/Settings/SettingsPage.php:476
 msgid "Shipping status follow-up"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:512
+#: src/Settings/SettingsPage.php:481
 msgid "Follow-up status check"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:516
+#: src/Settings/SettingsPage.php:485
 msgid "Check with the carrier once an hour for orders whose status has not moved, and apply whatever the carrier reports."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:517
+#: src/Settings/SettingsPage.php:486
 msgid "Carriers push status updates to this site, but a push can be lost — the order then sits on an old status for good. This looks those orders up instead of waiting. ECPay and PAYUNi are covered."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:520
+#: src/Settings/SettingsPage.php:489
 msgid "Wait before checking"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:529
+#: src/Settings/SettingsPage.php:498
 msgid "hours since the order last changed"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:530
+#: src/Settings/SettingsPage.php:499
 msgid "Give the carrier time to push the update itself first. Too short and the site keeps asking for news that is already on its way."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:539
+#: src/Settings/SettingsPage.php:508
 msgid "Custom order statuses"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:541
+#: src/Settings/SettingsPage.php:510
 msgid "Custom order statuses shared by the shipping modules. Once disabled they no longer appear on the order edit screen or in the bulk actions menu, but existing orders keep the status they already have."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:546
+#: src/Settings/SettingsPage.php:515
 msgid "Turn this off to remove all of the custom statuses below in one go, whichever of them are ticked. Orders already using one keep it."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:553
+#: src/Settings/SettingsPage.php:522
 msgid "The carrier has collected the parcel and delivery is under way"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:560
+#: src/Settings/SettingsPage.php:529
 msgid "Arrived at the store and waiting for pickup (convenience store pickup only)"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:567
+#: src/Settings/SettingsPage.php:536
 msgid "Store closed (the convenience store has closed and another store must be chosen)"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:574
+#: src/Settings/SettingsPage.php:543
 msgid "Not collected (the customer never picked the parcel up and it is on its way back)"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:584
+#: src/Settings/SettingsPage.php:553
 msgid "Order status colors"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:586
+#: src/Settings/SettingsPage.php:555
 msgid "Background and text colors for the status labels in the WordPress order list. Click a swatch to pick a color with the built-in WordPress color picker; the preview on the right updates as you go."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:591
+#: src/Settings/SettingsPage.php:560
 msgid "Turn this off to leave the order list using the WooCommerce status colors. Useful when these colors clash with your admin theme. Your chosen colors are kept and come back when you turn it on again."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:604
+#: src/Settings/SettingsPage.php:573
 msgid "Order status names"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:606
+#: src/Settings/SettingsPage.php:575
 msgid "Rename order statuses to match how your shop talks about them, for example call “On hold” “New order”. Only the name shown changes: the status itself stays the same, so reports, emails and connected systems keep working. Leave a field empty to keep the original name."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:611
+#: src/Settings/SettingsPage.php:580
 msgid "Turn this off to go back to the original names everywhere. The names you entered are kept and come back when you turn it on again."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:621
+#: src/Settings/SettingsPage.php:590
 msgid "Taiwan address tools"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:623
+#: src/Settings/SettingsPage.php:592
 msgid "Taiwan localization for the checkout address fields. Works with both classic and block checkout."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:628
+#: src/Settings/SettingsPage.php:597
 msgid "Turn this off to leave checkout addresses exactly as WooCommerce renders them, whichever options below are ticked. Turn it off first if another address plugin is fighting with these."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:631
+#: src/Settings/SettingsPage.php:600
 msgid "Enable Taiwan city and district dropdowns"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:635
+#: src/Settings/SettingsPage.php:604
 msgid "Turn the city and district address fields into dropdowns so customers cannot mistype them."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:641
+#: src/Settings/SettingsPage.php:610
 msgid "Fill in the postcode automatically once the city and district are chosen, using the latest official postcode table"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:648
+#: src/Settings/SettingsPage.php:617
 msgid "Swap the name fields — change the WooCommerce default “First name / Last name” order to the Taiwanese “Last name / First name”."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:655
+#: src/Settings/SettingsPage.php:624
 msgid "Hide the “Country / Region” field (for stores that only ship within Taiwan)"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:666
+#: src/Settings/SettingsPage.php:635
 msgid "Phone number format"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:671
+#: src/Settings/SettingsPage.php:640
 msgid "Taiwanese mobile check"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:674
+#: src/Settings/SettingsPage.php:643
 msgid "Check the phone number is a Taiwanese mobile — 10 digits starting with 09. Dashes, spaces and a +886 country code are cleaned up before the check, so a customer typing 0912-345-678 or +886912345678 is accepted and the order stores 0912345678. Landlines are rejected."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:678
+#: src/Settings/SettingsPage.php:647
 msgid "Order screens"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:681
+#: src/Settings/SettingsPage.php:650
 msgid "Add a Phone column to the order list, with the billing and shipping phone numbers"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:688
+#: src/Settings/SettingsPage.php:657
 msgid "On the order edit screen, show Taiwan addresses on one line after the name (display only — emails and saved data are unchanged)"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:698
+#: src/Settings/SettingsPage.php:667
 msgid "Default country"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:703
+#: src/Settings/SettingsPage.php:672
 msgid "Single-country stores"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:707
+#: src/Settings/SettingsPage.php:676
 msgid "If you sell or ship to only one country and the WooCommerce default customer location is left empty, start new customers in that country so shipping options show at checkout. Saved customer addresses are never changed."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:715
+#: src/Settings/SettingsPage.php:684
 msgid "My Account"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:720
+#: src/Settings/SettingsPage.php:689
 msgid "Hide Downloads"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:723
+#: src/Settings/SettingsPage.php:692
 msgid "Remove \"Downloads\" from the My Account menu that customers see. Useful when you do not sell downloadable products."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:733
+#: src/Settings/SettingsPage.php:702
 msgid "Taiwan field order and widths"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:735
+#: src/Settings/SettingsPage.php:704
 msgid "Drag to reorder the fields and pick a 50% or 100% width. Works on its own — it does not need the Taiwan address tools above."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:740
+#: src/Settings/SettingsPage.php:709
 msgid "Turn this off to leave the checkout fields in the WooCommerce default order and width. Your layout is kept and comes back when you turn it on again."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:743
+#: src/Settings/SettingsPage.php:712
 msgid "Field order and width"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:745
+#: src/Settings/SettingsPage.php:714
 msgid "Half-width fields sit side by side only in pairs (for example Last name 50% + First name 50% on one row). A 50% field left on its own falls back to 100%. Applies to both classic and block checkout, except the email field: block checkout keeps it in its own Contact information step, so moving it only changes the classic checkout."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:757
+#: src/Settings/SettingsPage.php:726
 msgid "Let the WooCommerce order search box and the Ctrl+K command palette recognize Taiwan-specific numbers. Only numbers from enabled modules are searched."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:761
+#: src/Settings/SettingsPage.php:730
 msgid "Enable order number lookup"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:765
+#: src/Settings/SettingsPage.php:734
 msgid "Once enabled you can look up orders by the numbers below from the order list search box and the command palette."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:770
+#: src/Settings/SettingsPage.php:739
 msgid "Number types to search"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:825
+#: src/Settings/SettingsPage.php:794
 msgid "Tick the number types to include in the search. The more fields, the slower the search — tick only the ones you actually use."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:828
+#: src/Settings/SettingsPage.php:797
 msgid "Speed up with an index (recommended for stores with many orders)"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:832
+#: src/Settings/SettingsPage.php:801
 msgid "Keep an index of the searchable numbers so lookups stay fast as the store grows. The index is built in the background once enabled."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:872
+#: src/Settings/SettingsPage.php:841
 msgid "Payment modules"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:873
+#: src/Settings/SettingsPage.php:842
 msgid "Shipping modules"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:874
+#: src/Settings/SettingsPage.php:843
 msgid "E-invoice modules"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:875
+#: src/Settings/SettingsPage.php:844
 msgid "Checkout tools"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:876
+#: src/Settings/SettingsPage.php:845
 msgid "Tools"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:883
+#: src/Settings/SettingsPage.php:852
 msgid "Moksa — Taiwan toolkit"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:884
+#: src/Settings/SettingsPage.php:853
 msgid "Enable the modules you need. Payment, shipping and e-invoicing can be mixed and matched freely."
 msgstr ""
 
 #. translators: %s is the link to module overview
-#: src/Settings/SettingsPage.php:933
+#: src/Settings/SettingsPage.php:902
 #, php-format
 msgid "This module is disabled, so the settings below have no effect. Enable it in %s first."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:934
+#: src/Settings/SettingsPage.php:903
 msgid "Module overview"
 msgstr ""
 
-#: src/Settings/Ui.php:27
+#: src/Settings/Ui.php:32
 msgid "Save changes"
 msgstr ""
 
-#: src/Settings/Ui.php:130
+#: src/Settings/Ui.php:175
 msgid "Settings →"
 msgstr ""
 
-#: src/Settings/Ui.php:151
+#: src/Settings/Ui.php:196
 msgid "Enabled"
 msgstr ""
 
-#: src/Settings/Ui.php:153
+#: src/Settings/Ui.php:198
 msgid "Disabled"
 msgstr ""
 

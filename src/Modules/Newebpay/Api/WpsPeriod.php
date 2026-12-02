@@ -38,6 +38,25 @@ final class WpsPeriod {
 		add_action( 'subscrpt_subscription_pending_cancellation', [ self::class, 'terminate' ] );
 		add_action( 'subscrpt_subscription_on_hold', [ self::class, 'suspend' ] );
 		add_action( 'subscrpt_subscription_activated', [ self::class, 'activated' ] );
+		add_filter( 'subscrpt_renewal_gateway_ids', [ self::class, 'renewal_gateway_ids' ] );
+	}
+
+	/**
+	 * WPSubscription 總覽只認它清單裡的金流，沒有就顯示「尚未啟用任何金流」。只是提示、不影響續扣；
+	 * 藍新定期定額有啟用時把它加進清單。
+	 *
+	 * @param mixed $ids 金流 id 清單。
+	 * @return mixed
+	 */
+	public static function renewal_gateway_ids( $ids ) {
+		if ( ! is_array( $ids ) || ! function_exists( 'WC' ) || ! WC()->payment_gateways() ) {
+			return $ids;
+		}
+		$gateways = WC()->payment_gateways()->payment_gateways();
+		if ( isset( $gateways[ CreditPeriod::GATEWAY_ID ] ) && 'yes' === $gateways[ CreditPeriod::GATEWAY_ID ]->enabled ) {
+			$ids[] = CreditPeriod::GATEWAY_ID;
+		}
+		return $ids;
 	}
 
 	public static function owns( \WC_Order $order ): bool {
@@ -49,17 +68,21 @@ final class WpsPeriod {
 			&& '' !== (string) get_post_meta( $subscription_id, Keys::NEWEBPAY_PERIOD_NO, true );
 	}
 
-	/** 委託建立完成、首期入帳之前：記下委託與藍新的下一期扣款日。 */
-	public static function on_creation( \WC_Order $order, string $period_no, string $mer_order_no, string $date_array ): void {
+	/**
+	 * 委託建立完成、首期入帳之前：記下委託與藍新的下一期扣款日。
+	 * 首期已另外付清（$first_is_next）時，委託的第一個扣款日就是下一期。
+	 */
+	public static function on_creation( \WC_Order $order, string $period_no, string $mer_order_no, string $date_array, bool $first_is_next = false ): void {
 		$dates = array_values( array_filter( array_map( 'trim', explode( ',', $date_array ) ) ) );
+		$next  = $dates[ $first_is_next ? 0 : 1 ] ?? '';
 		foreach ( WpSubscription::subscription_ids( $order->get_id() ) as $subscription_id ) {
 			update_post_meta( $subscription_id, Keys::WPS_GATEWAY, CreditPeriod::GATEWAY_ID );
 			update_post_meta( $subscription_id, Keys::NEWEBPAY_PERIOD_NO, $period_no );
 			update_post_meta( $subscription_id, Keys::NEWEBPAY_PERIOD_ORDER_NO, $mer_order_no );
 			delete_post_meta( $subscription_id, Keys::NEWEBPAY_PERIOD_ENDED );
 			delete_post_meta( $subscription_id, Keys::NEWEBPAY_PERIOD_SUSPENDED );
-			if ( isset( $dates[1] ) ) {
-				self::remember_next( $subscription_id, $dates[1] );
+			if ( '' !== $next ) {
+				self::remember_next( $subscription_id, $next );
 			}
 		}
 	}
@@ -169,9 +192,11 @@ final class WpsPeriod {
 		if ( ! $completed ) {
 			return;
 		}
+		// 首期另外付清的訂閱，委託第 1 次扣款是整個訂閱的第 2 期。
+		$offset = '' !== (string) get_post_meta( $subscription_id, Keys::NEWEBPAY_PERIOD_UPFRONT, true ) ? 1 : 0;
 		$renewal->add_order_note(
 			/* translators: 1: payment number, 2: total payments, 3: NewebPay trade number */
-			sprintf( __( 'NewebPay recurring payment %1$d of %2$d completed — trade number %3$s', 'moksa-for-woocommerce' ), $times, $total, $trade_no )
+			sprintf( __( 'NewebPay recurring payment %1$d of %2$d completed — trade number %3$s', 'moksa-for-woocommerce' ), $times + $offset, $total + $offset, $trade_no )
 		);
 
 		// 通知比 WPSubscription 到期早到時訂閱還在啟用中，狀態沒變就不會重算下次扣款日，這裡直接改成藍新的下一期。

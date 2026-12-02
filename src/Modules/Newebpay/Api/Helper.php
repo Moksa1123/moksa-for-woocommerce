@@ -89,6 +89,16 @@ final class Helper extends AbstractCredentialHelper {
 		}
 	}
 
+	/** 只記進單號清單、不換掉目前單號（退款與查詢仍用付款那筆）；通知帶這個單號時對得到訂單。 */
+	public static function remember_related_mtn( \WC_Order $order, string $mtn ): void {
+		$history = $order->get_meta( \Moksafowo\Order\Meta\Keys::NEWEBPAY_MTN_HISTORY );
+		$history = is_array( $history ) ? $history : [];
+		if ( ! in_array( $mtn, $history, true ) ) {
+			$history[] = $mtn;
+			$order->update_meta_data( \Moksafowo\Order\Meta\Keys::NEWEBPAY_MTN_HISTORY, array_slice( $history, -20 ) );
+		}
+	}
+
 	/**
 	 * 通知帶來的單號對應哪張訂單。先查目前單號；用解析出的編號時要確認那張訂單真的送過這個單號，
 	 * 不然商店改過數字前綴後，剩下的數字會被當成另一張訂單。

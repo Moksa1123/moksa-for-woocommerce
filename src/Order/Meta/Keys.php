@@ -114,6 +114,8 @@ final class Keys {
 	public const NEWEBPAY_PERIOD_SUSPENDED  = '_moksafowo_newebpay_period_suspended';  // 由本外掛暫停委託的時間（恢復時才需要送 restart）.
 	public const NEWEBPAY_PERIOD_NEXT_TS    = '_moksafowo_newebpay_period_next_ts';    // WPSubscription 訂閱：藍新下一期扣款日（timestamp）.
 	public const NEWEBPAY_PERIOD_FOREIGN    = '_moksafowo_newebpay_period_foreign';    // 已終止過的重複委託單號（導回與幕後通知都會送，只處理一次）.
+	public const NEWEBPAY_PERIOD_UPFRONT    = '_moksafowo_newebpay_period_upfront';    // 首張訂單先用一般刷卡收開辦費＋首期，委託從下一期開始扣（訂單與訂閱都記）.
+	public const NEWEBPAY_PERIOD_SETUP      = '_moksafowo_newebpay_period_setup';      // 補建委託用的單號與產生時間「單號|timestamp」（一段時間內重用，藍新會擋重複建立）.
 
 	public const NEWEBPAY_ATM_BANK_CODE       = '_moksafowo_newebpay_atm_bank_code';
 	public const NEWEBPAY_ATM_CODE_NO         = '_moksafowo_newebpay_atm_code_no';

@@ -70,6 +70,29 @@ final class WpSubscription {
 		return array_values( array_unique( array_filter( $ids ) ) );
 	}
 
+	/**
+	 * 訂閱的續訂單（含提前續訂）。
+	 *
+	 * @return int[]
+	 */
+	public static function renewal_order_ids( int $subscription_id ): array {
+		if ( ! self::active() || $subscription_id <= 0 ) {
+			return [];
+		}
+		$ids = [];
+		foreach ( (array) Helper::get_related_orders( $subscription_id ) as $row ) {
+			if ( in_array( (string) ( $row->type ?? '' ), [ 'renew', 'early-renew' ], true ) ) {
+				$ids[] = (int) $row->order_id;
+			}
+		}
+		return array_values( array_unique( array_filter( $ids ) ) );
+	}
+
+	/** 訂閱的下一期日期（timestamp），還沒排就回 0。 */
+	public static function next_date( int $subscription_id ): int {
+		return (int) get_post_meta( $subscription_id, '_subscrpt_next_date', true );
+	}
+
 	public static function order_has_subscription( \WC_Order $order ): bool {
 		return [] !== self::subscription_ids( $order->get_id(), [ 'new', 'renew', 'early-renew' ] );
 	}

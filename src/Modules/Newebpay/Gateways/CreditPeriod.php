@@ -7,6 +7,7 @@ use Moksafowo\Compatibility\Subscriptions;
 use Moksafowo\Compatibility\WpSubscription;
 use Moksafowo\Modules\Newebpay\Api\Helper;
 use Moksafowo\Modules\Newebpay\Api\Period;
+use Moksafowo\Modules\Newebpay\PeriodMath;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -16,7 +17,11 @@ defined( 'ABSPATH' ) || exit;
  *
  * 首期以「立即執行委託金額授權」（PeriodStartType=2）建立委託，這筆授權就是首期款；
  * 之後每期結果由 PeriodHandler 收到通知時建立續訂單。委託的金額與扣款日在建立時固定，
- * 所以只接受「單一訂閱、無試用期與開辦費、首期金額等於每期金額」而且週期對得上藍新格式的訂單。
+ * 所以只接受「單一訂閱、無試用期、首期金額等於每期金額」而且週期對得上藍新格式的訂單。
+ *
+ * WPSubscription 有開辦費等一次性費用時，首期金額比每期多：首張訂單先用一般信用卡刷全額，
+ * 付款完成後再建委託（PeriodStartType=1 十元驗證、不扣款），從下一期開始每期扣固定金額，
+ * 由 SignupMandate 處理。
  */
 final class CreditPeriod extends AbstractNewebpayGateway {
 
@@ -35,7 +40,7 @@ final class CreditPeriod extends AbstractNewebpayGateway {
 	}
 
 	protected function build_method_description(): string {
-		return __( 'For WooCommerce Subscriptions or WPSubscription. NewebPay charges the card automatically on each billing date. Works for one subscription per order with no free trial or sign-up fee, billed every N days (2 or more), weekly, monthly or yearly. NewebPay must enable recurring payments for your store.', 'moksa-for-woocommerce' );
+		return __( 'For WooCommerce Subscriptions or WPSubscription. NewebPay charges the card automatically on each billing date. NewebPay must enable recurring payments for your store. With a WPSubscription sign-up fee, the customer first pays the fee and the first payment by card, then enters the card again on NewebPay to set up the monthly charges, which start from the next billing date. This payment method is hidden at checkout when: the cart has more than one item or a product that is not a subscription; the plan has a free trial; the order has shipping costs; a coupon discounts only the first payment; the cart has a fee other than the WPSubscription sign-up fee, such as a payment or packing fee; a WooCommerce Subscriptions product has a sign-up fee; the plan is billed every month or year other than every 1, or every N days with N under 2; or the plan has more than 99 payments.', 'moksa-for-woocommerce' );
 	}
 
 	protected function gateway_supports(): array {
@@ -59,6 +64,14 @@ final class CreditPeriod extends AbstractNewebpayGateway {
 		return [];
 	}
 
+	/** 只有「先收開辦費＋首期」的訂單會走一般付款頁：只開信用卡，付完導去建委託。 */
+	protected function extra_params( \WC_Order $order ): array {
+		return [
+			'CREDIT'    => 1,
+			'ReturnURL' => \Moksafowo\Modules\Newebpay\Api\SignupMandate::setup_url( $order ),
+		];
+	}
+
 	public function is_available(): bool {
 		if ( ( ! Subscriptions::active() && ! WpSubscription::active() ) || ! parent::is_available() ) {
 			return false;
@@ -76,7 +89,7 @@ final class CreditPeriod extends AbstractNewebpayGateway {
 			throw new \Exception( esc_html__( 'The order could not be found', 'moksa-for-woocommerce' ) );
 		}
 		if ( null === self::schedule_for_order( $order ) ) {
-			wc_add_notice( __( 'NewebPay recurring payments only work for one subscription billed every N days (2 or more), weekly, monthly or yearly, with no free trial or sign-up fee. Please choose another payment method.', 'moksa-for-woocommerce' ), 'error' );
+			wc_add_notice( __( 'NewebPay recurring payments only work for one subscription billed every N days (2 or more), weekly, monthly or yearly, with no free trial or shipping costs. Please choose another payment method.', 'moksa-for-woocommerce' ), 'error' );
 			return [
 				'result'   => 'failure',
 				'redirect' => '',
@@ -95,6 +108,10 @@ final class CreditPeriod extends AbstractNewebpayGateway {
 		$order    = wc_get_order( $order_id );
 		$schedule = $order instanceof \WC_Order ? self::schedule_for_order( $order ) : null;
 		if ( ! $order instanceof \WC_Order || $order->is_paid() || null === $schedule ) {
+			return;
+		}
+		if ( $schedule['upfront'] > 0 ) {
+			$this->render_mpg_form( (int) $order_id );
 			return;
 		}
 
@@ -155,8 +172,9 @@ final class CreditPeriod extends AbstractNewebpayGateway {
 
 	/**
 	 * 訂單對應的藍新委託排程；不符合定期定額條件時回 null。
+	 * upfront 大於 0 時是開辦費等一次性費用，首張訂單先用一般刷卡收全額，委託只扣之後的 times 期、每期 amount。
 	 *
-	 * @return array{type:string,point:string,times:int}|null
+	 * @return array{type:string,point:string,times:int,upfront:int,amount:int}|null
 	 */
 	public static function schedule_for_order( \WC_Order $order ): ?array {
 		if ( [] !== WpSubscription::subscription_ids( $order->get_id() ) ) {
@@ -180,7 +198,7 @@ final class CreditPeriod extends AbstractNewebpayGateway {
 	 * WooCommerce 的計費週期換成藍新的 PeriodType／PeriodPoint（4.3.1）。
 	 * 藍新每月、每年只能「每 1 個」週期，每 N 天最少 2 天；對不上的回 null。
 	 *
-	 * @return array{type:string,point:string,times:int}|null
+	 * @return array{type:string,point:string,times:int,upfront:int,amount:int}|null
 	 */
 	public static function map_schedule( string $period, int $interval, int $start, int $end ): ?array {
 		$interval = max( 1, $interval );
@@ -232,9 +250,11 @@ final class CreditPeriod extends AbstractNewebpayGateway {
 			}
 		}
 		return [
-			'type'  => $type,
-			'point' => (string) $point,
-			'times' => $times,
+			'type'    => $type,
+			'point'   => (string) $point,
+			'times'   => $times,
+			'upfront' => 0,
+			'amount'  => 0,
 		];
 	}
 
@@ -282,24 +302,60 @@ final class CreditPeriod extends AbstractNewebpayGateway {
 
 	/**
 	 * WPSubscription 的訂單：只接受建立訂閱的那張（續訂單由藍新照委託扣），一個訂閱、
-	 * 沒有試用期、運費與手續費（續訂單只有商品金額，首期必須等於每期）。
+	 * 沒有試用期與運費。續訂單只有商品金額，所以首期多出來的部分只能是 WPSubscription 的
+	 * 開辦費（唯一一筆、名稱 Signup Fee），而且扣掉它後要剛好等於訂閱的每期價格。
 	 *
-	 * @return array{type:string,point:string,times:int}|null
+	 * @return array{type:string,point:string,times:int,upfront:int,amount:int}|null
 	 */
 	private static function wps_schedule_for_order( \WC_Order $order ): ?array {
-		$ids = WpSubscription::subscription_ids( $order->get_id() );
-		if ( 1 !== count( $ids ) || 1 !== count( $order->get_items() ) || (float) $order->get_shipping_total() > 0 || ! empty( $order->get_fees() ) ) {
+		$ids   = WpSubscription::subscription_ids( $order->get_id() );
+		$items = $order->get_items();
+		if ( 1 !== count( $ids ) || 1 !== count( $items ) || (float) $order->get_shipping_total() > 0 ) {
 			return null;
 		}
 		$schedule = WpSubscription::schedule( $ids[0] );
 		if ( null === $schedule || $schedule['trial'] ) {
 			return null;
 		}
+		$total   = (float) $order->get_total();
+		$upfront = 0;
+		$fees    = $order->get_fees();
+		if ( ! empty( $fees ) ) {
+			$fee_total = PeriodMath::signup_fee_total(
+				array_values(
+					array_map(
+						static fn( \WC_Order_Item_Fee $fee ): array => [
+							'name'   => (string) $fee->get_name(),
+							'amount' => (float) $fee->get_total() + (float) $fee->get_total_tax(),
+						],
+						$fees
+					)
+				)
+			);
+			if ( null === $fee_total ) {
+				return null;
+			}
+			$item    = reset( $items );
+			$per     = (float) get_post_meta( $ids[0], '_subscrpt_price', true ) * max( 1, (int) $item->get_quantity() );
+			$upfront = $per > 0 ? PeriodMath::upfront_amount( $total, $per, $fee_total ) : null;
+			if ( null === $upfront ) {
+				return null;
+			}
+		}
 		$created = $order->get_date_created();
-		return self::wps_map( $schedule['period'], $schedule['interval'], $created ? $created->getTimestamp() : time(), WpSubscription::max_payments( $ids[0] ) );
+		$mapped  = self::wps_map( $schedule['period'], $schedule['interval'], $created ? $created->getTimestamp() : time(), WpSubscription::max_payments( $ids[0] ), $upfront > 0 );
+		if ( null === $mapped ) {
+			return null;
+		}
+		$mapped['upfront'] = $upfront;
+		$mapped['amount']  = (int) ceil( $total ) - $upfront;
+		return $mapped;
 	}
 
-	/** 購物車只有一個 WPSubscription 訂閱品項、沒有試用期，而且本次金額等於每期金額（沒有開辦費、運費、只折首期的優惠）。 */
+	/**
+	 * 購物車只有一個 WPSubscription 訂閱品項、沒有試用期，而且本次金額等於每期金額；
+	 * 多出來的只能是 WPSubscription 的開辦費（唯一一筆費用），不能是其他費用、運費或只折首期的優惠。
+	 */
 	private static function wps_cart_is_eligible(): bool {
 		$recurrings = WpSubscription::cart_recurrings();
 		$cart       = WC()->cart;
@@ -307,32 +363,48 @@ final class CreditPeriod extends AbstractNewebpayGateway {
 			return false;
 		}
 		$recurring = reset( $recurrings );
-		if ( ! empty( $recurring['trial_status'] ) || abs( (float) $recurring['total'] - (float) $cart->get_total( 'edit' ) ) > 0.01 ) {
+		if ( ! empty( $recurring['trial_status'] ) ) {
 			return false;
 		}
-		return null !== self::wps_map( (string) $recurring['type'], (int) $recurring['time'], time(), (int) ( $recurring['max_no_payment'] ?? 0 ) );
+		$fee_total = PeriodMath::signup_fee_total(
+			array_values(
+				array_map(
+					static fn( $fee ): array => [
+						'name'   => (string) ( $fee->name ?? '' ),
+						'amount' => (float) ( $fee->total ?? 0 ) + (float) ( $fee->tax ?? 0 ),
+					],
+					$cart->get_fees()
+				)
+			)
+		);
+		if ( null === $fee_total ) {
+			return false;
+		}
+		$upfront = PeriodMath::upfront_amount( (float) $cart->get_total( 'edit' ), (float) $recurring['total'], $fee_total );
+		if ( null === $upfront || ( $upfront > 0 && (float) $cart->get_shipping_total() > 0 ) ) {
+			return false;
+		}
+		return null !== self::wps_map( (string) $recurring['type'], (int) $recurring['time'], time(), (int) ( $recurring['max_no_payment'] ?? 0 ), $upfront > 0 );
 	}
 
 	/**
 	 * WPSubscription 沒有結束日，只有「總共付幾次」；不限次數時以上限 99 期建立。
+	 * 先收首期（upfront）時第 1 次已在首張訂單付清，委託只扣剩下的次數。
 	 *
-	 * @return array{type:string,point:string,times:int}|null
+	 * @return array{type:string,point:string,times:int,upfront:int,amount:int}|null
 	 */
-	private static function wps_map( string $period, int $interval, int $start, int $max_payments ): ?array {
+	private static function wps_map( string $period, int $interval, int $start, int $max_payments, bool $upfront = false ): ?array {
 		$mapped = self::map_schedule( $period, $interval, $start, 0 );
-		if ( null === $mapped || $max_payments <= 0 ) {
-			return $mapped;
-		}
-		// 只付一次不需要委託；超過 99 期藍新不收（PER10024）。
-		if ( $max_payments < 2 || $max_payments > self::MAX_TIMES ) {
+		$times  = PeriodMath::mandate_times( $max_payments, $upfront );
+		if ( null === $mapped || null === $times ) {
 			return null;
 		}
-		$mapped['times'] = $max_payments;
+		$mapped['times'] = $times;
 		return $mapped;
 	}
 
 	/** 產品名稱只能有中英數、空格、底線，其餘符號轉成空格（4.3.1、PER10029）。 */
-	private static function prod_desc( \WC_Order $order ): string {
+	public static function prod_desc( \WC_Order $order ): string {
 		$names = [];
 		foreach ( $order->get_items() as $item ) {
 			$names[] = (string) $item->get_name();
