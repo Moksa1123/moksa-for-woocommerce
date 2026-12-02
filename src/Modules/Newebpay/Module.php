@@ -167,6 +167,7 @@ final class Module extends AbstractGatewayModule {
 		);
 
 		Frontend\CustomerPaymentInfo::init();
+		Frontend\SubscriptionCart::boot();
 		Admin\BnplSettle::init();
 
 		// NewebpayShipping fallback: shipping module uses payment credentials when no shipping-specific credentials set.

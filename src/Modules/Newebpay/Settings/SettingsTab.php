@@ -196,6 +196,19 @@ final class SettingsTab {
 					'type' => 'info',
 					'text' => __( 'Lets subscriptions be paused and resumed. Only tick this after NewebPay approves it, otherwise a paused subscription keeps being charged. Cancelling always tries to stop the mandate; if that fails you get an email and must stop it in the NewebPay dashboard.', 'moksa-for-woocommerce' ),
 				],
+				...( \Moksafowo\Compatibility\WpSubscription::active() ? [
+					[
+						'title'   => __( 'Subscriptions on their own', 'moksa-for-woocommerce' ),
+						'id'      => \Moksafowo\Modules\Newebpay\Frontend\SubscriptionCart::OPTION,
+						'type'    => 'checkbox',
+						'default' => 'no',
+						'desc'    => __( 'Check out subscriptions on their own', 'moksa-for-woocommerce' ),
+					],
+					[
+						'type' => 'info',
+						'text' => __( 'When ticked, every subscription on the site has to be checked out on its own: the cart can hold one subscription and nothing else, whichever payment method pays for it. This overrides the mixed cart feature of WPSubscription Pro. It only takes effect while "NewebPay recurring credit card" is enabled. NewebPay recurring payments cannot charge a subscription bought together with other products.', 'moksa-for-woocommerce' ),
+					],
+				] : [] ),
 				[
 					'type' => 'sectionend',
 					'id'   => 'moksafowo_newebpay_subscription_settings',

@@ -352,19 +352,33 @@ final class CreditPeriod extends AbstractNewebpayGateway {
 		return $mapped;
 	}
 
+	private static function wps_cart_is_eligible(): bool {
+		return null === self::wps_cart_issue();
+	}
+
 	/**
 	 * 購物車只有一個 WPSubscription 訂閱品項、沒有試用期，而且本次金額等於每期金額；
 	 * 多出來的只能是 WPSubscription 的開辦費（唯一一筆費用），不能是其他費用、運費或只折首期的優惠。
+	 *
+	 * 符合時回 null；不符合時回原因，讓結帳頁能告訴客人怎麼辦：
+	 * mixed（不只一個品項）、shipping（先收首期又有運費）、amount（折扣或其他費用讓首期對不上）、
+	 * unsupported（試用期、藍新排不出的週期或期數）。
 	 */
-	private static function wps_cart_is_eligible(): bool {
+	public static function wps_cart_issue(): ?string {
 		$recurrings = WpSubscription::cart_recurrings();
 		$cart       = WC()->cart;
-		if ( ! $cart || 1 !== count( $recurrings ) || 1 !== count( $cart->get_cart() ) ) {
-			return false;
+		if ( ! $cart ) {
+			return 'unsupported';
+		}
+		if ( 1 !== count( $cart->get_cart() ) ) {
+			return 'mixed';
+		}
+		if ( 1 !== count( $recurrings ) ) {
+			return 'unsupported';
 		}
 		$recurring = reset( $recurrings );
 		if ( ! empty( $recurring['trial_status'] ) ) {
-			return false;
+			return 'unsupported';
 		}
 		$fee_total = PeriodMath::signup_fee_total(
 			array_values(
@@ -378,13 +392,19 @@ final class CreditPeriod extends AbstractNewebpayGateway {
 			)
 		);
 		if ( null === $fee_total ) {
-			return false;
+			return 'amount';
 		}
-		$upfront = PeriodMath::upfront_amount( (float) $cart->get_total( 'edit' ), (float) $recurring['total'], $fee_total );
-		if ( null === $upfront || ( $upfront > 0 && (float) $cart->get_shipping_total() > 0 ) ) {
-			return false;
+		$total    = (float) $cart->get_total( 'edit' );
+		$shipping = (float) $cart->get_shipping_total() + (float) $cart->get_shipping_tax();
+		$upfront  = PeriodMath::upfront_amount( $total, (float) $recurring['total'], $fee_total );
+		if ( null === $upfront ) {
+			// 扣掉運費就對得上時，原因是運費，不是折扣或其他費用。
+			return $shipping > 0 && null !== PeriodMath::upfront_amount( $total - $shipping, (float) $recurring['total'], $fee_total ) ? 'shipping' : 'amount';
 		}
-		return null !== self::wps_map( (string) $recurring['type'], (int) $recurring['time'], time(), (int) ( $recurring['max_no_payment'] ?? 0 ), $upfront > 0 );
+		if ( $upfront > 0 && (float) $cart->get_shipping_total() > 0 ) {
+			return 'shipping';
+		}
+		return null === self::wps_map( (string) $recurring['type'], (int) $recurring['time'], time(), (int) ( $recurring['max_no_payment'] ?? 0 ), $upfront > 0 ) ? 'unsupported' : null;
 	}
 
 	/**

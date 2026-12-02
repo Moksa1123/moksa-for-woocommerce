@@ -7,6 +7,7 @@ namespace Moksafowo\Compatibility;
 use Moksafowo\Order\Meta\Keys;
 use SpringDevs\Subscription\Illuminate\Action;
 use SpringDevs\Subscription\Illuminate\Helper;
+use SpringDevs\Subscription\Illuminate\Subscription\Subscription;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -149,6 +150,24 @@ final class WpSubscription {
 			$recurrs[ $key ]['type'] = rtrim( strtolower( (string) ( $sub['type'] ?? '' ) ), 's' );
 		}
 		return $recurrs;
+	}
+
+	/**
+	 * 商品是不是 WPSubscription 的訂閱：判斷照 WPSubscription 自己加入購物車時的寫法
+	 * （商品開了訂閱，或掛了訂閱方案）。可變商品傳父商品與款式。
+	 * 掛了方案、顧客選「單次購買」的商品也算訂閱，和 WPSubscription 免費版擋混買時一樣。
+	 */
+	public static function is_subscription_product( int $product_id, int $variation_id = 0 ): bool {
+		if ( ! self::active() ) {
+			return false;
+		}
+		if ( class_exists( Subscription::class ) ) {
+			$product = Subscription::get_subs_product( $variation_id > 0 ? $variation_id : $product_id );
+			if ( is_object( $product ) && method_exists( $product, 'is_enabled' ) && $product->is_enabled() ) {
+				return true;
+			}
+		}
+		return function_exists( 'subscrpt_plan_offered' ) && subscrpt_plan_offered( $product_id, $variation_id );
 	}
 
 	/** 寫一筆訂閱活動紀錄（訂閱頁的「活動」）。 */

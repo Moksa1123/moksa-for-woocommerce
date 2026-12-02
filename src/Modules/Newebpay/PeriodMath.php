@@ -62,4 +62,53 @@ final class PeriodMath {
 		$times = $upfront ? $max_payments - 1 : $max_payments;
 		return $times < ( $upfront ? 1 : 2 ) || $times > self::MAX_TIMES ? null : $times;
 	}
+
+	/**
+	 * 加入一件商品會和購物車哪一行衝突。購物車那一行有 subscription 鍵就是訂閱（WPSubscription 的判斷）；
+	 * 同一個商品與款式再加一次不算衝突（WooCommerce 會合併數量）。不比方案：同一商品換另一個方案加入時
+	 * 會變成兩行，由結帳前的檢查擋下（購物車不清空、提示照樣說明）。
+	 *
+	 * @param array<mixed> $lines               購物車內容。
+	 * @param bool         $adding_subscription 要加入的是不是訂閱。
+	 * @param int          $product_id          要加入的商品。
+	 * @param int          $variation_id        要加入的款式，沒有是 0。
+	 * @return string|null subscription_in_cart、another_subscription、products_in_cart；沒衝突回 null。
+	 */
+	public static function cart_conflict( array $lines, bool $adding_subscription, int $product_id, int $variation_id ): ?string {
+		foreach ( $lines as $line ) {
+			if ( ! is_array( $line ) ) {
+				continue;
+			}
+			if ( isset( $line['subscription'] ) ) {
+				if ( ! $adding_subscription ) {
+					return 'subscription_in_cart';
+				}
+				if ( (int) ( $line['product_id'] ?? 0 ) !== $product_id || (int) ( $line['variation_id'] ?? 0 ) !== $variation_id ) {
+					return 'another_subscription';
+				}
+			} elseif ( $adding_subscription ) {
+				return 'products_in_cart';
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * 除了 $keep 以外的已啟用金流是不是全在隱藏清單裡；清單是空的回 false。
+	 *
+	 * @param array<int,string> $enabled_ids 已啟用的金流。
+	 * @param array<mixed>      $hidden      WPSubscription 的隱藏清單。
+	 * @param string            $keep        定期定額的金流代號。
+	 */
+	public static function others_all_hidden( array $enabled_ids, array $hidden, string $keep ): bool {
+		if ( [] === $hidden ) {
+			return false;
+		}
+		foreach ( $enabled_ids as $id ) {
+			if ( $keep !== $id && ! in_array( $id, $hidden, true ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
 }

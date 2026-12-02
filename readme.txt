@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.34.0
+Stable tag: 1.34.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -40,7 +40,7 @@ Customers need an account to subscribe. Payment results reach your store at /wc-
 
 = WPSubscription =
 
-With [WPSubscription](https://wordpress.org/plugins/subscription/) installed, PAYUNi credit card and NewebPay recurring payments can charge its renewals too, using the same settings as above. NewebPay recurring payments work for one subscription per order with no free trial, sign-up fee or shipping fee. A paid renewal reactivates the subscription straight away, so you can keep the order in Processing until it ships.
+With [WPSubscription](https://wordpress.org/plugins/subscription/) installed, PAYUNi credit card and NewebPay recurring payments can charge its renewals too, using the same settings as above. NewebPay recurring payments work for one subscription per order with no free trial or shipping fee; a sign-up fee is paid by card with the first payment. To stop customers buying a subscription together with other products, tick "Check out subscriptions on their own" in the NewebPay settings. If WPSubscription hides every other payment method for subscriptions, the cart explains why NewebPay recurring payments cannot be used instead of showing no payment methods. Leave subscription products out of automatically applied coupons, because a coupon that changes the first payment stops NewebPay recurring payments. A paid renewal reactivates the subscription straight away, so you can keep the order in Processing until it ships.
 
 = Source =
 
@@ -182,6 +182,10 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 5. Issuing an e-invoice from the order screen, including carrier type and mobile barcode entry.
 
 == Changelog ==
+
+= 1.34.1 - 2026-12-02 =
+* New: "Check out subscriptions on their own" option for WPSubscription stores using NewebPay recurring card payments. The cart can hold one subscription and nothing else, checked when adding to the cart and again at checkout.
+* Fixed: When a subscription cart does not qualify for NewebPay recurring card payments and every other payment method is hidden by WPSubscription, checkout now explains why (mixed cart, shipping fee or discount) instead of only saying no payment methods are available.
 
 = 1.34.0 - 2026-12-02 =
 * New: NewebPay recurring card payments support a WPSubscription sign-up fee. The customer pays the fee and the first payment by card, then sets up the monthly charges on NewebPay, which start from the next billing date. Other cart fees still hide this payment method.
@@ -374,6 +378,9 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 * PAYUNi uncaptured card payments can be cancelled from the refund screen; refunds work for disabled payment methods; split shipments, PAYUNi printing, cash on delivery limits, checkout phone and invoice checks, SmilePay test mode and email fixes.
 
 == Upgrade Notice ==
+
+= 1.34.1 =
+Optionally check out WPSubscription subscriptions on their own, and see why NewebPay recurring payments are unavailable instead of an empty payment list.
 
 = 1.34.0 =
 NewebPay recurring card payments now work with WPSubscription sign-up fees.

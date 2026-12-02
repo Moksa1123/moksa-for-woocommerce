@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Moksa for WooCommerce 1.33.2\n"
+"Project-Id-Version: Moksa for WooCommerce 1.34.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T08:42:49+00:00\n"
+"POT-Creation-Date: 2026-12-02T10:03:38+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: moksa-for-woocommerce\n"
@@ -80,7 +80,7 @@ msgstr ""
 msgid "The new card was not saved, so your subscription keeps using the current payment method. Please try again or contact the store."
 msgstr ""
 
-#: src/Compatibility/WpSubscription.php:307
+#: src/Compatibility/WpSubscription.php:325
 msgid "No renewal order could be created because this subscription has no paid order to copy from."
 msgstr ""
 
@@ -3862,7 +3862,7 @@ msgstr ""
 #: src/Modules/Ecpay/Api/BindHandler.php:191
 #: src/Modules/Ecpay/Gateways/CreditBind.php:266
 #: src/Modules/Newebpay/Api/PeriodHandler.php:91
-#: src/Modules/Newebpay/Api/SignupMandate.php:108
+#: src/Modules/Newebpay/Api/SignupMandate.php:109
 #: src/Modules/ShoplinePayments/Blocks/ShoplinePaymentsBlocksMethod.php:50
 #: src/Modules/ShoplinePayments/Module.php:108
 msgid "The card payment did not go through. Please check the card and try again."
@@ -7328,8 +7328,8 @@ msgstr ""
 
 #. translators: 1: paid amount, 2: order total
 #: src/Modules/Newebpay/Api/IpnHandler.php:163
-#: src/Modules/Newebpay/Api/PeriodHandler.php:270
-#: src/Modules/Newebpay/Api/PeriodHandler.php:429
+#: src/Modules/Newebpay/Api/PeriodHandler.php:271
+#: src/Modules/Newebpay/Api/PeriodHandler.php:430
 #: src/Modules/Newebpay/Api/WpsPeriod.php:184
 #, php-format
 msgid "NewebPay reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order."
@@ -7406,190 +7406,190 @@ msgid "The NewebPay recurring payment was not set up (%1$s): %2$s"
 msgstr ""
 
 #. translators: %s: NewebPay mandate number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:229
+#: src/Modules/Newebpay/Api/PeriodHandler.php:230
 #, php-format
 msgid "A NewebPay recurring payment notice for mandate %s did not match the mandate status at NewebPay. Check it in the NewebPay dashboard before fulfilling the order."
 msgstr ""
 
 #. translators: 1: NewebPay mandate number, 2: authorized periods
-#: src/Modules/Newebpay/Api/PeriodHandler.php:284
+#: src/Modules/Newebpay/Api/PeriodHandler.php:285
 #, php-format
 msgid "NewebPay recurring payment set up — mandate %1$s, %2$d payments scheduled. This order is the first payment."
 msgstr ""
 
 #. translators: %s: NewebPay order number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:368
+#: src/Modules/Newebpay/Api/PeriodHandler.php:369
 #: src/Modules/Newebpay/Api/WpsPeriod.php:119
 #, php-format
 msgid "A NewebPay renewal notice (%s) did not match the mandate status at NewebPay, so no renewal order was created. Check the mandate in the NewebPay dashboard."
 msgstr ""
 
 #. translators: 1: payment number, 2: NewebPay trade number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:410
+#: src/Modules/Newebpay/Api/PeriodHandler.php:411
 #: src/Modules/Newebpay/Api/WpsPeriod.php:171
 #, php-format
 msgid "NewebPay charged payment %1$d (trade number %2$s) although this subscription was already cancelled. Refund this order and make sure the mandate is terminated in the NewebPay dashboard."
 msgstr ""
 
 #. translators: 1: payment number, 2: total payments, 3: NewebPay trade number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:439
+#: src/Modules/Newebpay/Api/PeriodHandler.php:440
 #: src/Modules/Newebpay/Api/WpsPeriod.php:199
 #, php-format
 msgid "NewebPay recurring payment %1$d of %2$d completed — trade number %3$s"
 msgstr ""
 
 #. translators: 1: payment number, 2: NewebPay message
-#: src/Modules/Newebpay/Api/PeriodHandler.php:452
+#: src/Modules/Newebpay/Api/PeriodHandler.php:453
 #: src/Modules/Newebpay/Api/WpsPeriod.php:161
 #, php-format
 msgid "NewebPay recurring payment %1$d failed: %2$s. NewebPay will still try the next scheduled payment."
 msgstr ""
 
 #. translators: %d: number of payments
-#: src/Modules/Newebpay/Api/PeriodHandler.php:485
+#: src/Modules/Newebpay/Api/PeriodHandler.php:486
 #: src/Modules/Newebpay/Api/WpsPeriod.php:215
 #, php-format
 msgid "The NewebPay mandate has finished all %d payments, so nothing more will be charged. Ask the customer to subscribe again to continue."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:498
+#: src/Modules/Newebpay/Api/PeriodHandler.php:499
 #: src/Modules/Newebpay/Api/WpsPeriod.php:225
 msgid "NewebPay updated the card expiry date for this subscription. Payments continue as scheduled."
 msgstr ""
 
 #. translators: %s: NewebPay card status
-#: src/Modules/Newebpay/Api/PeriodHandler.php:508
+#: src/Modules/Newebpay/Api/PeriodHandler.php:509
 #, php-format
 msgid "NewebPay stopped this recurring payment because the card can no longer be charged (%s). Ask the customer to subscribe again with another card."
 msgstr ""
 
 #. translators: %s: NewebPay mandate number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:529
+#: src/Modules/Newebpay/Api/PeriodHandler.php:530
 #, php-format
 msgid "NewebPay could not confirm recurring payment mandate %s, so this order was not marked as paid. Check it in the NewebPay dashboard before fulfilling the order."
 msgstr ""
 
 #. translators: 1: NewebPay mandate number, 2: NewebPay trade number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:564
+#: src/Modules/Newebpay/Api/PeriodHandler.php:565
 #, php-format
 msgid "The second NewebPay mandate %1$s charged the card again (trade number %2$s). Terminate it in the NewebPay dashboard and refund this payment."
 msgstr ""
 
 #. translators: 1: NewebPay mandate number, 2: result, 3: NewebPay trade number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:586
+#: src/Modules/Newebpay/Api/PeriodHandler.php:587
 #, php-format
 msgid "NewebPay created a second mandate (%1$s) for this order. Termination: %2$s. If it charged the card (trade number %3$s), refund that payment in the NewebPay dashboard."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:588
+#: src/Modules/Newebpay/Api/PeriodHandler.php:589
 msgid "done"
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:588
+#: src/Modules/Newebpay/Api/PeriodHandler.php:589
 msgid "failed"
 msgstr ""
 
 #. translators: %s: order number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:601
+#: src/Modules/Newebpay/Api/PeriodHandler.php:602
 #, php-format
 msgid "[NewebPay] Order #%s needs a refund check"
 msgstr ""
 
 #. translators: %s: order edit URL
-#: src/Modules/Newebpay/Api/PeriodHandler.php:606
+#: src/Modules/Newebpay/Api/PeriodHandler.php:607
 #, php-format
 msgid "NewebPay charged a recurring payment that should not have been charged. Open the order, read the latest note and refund the payment in the NewebPay dashboard if needed: %s"
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:656
+#: src/Modules/Newebpay/Api/PeriodHandler.php:657
 msgid "This subscription cannot be reactivated because its NewebPay mandate has ended. Ask the customer to subscribe again."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:669
+#: src/Modules/Newebpay/Api/PeriodHandler.php:670
 #: src/Modules/Newebpay/Api/WpsPeriod.php:327
 msgid "The NewebPay mandate could not be restarted, so the subscription was put back on hold. Restart it in the NewebPay dashboard first."
 msgstr ""
 
 #. translators: 1: action, 2: NewebPay message
-#: src/Modules/Newebpay/Api/PeriodHandler.php:720
+#: src/Modules/Newebpay/Api/PeriodHandler.php:721
 #: src/Modules/Newebpay/Api/WpsPeriod.php:351
 #, php-format
 msgid "NewebPay mandate updated (%1$s): %2$s"
 msgstr ""
 
 #. translators: 1: action, 2: NewebPay message
-#: src/Modules/Newebpay/Api/PeriodHandler.php:722
+#: src/Modules/Newebpay/Api/PeriodHandler.php:723
 #: src/Modules/Newebpay/Api/WpsPeriod.php:353
 #, php-format
 msgid "The NewebPay mandate could not be updated (%1$s): %2$s. Update it in the NewebPay dashboard so the customer is charged correctly."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/SignupMandate.php:114
+#: src/Modules/Newebpay/Api/SignupMandate.php:115
 msgid "We are still confirming your card payment. Once it is confirmed, this page shows a button to set up automatic payments."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/SignupMandate.php:167
-#: src/Modules/Newebpay/Api/SignupMandate.php:379
+#: src/Modules/Newebpay/Api/SignupMandate.php:168
+#: src/Modules/Newebpay/Api/SignupMandate.php:383
 msgid "Set up automatic payments"
 msgstr ""
 
-#: src/Modules/Newebpay/Api/SignupMandate.php:169
+#: src/Modules/Newebpay/Api/SignupMandate.php:170
 msgid "Your payment is complete. Taking you to NewebPay to set up automatic payments for the next billing dates. Please enter your card again there."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/SignupMandate.php:174
+#: src/Modules/Newebpay/Api/SignupMandate.php:175
 msgid "Continue to NewebPay"
 msgstr ""
 
 #. translators: %s: NewebPay mandate number
-#: src/Modules/Newebpay/Api/SignupMandate.php:240
+#: src/Modules/Newebpay/Api/SignupMandate.php:244
 #, php-format
 msgid "A NewebPay notice for mandate %s did not match the mandate status at NewebPay, so automatic payments were not set up. Check it in the NewebPay dashboard."
 msgstr ""
 
 #. translators: 1: NewebPay mandate number, 2: first charge date, 3: amount per payment, 4: number of payments
-#: src/Modules/Newebpay/Api/SignupMandate.php:254
+#: src/Modules/Newebpay/Api/SignupMandate.php:258
 #, php-format
 msgid "NewebPay automatic payments set up — mandate %1$s. Starting %2$s, NewebPay charges %3$s each time, %4$d payments. This order already paid the sign-up fee and the first payment."
 msgstr ""
 
 #. translators: %s: NewebPay mandate number
-#: src/Modules/Newebpay/Api/SignupMandate.php:266
+#: src/Modules/Newebpay/Api/SignupMandate.php:270
 #, php-format
 msgid "NewebPay could not be reached to confirm mandate %s. It was recorded on this order so no second mandate is created; check in the NewebPay dashboard that it is active. Each renewal is still confirmed with NewebPay before a renewal order is created."
 msgstr ""
 
 #. translators: 1: NewebPay mandate number, 2: first charge date
-#: src/Modules/Newebpay/Api/SignupMandate.php:277
+#: src/Modules/Newebpay/Api/SignupMandate.php:281
 #, php-format
 msgid "NewebPay scheduled the first charge of mandate %1$s on %2$s, but this order already paid the first payment. Check the mandate in the NewebPay dashboard and refund a double charge if there is one."
 msgstr ""
 
 #. translators: %s: NewebPay mandate number
-#: src/Modules/Newebpay/Api/SignupMandate.php:302
+#: src/Modules/Newebpay/Api/SignupMandate.php:306
 #, php-format
 msgid "NewebPay sent a charge for mandate %s, which is not recorded on this order and could not be confirmed with NewebPay. No renewal order was created. Check the mandate in the NewebPay dashboard."
 msgstr ""
 
 #. translators: %s: NewebPay mandate number
-#: src/Modules/Newebpay/Api/SignupMandate.php:312
+#: src/Modules/Newebpay/Api/SignupMandate.php:316
 #, php-format
 msgid "NewebPay automatic payments recorded from the first charge of mandate %s. This order already paid the sign-up fee and the first payment."
 msgstr ""
 
 #. translators: 1: NewebPay status, 2: message
-#: src/Modules/Newebpay/Api/SignupMandate.php:346
+#: src/Modules/Newebpay/Api/SignupMandate.php:350
 #, php-format
 msgid "NewebPay automatic payments were not set up (%1$s): %2$s. The customer can try again from the order page."
 msgstr ""
 
 #. translators: %s: order number
-#: src/Modules/Newebpay/Api/SignupMandate.php:360
+#: src/Modules/Newebpay/Api/SignupMandate.php:364
 #, php-format
 msgid "[NewebPay] Order #%s: check the automatic payment mandate"
 msgstr ""
 
-#: src/Modules/Newebpay/Api/SignupMandate.php:378
+#: src/Modules/Newebpay/Api/SignupMandate.php:382
 msgid "Automatic payments for the next billing dates are not set up yet. Set them up now so the subscription keeps running."
 msgstr ""
 
@@ -7619,6 +7619,34 @@ msgstr ""
 
 #: src/Modules/Newebpay/Api/WpsPeriod.php:314
 msgid "This subscription cannot be reactivated because its NewebPay mandate has ended, so it was set back to pending cancellation. Ask the customer to subscribe again."
+msgstr ""
+
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:124
+msgid "Subscriptions are checked out on their own. Check out the subscription in your cart first, or remove it, before adding this product."
+msgstr ""
+
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:126
+msgid "Only one subscription can be checked out at a time. Check out the subscription in your cart first, or remove it."
+msgstr ""
+
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:128
+msgid "Subscriptions are checked out on their own. Check out or remove the other products in your cart first, then add this subscription."
+msgstr ""
+
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:137
+msgid "Subscriptions are checked out on their own. Remove the other products from your cart and order them separately."
+msgstr ""
+
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:139
+msgid "This subscription is paid by automatic card payments and cannot include a shipping fee. Choose a free shipping option."
+msgstr ""
+
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:141
+msgid "A discount or extra fee in your cart changes the first payment of this subscription, so it cannot be paid by automatic card payments. Remove it and try again."
+msgstr ""
+
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:143
+msgid "This subscription plan cannot be paid by automatic card payments. Please contact us."
 msgstr ""
 
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:29
@@ -8110,6 +8138,18 @@ msgstr ""
 
 #: src/Modules/Newebpay/Settings/SettingsTab.php:197
 msgid "Lets subscriptions be paused and resumed. Only tick this after NewebPay approves it, otherwise a paused subscription keeps being charged. Cancelling always tries to stop the mandate; if that fails you get an email and must stop it in the NewebPay dashboard."
+msgstr ""
+
+#: src/Modules/Newebpay/Settings/SettingsTab.php:201
+msgid "Subscriptions on their own"
+msgstr ""
+
+#: src/Modules/Newebpay/Settings/SettingsTab.php:205
+msgid "Check out subscriptions on their own"
+msgstr ""
+
+#: src/Modules/Newebpay/Settings/SettingsTab.php:209
+msgid "When ticked, every subscription on the site has to be checked out on its own: the cart can hold one subscription and nothing else, whichever payment method pays for it. This overrides the mixed cart feature of WPSubscription Pro. It only takes effect while \"NewebPay recurring credit card\" is enabled. NewebPay recurring payments cannot charge a subscription bought together with other products."
 msgstr ""
 
 #: src/Modules/NewebpayShipping/Api/IpnHandler.php:120

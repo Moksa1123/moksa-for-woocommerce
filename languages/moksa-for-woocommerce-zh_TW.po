@@ -81,7 +81,7 @@ msgstr "綠界還在確認新卡，請過幾分鐘再回到這個頁面查看。
 msgid "The new card was not saved, so your subscription keeps using the current payment method. Please try again or contact the store."
 msgstr "新卡沒有儲存成功，訂閱仍使用原本的付款方式。請再試一次或聯絡商店。"
 
-#: src/Compatibility/WpSubscription.php:307
+#: src/Compatibility/WpSubscription.php:325
 msgid "No renewal order could be created because this subscription has no paid order to copy from."
 msgstr "這個訂閱沒有已付款的訂單可以複製，無法建立續訂單。"
 
@@ -3863,7 +3863,7 @@ msgstr "綠界綁卡失敗：%s"
 #: src/Modules/Ecpay/Api/BindHandler.php:191
 #: src/Modules/Ecpay/Gateways/CreditBind.php:266
 #: src/Modules/Newebpay/Api/PeriodHandler.php:91
-#: src/Modules/Newebpay/Api/SignupMandate.php:108
+#: src/Modules/Newebpay/Api/SignupMandate.php:109
 #: src/Modules/ShoplinePayments/Blocks/ShoplinePaymentsBlocksMethod.php:50
 #: src/Modules/ShoplinePayments/Module.php:108
 msgid "The card payment did not go through. Please check the card and try again."
@@ -7329,8 +7329,8 @@ msgstr "藍新對這張已付款的訂單送來 %1$s 通知（%2$s），訂單�
 
 #. translators: 1: paid amount, 2: order total
 #: src/Modules/Newebpay/Api/IpnHandler.php:163
-#: src/Modules/Newebpay/Api/PeriodHandler.php:270
-#: src/Modules/Newebpay/Api/PeriodHandler.php:429
+#: src/Modules/Newebpay/Api/PeriodHandler.php:271
+#: src/Modules/Newebpay/Api/PeriodHandler.php:430
 #: src/Modules/Newebpay/Api/WpsPeriod.php:184
 #, php-format
 msgid "NewebPay reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order."
@@ -7407,190 +7407,190 @@ msgid "The NewebPay recurring payment was not set up (%1$s): %2$s"
 msgstr "藍新定期定額委託沒有建立（%1$s）：%2$s"
 
 #. translators: %s: NewebPay mandate number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:229
+#: src/Modules/Newebpay/Api/PeriodHandler.php:230
 #, php-format
 msgid "A NewebPay recurring payment notice for mandate %s did not match the mandate status at NewebPay. Check it in the NewebPay dashboard before fulfilling the order."
 msgstr "委託單 %s 的藍新定期定額通知與藍新端的委託狀態對不上，請先到藍新後台確認再出貨。"
 
 #. translators: 1: NewebPay mandate number, 2: authorized periods
-#: src/Modules/Newebpay/Api/PeriodHandler.php:284
+#: src/Modules/Newebpay/Api/PeriodHandler.php:285
 #, php-format
 msgid "NewebPay recurring payment set up — mandate %1$s, %2$d payments scheduled. This order is the first payment."
 msgstr "藍新定期定額委託已建立，委託單號 %1$s，共排定 %2$d 期。這張訂單是第一期。"
 
 #. translators: %s: NewebPay order number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:368
+#: src/Modules/Newebpay/Api/PeriodHandler.php:369
 #: src/Modules/Newebpay/Api/WpsPeriod.php:119
 #, php-format
 msgid "A NewebPay renewal notice (%s) did not match the mandate status at NewebPay, so no renewal order was created. Check the mandate in the NewebPay dashboard."
 msgstr "藍新續扣通知（%s）與藍新的委託狀態對不上，沒有建立續訂單。請到藍新後台確認這筆委託。"
 
 #. translators: 1: payment number, 2: NewebPay trade number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:410
+#: src/Modules/Newebpay/Api/PeriodHandler.php:411
 #: src/Modules/Newebpay/Api/WpsPeriod.php:171
 #, php-format
 msgid "NewebPay charged payment %1$d (trade number %2$s) although this subscription was already cancelled. Refund this order and make sure the mandate is terminated in the NewebPay dashboard."
 msgstr "這個訂閱已取消，藍新仍扣了第 %1$d 期（交易序號 %2$s）。請退款這張訂單，並到藍新後台確認委託已終止。"
 
 #. translators: 1: payment number, 2: total payments, 3: NewebPay trade number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:439
+#: src/Modules/Newebpay/Api/PeriodHandler.php:440
 #: src/Modules/Newebpay/Api/WpsPeriod.php:199
 #, php-format
 msgid "NewebPay recurring payment %1$d of %2$d completed — trade number %3$s"
 msgstr "藍新定期定額第 %1$d／%2$d 期扣款成功，交易序號 %3$s"
 
 #. translators: 1: payment number, 2: NewebPay message
-#: src/Modules/Newebpay/Api/PeriodHandler.php:452
+#: src/Modules/Newebpay/Api/PeriodHandler.php:453
 #: src/Modules/Newebpay/Api/WpsPeriod.php:161
 #, php-format
 msgid "NewebPay recurring payment %1$d failed: %2$s. NewebPay will still try the next scheduled payment."
 msgstr "藍新定期定額第 %1$d 期扣款失敗：%2$s。藍新仍會依排程扣下一期。"
 
 #. translators: %d: number of payments
-#: src/Modules/Newebpay/Api/PeriodHandler.php:485
+#: src/Modules/Newebpay/Api/PeriodHandler.php:486
 #: src/Modules/Newebpay/Api/WpsPeriod.php:215
 #, php-format
 msgid "The NewebPay mandate has finished all %d payments, so nothing more will be charged. Ask the customer to subscribe again to continue."
 msgstr "藍新委託的 %d 期已全部扣完，之後不會再扣款。如要繼續，請顧客重新訂閱。"
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:498
+#: src/Modules/Newebpay/Api/PeriodHandler.php:499
 #: src/Modules/Newebpay/Api/WpsPeriod.php:225
 msgid "NewebPay updated the card expiry date for this subscription. Payments continue as scheduled."
 msgstr "藍新已更新這個訂閱的信用卡效期，之後照排程扣款。"
 
 #. translators: %s: NewebPay card status
-#: src/Modules/Newebpay/Api/PeriodHandler.php:508
+#: src/Modules/Newebpay/Api/PeriodHandler.php:509
 #, php-format
 msgid "NewebPay stopped this recurring payment because the card can no longer be charged (%s). Ask the customer to subscribe again with another card."
 msgstr "這張卡已無法扣款（%s），藍新已停止定期定額。請顧客改用其他卡重新訂閱。"
 
 #. translators: %s: NewebPay mandate number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:529
+#: src/Modules/Newebpay/Api/PeriodHandler.php:530
 #, php-format
 msgid "NewebPay could not confirm recurring payment mandate %s, so this order was not marked as paid. Check it in the NewebPay dashboard before fulfilling the order."
 msgstr "無法向藍新確認定期定額委託 %s，因此這張訂單沒有標成已付款。出貨前請先到藍新後台確認。"
 
 #. translators: 1: NewebPay mandate number, 2: NewebPay trade number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:564
+#: src/Modules/Newebpay/Api/PeriodHandler.php:565
 #, php-format
 msgid "The second NewebPay mandate %1$s charged the card again (trade number %2$s). Terminate it in the NewebPay dashboard and refund this payment."
 msgstr "第二張藍新委託 %1$s 又扣款了（交易序號 %2$s）。請到藍新後台終止這張委託並退還這筆款項。"
 
 #. translators: 1: NewebPay mandate number, 2: result, 3: NewebPay trade number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:586
+#: src/Modules/Newebpay/Api/PeriodHandler.php:587
 #, php-format
 msgid "NewebPay created a second mandate (%1$s) for this order. Termination: %2$s. If it charged the card (trade number %3$s), refund that payment in the NewebPay dashboard."
 msgstr "這張訂單在藍新多建立了一張委託（%1$s）。終止結果：%2$s。如果它已扣款（交易序號 %3$s），請到藍新後台退款。"
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:588
+#: src/Modules/Newebpay/Api/PeriodHandler.php:589
 msgid "done"
 msgstr "完成"
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:588
+#: src/Modules/Newebpay/Api/PeriodHandler.php:589
 msgid "failed"
 msgstr "失敗"
 
 #. translators: %s: order number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:601
+#: src/Modules/Newebpay/Api/PeriodHandler.php:602
 #, php-format
 msgid "[NewebPay] Order #%s needs a refund check"
 msgstr "【藍新】訂單 #%s 需要確認是否退款"
 
 #. translators: %s: order edit URL
-#: src/Modules/Newebpay/Api/PeriodHandler.php:606
+#: src/Modules/Newebpay/Api/PeriodHandler.php:607
 #, php-format
 msgid "NewebPay charged a recurring payment that should not have been charged. Open the order, read the latest note and refund the payment in the NewebPay dashboard if needed: %s"
 msgstr "藍新扣了一筆不該扣的定期定額款項。請開啟訂單查看最新備註，必要時到藍新後台退款：%s"
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:656
+#: src/Modules/Newebpay/Api/PeriodHandler.php:657
 msgid "This subscription cannot be reactivated because its NewebPay mandate has ended. Ask the customer to subscribe again."
 msgstr "這個訂閱的藍新委託已結束，無法重新啟用。請顧客重新訂閱。"
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:669
+#: src/Modules/Newebpay/Api/PeriodHandler.php:670
 #: src/Modules/Newebpay/Api/WpsPeriod.php:327
 msgid "The NewebPay mandate could not be restarted, so the subscription was put back on hold. Restart it in the NewebPay dashboard first."
 msgstr "藍新委託無法重新啟用，訂閱已轉回保留。請先到藍新後台啟用委託。"
 
 #. translators: 1: action, 2: NewebPay message
-#: src/Modules/Newebpay/Api/PeriodHandler.php:720
+#: src/Modules/Newebpay/Api/PeriodHandler.php:721
 #: src/Modules/Newebpay/Api/WpsPeriod.php:351
 #, php-format
 msgid "NewebPay mandate updated (%1$s): %2$s"
 msgstr "藍新委託已更新（%1$s）：%2$s"
 
 #. translators: 1: action, 2: NewebPay message
-#: src/Modules/Newebpay/Api/PeriodHandler.php:722
+#: src/Modules/Newebpay/Api/PeriodHandler.php:723
 #: src/Modules/Newebpay/Api/WpsPeriod.php:353
 #, php-format
 msgid "The NewebPay mandate could not be updated (%1$s): %2$s. Update it in the NewebPay dashboard so the customer is charged correctly."
 msgstr "藍新委託更新失敗（%1$s）：%2$s。請到藍新後台手動調整，以免扣錯款。"
 
-#: src/Modules/Newebpay/Api/SignupMandate.php:114
+#: src/Modules/Newebpay/Api/SignupMandate.php:115
 msgid "We are still confirming your card payment. Once it is confirmed, this page shows a button to set up automatic payments."
 msgstr "正在確認你的刷卡付款。確認完成後，這個頁面會出現設定自動扣款的按鈕。"
 
-#: src/Modules/Newebpay/Api/SignupMandate.php:167
-#: src/Modules/Newebpay/Api/SignupMandate.php:379
+#: src/Modules/Newebpay/Api/SignupMandate.php:168
+#: src/Modules/Newebpay/Api/SignupMandate.php:383
 msgid "Set up automatic payments"
 msgstr "設定自動扣款"
 
-#: src/Modules/Newebpay/Api/SignupMandate.php:169
+#: src/Modules/Newebpay/Api/SignupMandate.php:170
 msgid "Your payment is complete. Taking you to NewebPay to set up automatic payments for the next billing dates. Please enter your card again there."
 msgstr "付款已完成。正在前往藍新設定之後每期的自動扣款，請在藍新頁面再輸入一次卡號。"
 
-#: src/Modules/Newebpay/Api/SignupMandate.php:174
+#: src/Modules/Newebpay/Api/SignupMandate.php:175
 msgid "Continue to NewebPay"
 msgstr "前往藍新"
 
 #. translators: %s: NewebPay mandate number
-#: src/Modules/Newebpay/Api/SignupMandate.php:240
+#: src/Modules/Newebpay/Api/SignupMandate.php:244
 #, php-format
 msgid "A NewebPay notice for mandate %s did not match the mandate status at NewebPay, so automatic payments were not set up. Check it in the NewebPay dashboard."
 msgstr "委託 %s 的藍新通知與藍新上的委託狀態不符，所以沒有設定自動扣款。請到藍新後台確認。"
 
 #. translators: 1: NewebPay mandate number, 2: first charge date, 3: amount per payment, 4: number of payments
-#: src/Modules/Newebpay/Api/SignupMandate.php:254
+#: src/Modules/Newebpay/Api/SignupMandate.php:258
 #, php-format
 msgid "NewebPay automatic payments set up — mandate %1$s. Starting %2$s, NewebPay charges %3$s each time, %4$d payments. This order already paid the sign-up fee and the first payment."
 msgstr "已設定藍新自動扣款，委託 %1$s。從 %2$s 起每期扣 %3$s，共 %4$d 期。開辦費與首期已在這張訂單付清。"
 
 #. translators: %s: NewebPay mandate number
-#: src/Modules/Newebpay/Api/SignupMandate.php:266
+#: src/Modules/Newebpay/Api/SignupMandate.php:270
 #, php-format
 msgid "NewebPay could not be reached to confirm mandate %s. It was recorded on this order so no second mandate is created; check in the NewebPay dashboard that it is active. Each renewal is still confirmed with NewebPay before a renewal order is created."
 msgstr "無法連上藍新確認委託 %s。已先記在這張訂單上，避免再建第二張委託；請到藍新後台確認委託有生效。之後每期仍會先向藍新確認才建立續訂單。"
 
 #. translators: 1: NewebPay mandate number, 2: first charge date
-#: src/Modules/Newebpay/Api/SignupMandate.php:277
+#: src/Modules/Newebpay/Api/SignupMandate.php:281
 #, php-format
 msgid "NewebPay scheduled the first charge of mandate %1$s on %2$s, but this order already paid the first payment. Check the mandate in the NewebPay dashboard and refund a double charge if there is one."
 msgstr "藍新把委託 %1$s 的第一次扣款排在 %2$s，但這張訂單已經付過首期。請到藍新後台確認委託，若有重複扣款請退款。"
 
 #. translators: %s: NewebPay mandate number
-#: src/Modules/Newebpay/Api/SignupMandate.php:302
+#: src/Modules/Newebpay/Api/SignupMandate.php:306
 #, php-format
 msgid "NewebPay sent a charge for mandate %s, which is not recorded on this order and could not be confirmed with NewebPay. No renewal order was created. Check the mandate in the NewebPay dashboard."
 msgstr "藍新送來委託 %s 的扣款通知，但這張訂單沒有記錄這張委託，也無法向藍新確認，所以沒有建立續訂單。請到藍新後台確認委託。"
 
 #. translators: %s: NewebPay mandate number
-#: src/Modules/Newebpay/Api/SignupMandate.php:312
+#: src/Modules/Newebpay/Api/SignupMandate.php:316
 #, php-format
 msgid "NewebPay automatic payments recorded from the first charge of mandate %s. This order already paid the sign-up fee and the first payment."
 msgstr "已從委託 %s 的第一次扣款補記藍新自動扣款。開辦費與首期已在這張訂單付清。"
 
 #. translators: 1: NewebPay status, 2: message
-#: src/Modules/Newebpay/Api/SignupMandate.php:346
+#: src/Modules/Newebpay/Api/SignupMandate.php:350
 #, php-format
 msgid "NewebPay automatic payments were not set up (%1$s): %2$s. The customer can try again from the order page."
 msgstr "藍新自動扣款沒有設定成功（%1$s）：%2$s。顧客可以從訂單頁重新設定。"
 
 #. translators: %s: order number
-#: src/Modules/Newebpay/Api/SignupMandate.php:360
+#: src/Modules/Newebpay/Api/SignupMandate.php:364
 #, php-format
 msgid "[NewebPay] Order #%s: check the automatic payment mandate"
 msgstr "[藍新] 訂單 #%s：請確認自動扣款委託"
 
-#: src/Modules/Newebpay/Api/SignupMandate.php:378
+#: src/Modules/Newebpay/Api/SignupMandate.php:382
 msgid "Automatic payments for the next billing dates are not set up yet. Set them up now so the subscription keeps running."
 msgstr "之後每期的自動扣款還沒設定。請現在設定，訂閱才能持續。"
 
@@ -7621,6 +7621,34 @@ msgstr "訂閱已暫停，但商店沒有開通修改委託狀態，藍新仍會
 #: src/Modules/Newebpay/Api/WpsPeriod.php:314
 msgid "This subscription cannot be reactivated because its NewebPay mandate has ended, so it was set back to pending cancellation. Ask the customer to subscribe again."
 msgstr "這個訂閱的藍新委託已結束，無法重新啟用，已改回待取消。請顧客重新訂閱。"
+
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:124
+msgid "Subscriptions are checked out on their own. Check out the subscription in your cart first, or remove it, before adding this product."
+msgstr "訂閱商品要單獨結帳。請先完成購物車裡訂閱的結帳，或把它移出購物車，再加入這件商品。"
+
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:126
+msgid "Only one subscription can be checked out at a time. Check out the subscription in your cart first, or remove it."
+msgstr "一次只能結帳一個訂閱。請先完成購物車裡訂閱的結帳，或把它移出購物車。"
+
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:128
+msgid "Subscriptions are checked out on their own. Check out or remove the other products in your cart first, then add this subscription."
+msgstr "訂閱商品要單獨結帳。請先結帳或移除購物車裡的其他商品，再加入這個訂閱。"
+
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:137
+msgid "Subscriptions are checked out on their own. Remove the other products from your cart and order them separately."
+msgstr "訂閱商品要單獨結帳。請把購物車裡的其他商品移除，另外下單。"
+
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:139
+msgid "This subscription is paid by automatic card payments and cannot include a shipping fee. Choose a free shipping option."
+msgstr "這個訂閱用信用卡自動扣款，不能另收運費。請改選免運的配送方式。"
+
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:141
+msgid "A discount or extra fee in your cart changes the first payment of this subscription, so it cannot be paid by automatic card payments. Remove it and try again."
+msgstr "購物車裡的折扣或其他費用改變了這個訂閱的首期金額，無法用信用卡自動扣款。請移除後再結帳。"
+
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:143
+msgid "This subscription plan cannot be paid by automatic card payments. Please contact us."
+msgstr "這個訂閱方案不支援信用卡自動扣款，請與我們聯絡。"
 
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:29
 #: src/Modules/NewebpayShipping/Module.php:154
@@ -8112,6 +8140,18 @@ msgstr "藍新已為我的商店開通修改委託狀態"
 #: src/Modules/Newebpay/Settings/SettingsTab.php:197
 msgid "Lets subscriptions be paused and resumed. Only tick this after NewebPay approves it, otherwise a paused subscription keeps being charged. Cancelling always tries to stop the mandate; if that fails you get an email and must stop it in the NewebPay dashboard."
 msgstr "開啟後訂閱才能暫停與恢復。請在藍新審核通過後再勾選，否則暫停的訂閱藍新仍會照扣。取消訂閱時一律會嘗試終止委託；終止失敗時會寄信通知你，需到藍新後台手動終止。"
+
+#: src/Modules/Newebpay/Settings/SettingsTab.php:201
+msgid "Subscriptions on their own"
+msgstr "訂閱單獨結帳"
+
+#: src/Modules/Newebpay/Settings/SettingsTab.php:205
+msgid "Check out subscriptions on their own"
+msgstr "訂閱商品要單獨結帳"
+
+#: src/Modules/Newebpay/Settings/SettingsTab.php:209
+msgid "When ticked, every subscription on the site has to be checked out on its own: the cart can hold one subscription and nothing else, whichever payment method pays for it. This overrides the mixed cart feature of WPSubscription Pro. It only takes effect while \"NewebPay recurring credit card\" is enabled. NewebPay recurring payments cannot charge a subscription bought together with other products."
+msgstr "勾選後，全站的訂閱商品都要單獨結帳：購物車裡只能有一個訂閱，不能和其他商品一起買，不管用哪個金流付款都一樣。這會覆蓋 WPSubscription Pro 的混合購物車功能。只有在「藍新信用卡定期定額」啟用時才會生效。藍新定期定額無法扣款和其他商品一起買的訂閱。"
 
 #: src/Modules/NewebpayShipping/Api/IpnHandler.php:120
 msgid "NewebPay shipping status update"
