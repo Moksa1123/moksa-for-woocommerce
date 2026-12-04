@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Moksa for WooCommerce 1.34.0\n"
+"Project-Id-Version: Moksa for WooCommerce 1.34.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T10:03:38+00:00\n"
+"POT-Creation-Date: 2026-12-04T09:06:54+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: moksa-for-woocommerce\n"
@@ -80,7 +80,7 @@ msgstr ""
 msgid "The new card was not saved, so your subscription keeps using the current payment method. Please try again or contact the store."
 msgstr ""
 
-#: src/Compatibility/WpSubscription.php:325
+#: src/Compatibility/WpSubscription.php:326
 msgid "No renewal order could be created because this subscription has no paid order to copy from."
 msgstr ""
 
@@ -311,19 +311,19 @@ msgstr ""
 msgid "Shipping: %s"
 msgstr ""
 
-#: src/Modules/Address/BlockField.php:175
-#: src/Modules/Address/BlockField.php:198
+#: src/Modules/Address/BlockField.php:239
+#: src/Modules/Address/BlockField.php:259
 msgid "Please select a district for home delivery orders."
 msgstr ""
 
-#: src/Modules/Address/BlockField.php:337
+#: src/Modules/Address/BlockField.php:414
 msgid "District"
 msgstr ""
 
-#: src/Modules/Address/BlockField.php:343
-#: src/Modules/Address/BlockField.php:452
-#: src/Modules/Address/TwAddress.php:214
-#: src/Modules/Address/TwAddress.php:262
+#: src/Modules/Address/BlockField.php:420
+#: src/Modules/Address/BlockField.php:529
+#: src/Modules/Address/TwAddress.php:217
+#: src/Modules/Address/TwAddress.php:265
 msgid "Select…"
 msgstr ""
 
@@ -2263,6 +2263,26 @@ msgstr ""
 
 #: src/Modules/Address/Data/states-tw.php:30
 msgid "Lienchiang County"
+msgstr ""
+
+#: src/Modules/Address/DistrictCheck.php:110
+msgid "Shipping address"
+msgstr ""
+
+#: src/Modules/Address/DistrictCheck.php:110
+msgid "Billing address"
+msgstr ""
+
+#. translators: %s: Billing address or Shipping address.
+#: src/Modules/Address/DistrictCheck.php:113
+#, php-format
+msgid "%s: the postcode does not match the selected district. Please check the postcode."
+msgstr ""
+
+#. translators: %s: Billing address or Shipping address.
+#: src/Modules/Address/DistrictCheck.php:116
+#, php-format
+msgid "%s: the selected district is not in the selected city or county. Please select the district again."
 msgstr ""
 
 #: src/Modules/Address/FieldManager.php:98
@@ -7621,31 +7641,31 @@ msgstr ""
 msgid "This subscription cannot be reactivated because its NewebPay mandate has ended, so it was set back to pending cancellation. Ask the customer to subscribe again."
 msgstr ""
 
-#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:124
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:177
 msgid "Subscriptions are checked out on their own. Check out the subscription in your cart first, or remove it, before adding this product."
 msgstr ""
 
-#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:126
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:179
 msgid "Only one subscription can be checked out at a time. Check out the subscription in your cart first, or remove it."
 msgstr ""
 
-#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:128
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:181
 msgid "Subscriptions are checked out on their own. Check out or remove the other products in your cart first, then add this subscription."
 msgstr ""
 
-#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:137
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:190
 msgid "Subscriptions are checked out on their own. Remove the other products from your cart and order them separately."
 msgstr ""
 
-#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:139
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:192
 msgid "This subscription is paid by automatic card payments and cannot include a shipping fee. Choose a free shipping option."
 msgstr ""
 
-#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:141
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:194
 msgid "A discount or extra fee in your cart changes the first payment of this subscription, so it cannot be paid by automatic card payments. Remove it and try again."
 msgstr ""
 
-#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:143
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:196
 msgid "This subscription plan cannot be paid by automatic card payments. Please contact us."
 msgstr ""
 

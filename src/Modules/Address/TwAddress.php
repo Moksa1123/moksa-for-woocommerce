@@ -145,6 +145,7 @@ final class TwAddress {
 		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'enqueue_dropdown_assets' ] );
 
 		BlockField::init();
+		DistrictCheck::init();
 	}
 
 	public static function load_states( array $states ): array {
@@ -165,12 +166,16 @@ final class TwAddress {
 	}
 
 	public static function set_city_field_type( array $fields ): array {
+		// 我的帳號的編輯地址沒有運送方式可分，city 照 WooCommerce 依國家給的必填設定（台灣是必填）。
+		$account = function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'edit-address' );
 		foreach ( [ 'billing_city', 'shipping_city' ] as $key ) {
 			if ( isset( $fields[ $key ] ) ) {
 				$fields[ $key ]['type'] = 'city';
-				// 鄉鎮市區改條件式必填（僅宅配）— 解除 WC core 對 city 的全域必填，
+				// 結帳時鄉鎮市區改條件式必填（僅宅配）— 解除 WC core 對 city 的全域必填，
 				// 改由 BlockField::validate_district_for_home() 依物流類型驗證（CVS 免填）。
-				$fields[ $key ]['required'] = false;
+				if ( ! $account ) {
+					$fields[ $key ]['required'] = false;
+				}
 			}
 		}
 		return $fields;
@@ -210,7 +215,8 @@ final class TwAddress {
 
 		$html .= '<span class="woocommerce-input-wrapper">';
 		if ( is_array( $country_cities ) ) {
-			$html .= '<select name="' . esc_attr( $key ) . '" id="' . esc_attr( $args['id'] ) . '" class="city_select ' . esc_attr( implode( ' ', $args['input_class'] ) ) . '" ' . implode( ' ', $custom_attrs ) . ' placeholder="' . esc_attr( $args['placeholder'] ) . '">';
+			// data-moksafowo-state：這份清單屬於哪個縣市，前端換縣市時靠它判斷要不要保留原本的鄉鎮。
+			$html .= '<select name="' . esc_attr( $key ) . '" id="' . esc_attr( $args['id'] ) . '" class="city_select ' . esc_attr( implode( ' ', $args['input_class'] ) ) . '" data-moksafowo-state="' . esc_attr( (string) $current_sc ) . '" ' . implode( ' ', $custom_attrs ) . ' placeholder="' . esc_attr( $args['placeholder'] ) . '">';
 			$html .= '<option value="">' . esc_html__( 'Select…', 'moksa-for-woocommerce' ) . '</option>';
 
 			$dropdown = [];
@@ -266,7 +272,8 @@ final class TwAddress {
 		wp_enqueue_script(
 			'moksafowo-tw-address',
 			MOKSAFOWO_PLUGIN_URL . 'src/Modules/Address/assets/js/moksafowo-tw-address.js',
-			[ 'jquery', 'woocommerce' ],
+			// wc-country-select 要先跑：這支在它的換縣市事件上接著換鄉鎮清單，也靠它的參數判斷頁面有沒有地址表單。
+			[ 'jquery', 'woocommerce', 'wc-country-select' ],
 			MOKSAFOWO_VERSION,
 			true
 		);

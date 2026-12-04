@@ -43,6 +43,68 @@ final class BlockField {
 		add_action( 'rest_api_init', [ __CLASS__, 'maybe_register_field' ] );
 		add_action( 'wp', [ __CLASS__, 'maybe_register_field' ] );
 		add_action( 'template_redirect', [ __CLASS__, 'drop_invalid_saved_district' ], 20 );
+
+		// 我的帳號的編輯地址是傳統表單，鄉鎮市區就是 city 下拉；區塊用的鄉鎮欄位（全台攤平、不分縣市）
+		// 不放進表單，改在 WooCommerce 存檔（template_redirect 10）之前照送出的縣市與 city 補上它的值，
+		// 存進去的就跟 city 是同一個鄉鎮，也不會因為欄位空白被判成沒填。
+		add_filter( 'woocommerce_address_to_edit', [ __CLASS__, 'remove_from_account_form' ], 20, 2 );
+		add_action( 'template_redirect', [ __CLASS__, 'fill_account_district' ], 9 );
+	}
+
+	/**
+	 * @param mixed $address      表單欄位。
+	 * @param mixed $address_type billing 或 shipping。
+	 * @return mixed
+	 */
+	public static function remove_from_account_form( $address, $address_type ) {
+		if ( is_array( $address ) && is_string( $address_type ) ) {
+			unset( $address[ '_wc_' . $address_type . '/' . self::FIELD_ID ] );
+		}
+		return $address;
+	}
+
+	/**
+	 * 編輯地址送出時，把區塊鄉鎮欄位的值照送出的縣市與 city 補進請求（WooCommerce 從 $_POST 讀額外欄位）。
+	 * 跟 WooCommerce 驗同一顆 nonce；city 不屬於該縣市時補空值，由 DistrictCheck 擋下並說明。
+	 */
+	public static function fill_account_district(): void {
+		if ( ! isset( $_POST['action'], $_POST['woocommerce-edit-address-nonce'] ) || 'edit_address' !== $_POST['action'] ) {
+			return;
+		}
+		if ( ! is_string( $_POST['woocommerce-edit-address-nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['woocommerce-edit-address-nonce'] ) ), 'woocommerce-edit_address' ) ) {
+			return;
+		}
+		global $wp;
+		$type = isset( $wp->query_vars['edit-address'] ) ? wc_edit_address_i18n( sanitize_title( (string) $wp->query_vars['edit-address'] ), true ) : 'billing';
+		if ( ! in_array( $type, [ 'billing', 'shipping' ], true ) ) {
+			return;
+		}
+		$state = isset( $_POST[ $type . '_state' ] ) && is_string( $_POST[ $type . '_state' ] ) ? sanitize_text_field( wp_unslash( $_POST[ $type . '_state' ] ) ) : '';
+		$city  = isset( $_POST[ $type . '_city' ] ) && is_string( $_POST[ $type . '_city' ] ) ? sanitize_text_field( wp_unslash( $_POST[ $type . '_city' ] ) ) : '';
+
+		$_POST[ '_wc_' . $type . '/' . self::FIELD_ID ] = self::option_value( $state, $city );
+	}
+
+	/**
+	 * 某縣市的鄉鎮在區塊鄉鎮欄位裡的選項值（同名鄉鎮第二次出現起帶 |縣市）；對不上回空字串。
+	 *
+	 * @param string $state 縣市代碼。
+	 * @param string $city  鄉鎮市區名稱。
+	 */
+	private static function option_value( string $state, string $city ): string {
+		$cities = TwAddress::get_cities( 'TW' );
+		if ( '' === $city || ! is_array( $cities ) || ! isset( $cities[ $state ] ) ) {
+			return '';
+		}
+		if ( null !== DistrictRule::issue( $cities, $state, $city, '' ) ) {
+			return '';
+		}
+		foreach ( self::options() as $option ) {
+			if ( $option['value'] === $city . '|' . $state ) {
+				return $option['value'];
+			}
+		}
+		return $city;
 	}
 
 	public static function maybe_register_field(): void {
@@ -186,11 +248,8 @@ final class BlockField {
 		if ( '' !== $country && 'TW' !== $country ) {
 			return;
 		}
-		$methods = ( function_exists( 'WC' ) && WC()->shipping() ) ? WC()->shipping()->get_shipping_methods() : [];
-		foreach ( $order->get_shipping_methods() as $sm ) {
-			if ( self::is_cvs_method( (string) $sm->get_method_id(), $methods ) ) {
-				return; // CVS 取貨 → 免填
-			}
+		if ( self::order_ships_to_cvs( $order ) ) {
+			return; // CVS 取貨 → 免填
 		}
 		if ( '' === $order->get_shipping_city() && '' === $order->get_billing_city() ) {
 			throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException(
@@ -213,6 +272,21 @@ final class BlockField {
 			return true;
 		}
 		return in_array( $id, (array) apply_filters( 'moksafowo_cvs_shipping_method_ids', [] ), true );
+	}
+
+	/**
+	 * 訂單選的是超商取貨。
+	 *
+	 * @param \WC_Order $order 訂單。
+	 */
+	private static function order_ships_to_cvs( \WC_Order $order ): bool {
+		$methods = ( function_exists( 'WC' ) && WC()->shipping() ) ? WC()->shipping()->get_shipping_methods() : [];
+		foreach ( $order->get_shipping_methods() as $sm ) {
+			if ( self::is_cvs_method( (string) $sm->get_method_id(), $methods ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static function chosen_shipping_is_cvs(): bool {

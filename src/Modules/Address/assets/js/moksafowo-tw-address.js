@@ -56,21 +56,29 @@
 			const $city = $form.find( '#billing_city, #shipping_city, #calc_shipping_city' );
 
 			if ( moksafowo_tw_address.cities[ country ] && state && moksafowo_tw_address.cities[ country ][ state ] ) {
-				render_city_dropdown( $city, moksafowo_tw_address.cities[ country ][ state ] );
+				render_city_dropdown( $city, moksafowo_tw_address.cities[ country ][ state ], state );
 			} else {
 				render_city_input( $city );
 			}
 		} );
 
-		// 選 city → 自動帶入 postcode（設定頁可關）
+		// 選 city → 自動帶入 postcode（設定頁可關）。沒選鄉鎮時清空；
+		// 已填的 5、6 碼郵遞區號開頭就是這個鄉鎮的三碼時保留，不蓋回三碼。
 		$( document.body ).on( 'change', 'select.city_select', function () {
 			if ( moksafowo_tw_address.postcode_autofill === false ) {
 				return;
 			}
 			const $form = $( this ).closest( '.form-row' ).parent();
-			const postcode = $form.find( '#billing_city, #shipping_city, #calc_shipping_city' ).find( ':selected' ).data( 'postcode' );
+			const postcode = $( this ).find( ':selected' ).data( 'postcode' );
 			const $postcode = $form.find( '#billing_postcode, #shipping_postcode, #calc_shipping_postcode' );
-			$postcode.val( postcode !== undefined ? postcode : '' );
+			if ( postcode === undefined || postcode === '' ) {
+				$postcode.val( '' );
+				return;
+			}
+			const current = String( $postcode.val() || '' ).replace( /\D/g, '' );
+			if ( current.indexOf( String( postcode ) ) !== 0 ) {
+				$postcode.val( postcode );
+			}
 		} );
 
 		// 購物車運費試算頁的 state mutation observer（RY 同樣處理）
@@ -81,8 +89,12 @@
 		}
 	} );
 
-	function render_city_dropdown( $city, cities ) {
+	function render_city_dropdown( $city, cities, state ) {
 		const value = $city.val();
+		// 下拉記著它是哪個縣市的清單（伺服器輸出時就帶上）。縣市真的換了就不保留原本的鄉鎮：
+		// 台北市中正區換成基隆市時，不能自動停在同名的基隆市中正區。
+		const previous_state = $city.attr( 'data-moksafowo-state' );
+		const same_state = previous_state === undefined || previous_state === state;
 
 		// input → select
 		if ( $city.is( 'input' ) ) {
@@ -100,7 +112,9 @@
 			$city.prop( 'disabled', false );
 		}
 
+		// 第一項固定是空白的「請選擇」：換縣市時不能自動選到某個鄉鎮，要顧客自己選。
 		$city.empty();
+		$city.append( $( '<option></option>' ).prop( 'value', '' ).text( moksafowo_tw_address.i18n.select_placeholder ) );
 		for ( const k in cities ) {
 			if ( ! Object.prototype.hasOwnProperty.call( cities, k ) ) {
 				continue;
@@ -118,12 +132,16 @@
 			$city.append( $opt );
 		}
 
-		// 還原既有選擇
-		const $existing = $city.find( 'option[value="' + value + '"]' );
+		$city.attr( 'data-moksafowo-state', state );
+
+		// 縣市沒變、原本的鄉鎮又在清單裡才保留，否則停在「請選擇」（郵遞區號跟著清空）。
+		const $existing = value && same_state ? $city.find( 'option' ).filter( function () {
+			return this.value === value;
+		} ) : $();
 		if ( $existing.length ) {
-			$existing.prop( 'selected', true );
+			$existing.first().prop( 'selected', true );
 		} else {
-			$city.find( 'option:first' ).prop( 'selected', true );
+			$city.val( '' );
 		}
 		$city.trigger( 'change' );
 		$( document.body ).trigger( 'city_to_select' );

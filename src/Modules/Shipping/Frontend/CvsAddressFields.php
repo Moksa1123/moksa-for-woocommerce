@@ -136,7 +136,7 @@ final class CvsAddressFields {
 	/**
 	 * 傳統結帳送單時，以送出的運送方式為準（跟 WC 核心驗同一顆 nonce）；其餘情況看 session。
 	 */
-	private static function classic_is_cvs(): bool {
+	public static function classic_is_cvs(): bool {
 		$posted = self::posted_methods();
 		return null !== $posted ? self::all_cvs( $posted ) : self::session_is_cvs();
 	}
@@ -182,7 +182,8 @@ final class CvsAddressFields {
 		self::$keep_customer_id = 0;
 	}
 
-	private static function order_is_cvs( \WC_Order $order ): bool {
+	/** 訂單的運送方式全都是超商取貨。 */
+	public static function order_is_cvs( \WC_Order $order ): bool {
 		$chosen = [];
 		foreach ( $order->get_shipping_methods() as $item ) {
 			$chosen[] = (string) $item->get_method_id();

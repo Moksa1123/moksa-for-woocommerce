@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Moksa for WooCommerce\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
-"PO-Revision-Date: 2026-12-02 00:00+0800\n"
+"PO-Revision-Date: 2026-12-04 00:00+0800\n"
 "Last-Translator: Moksa <support@moksaweb.com>\n"
 "Language-Team: Traditional Chinese (Taiwan)\n"
 "Language: zh_TW\n"
@@ -81,7 +81,7 @@ msgstr "綠界還在確認新卡，請過幾分鐘再回到這個頁面查看。
 msgid "The new card was not saved, so your subscription keeps using the current payment method. Please try again or contact the store."
 msgstr "新卡沒有儲存成功，訂閱仍使用原本的付款方式。請再試一次或聯絡商店。"
 
-#: src/Compatibility/WpSubscription.php:325
+#: src/Compatibility/WpSubscription.php:326
 msgid "No renewal order could be created because this subscription has no paid order to copy from."
 msgstr "這個訂閱沒有已付款的訂單可以複製，無法建立續訂單。"
 
@@ -312,19 +312,19 @@ msgstr "帳單：%s"
 msgid "Shipping: %s"
 msgstr "運送：%s"
 
-#: src/Modules/Address/BlockField.php:175
-#: src/Modules/Address/BlockField.php:198
+#: src/Modules/Address/BlockField.php:239
+#: src/Modules/Address/BlockField.php:259
 msgid "Please select a district for home delivery orders."
 msgstr "宅配訂單請選擇鄉鎮市區。"
 
-#: src/Modules/Address/BlockField.php:337
+#: src/Modules/Address/BlockField.php:414
 msgid "District"
 msgstr "鄉鎮市區"
 
-#: src/Modules/Address/BlockField.php:343
-#: src/Modules/Address/BlockField.php:452
-#: src/Modules/Address/TwAddress.php:214
-#: src/Modules/Address/TwAddress.php:262
+#: src/Modules/Address/BlockField.php:420
+#: src/Modules/Address/BlockField.php:529
+#: src/Modules/Address/TwAddress.php:217
+#: src/Modules/Address/TwAddress.php:265
 msgid "Select…"
 msgstr "請選擇…"
 
@@ -2265,6 +2265,26 @@ msgstr "金門縣"
 #: src/Modules/Address/Data/states-tw.php:30
 msgid "Lienchiang County"
 msgstr "連江縣"
+
+#: src/Modules/Address/DistrictCheck.php:110
+msgid "Shipping address"
+msgstr "運送地址"
+
+#: src/Modules/Address/DistrictCheck.php:110
+msgid "Billing address"
+msgstr "帳單地址"
+
+#. translators: %s: Billing address or Shipping address.
+#: src/Modules/Address/DistrictCheck.php:113
+#, php-format
+msgid "%s: the postcode does not match the selected district. Please check the postcode."
+msgstr "%s：郵遞區號和所選的鄉鎮市區對不上，請確認郵遞區號。"
+
+#. translators: %s: Billing address or Shipping address.
+#: src/Modules/Address/DistrictCheck.php:116
+#, php-format
+msgid "%s: the selected district is not in the selected city or county. Please select the district again."
+msgstr "%s：所選的鄉鎮市區不在這個縣市裡，請重新選擇鄉鎮市區。"
 
 #: src/Modules/Address/FieldManager.php:98
 msgid "First name"
@@ -7622,31 +7642,31 @@ msgstr "訂閱已暫停，但商店沒有開通修改委託狀態，藍新仍會
 msgid "This subscription cannot be reactivated because its NewebPay mandate has ended, so it was set back to pending cancellation. Ask the customer to subscribe again."
 msgstr "這個訂閱的藍新委託已結束，無法重新啟用，已改回待取消。請顧客重新訂閱。"
 
-#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:124
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:177
 msgid "Subscriptions are checked out on their own. Check out the subscription in your cart first, or remove it, before adding this product."
 msgstr "訂閱商品要單獨結帳。請先完成購物車裡訂閱的結帳，或把它移出購物車，再加入這件商品。"
 
-#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:126
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:179
 msgid "Only one subscription can be checked out at a time. Check out the subscription in your cart first, or remove it."
 msgstr "一次只能結帳一個訂閱。請先完成購物車裡訂閱的結帳，或把它移出購物車。"
 
-#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:128
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:181
 msgid "Subscriptions are checked out on their own. Check out or remove the other products in your cart first, then add this subscription."
 msgstr "訂閱商品要單獨結帳。請先結帳或移除購物車裡的其他商品，再加入這個訂閱。"
 
-#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:137
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:190
 msgid "Subscriptions are checked out on their own. Remove the other products from your cart and order them separately."
 msgstr "訂閱商品要單獨結帳。請把購物車裡的其他商品移除，另外下單。"
 
-#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:139
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:192
 msgid "This subscription is paid by automatic card payments and cannot include a shipping fee. Choose a free shipping option."
 msgstr "這個訂閱用信用卡自動扣款，不能另收運費。請改選免運的配送方式。"
 
-#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:141
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:194
 msgid "A discount or extra fee in your cart changes the first payment of this subscription, so it cannot be paid by automatic card payments. Remove it and try again."
 msgstr "購物車裡的折扣或其他費用改變了這個訂閱的首期金額，無法用信用卡自動扣款。請移除後再結帳。"
 
-#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:143
+#: src/Modules/Newebpay/Frontend/SubscriptionCart.php:196
 msgid "This subscription plan cannot be paid by automatic card payments. Please contact us."
 msgstr "這個訂閱方案不支援信用卡自動扣款，請與我們聯絡。"
 

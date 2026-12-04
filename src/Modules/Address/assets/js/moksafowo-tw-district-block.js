@@ -63,7 +63,8 @@
 
 		// 若目前 selected 不屬於新 state，重設成 placeholder
 		if ( select.value && allowed && ! allowed.has( select.value ) ) {
-			const patch = {};
+			// city 是選鄉鎮時同步寫進去的，換了縣市也要一起清掉，不然送出的是「新縣市＋舊鄉鎮」。
+			const patch = { city: '' };
 			patch[ FIELD_ID ] = '';
 			if ( moksafowo_tw_district.autofill !== false ) {
 				patch.postcode = '';

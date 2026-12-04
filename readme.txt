@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.34.1
+Stable tag: 1.34.2
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -182,6 +182,10 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 5. Issuing an e-invoice from the order screen, including carrier type and mobile barcode entry.
 
 == Changelog ==
+
+= 1.34.2 - 2026-12-04 =
+* Fixed: Taiwan address dropdowns no longer pick the first district when the customer changes the city or county on classic checkout and My Account. The customer has to choose a district, and the postcode follows it.
+* Fixed: Checkout and My Account now check that the district belongs to the chosen city or county and that the postcode matches it, and ask the customer to correct it if not.
 
 = 1.34.1 - 2026-12-02 =
 * New: "Check out subscriptions on their own" option for WPSubscription stores using NewebPay recurring card payments. The cart can hold one subscription and nothing else, checked when adding to the cart and again at checkout.
@@ -378,6 +382,9 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 * PAYUNi uncaptured card payments can be cancelled from the refund screen; refunds work for disabled payment methods; split shipments, PAYUNi printing, cash on delivery limits, checkout phone and invoice checks, SmilePay test mode and email fixes.
 
 == Upgrade Notice ==
+
+= 1.34.2 =
+Prevents orders from being placed with a district that does not belong to the chosen city or county. Recommended for all Taiwan stores.
 
 = 1.34.1 =
 Optionally check out WPSubscription subscriptions on their own, and see why NewebPay recurring payments are unavailable instead of an empty payment list.
