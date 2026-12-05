@@ -12,6 +12,10 @@ final class Issue {
 
 
 	public static function run( \WC_Order $order ): array {
+		return \Moksafowo\Modules\Shared\Invoice\IssueGuard::run( $order, 'ezpay', static fn( \WC_Order $o ): array => self::issue( $o ) );
+	}
+
+	private static function issue( \WC_Order $order ): array {
 		// idempotent — 已開過就不重開
 		$existing = (string) $order->get_meta( Keys::EZPAY_INVOICE_NUMBER );
 		if ( '' !== $existing ) {
@@ -102,6 +106,7 @@ final class Issue {
 		}
 
 		$order->update_meta_data( Keys::EZPAY_INVOICE_NUMBER, $invoice_no );
+		$order->update_meta_data( Keys::INVOICE_PROVIDER, 'ezpay' );
 		$order->update_meta_data( Keys::EZPAY_RANDOM_NUM, $random );
 		$order->update_meta_data( Keys::EZPAY_INVOICE_TRANS_NO, $trans_no );
 		$order->update_meta_data( Keys::EZPAY_MERCHANT_ORDER_NO, (string) $args['MerchantOrderNo'] );

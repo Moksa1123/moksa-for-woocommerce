@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.34.2
+Stable tag: 1.34.3
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -182,6 +182,10 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 5. Issuing an e-invoice from the order screen, including carrier type and mobile barcode entry.
 
 == Changelog ==
+
+= 1.34.3 - 2026-12-05 =
+* Fixed: An order can no longer get a second valid e-invoice when two invoice requests run at the same time or another service (including a previous plugin or an external system) has already issued one.
+* Fixed: The order list, customer pages and emails now show the same invoice as the order page when an order has more than one valid invoice, and the order page warns about it.
 
 = 1.34.2 - 2026-12-04 =
 * Fixed: Taiwan address dropdowns no longer pick the first district when the customer changes the city or county on classic checkout and My Account. The customer has to choose a district, and the postcode follows it.
@@ -382,6 +386,9 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 * PAYUNi uncaptured card payments can be cancelled from the refund screen; refunds work for disabled payment methods; split shipments, PAYUNi printing, cash on delivery limits, checkout phone and invoice checks, SmilePay test mode and email fixes.
 
 == Upgrade Notice ==
+
+= 1.34.3 =
+Stops an order from getting two valid e-invoices and warns about orders that already have more than one. Recommended for all stores that issue e-invoices.
 
 = 1.34.2 =
 Prevents orders from being placed with a district that does not belong to the chosen city or county. Recommended for all Taiwan stores.

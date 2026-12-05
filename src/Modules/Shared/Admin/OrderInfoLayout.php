@@ -58,6 +58,7 @@ final class OrderInfoLayout {
 			$by_slot[ $slot ] = $card;
 		}
 
+		echo wp_kses( \Moksafowo\Modules\Shared\Invoice\ConflictNotice::html( $order ), self::card_allowlist() );
 		echo '<div class="moksafowo-order-info-grid">';
 		foreach ( self::SLOT_ORDER as $slot ) {
 			$card = $by_slot[ $slot ] ?? null;

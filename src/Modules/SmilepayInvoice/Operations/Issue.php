@@ -12,6 +12,10 @@ final class Issue {
 
 
 	public static function run( \WC_Order $order ): array {
+		return \Moksafowo\Modules\Shared\Invoice\IssueGuard::run( $order, 'smilepay', static fn( \WC_Order $o ): array => self::issue( $o ) );
+	}
+
+	private static function issue( \WC_Order $order ): array {
 		// idempotent
 		$existing = (string) $order->get_meta( Keys::SMILEPAY_INVOICE_NUMBER );
 		if ( '' !== $existing ) {
@@ -119,6 +123,7 @@ final class Issue {
 		}
 
 		$order->update_meta_data( Keys::SMILEPAY_INVOICE_NUMBER, $invoice_no );
+		$order->update_meta_data( Keys::INVOICE_PROVIDER, 'smilepay' );
 		$order->update_meta_data( Keys::SMILEPAY_INVOICE_RANDOM, $random );
 		$order->update_meta_data( Keys::SMILEPAY_INVOICE_DATE, $issue_at );
 		$order->update_meta_data( Keys::SMILEPAY_INVOICE_ORDER_ID, (string) $args['orderid'] );

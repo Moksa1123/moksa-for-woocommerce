@@ -18,6 +18,10 @@ final class LastError {
 	 * @return array<string,mixed> 原樣回傳，方便呼叫端直接接著用。
 	 */
 	public static function record( \WC_Order $order, string $meta_key, string $provider, array $result ): array {
+		// 因為已經有發票而沒開，不是開立失敗：不記，免得訂單帶著失敗紀錄、列表又優先挑這家重試。
+		if ( ! empty( $result['blocked'] ) ) {
+			return $result;
+		}
 		$fresh = wc_get_order( $order->get_id() );
 		if ( ! $fresh instanceof \WC_Order ) {
 			return $result;

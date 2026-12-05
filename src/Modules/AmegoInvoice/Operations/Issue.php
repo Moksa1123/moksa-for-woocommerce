@@ -13,6 +13,10 @@ final class Issue {
 
 
 	public static function run( \WC_Order $order ): array {
+		return \Moksafowo\Modules\Shared\Invoice\IssueGuard::run( $order, 'amego', static fn( \WC_Order $o ): array => self::issue( $o ) );
+	}
+
+	private static function issue( \WC_Order $order ): array {
 		$existing = (string) $order->get_meta( Keys::AMEGO_INVOICE_NUMBER );
 		if ( '' !== $existing ) {
 			return [

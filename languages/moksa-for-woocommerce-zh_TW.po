@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Moksa for WooCommerce\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
-"PO-Revision-Date: 2026-12-04 00:00+0800\n"
+"PO-Revision-Date: 2026-12-05 00:00+0800\n"
 "Last-Translator: Moksa <support@moksaweb.com>\n"
 "Language-Team: Traditional Chinese (Taiwan)\n"
 "Language: zh_TW\n"
@@ -312,19 +312,19 @@ msgstr "帳單：%s"
 msgid "Shipping: %s"
 msgstr "運送：%s"
 
-#: src/Modules/Address/BlockField.php:239
-#: src/Modules/Address/BlockField.php:259
+#: src/Modules/Address/BlockField.php:237
+#: src/Modules/Address/BlockField.php:257
 msgid "Please select a district for home delivery orders."
 msgstr "宅配訂單請選擇鄉鎮市區。"
 
-#: src/Modules/Address/BlockField.php:414
+#: src/Modules/Address/BlockField.php:411
 msgid "District"
 msgstr "鄉鎮市區"
 
-#: src/Modules/Address/BlockField.php:420
-#: src/Modules/Address/BlockField.php:529
-#: src/Modules/Address/TwAddress.php:217
-#: src/Modules/Address/TwAddress.php:265
+#: src/Modules/Address/BlockField.php:417
+#: src/Modules/Address/BlockField.php:526
+#: src/Modules/Address/TwAddress.php:220
+#: src/Modules/Address/TwAddress.php:268
 msgid "Select…"
 msgstr "請選擇…"
 
@@ -2266,22 +2266,22 @@ msgstr "金門縣"
 msgid "Lienchiang County"
 msgstr "連江縣"
 
-#: src/Modules/Address/DistrictCheck.php:110
+#: src/Modules/Address/DistrictCheck.php:162
 msgid "Shipping address"
 msgstr "運送地址"
 
-#: src/Modules/Address/DistrictCheck.php:110
+#: src/Modules/Address/DistrictCheck.php:162
 msgid "Billing address"
 msgstr "帳單地址"
 
 #. translators: %s: Billing address or Shipping address.
-#: src/Modules/Address/DistrictCheck.php:113
+#: src/Modules/Address/DistrictCheck.php:165
 #, php-format
 msgid "%s: the postcode does not match the selected district. Please check the postcode."
 msgstr "%s：郵遞區號和所選的鄉鎮市區對不上，請確認郵遞區號。"
 
 #. translators: %s: Billing address or Shipping address.
-#: src/Modules/Address/DistrictCheck.php:116
+#: src/Modules/Address/DistrictCheck.php:168
 #, php-format
 msgid "%s: the selected district is not in the selected city or county. Please select the district again."
 msgstr "%s：所選的鄉鎮市區不在這個縣市裡，請重新選擇鄉鎮市區。"
@@ -2837,6 +2837,7 @@ msgstr "光貿折讓 %s 已作廢"
 
 #: src/Modules/AmegoInvoice/Operations/AutoInvalid.php:20
 #: src/Modules/OrderLookup/InvoiceOps.php:46
+#: src/Modules/Shared/Invoice/InvoiceNumber.php:80
 msgid "Amego"
 msgstr "Amego"
 
@@ -2886,54 +2887,55 @@ msgstr "Amego 發票已作廢 (#%1$s)：%2$s"
 msgid "No reason given"
 msgstr "無原因"
 
-#: src/Modules/AmegoInvoice/Operations/Issue.php:20
-#: src/Modules/EcpayInvoice/Operations/Issue.php:21
+#: src/Modules/AmegoInvoice/Operations/Issue.php:24
+#: src/Modules/EcpayInvoice/Operations/Issue.php:25
+#: src/Modules/Shared/Invoice/IssueGuard.php:42
 #: src/Modules/Shared/Invoice/OrderListColumn.php:126
 msgid "This order already has an invoice."
 msgstr "此訂單已開立發票。"
 
-#: src/Modules/AmegoInvoice/Operations/Issue.php:28
-#: src/Modules/EzpayInvoice/Operations/Issue.php:29
-#: src/Modules/PaynowInvoice/Operations/Issue.php:28
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:28
+#: src/Modules/AmegoInvoice/Operations/Issue.php:32
+#: src/Modules/EzpayInvoice/Operations/Issue.php:33
+#: src/Modules/PaynowInvoice/Operations/Issue.php:32
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:32
 msgid "No invoice type is set on this order."
 msgstr "訂單沒設定發票類型。"
 
-#: src/Modules/AmegoInvoice/Operations/Issue.php:35
+#: src/Modules/AmegoInvoice/Operations/Issue.php:39
 msgid "The Amego invoice credentials are not set."
 msgstr "Amego 發票憑證未設定。"
 
-#: src/Modules/AmegoInvoice/Operations/Issue.php:42
+#: src/Modules/AmegoInvoice/Operations/Issue.php:46
 msgid "The order total is zero or negative, so no Amego invoice was issued."
 msgstr "訂單金額為 0 或負，不開立 Amego 發票。"
 
-#: src/Modules/AmegoInvoice/Operations/Issue.php:46
-#: src/Modules/PaynowInvoice/Operations/Issue.php:46
+#: src/Modules/AmegoInvoice/Operations/Issue.php:50
+#: src/Modules/PaynowInvoice/Operations/Issue.php:50
 msgid "The order total is zero or negative."
 msgstr "訂單金額為 0 或負。"
 
 #. translators: 1: error message, 2: code
-#: src/Modules/AmegoInvoice/Operations/Issue.php:68
+#: src/Modules/AmegoInvoice/Operations/Issue.php:72
 #, php-format
 msgid "The Amego invoice could not be issued: %1$s (code %2$d)"
 msgstr "Amego 發票開立失敗：%1$s（code %2$d）"
 
 #. translators: %s: raw API response text from Amego
-#: src/Modules/AmegoInvoice/Operations/Issue.php:93
+#: src/Modules/AmegoInvoice/Operations/Issue.php:97
 #, php-format
 msgid "Amego returned code=0 but no invoice number. Raw response: %s"
 msgstr "Amego 回應 code=0 但沒帶 invoice_number。原始：%s"
 
 #. translators: 1: invoice number, 2: random num
-#: src/Modules/AmegoInvoice/Operations/Issue.php:118
+#: src/Modules/AmegoInvoice/Operations/Issue.php:122
 #, php-format
 msgid "Amego invoice issued — number %1$s, random code %2$s"
 msgstr "Amego 發票已開立 — 號碼 %1$s 隨機碼 %2$s"
 
-#: src/Modules/AmegoInvoice/Operations/Issue.php:213
-#: src/Modules/EzpayInvoice/Operations/Issue.php:231
+#: src/Modules/AmegoInvoice/Operations/Issue.php:217
+#: src/Modules/EzpayInvoice/Operations/Issue.php:236
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:235
-#: src/Modules/PaynowInvoice/Operations/Issue.php:238
+#: src/Modules/PaynowInvoice/Operations/Issue.php:242
 #: src/Modules/PayuniShipping/Settings/SevenEleven/B2CFrozenFields.php:21
 #: src/Modules/PayuniShipping/Settings/SevenEleven/B2CNormalFields.php:25
 #: src/Modules/PayuniShipping/Settings/SevenEleven/C2CFrozenFields.php:25
@@ -2943,16 +2945,16 @@ msgstr "Amego 發票已開立 — 號碼 %1$s 隨機碼 %2$s"
 #: src/Modules/PayuniShipping/Settings/TCat/HDRefrigeratedFields.php:22
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:172
 #: src/Modules/Shipping/Methods/AbstractShippingMethod.php:77
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:242
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:247
 msgid "Shipping"
 msgstr "運費"
 
-#: src/Modules/AmegoInvoice/Operations/Issue.php:227
+#: src/Modules/AmegoInvoice/Operations/Issue.php:231
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:246
 msgid "Tax and discount adjustments"
 msgstr "稅費 / 折扣調整"
 
-#: src/Modules/AmegoInvoice/Operations/Issue.php:227
+#: src/Modules/AmegoInvoice/Operations/Issue.php:231
 msgid "Discount adjustment"
 msgstr "折扣調整"
 
@@ -3637,11 +3639,11 @@ msgstr "已請款 NT$%d，可部分或全額退款。"
 #: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:284
 #: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:324
 #: src/Modules/EcpayInvoice/Operations/LegacyAllowance.php:147
-#: src/Modules/EzpayInvoice/Operations/Issue.php:251
+#: src/Modules/EzpayInvoice/Operations/Issue.php:256
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:129
-#: src/Modules/PaynowInvoice/Operations/Issue.php:249
+#: src/Modules/PaynowInvoice/Operations/Issue.php:253
 #: src/Modules/Shipping/Statuses/Registrar.php:75
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:261
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:266
 msgid "Refund"
 msgstr "退款"
 
@@ -3706,8 +3708,8 @@ msgstr "未知"
 #: src/Modules/Shared/Admin/CardRenderers.php:238
 #: src/Modules/Shared/Admin/CardRenderers.php:246
 #: src/Modules/Shared/Admin/CardRenderers.php:414
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:246
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:261
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:247
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:262
 msgid "Payment method:"
 msgstr "付款方式："
 
@@ -3801,7 +3803,7 @@ msgstr "全額退款"
 #: src/Modules/Linepay/Admin/OrderMetaBox.php:27
 #: src/Modules/Payuni/Admin/OrderMetaBoxes.php:33
 #: src/Modules/Shared/Admin/CardRenderers.php:73
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:215
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:216
 msgid "Payment information"
 msgstr "金流資訊"
 
@@ -4350,6 +4352,7 @@ msgstr "使用台灣 Pay / 玉山 Wallet 等 TWQR 聯盟錢包掃碼付款。"
 #: src/Modules/Ecpay/PaymentTypeCatalog.php:13
 #: src/Modules/EcpayInvoice/Operations/AutoInvalid.php:20
 #: src/Modules/OrderLookup/InvoiceOps.php:42
+#: src/Modules/Shared/Invoice/InvoiceNumber.php:78
 #: src/Modules/Shipping/Admin/ShipmentCreator.php:24
 #: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:143
 #: assets/blocks/build/methods/ecpay/index.js:1
@@ -5109,7 +5112,7 @@ msgstr "已排程：將於 %s 自動開立發票。現在手動開立的話，�
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:149
 #: src/Modules/Shared/Admin/CardRenderers.php:96
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:217
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:218
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:44
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:61
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:67
@@ -5425,29 +5428,29 @@ msgid "ECPay invoice %1$s was voided — reason: %2$s"
 msgstr "綠界發票 %1$s 已作廢 — 原因：%2$s"
 
 #. translators: 1: invoice number or marker, 2: plugin or system name
-#: src/Modules/EcpayInvoice/Operations/Issue.php:30
+#: src/Modules/EcpayInvoice/Operations/Issue.php:34
 #: src/Modules/Shared/Compat/LegacyOrderData.php:171
 #, php-format
 msgid "This order already has invoice %1$s, issued by the %2$s, so it cannot be issued here."
 msgstr "這張訂單已有%2$s開立的發票 %1$s，不能在這裡開立。"
 
-#: src/Modules/EcpayInvoice/Operations/Issue.php:102
+#: src/Modules/EcpayInvoice/Operations/Issue.php:106
 msgid "A printed invoice needs the buyer’s address, but this order has no billing or shipping address. Add an address to the order and issue the invoice again."
 msgstr "紙本發票要印買受人地址，但這張訂單沒有帳單或運送地址。請先在訂單補上地址再開立。"
 
 #. translators: %s: error message
-#: src/Modules/EcpayInvoice/Operations/Issue.php:139
+#: src/Modules/EcpayInvoice/Operations/Issue.php:143
 #, php-format
 msgid "The ECPay invoice could not be issued: %s"
 msgstr "綠界發票開立失敗：%s"
 
 #. translators: 1: invoice number, 2: random
-#: src/Modules/EcpayInvoice/Operations/Issue.php:162
+#: src/Modules/EcpayInvoice/Operations/Issue.php:166
 #, php-format
 msgid "ECPay invoice issued — number %1$s, random code %2$s"
 msgstr "綠界發票已開立 — 號碼 %1$s 隨機碼 %2$s"
 
-#: src/Modules/EcpayInvoice/Operations/Issue.php:226
+#: src/Modules/EcpayInvoice/Operations/Issue.php:230
 #: src/Modules/EcpayInvoice/Settings/SettingsTab.php:195
 #: src/Modules/EcpayShipping/Settings/SettingsTab.php:180
 #: src/Modules/NewebpayShipping/Settings/SettingsTab.php:155
@@ -5737,7 +5740,7 @@ msgid "NT$%d"
 msgstr "NT$%d"
 
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:225
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:248
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:249
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:171
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:205
 msgid "Amount to collect:"
@@ -5816,7 +5819,7 @@ msgstr "重新建立物流單"
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:34
 #: src/Modules/PayuniShipping/Frontend/CustomerOrderView.php:75
 #: src/Modules/PayuniShipping/Frontend/CustomerOrderView.php:79
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:216
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:217
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:89
 #: src/Modules/SmilepayShipping/Admin/OrderMetaBox.php:177
 #: src/Modules/SmilepayShipping/Frontend/CustomerOrderView.php:74
@@ -6596,6 +6599,7 @@ msgstr "綠界未能建立這張物流單（狀態碼 4444），請重新建立�
 #: src/Modules/OrderLookup/InvoiceOps.php:43
 #: src/Modules/Shared/Admin/CardRenderers.php:302
 #: src/Modules/Shared/Admin/CardRenderers.php:318
+#: src/Modules/Shared/Invoice/InvoiceNumber.php:79
 msgid "ezPay"
 msgstr "ezPay 簡單付"
 
@@ -6681,42 +6685,42 @@ msgstr "ezPay 發票作廢失敗：%1$s（%2$s）"
 msgid "ezPay invoice %1$s was voided — reason: %2$s"
 msgstr "ezPay 發票 %1$s 已作廢 — 原因：%2$s"
 
-#: src/Modules/EzpayInvoice/Operations/Issue.php:20
-#: src/Modules/PaynowInvoice/Operations/Issue.php:20
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:20
+#: src/Modules/EzpayInvoice/Operations/Issue.php:24
+#: src/Modules/PaynowInvoice/Operations/Issue.php:24
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:24
 msgid "This order already has an invoice, so another cannot be issued."
 msgstr "此訂單已開立發票，不可重複。"
 
-#: src/Modules/EzpayInvoice/Operations/Issue.php:38
+#: src/Modules/EzpayInvoice/Operations/Issue.php:42
 msgid "The order total is 0, so no ezPay invoice was issued."
 msgstr "訂單金額為 0，不開立 ezPay 發票。"
 
-#: src/Modules/EzpayInvoice/Operations/Issue.php:42
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:40
+#: src/Modules/EzpayInvoice/Operations/Issue.php:46
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:44
 msgid "The order total is 0, so nothing was issued."
 msgstr "訂單金額為 0，未開立。"
 
-#: src/Modules/EzpayInvoice/Operations/Issue.php:48
+#: src/Modules/EzpayInvoice/Operations/Issue.php:52
 msgid "The order total is negative, so an ezPay invoice cannot be issued — use an allowance instead."
 msgstr "訂單金額為負，無法開立 ezPay 發票（需走折讓單）。"
 
-#: src/Modules/EzpayInvoice/Operations/Issue.php:52
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:50
+#: src/Modules/EzpayInvoice/Operations/Issue.php:56
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:54
 msgid "The order total is negative, so nothing can be issued."
 msgstr "訂單金額為負，無法開立。"
 
 #. translators: 1: error message, 2: status code
-#: src/Modules/EzpayInvoice/Operations/Issue.php:77
+#: src/Modules/EzpayInvoice/Operations/Issue.php:81
 #, php-format
 msgid "The ezPay invoice could not be issued: %1$s (%2$s)"
 msgstr "ezPay 發票開立失敗：%1$s（%2$s）"
 
-#: src/Modules/EzpayInvoice/Operations/Issue.php:96
+#: src/Modules/EzpayInvoice/Operations/Issue.php:100
 msgid "ezPay reported success but returned no invoice number. Please check the ezPay dashboard."
 msgstr "ezPay 回應 SUCCESS 但沒帶 InvoiceNumber，請檢查 ezPay 後台。"
 
 #. translators: 1: invoice number, 2: random number, 3: create time
-#: src/Modules/EzpayInvoice/Operations/Issue.php:115
+#: src/Modules/EzpayInvoice/Operations/Issue.php:120
 #, php-format
 msgid "ezPay invoice issued — number %1$s, random code %2$s (%3$s)"
 msgstr "ezPay 發票已開立 — 號碼 %1$s 隨機碼 %2$s（%3$s）"
@@ -9140,6 +9144,7 @@ msgstr "速買配金流"
 #: src/Modules/Payuni/Module.php:27
 #: src/Modules/Payuni/Settings/SettingsTab.php:24
 #: src/Modules/PayuniShipping/Settings/SettingsTab.php:14
+#: src/Modules/Shared/Invoice/InvoiceNumber.php:83
 #: src/Modules/Shipping/Admin/ShipmentCreator.php:25
 #: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:144
 #: src/Settings/SettingsPage.php:233
@@ -9153,6 +9158,7 @@ msgstr "PAYUNi 付款"
 #: src/Modules/Paynow/Module.php:21
 #: src/Modules/PaynowInvoice/Admin/OrderMetaBox.php:21
 #: src/Modules/PaynowInvoice/Operations/AutoInvalid.php:20
+#: src/Modules/Shared/Invoice/InvoiceNumber.php:81
 #: src/Settings/EnvBanner.php:37
 #: src/Settings/SettingsPage.php:276
 #: assets/blocks/build/methods/paynow/index.js:1
@@ -9361,6 +9367,7 @@ msgstr "✅ 已%1$s %2$s 的開立方式：%3$s。"
 #: src/Modules/OrderLookup/InvoiceOps.php:44
 #: src/Modules/Shared/Admin/CardRenderers.php:376
 #: src/Modules/Shared/Admin/CardRenderers.php:391
+#: src/Modules/Shared/Invoice/InvoiceNumber.php:82
 #: src/Modules/Shipping/Admin/ShipmentCreator.php:27
 #: src/Modules/Smilepay/Module.php:21
 #: src/Modules/SmilepayInvoice/Admin/OrderMetaBox.php:20
@@ -10107,32 +10114,32 @@ msgstr "PayNow 發票作廢失敗 (#%1$s)：%2$s"
 msgid "PayNow invoice #%1$s was voided: %2$s"
 msgstr "PayNow 發票已作廢 (#%1$s)：%2$s"
 
-#: src/Modules/PaynowInvoice/Operations/Issue.php:35
+#: src/Modules/PaynowInvoice/Operations/Issue.php:39
 msgid "The PayNow invoice credentials are not set."
 msgstr "PayNow 發票憑證未設定。"
 
-#: src/Modules/PaynowInvoice/Operations/Issue.php:42
+#: src/Modules/PaynowInvoice/Operations/Issue.php:46
 msgid "The order total is zero or negative, so no PayNow invoice was issued."
 msgstr "訂單金額為 0 或負，不開立 PayNow 發票。"
 
-#: src/Modules/PaynowInvoice/Operations/Issue.php:55
+#: src/Modules/PaynowInvoice/Operations/Issue.php:59
 msgid "The order has no items to invoice."
 msgstr "訂單沒有可開立的品項。"
 
 #. translators: %s: error message
-#: src/Modules/PaynowInvoice/Operations/Issue.php:77
+#: src/Modules/PaynowInvoice/Operations/Issue.php:81
 #, php-format
 msgid "The PayNow invoice could not be issued: %s"
 msgstr "PayNow 發票開立失敗：%s"
 
 #. translators: %s: raw API response text from PayNow
-#: src/Modules/PaynowInvoice/Operations/Issue.php:109
+#: src/Modules/PaynowInvoice/Operations/Issue.php:113
 #, php-format
 msgid "PayNow reported success but the invoice number could not be read. Raw response: %s"
 msgstr "PayNow 回應成功但無法解析發票號碼。原始：%s"
 
 #. translators: 1: invoice number, 2: orderno
-#: src/Modules/PaynowInvoice/Operations/Issue.php:130
+#: src/Modules/PaynowInvoice/Operations/Issue.php:134
 #, php-format
 msgid "PayNow invoice issued — number %1$s (submission number %2$s)"
 msgstr "PayNow 發票已開立 — 號碼 %1$s（送單號 %2$s）"
@@ -13284,43 +13291,43 @@ msgstr "未知錯誤"
 msgid "Payments / shipping / e-invoicing"
 msgstr "金流 / 物流 / 電子發票"
 
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:242
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:243
 msgid "The customer pays at the counter when collecting the parcel from the convenience store."
 msgstr "顧客至超商取貨時於門市付款。"
 
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:243
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:244
 msgid "The customer pays the courier on delivery."
 msgstr "宅配送達時由顧客當場付款給宅配員。"
 
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:247
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:248
 msgid "Cash on delivery (COD)"
 msgstr "貨到付款（COD）"
 
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:257
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:258
 msgid "This payment method is handled by this plugin, but there are no further details to show yet."
 msgstr "此付款方式由本外掛處理，但尚無額外詳情可顯示。"
 
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:258
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:259
 msgid "This payment method is not handled by this plugin, so there is no extra information to show."
 msgstr "此付款方式非由本外掛處理，無額外資訊可顯示。"
 
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:267
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:268
 msgid "Not paid yet."
 msgstr "尚未付款。"
 
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:273
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:274
 msgid "This order does not need shipping (virtual products or local pickup)."
 msgstr "此訂單無運送（虛擬商品 / 自取）。"
 
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:286
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:287
 msgid "This shipment is handled by this plugin, but there are no further details to show yet."
 msgstr "此物流由本外掛處理，但尚無額外詳情可顯示。"
 
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:287
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:288
 msgid "This shipping method is not handled by the plugin’s shipping modules."
 msgstr "此運送方式非由本外掛的物流模組處理。"
 
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:290
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:291
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:111
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:119
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:256
@@ -13328,7 +13335,7 @@ msgstr "此運送方式非由本外掛的物流模組處理。"
 msgid "Shipping method:"
 msgstr "運送方式："
 
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:297
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:298
 msgid "No e-invoice module is enabled for this order."
 msgstr "此訂單未啟用電子發票模組。"
 
@@ -13695,6 +13702,26 @@ msgstr "手機條碼格式錯誤（/ 開頭 + 7 碼，限 0-9 A-Z . + -）。"
 msgid "Invalid Citizen Digital Certificate (it must be 2 uppercase letters followed by 14 digits)."
 msgstr "自然人憑證格式錯誤（2 大寫字母 + 14 碼數字）。"
 
+#. translators: %s: list of e-invoice services and invoice numbers
+#: src/Modules/Shared/Invoice/ConflictNotice.php:37
+#, php-format
+msgid "This order has more than one valid e-invoice: %s."
+msgstr "這張訂單有不只一張有效發票：%s。"
+
+#: src/Modules/Shared/Invoice/ConflictNotice.php:38
+msgid ", "
+msgstr "、"
+
+#: src/Modules/Shared/Invoice/ConflictNotice.php:42
+msgid "All of them are valid with the tax authority. Keep one and void the others. Nothing is voided automatically."
+msgstr "這幾張在財政部都是有效發票，請決定要留哪一張，其他的作廢。外掛不會自動作廢。"
+
+#. translators: %s: e-invoice service name
+#: src/Modules/Shared/Invoice/ConflictNotice.php:47
+#, php-format
+msgid "The invoice details, the Void button and refunds on this page work on the %s invoice. To void an invoice from another service, use that service’s dashboard."
+msgstr "本頁的發票資料、作廢按鈕和退款連動處理的是 %s 那張；要作廢別家的發票，請到那家的後台操作。"
+
 #. translators: %s: invoice number
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:85
 #, php-format
@@ -13730,6 +13757,16 @@ msgstr "手機條碼格式錯誤（/ 開頭加 7 碼大寫英數）。"
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:496
 msgid "Mobile barcode (/ followed by 7 uppercase letters or digits)"
 msgstr "手機條碼（/ 開頭 + 7 碼大寫英數）"
+
+#: src/Modules/Shared/Invoice/IssueGuard.php:33
+msgid "Another invoice request for this order is still running. Please try again in a moment."
+msgstr "這張訂單有另一個開立發票的動作還在進行，請稍候再試。"
+
+#. translators: 1: invoice number, 2: e-invoice service name, 3: e-invoice service name
+#: src/Modules/Shared/Invoice/IssueGuard.php:49
+#, php-format
+msgid "This order already has a valid invoice %1$s from %2$s, so no invoice was issued through %3$s. If the invoice should come from another service, void that one first."
+msgstr "這張訂單已經有 %2$s 開的有效發票 %1$s，所以沒有再用 %3$s 開立。要改由別家開立，請先作廢那一張。"
 
 #: src/Modules/Shared/Invoice/OrderListColumn.php:123
 msgid "No e-invoice service that supports manual issuing is enabled."
@@ -15263,26 +15300,26 @@ msgstr "SmilePay 發票作廢失敗：%1$s（%2$s）"
 msgid "SmilePay invoice %1$s was voided — reason: %2$s"
 msgstr "SmilePay 發票 %1$s 已作廢 — 原因：%2$s"
 
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:36
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:40
 msgid "The order total is 0, so no SmilePay invoice was issued."
 msgstr "訂單金額為 0，不開立 SmilePay 發票。"
 
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:46
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:50
 msgid "The order total is negative, so a SmilePay invoice cannot be issued."
 msgstr "訂單金額為負，無法開立 SmilePay 發票。"
 
 #. translators: 1: error message, 2: status code
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:75
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:79
 #, php-format
 msgid "The SmilePay invoice could not be issued: %1$s (%2$s)"
 msgstr "SmilePay 發票開立失敗：%1$s（%2$s）"
 
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:94
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:98
 msgid "SmilePay reported success but returned no invoice number. Please check the SmilePay dashboard."
 msgstr "SmilePay 回應 Status=0 但沒帶 InvoiceNumber，請檢查 SmilePay 後台。"
 
 #. translators: 1: invoice number, 2: random number, 3: create time
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:130
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:135
 #, php-format
 msgid "SmilePay invoice issued — number %1$s, random code %2$s (%3$s)"
 msgstr "SmilePay 發票已開立 — 號碼 %1$s 隨機碼 %2$s（%3$s）"

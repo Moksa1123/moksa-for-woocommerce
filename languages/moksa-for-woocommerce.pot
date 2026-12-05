@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Moksa for WooCommerce 1.34.1\n"
+"Project-Id-Version: Moksa for WooCommerce 1.34.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-04T09:06:54+00:00\n"
+"POT-Creation-Date: 2026-12-05T03:34:50+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: moksa-for-woocommerce\n"
@@ -311,19 +311,19 @@ msgstr ""
 msgid "Shipping: %s"
 msgstr ""
 
-#: src/Modules/Address/BlockField.php:239
-#: src/Modules/Address/BlockField.php:259
+#: src/Modules/Address/BlockField.php:237
+#: src/Modules/Address/BlockField.php:257
 msgid "Please select a district for home delivery orders."
 msgstr ""
 
-#: src/Modules/Address/BlockField.php:414
+#: src/Modules/Address/BlockField.php:411
 msgid "District"
 msgstr ""
 
-#: src/Modules/Address/BlockField.php:420
-#: src/Modules/Address/BlockField.php:529
-#: src/Modules/Address/TwAddress.php:217
-#: src/Modules/Address/TwAddress.php:265
+#: src/Modules/Address/BlockField.php:417
+#: src/Modules/Address/BlockField.php:526
+#: src/Modules/Address/TwAddress.php:220
+#: src/Modules/Address/TwAddress.php:268
 msgid "Select…"
 msgstr ""
 
@@ -2265,22 +2265,22 @@ msgstr ""
 msgid "Lienchiang County"
 msgstr ""
 
-#: src/Modules/Address/DistrictCheck.php:110
+#: src/Modules/Address/DistrictCheck.php:162
 msgid "Shipping address"
 msgstr ""
 
-#: src/Modules/Address/DistrictCheck.php:110
+#: src/Modules/Address/DistrictCheck.php:162
 msgid "Billing address"
 msgstr ""
 
 #. translators: %s: Billing address or Shipping address.
-#: src/Modules/Address/DistrictCheck.php:113
+#: src/Modules/Address/DistrictCheck.php:165
 #, php-format
 msgid "%s: the postcode does not match the selected district. Please check the postcode."
 msgstr ""
 
 #. translators: %s: Billing address or Shipping address.
-#: src/Modules/Address/DistrictCheck.php:116
+#: src/Modules/Address/DistrictCheck.php:168
 #, php-format
 msgid "%s: the selected district is not in the selected city or county. Please select the district again."
 msgstr ""
@@ -2836,6 +2836,7 @@ msgstr ""
 
 #: src/Modules/AmegoInvoice/Operations/AutoInvalid.php:20
 #: src/Modules/OrderLookup/InvoiceOps.php:46
+#: src/Modules/Shared/Invoice/InvoiceNumber.php:80
 msgid "Amego"
 msgstr ""
 
@@ -2885,54 +2886,55 @@ msgstr ""
 msgid "No reason given"
 msgstr ""
 
-#: src/Modules/AmegoInvoice/Operations/Issue.php:20
-#: src/Modules/EcpayInvoice/Operations/Issue.php:21
+#: src/Modules/AmegoInvoice/Operations/Issue.php:24
+#: src/Modules/EcpayInvoice/Operations/Issue.php:25
+#: src/Modules/Shared/Invoice/IssueGuard.php:42
 #: src/Modules/Shared/Invoice/OrderListColumn.php:126
 msgid "This order already has an invoice."
 msgstr ""
 
-#: src/Modules/AmegoInvoice/Operations/Issue.php:28
-#: src/Modules/EzpayInvoice/Operations/Issue.php:29
-#: src/Modules/PaynowInvoice/Operations/Issue.php:28
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:28
+#: src/Modules/AmegoInvoice/Operations/Issue.php:32
+#: src/Modules/EzpayInvoice/Operations/Issue.php:33
+#: src/Modules/PaynowInvoice/Operations/Issue.php:32
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:32
 msgid "No invoice type is set on this order."
 msgstr ""
 
-#: src/Modules/AmegoInvoice/Operations/Issue.php:35
+#: src/Modules/AmegoInvoice/Operations/Issue.php:39
 msgid "The Amego invoice credentials are not set."
 msgstr ""
 
-#: src/Modules/AmegoInvoice/Operations/Issue.php:42
+#: src/Modules/AmegoInvoice/Operations/Issue.php:46
 msgid "The order total is zero or negative, so no Amego invoice was issued."
 msgstr ""
 
-#: src/Modules/AmegoInvoice/Operations/Issue.php:46
-#: src/Modules/PaynowInvoice/Operations/Issue.php:46
+#: src/Modules/AmegoInvoice/Operations/Issue.php:50
+#: src/Modules/PaynowInvoice/Operations/Issue.php:50
 msgid "The order total is zero or negative."
 msgstr ""
 
 #. translators: 1: error message, 2: code
-#: src/Modules/AmegoInvoice/Operations/Issue.php:68
+#: src/Modules/AmegoInvoice/Operations/Issue.php:72
 #, php-format
 msgid "The Amego invoice could not be issued: %1$s (code %2$d)"
 msgstr ""
 
 #. translators: %s: raw API response text from Amego
-#: src/Modules/AmegoInvoice/Operations/Issue.php:93
+#: src/Modules/AmegoInvoice/Operations/Issue.php:97
 #, php-format
 msgid "Amego returned code=0 but no invoice number. Raw response: %s"
 msgstr ""
 
 #. translators: 1: invoice number, 2: random num
-#: src/Modules/AmegoInvoice/Operations/Issue.php:118
+#: src/Modules/AmegoInvoice/Operations/Issue.php:122
 #, php-format
 msgid "Amego invoice issued — number %1$s, random code %2$s"
 msgstr ""
 
-#: src/Modules/AmegoInvoice/Operations/Issue.php:213
-#: src/Modules/EzpayInvoice/Operations/Issue.php:231
+#: src/Modules/AmegoInvoice/Operations/Issue.php:217
+#: src/Modules/EzpayInvoice/Operations/Issue.php:236
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:235
-#: src/Modules/PaynowInvoice/Operations/Issue.php:238
+#: src/Modules/PaynowInvoice/Operations/Issue.php:242
 #: src/Modules/PayuniShipping/Settings/SevenEleven/B2CFrozenFields.php:21
 #: src/Modules/PayuniShipping/Settings/SevenEleven/B2CNormalFields.php:25
 #: src/Modules/PayuniShipping/Settings/SevenEleven/C2CFrozenFields.php:25
@@ -2942,16 +2944,16 @@ msgstr ""
 #: src/Modules/PayuniShipping/Settings/TCat/HDRefrigeratedFields.php:22
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:172
 #: src/Modules/Shipping/Methods/AbstractShippingMethod.php:77
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:242
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:247
 msgid "Shipping"
 msgstr ""
 
-#: src/Modules/AmegoInvoice/Operations/Issue.php:227
+#: src/Modules/AmegoInvoice/Operations/Issue.php:231
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:246
 msgid "Tax and discount adjustments"
 msgstr ""
 
-#: src/Modules/AmegoInvoice/Operations/Issue.php:227
+#: src/Modules/AmegoInvoice/Operations/Issue.php:231
 msgid "Discount adjustment"
 msgstr ""
 
@@ -3636,11 +3638,11 @@ msgstr ""
 #: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:284
 #: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:324
 #: src/Modules/EcpayInvoice/Operations/LegacyAllowance.php:147
-#: src/Modules/EzpayInvoice/Operations/Issue.php:251
+#: src/Modules/EzpayInvoice/Operations/Issue.php:256
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:129
-#: src/Modules/PaynowInvoice/Operations/Issue.php:249
+#: src/Modules/PaynowInvoice/Operations/Issue.php:253
 #: src/Modules/Shipping/Statuses/Registrar.php:75
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:261
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:266
 msgid "Refund"
 msgstr ""
 
@@ -3705,8 +3707,8 @@ msgstr ""
 #: src/Modules/Shared/Admin/CardRenderers.php:238
 #: src/Modules/Shared/Admin/CardRenderers.php:246
 #: src/Modules/Shared/Admin/CardRenderers.php:414
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:246
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:261
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:247
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:262
 msgid "Payment method:"
 msgstr ""
 
@@ -3800,7 +3802,7 @@ msgstr ""
 #: src/Modules/Linepay/Admin/OrderMetaBox.php:27
 #: src/Modules/Payuni/Admin/OrderMetaBoxes.php:33
 #: src/Modules/Shared/Admin/CardRenderers.php:73
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:215
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:216
 msgid "Payment information"
 msgstr ""
 
@@ -4349,6 +4351,7 @@ msgstr ""
 #: src/Modules/Ecpay/PaymentTypeCatalog.php:13
 #: src/Modules/EcpayInvoice/Operations/AutoInvalid.php:20
 #: src/Modules/OrderLookup/InvoiceOps.php:42
+#: src/Modules/Shared/Invoice/InvoiceNumber.php:78
 #: src/Modules/Shipping/Admin/ShipmentCreator.php:24
 #: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:143
 #: assets/blocks/build/methods/ecpay/index.js:1
@@ -5108,7 +5111,7 @@ msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:149
 #: src/Modules/Shared/Admin/CardRenderers.php:96
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:217
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:218
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:44
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:61
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:67
@@ -5424,29 +5427,29 @@ msgid "ECPay invoice %1$s was voided — reason: %2$s"
 msgstr ""
 
 #. translators: 1: invoice number or marker, 2: plugin or system name
-#: src/Modules/EcpayInvoice/Operations/Issue.php:30
+#: src/Modules/EcpayInvoice/Operations/Issue.php:34
 #: src/Modules/Shared/Compat/LegacyOrderData.php:171
 #, php-format
 msgid "This order already has invoice %1$s, issued by the %2$s, so it cannot be issued here."
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Operations/Issue.php:102
+#: src/Modules/EcpayInvoice/Operations/Issue.php:106
 msgid "A printed invoice needs the buyer’s address, but this order has no billing or shipping address. Add an address to the order and issue the invoice again."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/EcpayInvoice/Operations/Issue.php:139
+#: src/Modules/EcpayInvoice/Operations/Issue.php:143
 #, php-format
 msgid "The ECPay invoice could not be issued: %s"
 msgstr ""
 
 #. translators: 1: invoice number, 2: random
-#: src/Modules/EcpayInvoice/Operations/Issue.php:162
+#: src/Modules/EcpayInvoice/Operations/Issue.php:166
 #, php-format
 msgid "ECPay invoice issued — number %1$s, random code %2$s"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Operations/Issue.php:226
+#: src/Modules/EcpayInvoice/Operations/Issue.php:230
 #: src/Modules/EcpayInvoice/Settings/SettingsTab.php:195
 #: src/Modules/EcpayShipping/Settings/SettingsTab.php:180
 #: src/Modules/NewebpayShipping/Settings/SettingsTab.php:155
@@ -5736,7 +5739,7 @@ msgid "NT$%d"
 msgstr ""
 
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:225
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:248
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:249
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:171
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:205
 msgid "Amount to collect:"
@@ -5815,7 +5818,7 @@ msgstr ""
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:34
 #: src/Modules/PayuniShipping/Frontend/CustomerOrderView.php:75
 #: src/Modules/PayuniShipping/Frontend/CustomerOrderView.php:79
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:216
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:217
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:89
 #: src/Modules/SmilepayShipping/Admin/OrderMetaBox.php:177
 #: src/Modules/SmilepayShipping/Frontend/CustomerOrderView.php:74
@@ -6595,6 +6598,7 @@ msgstr ""
 #: src/Modules/OrderLookup/InvoiceOps.php:43
 #: src/Modules/Shared/Admin/CardRenderers.php:302
 #: src/Modules/Shared/Admin/CardRenderers.php:318
+#: src/Modules/Shared/Invoice/InvoiceNumber.php:79
 msgid "ezPay"
 msgstr ""
 
@@ -6680,42 +6684,42 @@ msgstr ""
 msgid "ezPay invoice %1$s was voided — reason: %2$s"
 msgstr ""
 
-#: src/Modules/EzpayInvoice/Operations/Issue.php:20
-#: src/Modules/PaynowInvoice/Operations/Issue.php:20
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:20
+#: src/Modules/EzpayInvoice/Operations/Issue.php:24
+#: src/Modules/PaynowInvoice/Operations/Issue.php:24
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:24
 msgid "This order already has an invoice, so another cannot be issued."
 msgstr ""
 
-#: src/Modules/EzpayInvoice/Operations/Issue.php:38
+#: src/Modules/EzpayInvoice/Operations/Issue.php:42
 msgid "The order total is 0, so no ezPay invoice was issued."
 msgstr ""
 
-#: src/Modules/EzpayInvoice/Operations/Issue.php:42
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:40
+#: src/Modules/EzpayInvoice/Operations/Issue.php:46
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:44
 msgid "The order total is 0, so nothing was issued."
 msgstr ""
 
-#: src/Modules/EzpayInvoice/Operations/Issue.php:48
+#: src/Modules/EzpayInvoice/Operations/Issue.php:52
 msgid "The order total is negative, so an ezPay invoice cannot be issued — use an allowance instead."
 msgstr ""
 
-#: src/Modules/EzpayInvoice/Operations/Issue.php:52
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:50
+#: src/Modules/EzpayInvoice/Operations/Issue.php:56
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:54
 msgid "The order total is negative, so nothing can be issued."
 msgstr ""
 
 #. translators: 1: error message, 2: status code
-#: src/Modules/EzpayInvoice/Operations/Issue.php:77
+#: src/Modules/EzpayInvoice/Operations/Issue.php:81
 #, php-format
 msgid "The ezPay invoice could not be issued: %1$s (%2$s)"
 msgstr ""
 
-#: src/Modules/EzpayInvoice/Operations/Issue.php:96
+#: src/Modules/EzpayInvoice/Operations/Issue.php:100
 msgid "ezPay reported success but returned no invoice number. Please check the ezPay dashboard."
 msgstr ""
 
 #. translators: 1: invoice number, 2: random number, 3: create time
-#: src/Modules/EzpayInvoice/Operations/Issue.php:115
+#: src/Modules/EzpayInvoice/Operations/Issue.php:120
 #, php-format
 msgid "ezPay invoice issued — number %1$s, random code %2$s (%3$s)"
 msgstr ""
@@ -9141,6 +9145,7 @@ msgstr ""
 #: src/Modules/Payuni/Module.php:27
 #: src/Modules/Payuni/Settings/SettingsTab.php:24
 #: src/Modules/PayuniShipping/Settings/SettingsTab.php:14
+#: src/Modules/Shared/Invoice/InvoiceNumber.php:83
 #: src/Modules/Shipping/Admin/ShipmentCreator.php:25
 #: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:144
 #: src/Settings/SettingsPage.php:233
@@ -9154,6 +9159,7 @@ msgstr ""
 #: src/Modules/Paynow/Module.php:21
 #: src/Modules/PaynowInvoice/Admin/OrderMetaBox.php:21
 #: src/Modules/PaynowInvoice/Operations/AutoInvalid.php:20
+#: src/Modules/Shared/Invoice/InvoiceNumber.php:81
 #: src/Settings/EnvBanner.php:37
 #: src/Settings/SettingsPage.php:276
 #: assets/blocks/build/methods/paynow/index.js:1
@@ -9362,6 +9368,7 @@ msgstr ""
 #: src/Modules/OrderLookup/InvoiceOps.php:44
 #: src/Modules/Shared/Admin/CardRenderers.php:376
 #: src/Modules/Shared/Admin/CardRenderers.php:391
+#: src/Modules/Shared/Invoice/InvoiceNumber.php:82
 #: src/Modules/Shipping/Admin/ShipmentCreator.php:27
 #: src/Modules/Smilepay/Module.php:21
 #: src/Modules/SmilepayInvoice/Admin/OrderMetaBox.php:20
@@ -10108,32 +10115,32 @@ msgstr ""
 msgid "PayNow invoice #%1$s was voided: %2$s"
 msgstr ""
 
-#: src/Modules/PaynowInvoice/Operations/Issue.php:35
+#: src/Modules/PaynowInvoice/Operations/Issue.php:39
 msgid "The PayNow invoice credentials are not set."
 msgstr ""
 
-#: src/Modules/PaynowInvoice/Operations/Issue.php:42
+#: src/Modules/PaynowInvoice/Operations/Issue.php:46
 msgid "The order total is zero or negative, so no PayNow invoice was issued."
 msgstr ""
 
-#: src/Modules/PaynowInvoice/Operations/Issue.php:55
+#: src/Modules/PaynowInvoice/Operations/Issue.php:59
 msgid "The order has no items to invoice."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/PaynowInvoice/Operations/Issue.php:77
+#: src/Modules/PaynowInvoice/Operations/Issue.php:81
 #, php-format
 msgid "The PayNow invoice could not be issued: %s"
 msgstr ""
 
 #. translators: %s: raw API response text from PayNow
-#: src/Modules/PaynowInvoice/Operations/Issue.php:109
+#: src/Modules/PaynowInvoice/Operations/Issue.php:113
 #, php-format
 msgid "PayNow reported success but the invoice number could not be read. Raw response: %s"
 msgstr ""
 
 #. translators: 1: invoice number, 2: orderno
-#: src/Modules/PaynowInvoice/Operations/Issue.php:130
+#: src/Modules/PaynowInvoice/Operations/Issue.php:134
 #, php-format
 msgid "PayNow invoice issued — number %1$s (submission number %2$s)"
 msgstr ""
@@ -13286,43 +13293,43 @@ msgstr ""
 msgid "Payments / shipping / e-invoicing"
 msgstr ""
 
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:242
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:243
 msgid "The customer pays at the counter when collecting the parcel from the convenience store."
 msgstr ""
 
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:243
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:244
 msgid "The customer pays the courier on delivery."
 msgstr ""
 
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:247
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:248
 msgid "Cash on delivery (COD)"
 msgstr ""
 
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:257
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:258
 msgid "This payment method is handled by this plugin, but there are no further details to show yet."
 msgstr ""
 
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:258
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:259
 msgid "This payment method is not handled by this plugin, so there is no extra information to show."
 msgstr ""
 
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:267
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:268
 msgid "Not paid yet."
 msgstr ""
 
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:273
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:274
 msgid "This order does not need shipping (virtual products or local pickup)."
 msgstr ""
 
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:286
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:287
 msgid "This shipment is handled by this plugin, but there are no further details to show yet."
 msgstr ""
 
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:287
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:288
 msgid "This shipping method is not handled by the plugin’s shipping modules."
 msgstr ""
 
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:290
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:291
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:111
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:119
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:256
@@ -13330,7 +13337,7 @@ msgstr ""
 msgid "Shipping method:"
 msgstr ""
 
-#: src/Modules/Shared/Admin/OrderInfoLayout.php:297
+#: src/Modules/Shared/Admin/OrderInfoLayout.php:298
 msgid "No e-invoice module is enabled for this order."
 msgstr ""
 
@@ -13697,6 +13704,26 @@ msgstr ""
 msgid "Invalid Citizen Digital Certificate (it must be 2 uppercase letters followed by 14 digits)."
 msgstr ""
 
+#. translators: %s: list of e-invoice services and invoice numbers
+#: src/Modules/Shared/Invoice/ConflictNotice.php:37
+#, php-format
+msgid "This order has more than one valid e-invoice: %s."
+msgstr ""
+
+#: src/Modules/Shared/Invoice/ConflictNotice.php:38
+msgid ", "
+msgstr ""
+
+#: src/Modules/Shared/Invoice/ConflictNotice.php:42
+msgid "All of them are valid with the tax authority. Keep one and void the others. Nothing is voided automatically."
+msgstr ""
+
+#. translators: %s: e-invoice service name
+#: src/Modules/Shared/Invoice/ConflictNotice.php:47
+#, php-format
+msgid "The invoice details, the Void button and refunds on this page work on the %s invoice. To void an invoice from another service, use that service’s dashboard."
+msgstr ""
+
 #. translators: %s: invoice number
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:85
 #, php-format
@@ -13731,6 +13758,16 @@ msgstr ""
 
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:496
 msgid "Mobile barcode (/ followed by 7 uppercase letters or digits)"
+msgstr ""
+
+#: src/Modules/Shared/Invoice/IssueGuard.php:33
+msgid "Another invoice request for this order is still running. Please try again in a moment."
+msgstr ""
+
+#. translators: 1: invoice number, 2: e-invoice service name, 3: e-invoice service name
+#: src/Modules/Shared/Invoice/IssueGuard.php:49
+#, php-format
+msgid "This order already has a valid invoice %1$s from %2$s, so no invoice was issued through %3$s. If the invoice should come from another service, void that one first."
 msgstr ""
 
 #: src/Modules/Shared/Invoice/OrderListColumn.php:123
@@ -15279,26 +15316,26 @@ msgstr ""
 msgid "SmilePay invoice %1$s was voided — reason: %2$s"
 msgstr ""
 
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:36
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:40
 msgid "The order total is 0, so no SmilePay invoice was issued."
 msgstr ""
 
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:46
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:50
 msgid "The order total is negative, so a SmilePay invoice cannot be issued."
 msgstr ""
 
 #. translators: 1: error message, 2: status code
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:75
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:79
 #, php-format
 msgid "The SmilePay invoice could not be issued: %1$s (%2$s)"
 msgstr ""
 
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:94
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:98
 msgid "SmilePay reported success but returned no invoice number. Please check the SmilePay dashboard."
 msgstr ""
 
 #. translators: 1: invoice number, 2: random number, 3: create time
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:130
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:135
 #, php-format
 msgid "SmilePay invoice issued — number %1$s, random code %2$s (%3$s)"
 msgstr ""
