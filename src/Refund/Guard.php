@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * WC 的退款 AJAX（woocommerce_refund_line_items，優先序 10）之前先跑這裡：
  * 權限 → 結果未知的退款還沒處理就擋 → 訂單編號末 4 碼 → 一次性 token（雙擊、重送只算一次）
- * → 訂單鎖（同一張單同時只能有一筆退款在跑，WC 自己的「不超過可退金額」才不會被同時的請求繞過）。
+ * → 訂單鎖（同一張單同時只能有一筆退款在跑，同時的請求才不會一起通過 WC 自己的「不超過可退金額」檢查）。
  * 退款中若連金流失敗（斷線、逾時、5xx），WC 會撤銷退款紀錄，但金流那邊可能已經退了：
  * 記成「結果未知」並擋住這張單後續的退款，等店長在待處理清單確認。
  */
@@ -310,7 +310,7 @@ final class Guard {
 		return isset( self::$locks[ 'moksafowo_lock_' . $kind . '_' . $order_id ] );
 	}
 
-	/** 繞過快取直接讀（有 Redis 時 notoptions 可能是舊的）。 */
+	/** 不經快取直接讀（有 Redis 時 notoptions 可能是舊的）。 */
 	private static function fresh_option( string $name ) {
 		wp_cache_delete( $name, 'options' );
 		$notoptions = wp_cache_get( 'notoptions', 'options' );

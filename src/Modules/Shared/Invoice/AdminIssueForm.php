@@ -166,7 +166,7 @@ final class AdminIssueForm {
 	 */
 	public static function save( \WC_Order $order, string $option_prefix, array $fields ): void {
 		if ( ! isset( $fields['inv_type'] ) ) {
-			return; // 舊版按鈕沒帶欄位 → 沿用結帳既有 meta，不動
+			return; // 送出時沒帶發票欄位：沿用結帳時存的 meta，不動
 		}
 		$enabled_types    = InvoiceChannels::enabled_types( $option_prefix );
 		$enabled_carriers = InvoiceChannels::enabled_carriers( $option_prefix );

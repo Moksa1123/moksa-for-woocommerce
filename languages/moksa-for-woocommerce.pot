@@ -2,41 +2,41 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Moksa for WooCommerce 1.34.2\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-05T03:34:50+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-09T17:42:18+00:00\n"
+"Project-Id-Version: Moksa for WooCommerce 1.34.3\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
 "X-Domain: moksa-for-woocommerce\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: moksa-for-woocommerce.php
+#: moksa-for-woocommerce.php:3
 #: src/Modules/OrderLookup/Ability.php:29
 msgid "Moksa for WooCommerce"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: moksa-for-woocommerce.php
+#: moksa-for-woocommerce.php:4
 msgid "https://github.com/Moksa1123/moksa-for-woocommerce"
 msgstr ""
 
 #. Description of the plugin
-#: moksa-for-woocommerce.php
+#: moksa-for-woocommerce.php:5
 msgid "Taiwan payment, shipping and e-invoice toolkit for WooCommerce. Enable the provider modules you need (ECPay, NewebPay, PAYUNi, SmilePay, LINE Pay, PayNow, PChomePay, TapPay, Shopline Payments, ezPay, AMEGO). HPOS-ready, Block Checkout-ready."
 msgstr ""
 
 #. Author of the plugin
-#: moksa-for-woocommerce.php
+#: moksa-for-woocommerce.php:12
 msgid "MoksaWeb"
 msgstr ""
 
 #. Author URI of the plugin
-#: moksa-for-woocommerce.php
+#: moksa-for-woocommerce.php:13
 msgid "https://moksaweb.com/"
 msgstr ""
 
@@ -121,11 +121,11 @@ msgstr ""
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:168
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:214
 #: src/Modules/OrderLookup/InvoiceOps.php:116
-#: src/Modules/OrderLookup/InvoiceOps.php:163
-#: src/Modules/OrderLookup/InvoiceOps.php:199
-#: src/Modules/OrderLookup/InvoiceOps.php:244
-#: src/Modules/OrderLookup/InvoiceOps.php:273
-#: src/Modules/OrderLookup/InvoiceOps.php:333
+#: src/Modules/OrderLookup/InvoiceOps.php:168
+#: src/Modules/OrderLookup/InvoiceOps.php:204
+#: src/Modules/OrderLookup/InvoiceOps.php:249
+#: src/Modules/OrderLookup/InvoiceOps.php:278
+#: src/Modules/OrderLookup/InvoiceOps.php:338
 #: src/Modules/OrderLookup/PaymentMethodOps.php:276
 #: src/Modules/OrderLookup/PaymentMethodOps.php:334
 #: src/Modules/OrderLookup/QueryPayment.php:52
@@ -2378,7 +2378,7 @@ msgid "Settings saved."
 msgstr ""
 
 #: src/Modules/AiAssistant/Admin/Hub.php:141
-#: src/Plugin.php:90
+#: src/Plugin.php:92
 msgid "Settings"
 msgstr ""
 
@@ -2888,7 +2888,7 @@ msgstr ""
 
 #: src/Modules/AmegoInvoice/Operations/Issue.php:24
 #: src/Modules/EcpayInvoice/Operations/Issue.php:25
-#: src/Modules/Shared/Invoice/IssueGuard.php:42
+#: src/Modules/Shared/Invoice/IssueGuard.php:62
 #: src/Modules/Shared/Invoice/OrderListColumn.php:126
 msgid "This order already has an invoice."
 msgstr ""
@@ -3840,8 +3840,8 @@ msgstr ""
 #: src/Modules/OrderLookup/AddOrderNote.php:32
 #: src/Modules/OrderLookup/ChangePickupStore.php:139
 #: src/Modules/OrderLookup/InvoiceOps.php:120
-#: src/Modules/OrderLookup/InvoiceOps.php:203
-#: src/Modules/OrderLookup/InvoiceOps.php:277
+#: src/Modules/OrderLookup/InvoiceOps.php:208
+#: src/Modules/OrderLookup/InvoiceOps.php:282
 #: src/Modules/OrderLookup/PaymentStatus.php:29
 #: src/Modules/OrderLookup/ResendPaymentEmail.php:40
 #: src/Modules/OrderLookup/ResendPaymentEmail.php:73
@@ -4963,7 +4963,6 @@ msgstr ""
 msgid "The saved card was deleted from ECPay because no subscription uses it any more."
 msgstr ""
 
-#. translators: %s: ECPay message
 #: src/Modules/Ecpay/SubscriptionRenewal.php:189
 #, php-format
 msgid "The saved card could not be deleted from ECPay: %s"
@@ -5276,7 +5275,7 @@ msgstr ""
 #. translators: 1: invoice number, 2: plugin name
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:272
 #: src/Modules/OrderLookup/InvoiceOps.php:129
-#: src/Modules/OrderLookup/InvoiceOps.php:176
+#: src/Modules/OrderLookup/InvoiceOps.php:181
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:328
 #, php-format
 msgid "This order already has invoice %1$s, issued by the %2$s. Void it there first if you need a new one."
@@ -5409,8 +5408,8 @@ msgid "ECPay allowance %s was voided"
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Operations/Invalid.php:19
-#: src/Modules/OrderLookup/InvoiceOps.php:214
-#: src/Modules/OrderLookup/InvoiceOps.php:218
+#: src/Modules/OrderLookup/InvoiceOps.php:219
+#: src/Modules/OrderLookup/InvoiceOps.php:223
 msgid "This order has no invoice to void."
 msgstr ""
 
@@ -5707,7 +5706,6 @@ msgstr ""
 msgid "NT$%d (cash on delivery)"
 msgstr ""
 
-#. translators: %d: cash-on-delivery amount in TWD
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:196
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:142
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:209
@@ -5731,7 +5729,6 @@ msgstr ""
 msgid "Declared value:"
 msgstr ""
 
-#. translators: %d: declared value amount in TWD
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:224
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:170
 #, php-format
@@ -7417,7 +7414,6 @@ msgstr ""
 msgid "Automatic payments were not set up: %s"
 msgstr ""
 
-#. translators: %s: NewebPay message
 #: src/Modules/Newebpay/Api/PeriodHandler.php:90
 #, php-format
 msgid "The NewebPay recurring payment was not set up: %s"
@@ -7534,14 +7530,12 @@ msgstr ""
 msgid "The NewebPay mandate could not be restarted, so the subscription was put back on hold. Restart it in the NewebPay dashboard first."
 msgstr ""
 
-#. translators: 1: action, 2: NewebPay message
 #: src/Modules/Newebpay/Api/PeriodHandler.php:721
 #: src/Modules/Newebpay/Api/WpsPeriod.php:351
 #, php-format
 msgid "NewebPay mandate updated (%1$s): %2$s"
 msgstr ""
 
-#. translators: 1: action, 2: NewebPay message
 #: src/Modules/Newebpay/Api/PeriodHandler.php:723
 #: src/Modules/Newebpay/Api/WpsPeriod.php:353
 #, php-format
@@ -7719,7 +7713,6 @@ msgstr ""
 msgid "The NewebPay refund failed: %s"
 msgstr ""
 
-#. translators: %d: amount still captured
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:115
 #, php-format
 msgid "Capture only NT$%d"
@@ -9378,98 +9371,98 @@ msgid "SmilePay"
 msgstr ""
 
 #. translators: 1: order number, 2: provider name, 3: invoice type
-#: src/Modules/OrderLookup/InvoiceOps.php:136
+#: src/Modules/OrderLookup/InvoiceOps.php:141
 #, php-format
 msgid "Issue an e-invoice for order #%1$s through %2$s, type %3$s."
 msgstr ""
 
 #. translators: %s: existing invoice number
-#: src/Modules/OrderLookup/InvoiceOps.php:144
+#: src/Modules/OrderLookup/InvoiceOps.php:149
 #, php-format
 msgid "(Note: this order already has invoice number %s. A new one is only issued if that has been voided.)"
 msgstr ""
 
-#: src/Modules/OrderLookup/InvoiceOps.php:169
-#: src/Modules/OrderLookup/InvoiceOps.php:251
+#: src/Modules/OrderLookup/InvoiceOps.php:174
+#: src/Modules/OrderLookup/InvoiceOps.php:256
 msgid "The order or the invoice service could not be found."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/OrderLookup/InvoiceOps.php:181
+#: src/Modules/OrderLookup/InvoiceOps.php:186
 #, php-format
 msgid "Could not issue: %s"
 msgstr ""
 
 #. translators: 1: order number, 2: invoice number, 3: provider
-#: src/Modules/OrderLookup/InvoiceOps.php:186
+#: src/Modules/OrderLookup/InvoiceOps.php:191
 #, php-format
 msgid "✅ E-invoice %2$s was issued for order #%1$s through %3$s."
 msgstr ""
 
-#: src/Modules/OrderLookup/InvoiceOps.php:208
+#: src/Modules/OrderLookup/InvoiceOps.php:213
 msgid "Please provide a reason for voiding."
 msgstr ""
 
 #. translators: 1: order number, 2: invoice number, 3: provider, 4: reason
-#: src/Modules/OrderLookup/InvoiceOps.php:229
+#: src/Modules/OrderLookup/InvoiceOps.php:234
 #, php-format
 msgid "Void e-invoice %2$s on order #%1$s through %3$s. Reason: %4$s."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/OrderLookup/InvoiceOps.php:257
+#: src/Modules/OrderLookup/InvoiceOps.php:262
 #, php-format
 msgid "Could not void: %s"
 msgstr ""
 
 #. translators: 1: order number, 2: invoice number
-#: src/Modules/OrderLookup/InvoiceOps.php:261
+#: src/Modules/OrderLookup/InvoiceOps.php:266
 #, php-format
 msgid "✅ E-invoice %2$s on order #%1$s was voided."
 msgstr ""
 
-#: src/Modules/OrderLookup/InvoiceOps.php:281
+#: src/Modules/OrderLookup/InvoiceOps.php:286
 msgid "Please provide an allowance amount greater than 0."
 msgstr ""
 
-#: src/Modules/OrderLookup/InvoiceOps.php:287
+#: src/Modules/OrderLookup/InvoiceOps.php:292
 msgid "This order has no invoice."
 msgstr ""
 
 #. translators: %s: provider name
-#: src/Modules/OrderLookup/InvoiceOps.php:291
+#: src/Modules/OrderLookup/InvoiceOps.php:296
 #, php-format
 msgid "%s does not support allowances."
 msgstr ""
 
-#: src/Modules/OrderLookup/InvoiceOps.php:295
+#: src/Modules/OrderLookup/InvoiceOps.php:300
 msgid "This order has no issued invoice to raise an allowance against."
 msgstr ""
 
 #. translators: 1: amount, 2: order total
-#: src/Modules/OrderLookup/InvoiceOps.php:303
+#: src/Modules/OrderLookup/InvoiceOps.php:308
 #, php-format
 msgid "The allowance amount %1$d is larger than the order total %2$d."
 msgstr ""
 
 #. translators: 1: order number, 2: invoice number, 3: amount, 4: provider
-#: src/Modules/OrderLookup/InvoiceOps.php:318
+#: src/Modules/OrderLookup/InvoiceOps.php:323
 #, php-format
 msgid "Issue an allowance of NT$%3$d against invoice %2$s on order #%1$s through %4$s."
 msgstr ""
 
-#: src/Modules/OrderLookup/InvoiceOps.php:340
+#: src/Modules/OrderLookup/InvoiceOps.php:345
 msgid "The details are incomplete, so no allowance was issued."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/OrderLookup/InvoiceOps.php:346
+#: src/Modules/OrderLookup/InvoiceOps.php:351
 #, php-format
 msgid "Could not issue the allowance: %s"
 msgstr ""
 
 #. translators: 1: order number, 2: amount
-#: src/Modules/OrderLookup/InvoiceOps.php:350
+#: src/Modules/OrderLookup/InvoiceOps.php:355
 #, php-format
 msgid "✅ An allowance of NT$%2$d was issued for order #%1$s."
 msgstr ""
@@ -12211,7 +12204,6 @@ msgstr ""
 msgid "Payment"
 msgstr ""
 
-#. translators: %s: amount collected at the store
 #: src/Modules/PayuniShipping/Returns/Admin.php:151
 #: src/Modules/PayuniShipping/Returns/Admin.php:420
 #, php-format
@@ -13284,7 +13276,7 @@ msgstr ""
 msgid "Card brand:"
 msgstr ""
 
-#: src/Modules/Shared/Admin/LastError.php:37
+#: src/Modules/Shared/Admin/LastError.php:41
 #: src/Modules/Shipping/Admin/ListCreateButton.php:98
 msgid "Unknown error"
 msgstr ""
@@ -13397,7 +13389,6 @@ msgstr ""
 msgid "Allowance %s"
 msgstr ""
 
-#. translators: %s: allowance number
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:116
 msgid "(voided)"
 msgstr ""
@@ -13433,7 +13424,6 @@ msgstr ""
 msgid "RY Tools"
 msgstr ""
 
-#. translators: %s: plugin name
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:185
 #, php-format
 msgid "Recorded by the %s (read-only)"
@@ -13711,6 +13701,7 @@ msgid "This order has more than one valid e-invoice: %s."
 msgstr ""
 
 #: src/Modules/Shared/Invoice/ConflictNotice.php:38
+#: src/Settings/VaultNotice.php:66
 msgid ", "
 msgstr ""
 
@@ -13724,7 +13715,6 @@ msgstr ""
 msgid "The invoice details, the Void button and refunds on this page work on the %s invoice. To void an invoice from another service, use that service’s dashboard."
 msgstr ""
 
-#. translators: %s: invoice number
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:85
 #, php-format
 msgid "%s (voided)"
@@ -13765,7 +13755,7 @@ msgid "Another invoice request for this order is still running. Please try again
 msgstr ""
 
 #. translators: 1: invoice number, 2: e-invoice service name, 3: e-invoice service name
-#: src/Modules/Shared/Invoice/IssueGuard.php:49
+#: src/Modules/Shared/Invoice/IssueGuard.php:66
 #, php-format
 msgid "This order already has a valid invoice %1$s from %2$s, so no invoice was issued through %3$s. If the invoice should come from another service, void that one first."
 msgstr ""
@@ -14910,7 +14900,6 @@ msgstr ""
 msgid "The saved card was unbound from Shopline Payments because no subscription uses it any more."
 msgstr ""
 
-#. translators: %s: error message
 #: src/Modules/ShoplinePayments/SubscriptionRenewal.php:73
 #, php-format
 msgid "The saved card could not be unbound from Shopline Payments: %s"
@@ -15030,13 +15019,13 @@ msgstr ""
 msgid "There is a problem with the order total. Please contact the store or place the order again."
 msgstr ""
 
-#. translators: %s: amount
+#. translators: %s: pay method
 #: src/Modules/Smilepay/Api/IpnHandler.php:205
 #, php-format
 msgid "Authorized amount: %s"
 msgstr ""
 
-#. translators: %s: datetime
+#. translators: %s: amount
 #: src/Modules/Smilepay/Api/IpnHandler.php:206
 #, php-format
 msgid "Transaction time: %s"
@@ -15054,7 +15043,7 @@ msgstr ""
 msgid "SmilePay sent a failed-authorization notice for this already paid order. The order status was not changed; please check it in the SmilePay back office. Reason: %s"
 msgstr ""
 
-#. translators: %s: reason
+#. translators: %s: pay method
 #: src/Modules/Smilepay/Api/IpnHandler.php:239
 #, php-format
 msgid "Authorization failed: %s"
@@ -16248,7 +16237,6 @@ msgstr ""
 msgid "The saved TapPay card was removed from TapPay because no subscription uses it any more."
 msgstr ""
 
-#. translators: %s: TapPay message
 #: src/Modules/Tappay/SubscriptionRenewal.php:92
 #, php-format
 msgid "The saved TapPay card could not be removed from TapPay: %s"
@@ -16288,7 +16276,7 @@ msgstr ""
 msgid "Enter both the TapPay card key and card token."
 msgstr ""
 
-#: src/Plugin.php:103
+#: src/Plugin.php:105
 msgid "GitHub"
 msgstr ""
 
@@ -16682,11 +16670,16 @@ msgid "Enter the new value"
 msgstr ""
 
 #: src/Settings/SecretFields.php:72
+#: src/Settings/SecretFields.php:77
 msgid "Remove"
 msgstr ""
 
 #: src/Settings/SecretFields.php:73
 msgid "For security the saved value is not shown. Leave it as is to keep it."
+msgstr ""
+
+#: src/Settings/SecretFields.php:78
+msgid "The saved value can no longer be decrypted (the security keys in wp-config.php have changed). Enter it again, or tick Remove to delete it."
 msgstr ""
 
 #: src/Settings/SettingsPage.php:25
@@ -17027,6 +17020,20 @@ msgstr ""
 msgid "Disabled"
 msgstr ""
 
+#. translators: %s: service name, such as "PAYUNi"
+#: src/Settings/VaultNotice.php:54
+#, php-format
+msgid "%s (test mode)"
+msgstr ""
+
+#: src/Settings/VaultNotice.php:65
+msgid "Moksa for WooCommerce cannot decrypt these saved credentials:"
+msgstr ""
+
+#: src/Settings/VaultNotice.php:67
+msgid "Until they are entered again they are treated as empty, so the payments, shipping and notifications that need them do not work. This usually happens after moving to another host or changing the security keys in wp-config.php."
+msgstr ""
+
 #. translators: %s: customer first name
 #: templates/emails/block/moksa-cvs-arrived.php:25
 #: templates/emails/block/moksa-shipped.php:25
@@ -17101,12 +17108,10 @@ msgstr ""
 msgid "You can also check the shipping status in your account: %s"
 msgstr ""
 
-#. translators: %s: link to the order in the customer account
 #: templates/emails/moksa-shipped.php:32
 msgid "View order"
 msgstr ""
 
-#. translators: %s: store name
 #: templates/emails/moksa-store-closed.php:21
 #: templates/emails/plain/moksa-store-closed.php:18
 msgid "Unknown store"

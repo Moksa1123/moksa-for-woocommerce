@@ -19,7 +19,7 @@ class GoodsType {
 			case self::REFRIGERATED:
 				return __( 'Chilled', 'moksa-for-woocommerce' );
 			default:
-				return (string) $goods_type_id; // 舊版存中文名稱時原樣回傳
+				return (string) $goods_type_id; // 存的是中文名稱時原樣回傳
 		}
 	}
 }

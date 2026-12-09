@@ -221,7 +221,7 @@ abstract class GatewayBase extends \WC_Payment_Gateway {
 
 	public function is_available() {
 		// 正式模式下憑證沒填時不顯示（否則顧客選了才失敗）。
-		$is_available = ( 'yes' === $this->enabled ) && \Moksafowo\Modules\Shared\Gateways\TwdOnly::ok() && '' !== \Moksafowo\Modules\Payuni\Credentials::merchant_id() && '' !== \Moksafowo\Modules\Payuni\Credentials::hashkey();
+		$is_available = ( 'yes' === $this->enabled ) && \Moksafowo\Modules\Shared\Gateways\TwdOnly::ok() && \Moksafowo\Modules\Payuni\Credentials::complete();
 
 		if ( WC()->cart && 0 < $this->get_order_total() && 0 < $this->max_amount && $this->max_amount < $this->get_order_total() ) {
 			$is_available = false;

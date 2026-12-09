@@ -22,6 +22,11 @@ final class HDUnified extends AbstractHomeShippingMethod {
 		parent::__construct( $instance_id );
 	}
 
+	/** 統一金流金鑰沒填或解不開時不顯示：建物流單要用金鑰加密。 */
+	public function is_available( $package ): bool {
+		return \Moksafowo\Modules\Payuni\Credentials::complete() && parent::is_available( $package );
+	}
+
 	public function carrier(): string {
 		return 'tcat';
 	}

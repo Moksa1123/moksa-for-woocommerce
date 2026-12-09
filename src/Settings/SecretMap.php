@@ -90,6 +90,8 @@ final class SecretMap {
 		// AMEGO 發票
 		'moksafowo_amego_invoice_app_key',
 		'moksafowo_amego_invoice_sandbox_app_key',
+		// 外掛自己產生的回呼簽章密鑰（不是設定欄位）
+		'moksafowo_site_secret',
 	);
 
 	public const NAMESPACE_SLUG = 'moksa-for-woocommerce';

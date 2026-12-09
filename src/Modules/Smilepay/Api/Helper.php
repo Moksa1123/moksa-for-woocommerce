@@ -75,7 +75,23 @@ final class Helper extends AbstractCredentialHelper {
 	 * @param string    $endpoint 'roturl'（取號類，伺服器間）或 'credit'（信用卡瀏覽器返回）。
 	 */
 	public static function callback_key( \WC_Order $order, string $endpoint = 'roturl' ): string {
-		return substr( hash_hmac( 'sha256', 'smilepay-' . $endpoint . '|' . $order->get_id() . '|' . $order->get_order_key(), wp_salt( 'auth' ) ), 0, 32 );
+		$secret = \Moksafowo\Crypto\SiteSecret::get();
+		return self::sign( $order, $endpoint, '' !== $secret ? $secret : wp_salt( 'auth' ) );
+	}
+
+	/**
+	 * 回呼帶來的 key 對不對。用 wp-config salt 簽的 key 也接受：較早送出去的回呼網址帶的是那種 key。
+	 */
+	public static function key_matches( \WC_Order $order, string $key, string $endpoint = 'roturl' ): bool {
+		if ( '' === $key ) {
+			return false;
+		}
+		return hash_equals( self::callback_key( $order, $endpoint ), $key )
+			|| hash_equals( self::sign( $order, $endpoint, wp_salt( 'auth' ) ), $key );
+	}
+
+	private static function sign( \WC_Order $order, string $endpoint, string $secret ): string {
+		return substr( hash_hmac( 'sha256', 'smilepay-' . $endpoint . '|' . $order->get_id() . '|' . $order->get_order_key(), $secret ), 0, 32 );
 	}
 
 	public static function keyed_roturl( string $url, \WC_Order $order, string $endpoint = 'roturl' ): string {

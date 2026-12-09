@@ -32,11 +32,9 @@
 	display: none !important;
 }
 
-/* === v0.2.0: 啟用 moksafowo/district additional field 時隱藏 Block 核心 city ===
-   district 取代核心 city 的角色，core city 走 woocommerce_set_additional_field_value
-   sync 寫入但 UI 不再顯示。Classic 不走這條（Classic 直接 render city as select）。
-   也要隱藏 .wc-block-components-address-card__address-section--secondary 的 city 部分？不，
-   Address card preview 我們不動。只動 form 內的 core city wrapper。*/
+/* === 啟用 moksafowo/district 額外欄位時隱藏區塊結帳核心的 city 欄位 ===
+   district 取代 city：city 的值由 woocommerce_set_additional_field_value 同步寫入，但不顯示。
+   傳統結帳不走這條（city 直接輸出成下拉）。地址摘要卡片不動，只藏表單裡的 city。*/
 .moksafowo-tw-block-district-enabled .wc-block-components-address-form .wc-block-components-address-form__city {
 	display: none;
 }

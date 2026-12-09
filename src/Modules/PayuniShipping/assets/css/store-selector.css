@@ -61,23 +61,11 @@
 	container-type: inline-size;
 }
 
-/* v0.1.22 — Block CVS 細粒度 hide：保留 summary card，只藏 form 內地址欄
-   失敗回顧（避免再犯）：
-   - v0.1.18: 把整段 .wp-block-woocommerce-checkout-shipping-address-block
-     藏掉 → 整段消失含姓名電話，user 看不到 edit 按鈕
-   - v0.1.19: 同時藏 summary card + form 內地址欄 → summary 藏掉時 form
-     根本沒 mount，整段空白
-   - v0.1.20: JS 自動 click edit 強制 form mount → React state 反彈，summary
-     又跑回來
-   - v0.1.21: 全砍 hide rule 走 server-side 清地址 → user 還是看到完整地址，
-     困惑「我選 CVS 為什麼還要填地址」
-
-   v0.1.22 策略（Classic-style 對齊）：
-   - **Summary card 不藏**：user 看得到 edit 入口
-   - **點 edit 展開 form 後**：CSS 個別藏 address_1 / city / state / postcode /
-     country / company，留 first_name / last_name / phone
-   - User 看到的：summary 顯示原貌 → 點編輯 → 只剩姓名電話可改 → save 回 summary
-   - Server-side 清空照舊（v0.1.21 既有），訂單上 shipping address 是空的
+/* 區塊結帳選超商取貨時：地址摘要卡片照常顯示（顧客要靠它的「編輯」按鈕改姓名電話），
+   展開表單後只藏地址相關欄位（address_1、city、state、postcode、country、company），
+   留姓名、電話。
+   不能藏整個運送地址區塊（姓名電話跟著不見）；也不能藏摘要卡片（表單不會掛載，整段空白）。
+   訂單上的運送地址由伺服器端清空。
 */
 
 /* shipping + billing address block 都套同一組 hide rule。

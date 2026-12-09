@@ -262,6 +262,10 @@ class PayuniPayment {
 
 		$hashkey = Credentials::hashkey();
 		$hashiv  = Credentials::hashiv();
+		// 金鑰沒填或解不開：回空字串，PAYUNi 會拒收這個請求，由呼叫端照 API 失敗處理。
+		if ( '' === $hashkey || '' === $hashiv ) {
+			return '';
+		}
 
 		$tag       = '';
 		$encrypted = openssl_encrypt( http_build_query( $encrypt_info ), 'aes-256-gcm', $hashkey, 0, $hashiv, $tag );

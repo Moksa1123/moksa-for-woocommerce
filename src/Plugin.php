@@ -78,6 +78,8 @@ final class Plugin {
 		Settings\OptionRegistry::boot();
 		// 設定頁金鑰欄位不印明文（已設定＋更換，留空不變）。
 		Settings\SecretFields::boot();
+		// 存著的金鑰解不開（換主機、salt 變了）時後台提醒重新輸入。
+		Settings\VaultNotice::boot();
 		add_action( 'woocommerce_init', [ $this, 'on_woocommerce_init' ] );
 		add_filter( 'plugin_action_links_' . MOKSAFOWO_PLUGIN_BASENAME, [ $this, 'plugin_action_links' ] );
 		add_filter( 'plugin_row_meta', [ $this, 'plugin_row_meta' ], 10, 2 );

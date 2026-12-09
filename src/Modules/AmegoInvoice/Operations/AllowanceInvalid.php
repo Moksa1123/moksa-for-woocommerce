@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class AllowanceInvalid {
 
-	/** 這張發票開過的折讓。舊版只存最後一張的編號，清單是空的時以它補上。 */
+	/** 這張發票開過的折讓。有些訂單只存了最後一張的編號，清單是空的時以它補上。 */
 	public static function allowances( \WC_Order $order ): array {
 		$list = $order->get_meta( Keys::AMEGO_INVOICE_ALLOWANCES );
 		if ( is_array( $list ) && ! empty( $list ) ) {

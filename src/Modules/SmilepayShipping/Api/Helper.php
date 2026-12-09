@@ -51,7 +51,23 @@ final class Helper extends AbstractCredentialHelper {
 	 * 速買配的貨態通知不帶任何密鑰（Verify_key 是我們送出去的），只能靠回呼網址上的每單 key 驗來源。
 	 */
 	public static function callback_key( \WC_Order $order ): string {
-		return substr( hash_hmac( 'sha256', 'smilepay-shipping-roturl|' . $order->get_id() . '|' . $order->get_order_key(), wp_salt( 'auth' ) ), 0, 32 );
+		$secret = \Moksafowo\Crypto\SiteSecret::get();
+		return self::sign( $order, '' !== $secret ? $secret : wp_salt( 'auth' ) );
+	}
+
+	/**
+	 * 貨態通知帶來的 key 對不對。用 wp-config salt 簽的 key 也接受：較早建立的物流單，回呼網址帶的是那種 key。
+	 */
+	public static function key_matches( \WC_Order $order, string $key ): bool {
+		if ( '' === $key ) {
+			return false;
+		}
+		return hash_equals( self::callback_key( $order ), $key )
+			|| hash_equals( self::sign( $order, wp_salt( 'auth' ) ), $key );
+	}
+
+	private static function sign( \WC_Order $order, string $secret ): string {
+		return substr( hash_hmac( 'sha256', 'smilepay-shipping-roturl|' . $order->get_id() . '|' . $order->get_order_key(), $secret ), 0, 32 );
 	}
 
 	public static function keyed_roturl( \WC_Order $order ): string {

@@ -19,7 +19,8 @@ trait TCatHDTrait {
 	}
 
 	public function is_available( $package ) {
-		$is_available = $this->is_enabled();
+		// 金鑰沒填或解不開時不顯示：建物流單要用金鑰加密。
+		$is_available = $this->is_enabled() && \Moksafowo\Modules\Payuni\Credentials::complete();
 
 		// Check if payment method is COD
 		$chosen_payment_method = WC()->session->get( 'chosen_payment_method' );

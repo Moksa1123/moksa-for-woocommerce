@@ -42,7 +42,7 @@ final class IpnHandler {
 			exit( '<Roturlstatus>order not found</Roturlstatus>' );
 		}
 
-		if ( 'yes' === $order->get_meta( Keys::SMILEPAY_SHIPPING_KEYED ) && ! hash_equals( Helper::callback_key( $order ), $mfk ) ) {
+		if ( 'yes' === $order->get_meta( Keys::SMILEPAY_SHIPPING_KEYED ) && ! Helper::key_matches( $order, $mfk ) ) {
 			Helper::warn( 'IPN callback key mismatch', [ 'order_id' => $order_id ] );
 			status_header( 200 );
 			exit( '<Roturlstatus>key mismatch</Roturlstatus>' );

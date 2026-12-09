@@ -94,7 +94,7 @@ final class OptionRegistry {
 			'moksafowo_tw_address_postcode_autofill',
 			'moksafowo_ai_assistant_enabled',
 			'moksafowo_customer_service_enabled',
-			// 舊版寫過、現在的程式已不再用的。
+			// 資料庫裡可能還有、程式已不再讀寫的。
 			'moksafowo_payuni_credentials_migrated_at',
 		];
 		foreach ( [ 'shipped', 'cvs_arrived', 'store_closed' ] as $status ) {

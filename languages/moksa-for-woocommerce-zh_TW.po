@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Moksa for WooCommerce\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
-"PO-Revision-Date: 2026-12-05 00:00+0800\n"
+"PO-Revision-Date: 2026-12-09 00:00+0800\n"
 "Last-Translator: Moksa <support@moksaweb.com>\n"
 "Language-Team: Traditional Chinese (Taiwan)\n"
 "Language: zh_TW\n"
@@ -16,28 +16,28 @@ msgstr ""
 "X-Domain: moksa-for-woocommerce\n"
 
 #. Plugin Name of the plugin
-#: moksa-for-woocommerce.php
+#: moksa-for-woocommerce.php:3
 #: src/Modules/OrderLookup/Ability.php:29
 msgid "Moksa for WooCommerce"
 msgstr "Moksa for WooCommerce"
 
 #. Plugin URI of the plugin
-#: moksa-for-woocommerce.php
+#: moksa-for-woocommerce.php:4
 msgid "https://github.com/Moksa1123/moksa-for-woocommerce"
 msgstr "https://github.com/Moksa1123/moksa-for-woocommerce"
 
 #. Description of the plugin
-#: moksa-for-woocommerce.php
+#: moksa-for-woocommerce.php:5
 msgid "Taiwan payment, shipping and e-invoice toolkit for WooCommerce. Enable the provider modules you need (ECPay, NewebPay, PAYUNi, SmilePay, LINE Pay, PayNow, PChomePay, TapPay, Shopline Payments, ezPay, AMEGO). HPOS-ready, Block Checkout-ready."
 msgstr "整合台灣金流、物流與電子發票的 WooCommerce 工具包，可逐項啟用所需服務商（綠界、藍新、PAYUNi、速買配、LINE Pay、PayNow、PChomePay、TapPay、Shopline Payments、ezPay、AMEGO），原生支援 HPOS 與區塊結帳。"
 
 #. Author of the plugin
-#: moksa-for-woocommerce.php
+#: moksa-for-woocommerce.php:12
 msgid "MoksaWeb"
 msgstr "MoksaWeb"
 
 #. Author URI of the plugin
-#: moksa-for-woocommerce.php
+#: moksa-for-woocommerce.php:13
 msgid "https://moksaweb.com/"
 msgstr "https://moksaweb.com/"
 
@@ -122,11 +122,11 @@ msgstr "近 30 天的訂單數與營收，依訂單狀態分列。"
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:168
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:214
 #: src/Modules/OrderLookup/InvoiceOps.php:116
-#: src/Modules/OrderLookup/InvoiceOps.php:163
-#: src/Modules/OrderLookup/InvoiceOps.php:199
-#: src/Modules/OrderLookup/InvoiceOps.php:244
-#: src/Modules/OrderLookup/InvoiceOps.php:273
-#: src/Modules/OrderLookup/InvoiceOps.php:333
+#: src/Modules/OrderLookup/InvoiceOps.php:168
+#: src/Modules/OrderLookup/InvoiceOps.php:204
+#: src/Modules/OrderLookup/InvoiceOps.php:249
+#: src/Modules/OrderLookup/InvoiceOps.php:278
+#: src/Modules/OrderLookup/InvoiceOps.php:338
 #: src/Modules/OrderLookup/PaymentMethodOps.php:276
 #: src/Modules/OrderLookup/PaymentMethodOps.php:334
 #: src/Modules/OrderLookup/QueryPayment.php:52
@@ -2379,7 +2379,7 @@ msgid "Settings saved."
 msgstr "設定已儲存。"
 
 #: src/Modules/AiAssistant/Admin/Hub.php:141
-#: src/Plugin.php:90
+#: src/Plugin.php:92
 msgid "Settings"
 msgstr "設定"
 
@@ -2889,7 +2889,7 @@ msgstr "無原因"
 
 #: src/Modules/AmegoInvoice/Operations/Issue.php:24
 #: src/Modules/EcpayInvoice/Operations/Issue.php:25
-#: src/Modules/Shared/Invoice/IssueGuard.php:42
+#: src/Modules/Shared/Invoice/IssueGuard.php:62
 #: src/Modules/Shared/Invoice/OrderListColumn.php:126
 msgid "This order already has an invoice."
 msgstr "此訂單已開立發票。"
@@ -3841,8 +3841,8 @@ msgstr "%s 訂單"
 #: src/Modules/OrderLookup/AddOrderNote.php:32
 #: src/Modules/OrderLookup/ChangePickupStore.php:139
 #: src/Modules/OrderLookup/InvoiceOps.php:120
-#: src/Modules/OrderLookup/InvoiceOps.php:203
-#: src/Modules/OrderLookup/InvoiceOps.php:277
+#: src/Modules/OrderLookup/InvoiceOps.php:208
+#: src/Modules/OrderLookup/InvoiceOps.php:282
 #: src/Modules/OrderLookup/PaymentStatus.php:29
 #: src/Modules/OrderLookup/ResendPaymentEmail.php:40
 #: src/Modules/OrderLookup/ResendPaymentEmail.php:73
@@ -4964,7 +4964,6 @@ msgstr "綠界續扣被拒：%1$s（代碼 %2$d）。之後不會再對這張卡
 msgid "The saved card was deleted from ECPay because no subscription uses it any more."
 msgstr "已沒有訂閱使用這張綁定卡，已向綠界刪除。"
 
-#. translators: %s: ECPay message
 #: src/Modules/Ecpay/SubscriptionRenewal.php:189
 #, php-format
 msgid "The saved card could not be deleted from ECPay: %s"
@@ -5277,7 +5276,7 @@ msgstr "已更新。"
 #. translators: 1: invoice number, 2: plugin name
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:272
 #: src/Modules/OrderLookup/InvoiceOps.php:129
-#: src/Modules/OrderLookup/InvoiceOps.php:176
+#: src/Modules/OrderLookup/InvoiceOps.php:181
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:328
 #, php-format
 msgid "This order already has invoice %1$s, issued by the %2$s. Void it there first if you need a new one."
@@ -5410,8 +5409,8 @@ msgid "ECPay allowance %s was voided"
 msgstr "綠界折讓 %s 已作廢"
 
 #: src/Modules/EcpayInvoice/Operations/Invalid.php:19
-#: src/Modules/OrderLookup/InvoiceOps.php:214
-#: src/Modules/OrderLookup/InvoiceOps.php:218
+#: src/Modules/OrderLookup/InvoiceOps.php:219
+#: src/Modules/OrderLookup/InvoiceOps.php:223
 msgid "This order has no invoice to void."
 msgstr "此訂單沒有可作廢的發票。"
 
@@ -5708,7 +5707,6 @@ msgstr "本訂單依商品溫層拆成 %d 張物流單，每張獨立列印與�
 msgid "NT$%d (cash on delivery)"
 msgstr "NT$%d (貨到付款)"
 
-#. translators: %d: cash-on-delivery amount in TWD
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:196
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:142
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:209
@@ -5732,7 +5730,6 @@ msgstr "託運單號："
 msgid "Declared value:"
 msgstr "申報價值："
 
-#. translators: %d: declared value amount in TWD
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:224
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:170
 #, php-format
@@ -7418,7 +7415,6 @@ msgstr "這張訂單的自動扣款已經送到藍新，藍新確認後這個頁
 msgid "Automatic payments were not set up: %s"
 msgstr "自動扣款沒有設定成功：%s"
 
-#. translators: %s: NewebPay message
 #: src/Modules/Newebpay/Api/PeriodHandler.php:90
 #, php-format
 msgid "The NewebPay recurring payment was not set up: %s"
@@ -7535,14 +7531,12 @@ msgstr "這個訂閱的藍新委託已結束，無法重新啟用。請顧客重
 msgid "The NewebPay mandate could not be restarted, so the subscription was put back on hold. Restart it in the NewebPay dashboard first."
 msgstr "藍新委託無法重新啟用，訂閱已轉回保留。請先到藍新後台啟用委託。"
 
-#. translators: 1: action, 2: NewebPay message
 #: src/Modules/Newebpay/Api/PeriodHandler.php:721
 #: src/Modules/Newebpay/Api/WpsPeriod.php:351
 #, php-format
 msgid "NewebPay mandate updated (%1$s): %2$s"
 msgstr "藍新委託已更新（%1$s）：%2$s"
 
-#. translators: 1: action, 2: NewebPay message
 #: src/Modules/Newebpay/Api/PeriodHandler.php:723
 #: src/Modules/Newebpay/Api/WpsPeriod.php:353
 #, php-format
@@ -7720,7 +7714,6 @@ msgstr "這筆藍新信用卡交易尚未請款，目前只能整筆退款（取
 msgid "The NewebPay refund failed: %s"
 msgstr "藍新退款失敗：%s"
 
-#. translators: %d: amount still captured
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:115
 #, php-format
 msgid "Capture only NT$%d"
@@ -9377,98 +9370,98 @@ msgid "SmilePay"
 msgstr "速買配"
 
 #. translators: 1: order number, 2: provider name, 3: invoice type
-#: src/Modules/OrderLookup/InvoiceOps.php:136
+#: src/Modules/OrderLookup/InvoiceOps.php:141
 #, php-format
 msgid "Issue an e-invoice for order #%1$s through %2$s, type %3$s."
 msgstr "為訂單 #%1$s 開立電子發票(發票商：%2$s，類型：%3$s)。"
 
 #. translators: %s: existing invoice number
-#: src/Modules/OrderLookup/InvoiceOps.php:144
+#: src/Modules/OrderLookup/InvoiceOps.php:149
 #, php-format
 msgid "(Note: this order already has invoice number %s. A new one is only issued if that has been voided.)"
 msgstr "(注意：此訂單已有發票號 %s，若已作廢才會重開。)"
 
-#: src/Modules/OrderLookup/InvoiceOps.php:169
-#: src/Modules/OrderLookup/InvoiceOps.php:251
+#: src/Modules/OrderLookup/InvoiceOps.php:174
+#: src/Modules/OrderLookup/InvoiceOps.php:256
 msgid "The order or the invoice service could not be found."
 msgstr "找不到訂單或發票商。"
 
 #. translators: %s: error message
-#: src/Modules/OrderLookup/InvoiceOps.php:181
+#: src/Modules/OrderLookup/InvoiceOps.php:186
 #, php-format
 msgid "Could not issue: %s"
 msgstr "開立失敗：%s"
 
 #. translators: 1: order number, 2: invoice number, 3: provider
-#: src/Modules/OrderLookup/InvoiceOps.php:186
+#: src/Modules/OrderLookup/InvoiceOps.php:191
 #, php-format
 msgid "✅ E-invoice %2$s was issued for order #%1$s through %3$s."
 msgstr "✅ 已為訂單 #%1$s 開立電子發票：%2$s(發票商：%3$s)。"
 
-#: src/Modules/OrderLookup/InvoiceOps.php:208
+#: src/Modules/OrderLookup/InvoiceOps.php:213
 msgid "Please provide a reason for voiding."
 msgstr "請提供作廢原因。"
 
 #. translators: 1: order number, 2: invoice number, 3: provider, 4: reason
-#: src/Modules/OrderLookup/InvoiceOps.php:229
+#: src/Modules/OrderLookup/InvoiceOps.php:234
 #, php-format
 msgid "Void e-invoice %2$s on order #%1$s through %3$s. Reason: %4$s."
 msgstr "作廢訂單 #%1$s 的電子發票 %2$s(發票商：%3$s)，原因：%4$s。"
 
 #. translators: %s: error message
-#: src/Modules/OrderLookup/InvoiceOps.php:257
+#: src/Modules/OrderLookup/InvoiceOps.php:262
 #, php-format
 msgid "Could not void: %s"
 msgstr "作廢失敗：%s"
 
 #. translators: 1: order number, 2: invoice number
-#: src/Modules/OrderLookup/InvoiceOps.php:261
+#: src/Modules/OrderLookup/InvoiceOps.php:266
 #, php-format
 msgid "✅ E-invoice %2$s on order #%1$s was voided."
 msgstr "✅ 已作廢訂單 #%1$s 的電子發票 %2$s。"
 
-#: src/Modules/OrderLookup/InvoiceOps.php:281
+#: src/Modules/OrderLookup/InvoiceOps.php:286
 msgid "Please provide an allowance amount greater than 0."
 msgstr "請提供大於 0 的折讓金額。"
 
-#: src/Modules/OrderLookup/InvoiceOps.php:287
+#: src/Modules/OrderLookup/InvoiceOps.php:292
 msgid "This order has no invoice."
 msgstr "此訂單沒有發票記錄。"
 
 #. translators: %s: provider name
-#: src/Modules/OrderLookup/InvoiceOps.php:291
+#: src/Modules/OrderLookup/InvoiceOps.php:296
 #, php-format
 msgid "%s does not support allowances."
 msgstr "%s 不支援折讓單。"
 
-#: src/Modules/OrderLookup/InvoiceOps.php:295
+#: src/Modules/OrderLookup/InvoiceOps.php:300
 msgid "This order has no issued invoice to raise an allowance against."
 msgstr "此訂單沒有已開立的發票可折讓。"
 
 #. translators: 1: amount, 2: order total
-#: src/Modules/OrderLookup/InvoiceOps.php:303
+#: src/Modules/OrderLookup/InvoiceOps.php:308
 #, php-format
 msgid "The allowance amount %1$d is larger than the order total %2$d."
 msgstr "折讓金額 %1$d 超過訂單金額 %2$d。"
 
 #. translators: 1: order number, 2: invoice number, 3: amount, 4: provider
-#: src/Modules/OrderLookup/InvoiceOps.php:318
+#: src/Modules/OrderLookup/InvoiceOps.php:323
 #, php-format
 msgid "Issue an allowance of NT$%3$d against invoice %2$s on order #%1$s through %4$s."
 msgstr "為訂單 #%1$s 的發票 %2$s 開立折讓單，金額 NT$%3$d(發票商：%4$s)。"
 
-#: src/Modules/OrderLookup/InvoiceOps.php:340
+#: src/Modules/OrderLookup/InvoiceOps.php:345
 msgid "The details are incomplete, so no allowance was issued."
 msgstr "資料不完整，無法開立折讓單。"
 
 #. translators: %s: error message
-#: src/Modules/OrderLookup/InvoiceOps.php:346
+#: src/Modules/OrderLookup/InvoiceOps.php:351
 #, php-format
 msgid "Could not issue the allowance: %s"
 msgstr "折讓失敗：%s"
 
 #. translators: 1: order number, 2: amount
-#: src/Modules/OrderLookup/InvoiceOps.php:350
+#: src/Modules/OrderLookup/InvoiceOps.php:355
 #, php-format
 msgid "✅ An allowance of NT$%2$d was issued for order #%1$s."
 msgstr "✅ 已為訂單 #%1$s 開立 NT$%2$d 折讓單。"
@@ -12210,7 +12203,6 @@ msgstr "使用期限"
 msgid "Payment"
 msgstr "付款"
 
-#. translators: %s: amount collected at the store
 #: src/Modules/PayuniShipping/Returns/Admin.php:151
 #: src/Modules/PayuniShipping/Returns/Admin.php:420
 #, php-format
@@ -13282,7 +13274,7 @@ msgstr "發卡銀行："
 msgid "Card brand:"
 msgstr "卡別："
 
-#: src/Modules/Shared/Admin/LastError.php:37
+#: src/Modules/Shared/Admin/LastError.php:41
 #: src/Modules/Shipping/Admin/ListCreateButton.php:98
 msgid "Unknown error"
 msgstr "未知錯誤"
@@ -13395,7 +13387,6 @@ msgstr "處理中…"
 msgid "Allowance %s"
 msgstr "折讓 %s"
 
-#. translators: %s: allowance number
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:116
 msgid "(voided)"
 msgstr "（已作廢）"
@@ -13431,7 +13422,6 @@ msgstr "門市地址"
 msgid "RY Tools"
 msgstr "RY Tools"
 
-#. translators: %s: plugin name
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:185
 #, php-format
 msgid "Recorded by the %s (read-only)"
@@ -13709,6 +13699,7 @@ msgid "This order has more than one valid e-invoice: %s."
 msgstr "這張訂單有不只一張有效發票：%s。"
 
 #: src/Modules/Shared/Invoice/ConflictNotice.php:38
+#: src/Settings/VaultNotice.php:66
 msgid ", "
 msgstr "、"
 
@@ -13722,7 +13713,6 @@ msgstr "這幾張在財政部都是有效發票，請決定要留哪一張，其
 msgid "The invoice details, the Void button and refunds on this page work on the %s invoice. To void an invoice from another service, use that service’s dashboard."
 msgstr "本頁的發票資料、作廢按鈕和退款連動處理的是 %s 那張；要作廢別家的發票，請到那家的後台操作。"
 
-#. translators: %s: invoice number
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:85
 #, php-format
 msgid "%s (voided)"
@@ -13763,7 +13753,7 @@ msgid "Another invoice request for this order is still running. Please try again
 msgstr "這張訂單有另一個開立發票的動作還在進行，請稍候再試。"
 
 #. translators: 1: invoice number, 2: e-invoice service name, 3: e-invoice service name
-#: src/Modules/Shared/Invoice/IssueGuard.php:49
+#: src/Modules/Shared/Invoice/IssueGuard.php:66
 #, php-format
 msgid "This order already has a valid invoice %1$s from %2$s, so no invoice was issued through %3$s. If the invoice should come from another service, void that one first."
 msgstr "這張訂單已經有 %2$s 開的有效發票 %1$s，所以沒有再用 %3$s 開立。要改由別家開立，請先作廢那一張。"
@@ -14894,7 +14884,6 @@ msgstr "轉跳到付款頁後限定可用的付款方式。留空 = 不限制。
 msgid "The saved card was unbound from Shopline Payments because no subscription uses it any more."
 msgstr "已沒有訂閱使用這張綁定卡，已向 Shopline Payments 解綁。"
 
-#. translators: %s: error message
 #: src/Modules/ShoplinePayments/SubscriptionRenewal.php:73
 #, php-format
 msgid "The saved card could not be unbound from Shopline Payments: %s"
@@ -15014,13 +15003,13 @@ msgstr "SmilePay 授權金額 %1$s 與訂單金額 %2$s 不符，請聯絡商家
 msgid "There is a problem with the order total. Please contact the store or place the order again."
 msgstr "訂單金額有誤，請聯絡商家或重新下單。"
 
-#. translators: %s: amount
+#. translators: %s: pay method
 #: src/Modules/Smilepay/Api/IpnHandler.php:205
 #, php-format
 msgid "Authorized amount: %s"
 msgstr "授權金額：%s"
 
-#. translators: %s: datetime
+#. translators: %s: amount
 #: src/Modules/Smilepay/Api/IpnHandler.php:206
 #, php-format
 msgid "Transaction time: %s"
@@ -15038,7 +15027,7 @@ msgstr "速買配通知信用卡付款（%s）已授權。速買配的刷卡結�
 msgid "SmilePay sent a failed-authorization notice for this already paid order. The order status was not changed; please check it in the SmilePay back office. Reason: %s"
 msgstr "速買配對這張已付款的訂單送來授權失敗通知。訂單狀態沒有變更，請到速買配後台核對。原因：%s"
 
-#. translators: %s: reason
+#. translators: %s: pay method
 #: src/Modules/Smilepay/Api/IpnHandler.php:239
 #, php-format
 msgid "Authorization failed: %s"
@@ -16232,7 +16221,6 @@ msgstr "建議開啟（責任轉移、降低盜刷爭議）。開啟後付款會
 msgid "The saved TapPay card was removed from TapPay because no subscription uses it any more."
 msgstr "已沒有訂閱使用這張記住的卡，已向 TapPay 刪除。"
 
-#. translators: %s: TapPay message
 #: src/Modules/Tappay/SubscriptionRenewal.php:92
 #, php-format
 msgid "The saved TapPay card could not be removed from TapPay: %s"
@@ -16272,7 +16260,7 @@ msgstr "TapPay 卡片代碼"
 msgid "Enter both the TapPay card key and card token."
 msgstr "請填寫 TapPay 卡片金鑰與卡片代碼。"
 
-#: src/Plugin.php:103
+#: src/Plugin.php:105
 msgid "GitHub"
 msgstr "GitHub"
 
@@ -16662,12 +16650,17 @@ msgid "Enter the new value"
 msgstr "輸入新的值"
 
 #: src/Settings/SecretFields.php:72
+#: src/Settings/SecretFields.php:77
 msgid "Remove"
 msgstr "清除"
 
 #: src/Settings/SecretFields.php:73
 msgid "For security the saved value is not shown. Leave it as is to keep it."
 msgstr "為了安全，不顯示已存的值。不動就維持原本的設定。"
+
+#: src/Settings/SecretFields.php:78
+msgid "The saved value can no longer be decrypted (the security keys in wp-config.php have changed). Enter it again, or tick Remove to delete it."
+msgstr "已儲存的值解不開了（wp-config.php 的安全金鑰變了）。請重新輸入，或勾選「移除」刪掉它。"
 
 #: src/Settings/SettingsPage.php:25
 msgid "Moksa E-Commerce Tools"
@@ -17007,6 +17000,20 @@ msgstr "已啟用"
 msgid "Disabled"
 msgstr "已停用"
 
+#. translators: %s: service name, such as "PAYUNi"
+#: src/Settings/VaultNotice.php:54
+#, php-format
+msgid "%s (test mode)"
+msgstr "%s（測試模式）"
+
+#: src/Settings/VaultNotice.php:65
+msgid "Moksa for WooCommerce cannot decrypt these saved credentials:"
+msgstr "Moksa for WooCommerce 無法解開這些已儲存的金鑰："
+
+#: src/Settings/VaultNotice.php:67
+msgid "Until they are entered again they are treated as empty, so the payments, shipping and notifications that need them do not work. This usually happens after moving to another host or changing the security keys in wp-config.php."
+msgstr "重新輸入之前，這些金鑰會被當成空白，需要它們的付款、物流和通知都無法運作。通常是換了主機，或 wp-config.php 的安全金鑰（salt）變了。"
+
 #. translators: %s: customer first name
 #: templates/emails/block/moksa-cvs-arrived.php:25
 #: templates/emails/block/moksa-shipped.php:25
@@ -17081,12 +17088,10 @@ msgstr "付款有任何問題，請透過 %s 與我們聯絡。"
 msgid "You can also check the shipping status in your account: %s"
 msgstr "也可以到您的帳號查看物流狀態：%s"
 
-#. translators: %s: link to the order in the customer account
 #: templates/emails/moksa-shipped.php:32
 msgid "View order"
 msgstr "查看訂單"
 
-#. translators: %s: store name
 #: templates/emails/moksa-store-closed.php:21
 #: templates/emails/plain/moksa-store-closed.php:18
 msgid "Unknown store"

@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.34.3
+Stable tag: 1.34.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -161,6 +161,10 @@ Yes. Ask PAYUNi to enable the embedded card form (UNi Embed) for your store, wit
 
 With PAYUNi shipping, you can create a 7-ELEVEN return code or book a T-Cat return pickup from the order page. First ask PAYUNi to enable the back-end logistics API for your store (7-ELEVEN return codes also need 7-ELEVEN merchant shipping), then turn on the return options under the PAYUNi shipping settings. The customer enters the 12-digit return code at an ibon kiosk to print the return slip; a T-Cat driver collects T-Cat returns from the address you enter. PAYUNi cannot cancel a return once it is created, and an unused 7-ELEVEN return code expires after its deadline. Returns never change the order status or refund the customer; return tracking updates are added as order notes.
 
+= I am moving my store to another host. What should I do about my credentials? =
+
+The PAYUNi HashKey/HashIV and the LINE Pay Channel Secret are stored encrypted with a key taken from the security keys in wp-config.php (AUTH_KEY). Many hosts and migration tools generate new security keys, and then those credentials can no longer be decrypted: the plugin treats them as empty, so PAYUNi and LINE Pay stop working until you enter them again, and an error notice in the dashboard lists them. To avoid this, before you move add `define( 'MOKSAFOWO_VAULT_KEY', '...' );` to wp-config.php on the new host, with the AUTH_KEY value from the old host, and keep that line from then on: credentials saved later are encrypted with it too. If you have already moved, enter the credentials again in the settings.
+
 = What happens to my data when I delete the plugin? =
 
 Deleting the plugin removes its settings, the customer-service messages and the order-number search index. The payment transaction IDs, e-invoice numbers, tracking numbers and pickup stores saved on your orders are kept, because they are part of your trading records. Saved card credentials that could charge a customer again (used for subscriptions) are removed from the orders.
@@ -182,6 +186,10 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 5. Issuing an e-invoice from the order screen, including carrier type and mobile barcode entry.
 
 == Changelog ==
+
+= 1.34.4 - 2026-12-10 =
+* Fixed: After moving to another host or changing the security keys in wp-config.php, saved PAYUNi and LINE Pay credentials that can no longer be decrypted are treated as empty. The payment and shipping methods that need them are hidden, and an admin notice lists them with a link to enter them again.
+* Fixed: SmilePay callback addresses keep working after the security keys in wp-config.php change.
 
 = 1.34.3 - 2026-12-05 =
 * Fixed: An order can no longer get a second valid e-invoice when two invoice requests run at the same time or another service (including a previous plugin or an external system) has already issued one.
@@ -386,6 +394,9 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 * PAYUNi uncaptured card payments can be cancelled from the refund screen; refunds work for disabled payment methods; split shipments, PAYUNi printing, cash on delivery limits, checkout phone and invoice checks, SmilePay test mode and email fixes.
 
 == Upgrade Notice ==
+
+= 1.34.4 =
+Shows which saved credentials need to be entered again after a host move, instead of failing quietly. Recommended for all stores.
 
 = 1.34.3 =
 Stops an order from getting two valid e-invoices and warns about orders that already have more than one. Recommended for all stores that issue e-invoices.

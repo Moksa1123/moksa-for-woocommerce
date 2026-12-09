@@ -266,13 +266,13 @@ final class IpnHandler {
 	private static function authentic( \WC_Order $order, array $req, string $smseid, string $mid_smilepay, array $endpoints ): bool {
 		$order_id = $order->get_id();
 
-		// 更新前就送出的單，回呼網址沒有 key（例如已取號、幾天後才繳費的 ATM），只能沿用舊驗證。
+		// 沒有標記 SMILEPAY_CALLBACK_KEYED 的單，回呼網址沒有 key（例如已取號、幾天後才繳費的 ATM），只能用 Mid_smilepay 驗。
 		$keyed = 'yes' === $order->get_meta( Keys::SMILEPAY_CALLBACK_KEYED );
 		if ( $keyed ) {
 			$key    = isset( $req['mfk'] ) ? sanitize_text_field( (string) $req['mfk'] ) : '';
 			$key_ok = false;
 			foreach ( $endpoints as $endpoint ) {
-				if ( '' !== $key && hash_equals( Helper::callback_key( $order, $endpoint ), $key ) ) {
+				if ( Helper::key_matches( $order, $key, $endpoint ) ) {
 					$key_ok = true;
 				}
 			}

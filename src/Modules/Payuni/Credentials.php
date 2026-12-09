@@ -42,6 +42,11 @@ final class Credentials {
 		);
 	}
 
+	/** 商店代號、HashKey、HashIV 都有值（金鑰解不開時會讀到空字串）。 */
+	public static function complete(): bool {
+		return '' !== self::merchant_id() && '' !== self::hashkey() && '' !== self::hashiv();
+	}
+
 	private static function read_option( string $new_key, string $legacy_key ): string {
 		$new = get_option( $new_key );
 		if ( is_string( $new ) && '' !== $new ) {

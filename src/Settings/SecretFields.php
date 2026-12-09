@@ -73,6 +73,10 @@ final class SecretFields {
 					<p class="description"><?php esc_html_e( 'For security the saved value is not shown. Leave it as is to keep it.', 'moksa-for-woocommerce' ); ?></p>
 				<?php else : ?>
 					<input type="password" name="<?php echo esc_attr( $id ); ?>" id="<?php echo esc_attr( $id ); ?>" value="" autocomplete="new-password" class="regular-text" />
+					<?php if ( in_array( $id, \Moksafowo\Crypto\Vault::unreadable(), true ) ) : ?>
+						<label style="margin-left:12px;"><input type="checkbox" name="<?php echo esc_attr( $id . '__clear' ); ?>" value="1" /> <?php esc_html_e( 'Remove', 'moksa-for-woocommerce' ); ?></label>
+						<p class="description" style="color:#b32d2e;"><?php esc_html_e( 'The saved value can no longer be decrypted (the security keys in wp-config.php have changed). Enter it again, or tick Remove to delete it.', 'moksa-for-woocommerce' ); ?></p>
+					<?php endif; ?>
 				<?php endif; ?>
 				<?php if ( '' !== $desc ) : ?>
 					<p class="description"><?php echo wp_kses_post( $desc ); ?></p>

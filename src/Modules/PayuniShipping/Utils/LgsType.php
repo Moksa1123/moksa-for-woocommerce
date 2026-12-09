@@ -13,7 +13,7 @@ class LgsType {
 	public static function get_name( $lgs_type ) {
 		switch ( $lgs_type ) {
 			case self::HOME:
-			case '黑貓': // 舊版誤存通路名
+			case '黑貓': // 有些訂單存的是通路名
 			case '宅配':
 				return __( 'Home delivery', 'moksa-for-woocommerce' );
 			case self::B2C:

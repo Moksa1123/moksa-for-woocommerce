@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * 走人工確認關卡:寄信給顧客屬可逆但會打擾的動作。底層 fire
  * do_action('moksafowo_payment_info_email', $id)(與首次取號通知同一條路),
- * 直接觸發繞過 PAYMENT_INFO_EMAIL_SENT guard(本來就是要重寄)。
+ * 直接觸發、不看 PAYMENT_INFO_EMAIL_SENT(本來就是要重寄)。
  * 只有「有付款資訊可寄」(ATM/CVS 等,信用卡訂單沒有)的訂單才允許。
  */
 final class ResendPaymentEmail {
