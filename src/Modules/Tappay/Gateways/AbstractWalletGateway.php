@@ -146,6 +146,7 @@ abstract class AbstractWalletGateway extends \WC_Payment_Gateway {
 			],
 		];
 
+		Helper::remember_order_number( $order, $order_number );
 		$resp = Client::pay_by_prime( $payload );
 
 		Helper::log(

@@ -87,7 +87,7 @@ final class SearchableKeys {
 				'field' => 'payment',
 				'label' => __( 'Payment transaction ID', 'moksa-for-woocommerce' ),
 				'slug'  => 'tappay',
-				'keys'  => [ Keys::TAPPAY_REC_TRADE_ID, Keys::TAPPAY_ORDER_NUMBER ],
+				'keys'  => [ Keys::TAPPAY_REC_TRADE_ID, Keys::TAPPAY_ORDER_NUMBER, Keys::TAPPAY_SENT_ORDER_NUMBER ],
 			],
 			[
 				'field' => 'payment',

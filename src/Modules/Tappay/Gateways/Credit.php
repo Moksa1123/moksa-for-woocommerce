@@ -219,6 +219,7 @@ final class Credit extends \WC_Payment_Gateway {
 			$payload['remember'] = true;
 		}
 
+		Helper::remember_order_number( $order, $order_number );
 		$resp = Client::pay_by_prime( $payload );
 
 		Helper::log(
@@ -231,6 +232,28 @@ final class Credit extends \WC_Payment_Gateway {
 				'needs_3ds'    => $resp['needs_3ds'],
 			]
 		);
+
+		// 結果不明（連線逾時、回應讀不到）：先查一次交易紀錄，查得到就照查到的結果，查不到才轉保留。
+		$unknown = false;
+		if ( ! empty( $resp['unknown'] ) ) {
+			$resolved = \Moksafowo\Modules\Tappay\Api\IpnHandler::resolve_unknown_charge( $order_number, (int) $payload['amount'] );
+			if ( 'paid' === $resolved['state'] ) {
+				$resp = [
+					'ok'          => true,
+					'unknown'     => false,
+					'status'      => 0,
+					'msg'         => '',
+					'needs_3ds'   => false,
+					'payment_url' => '',
+					'data'        => $resolved['record'],
+				];
+			} elseif ( 'unknown' === $resolved['state'] ) {
+				$unknown = true;
+			} else {
+				// 確定失敗：顧客看的是銀行回的原因，不是連線錯誤的原文。
+				$resp['msg'] = (string) ( $resolved['record']['bank_result_msg'] ?? ( $resolved['record']['msg'] ?? '' ) );
+			}
+		}
 
 		$order->update_meta_data( Keys::TAPPAY_ORDER_NUMBER, $order_number );
 		$order->update_meta_data( Keys::TAPPAY_THREE_DOMAIN_SECURE, $use_3ds ? 'yes' : 'no' );
@@ -250,7 +273,10 @@ final class Credit extends \WC_Payment_Gateway {
 		// 記住的卡片在 3D 驗證之前就回傳了。先只存在這張訂單上，付款確認後才寫進訂閱
 		// （IpnHandler 付款成功時呼叫 SubscriptionRenewal::promote_pending_card）；
 		// 否則續訂單重付、換方案時 3D 沒過，訂閱的卡就已經被換成沒驗證過的卡。
-		if ( $for_subscription && $resp['ok'] ) {
+		if ( $for_subscription && $resp['ok'] && empty( $resp['data']['card_secret'] ) ) {
+			// 扣款結果是事後查交易紀錄才確認的：查詢結果不帶 TapPay 記住的卡。
+			$order->add_order_note( __( 'The card was not saved for subscription renewals because TapPay did not return it. Ask the customer to change the payment method on the subscription.', 'moksa-for-woocommerce' ) );
+		} elseif ( $for_subscription && $resp['ok'] ) {
 			$secret = (array) ( $resp['data']['card_secret'] ?? [] );
 			if ( $resp['needs_3ds'] ) {
 				$order->update_meta_data( Keys::TAPPAY_PENDING_CARD_KEY, (string) ( $secret['card_key'] ?? '' ) );
@@ -258,6 +284,15 @@ final class Credit extends \WC_Payment_Gateway {
 			} else {
 				$this->store_card_secret( $order, $secret, $last4 );
 			}
+		}
+
+		if ( $unknown ) {
+			$order->update_meta_data( Keys::TAPPAY_TRANSACTION_STATUS, '-1' );
+			if ( $for_subscription ) {
+				// 沒拿到扣款回應就沒有 TapPay 記住的卡，就算之後查到扣款成功，續扣也沒有卡可用。
+				$order->add_order_note( __( 'If this payment turns out to be successful, the card was not saved for subscription renewals. Ask the customer to change the payment method on the subscription.', 'moksa-for-woocommerce' ) );
+			}
+			return \Moksafowo\Modules\Tappay\Api\IpnHandler::hold_unknown_charge( $order, $this->get_title() );
 		}
 
 		if ( ! $resp['ok'] ) {

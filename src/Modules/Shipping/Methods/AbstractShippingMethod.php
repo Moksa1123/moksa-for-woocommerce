@@ -31,6 +31,39 @@ abstract class AbstractShippingMethod extends \WC_Shipping_Method {
 		add_action( 'woocommerce_update_options_shipping_' . $this->id, [ $this, 'process_admin_options' ] );
 	}
 
+	/**
+	 * 存檔時先試算運費公式（WC_Settings_API 依欄位名稱呼叫）。算不出來就不存，保留原本的值並顯示錯誤。
+	 *
+	 * @param string $key   欄位鍵。
+	 * @param mixed  $value 送出的值。
+	 * @throws \Exception 公式算不出數字.
+	 */
+	public function validate_cost_field( $key, $value ): string {
+		$value = $this->validate_text_field( $key, $value );
+		if ( ! EvaluateCost::is_valid( $value ) ) {
+			throw new \Exception(
+				esc_html(
+					sprintf(
+						/* translators: %s: the shipping cost formula that was entered */
+						__( 'The shipping cost “%s” could not be calculated, so it was not saved. Use numbers, + - * / and parentheses, and the [moksafowo_addfee] shortcode only.', 'moksa-for-woocommerce' ),
+						$value
+					)
+				)
+			);
+		}
+		\Moksafowo\Modules\Shipping\Admin\BrokenCostNotice::forget( (int) $this->instance_id );
+		return $value;
+	}
+
+	/** 結帳時公式算不出來：照舊當 0 元，但記 log（每個運送方式一天一次）並列進後台通知。 */
+	private function cost_or_report( ?float $cost, string $formula ): float {
+		if ( null !== $cost ) {
+			return $cost;
+		}
+		\Moksafowo\Modules\Shipping\Admin\BrokenCostNotice::report( (int) $this->instance_id, $formula );
+		return 0.0;
+	}
+
 	public function supported_temperatures(): array {
 		return [ ProductTemp::NORMAL => __( 'Ambient', 'moksa-for-woocommerce' ) ];
 	}
@@ -214,7 +247,7 @@ abstract class AbstractShippingMethod extends \WC_Shipping_Method {
 				$package,
 				$this
 			);
-			$cost = EvaluateCost::evaluate( $formula, $args );
+			$cost = $this->cost_or_report( EvaluateCost::try_evaluate( $formula, $args ), $formula );
 		}
 
 		$free_min = $this->get_option( 'free_min', '' );
@@ -270,7 +303,7 @@ abstract class AbstractShippingMethod extends \WC_Shipping_Method {
 				'qty'    => $qty,
 				'weight' => $weight,
 			];
-			$total += EvaluateCost::evaluate( $formula, $args );
+			$total += $this->cost_or_report( EvaluateCost::try_evaluate( $formula, $args ), $formula );
 		}
 		return $total;
 	}

@@ -120,7 +120,7 @@ final class Issue {
 			'CustomerName'       => mb_substr( $customer_name, 0, 60 ),
 			// 地址只有列印紙本時才需要；不印就不送，避免把買家地址交給加值中心。
 			'CustomerAddr'       => $print ? mb_substr( $customer_addr, 0, 100 ) : '',
-			'CustomerPhone'      => $order->get_billing_phone(),
+			'CustomerPhone'      => \Moksafowo\Modules\Shared\Invoice\BuyerPhone::digits( (string) $order->get_billing_phone() ),
 			'CustomerEmail'      => $order->get_billing_email(),
 			'Print'              => $print ? '1' : '0',
 			'Donation'           => $is_donate ? '1' : '0',

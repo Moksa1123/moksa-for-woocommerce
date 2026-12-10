@@ -91,8 +91,23 @@ final class IpnHandler {
 		}
 
 		// 成功通知的交易編號要是這張訂單送出的那一筆（規格建議比對 pay-by-prime 取得的 rec_trade_id）。
+		// 重付前的舊編號（例如 3D 驗證沒走完就重付）有自己的交易編號，不跟最新那筆比；簽章與金額上面已驗過。
 		$stored_trade = (string) $order->get_meta( Keys::TAPPAY_REC_TRADE_ID );
-		if ( 0 === (int) ( $payload['status'] ?? -1 ) && ! $order->is_paid() && '' !== $stored_trade && $stored_trade !== (string) ( $payload['rec_trade_id'] ?? '' ) ) {
+		$latest       = $order_number === (string) $order->get_meta( Keys::TAPPAY_ORDER_NUMBER );
+		// 舊編號只接受付款成功：顧客已經用新編號重付，舊那筆的失敗或等待結果不能改訂單狀態，也不能換掉交易編號。
+		if ( ! $latest && 0 !== (int) ( $payload['status'] ?? -1 ) ) {
+			Helper::log(
+				'notify for an earlier order number that did not succeed — order not changed',
+				[
+					'order_id' => $order->get_id(),
+					'status'   => $payload['status'] ?? null,
+				]
+			);
+			status_header( 200 );
+			echo 'OK';
+			exit;
+		}
+		if ( $latest && 0 === (int) ( $payload['status'] ?? -1 ) && ! $order->is_paid() && '' !== $stored_trade && $stored_trade !== (string) ( $payload['rec_trade_id'] ?? '' ) ) {
 			$order->update_status(
 				'on-hold',
 				sprintf(
@@ -109,7 +124,9 @@ final class IpnHandler {
 
 		// 已付款訂單收到另一筆交易的通知（非成功、或另一次也成功的扣款）：只留備註，不覆寫 rec_trade_id（退款要用付款成功那筆）。
 		$other_trade = '' !== $stored_trade && $stored_trade !== (string) ( $payload['rec_trade_id'] ?? '' );
-		if ( $order->is_paid() && ( 0 !== (int) ( $payload['status'] ?? -1 ) || $other_trade ) ) {
+		if ( $order->is_paid() && 0 === (int) ( $payload['status'] ?? -1 ) && $other_trade ) {
+			\Moksafowo\Modules\Shared\Gateways\PaidOrder::duplicate_payment( $order, 'TapPay', (string) ( $payload['rec_trade_id'] ?? '' ), Helper::is_sandbox() );
+		} elseif ( $order->is_paid() && ( 0 !== (int) ( $payload['status'] ?? -1 ) || $other_trade ) ) {
 			$order->add_order_note(
 				sprintf(
 					/* translators: %s: TapPay status code */
@@ -152,6 +169,8 @@ final class IpnHandler {
 			self::apply_status( $order, $record );
 			$order->save();
 		}
+		// 付款通知可能同時在入帳：以資料庫裡的狀態決定導去哪，不用這份可能過期的物件。
+		$order = \Moksafowo\Modules\Shared\Gateways\PaidOrder::reload( $order );
 
 		// 待付款（例如銀行還在確認）：不要叫顧客重付，排補查，結果出來前先顯示訂單頁。
 		if ( null !== $record && 4 === (int) ( $record['record_status'] ?? -1 ) ) {
@@ -175,13 +194,15 @@ final class IpnHandler {
 	 * 向 TapPay 查這張訂單的交易紀錄（Record API），而且只採用訂單號與金額都對得上的那筆。
 	 * 返回頁與補查共用：前端跳轉的資料可能被改，狀態一律以伺服器查到的為準。
 	 */
-	private static function query_verified_record( \WC_Order $order, string $rec_trade_id = '' ): ?array {
-		// 網址上的 rec_trade_id 不可信；訂單已存的優先。
+	private static function query_verified_record( \WC_Order $order, string $rec_trade_id = '', string $order_number = '' ): ?array {
+		// 網址上的 rec_trade_id 不可信；訂單已存的優先。指定了編號時只用編號查（已存的交易編號是最新那次的）。
 		$stored_trade_id = (string) $order->get_meta( Keys::TAPPAY_REC_TRADE_ID );
-		if ( '' !== $stored_trade_id ) {
+		if ( '' !== $order_number ) {
+			$rec_trade_id = '';
+		} elseif ( '' !== $stored_trade_id ) {
 			$rec_trade_id = $stored_trade_id;
 		}
-		$expected_number = (string) $order->get_meta( Keys::TAPPAY_ORDER_NUMBER );
+		$expected_number = '' !== $order_number ? $order_number : (string) $order->get_meta( Keys::TAPPAY_ORDER_NUMBER );
 		if ( '' === $expected_number ) {
 			$expected_number = Helper::build_order_number( $order );
 		}
@@ -222,7 +243,12 @@ final class IpnHandler {
 	}
 
 	/** 3D 驗證與電子錢包付款時，TapPay 不會送付款通知給待付款的交易，要自己補查。 */
-	public static function schedule_pending_check( \WC_Order $order, int $attempt = 1 ): void {
+	/**
+	 * @param \WC_Order $order         訂單。
+	 * @param int       $attempt       第幾次補查。
+	 * @param int       $first_minutes 第一次補查排在幾分鐘後；0 用預設（等 TapPay 反查銀行之後）。
+	 */
+	public static function schedule_pending_check( \WC_Order $order, int $attempt = 1, int $first_minutes = 0 ): void {
 		if ( ! function_exists( 'as_schedule_single_action' ) ) {
 			return;
 		}
@@ -230,8 +256,72 @@ final class IpnHandler {
 		if ( function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( self::PENDING_CHECK_HOOK, $args, 'moksa-for-woocommerce' ) ) {
 			return;
 		}
-		// TapPay 自己會在 10～20 分鐘內反查銀行，排在那之後。
-		as_schedule_single_action( time() + ( 1 === $attempt ? 25 : 60 ) * MINUTE_IN_SECONDS, self::PENDING_CHECK_HOOK, $args, 'moksa-for-woocommerce' );
+		// TapPay 自己會在 10～20 分鐘內反查銀行，預設排在那之後。結果不明（沒收到回應）的扣款可能早已完成，
+		// 呼叫端可以把第一次排得早一點；查到等待中會再排下一次。
+		$minutes = 1 === $attempt ? ( $first_minutes > 0 ? $first_minutes : 25 ) : 60;
+		as_schedule_single_action( time() + $minutes * MINUTE_IN_SECONDS, self::PENDING_CHECK_HOOK, $args, 'moksa-for-woocommerce' );
+	}
+
+	/**
+	 * 扣款結果不明（Client 回 unknown）時，馬上用這次送出的 order_number 查一次交易紀錄。
+	 * 首購刷卡、錢包、續扣共用：查到成功當成功，確定失敗才判失敗，其餘一律當不明。
+	 *
+	 * @param string $order_number 這次送出的 TapPay order_number。
+	 * @param int    $amount       這次扣款金額；查回的金額對不上時當成不明。
+	 * @return array{state:string,record:array<string,mixed>} state：paid、failed、unknown。
+	 */
+	public static function resolve_unknown_charge( string $order_number, int $amount ): array {
+		$query  = Client::query_by_order_number( $order_number );
+		$record = (array) ( $query['data']['trade_records'][0] ?? [] );
+		$state  = (string) ( $record['record_status'] ?? '' );
+		$mine   = (string) ( $record['order_number'] ?? '' ) === $order_number
+			&& isset( $record['amount'] ) && (int) $record['amount'] === $amount;
+		if ( $query['ok'] && $mine && in_array( $state, [ '0', '1' ], true ) ) {
+			return [
+				'state'  => 'paid',
+				'record' => $record,
+			];
+		}
+		if ( $query['ok'] && $mine && in_array( $state, [ '-1', '5' ], true ) ) {
+			return [
+				'state'  => 'failed',
+				'record' => $record,
+			];
+		}
+		return [
+			'state'  => 'unknown',
+			'record' => $record,
+		];
+	}
+
+	/**
+	 * 扣款請求送出後沒拿到 TapPay 的結果（連線逾時、回應讀不到），馬上查也查不到：TapPay 可能已經扣款。
+	 * 不判失敗：顧客重付時會換新的交易編號，等於再扣一次。改成保留訂單、排程查交易紀錄，
+	 * 查到成功就入帳、確定失敗才改失敗（check_pending）。
+	 *
+	 * @param \WC_Order $order        訂單（呼叫前已存好這次的 TAPPAY_ORDER_NUMBER）。
+	 * @param string    $method_title 付款方式名稱，寫在備註裡。
+	 * @return array{result:string,redirect:string}
+	 */
+	public static function hold_unknown_charge( \WC_Order $order, string $method_title ): array {
+		$order->update_status(
+			'on-hold',
+			sprintf(
+				/* translators: %s: payment method name */
+				__( 'No result came back from TapPay for this %s payment, so the customer may already have been charged. The order is on hold while the transaction is looked up at TapPay. Do not ask the customer to pay again before the result is in.', 'moksa-for-woocommerce' ),
+				$method_title
+			)
+		);
+		self::schedule_pending_check( $order, 1, 5 );
+		$order->save();
+		if ( function_exists( 'WC' ) && WC()->cart ) {
+			WC()->cart->empty_cart();
+		}
+		wc_add_notice( __( 'We did not get a reply from the payment service in time. Your payment is being confirmed and the order will be updated automatically, so there is no need to pay again.', 'moksa-for-woocommerce' ), 'notice' );
+		return [
+			'result'   => 'success',
+			'redirect' => $order->get_checkout_order_received_url(),
+		];
 	}
 
 	public static function check_pending( $order_id, $attempt = 1 ): void {
@@ -244,6 +334,20 @@ final class IpnHandler {
 			return;
 		}
 		$record = self::query_verified_record( $order );
+		// 最新那次沒付成功時，再查之前送過的編號：重付前那次可能後來才在 TapPay 完成。
+		if ( null === $record || ! in_array( (int) ( $record['record_status'] ?? -1 ), [ 0, 1 ], true ) ) {
+			$latest = (string) $order->get_meta( Keys::TAPPAY_ORDER_NUMBER );
+			foreach ( Helper::sent_order_numbers( $order ) as $number ) {
+				if ( $number === $latest ) {
+					continue;
+				}
+				$earlier = self::query_verified_record( $order, '', $number );
+				if ( null !== $earlier && in_array( (int) ( $earlier['record_status'] ?? -1 ), [ 0, 1 ], true ) ) {
+					$record = $earlier;
+					break;
+				}
+			}
+		}
 		if ( null === $record ) {
 			// 查不到交易或查詢失敗：再查幾次，最後留備註，不讓訂單無聲無息地停在保留。
 			if ( (int) $attempt < 3 ) {
@@ -271,27 +375,44 @@ final class IpnHandler {
 		if ( $id ) {
 			$order = wc_get_order( $id );
 			if ( $order instanceof \WC_Order ) {
-				$sent = (string) $order->get_meta( Keys::TAPPAY_ORDER_NUMBER );
-				if ( '' !== $sent ? hash_equals( $sent, $order_number ) : Helper::build_order_number( $order ) === $order_number ) {
+				$sent = Helper::sent_order_numbers( $order );
+				if ( [] === $sent ? Helper::build_order_number( $order ) === $order_number : self::was_sent( $sent, $order_number ) ) {
 					return $order;
 				}
 			}
 		}
-		$found = \Moksafowo\Order\Lookup::orders(
-			[
-				'limit'                            => 1,
-				'return'                           => 'ids',
-				\Moksafowo\Order\Lookup::QUERY_VAR => [
-					'key'   => Keys::TAPPAY_ORDER_NUMBER,
-					'value' => $order_number,
-				],
-			]
-		);
-		if ( empty( $found ) ) {
-			return null;
+		foreach ( [ Keys::TAPPAY_ORDER_NUMBER, Keys::TAPPAY_SENT_ORDER_NUMBER ] as $key ) {
+			$found = \Moksafowo\Order\Lookup::orders(
+				[
+					'limit'                            => 1,
+					'return'                           => 'ids',
+					\Moksafowo\Order\Lookup::QUERY_VAR => [
+						'key'   => $key,
+						'value' => $order_number,
+					],
+				]
+			);
+			if ( ! empty( $found ) ) {
+				$order = wc_get_order( (int) $found[0] );
+				return $order instanceof \WC_Order ? $order : null;
+			}
 		}
-		$order = wc_get_order( (int) $found[0] );
-		return $order instanceof \WC_Order ? $order : null;
+		return null;
+	}
+
+	/**
+	 * 編號是不是這張訂單送過的。
+	 *
+	 * @param string[] $sent         訂單送過的編號。
+	 * @param string   $order_number 通知帶的編號。
+	 */
+	private static function was_sent( array $sent, string $order_number ): bool {
+		foreach ( $sent as $number ) {
+			if ( hash_equals( $number, $order_number ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static function write_transaction_meta( \WC_Order $order, array $payload ): void {
@@ -397,6 +518,10 @@ final class IpnHandler {
 				$msg
 			)
 		);
+		// 結果不明時訂單先轉保留，保留會扣庫存；確定失敗就放回來，顧客重付時再扣。沒扣過庫存的不受影響。
+		if ( function_exists( 'wc_maybe_increase_stock_levels' ) ) {
+			wc_maybe_increase_stock_levels( $order->get_id() );
+		}
 	}
 
 	private static function first_trade_record( array $data ): ?array {

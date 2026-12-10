@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.34.4
+Stable tag: 1.34.5
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -186,6 +186,12 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 5. Issuing an e-invoice from the order screen, including carrier type and mobile barcode entry.
 
 == Changelog ==
+
+= 1.34.5 - 2026-12-10 =
+* Fixed: When TapPay does not reply to a card or wallet payment in time, the order is put on hold and the transaction is looked up at TapPay instead of failing, so customers are not asked to pay twice. Payment notices for an earlier attempt of the same order are matched too.
+* Fixed: A payment is recorded only once when the payment notice and the customer's return arrive at the same time. ECPay, NewebPay and TapPay payments reported again for an already paid order are noted on the order and emailed to the site admin.
+* Fixed: Shipping cost formulas that cannot be calculated are rejected when saved, and existing ones are listed in an admin notice instead of silently charging 0. Formulas only expand the [moksafowo_addfee] shortcode; other shortcodes in a formula now count as an error.
+* Fixed: The "Pay for order" page offers payment methods based on that order's shipping method. ECPay and SmilePay e-invoices send the buyer's phone number as digits only.
 
 = 1.34.4 - 2026-12-10 =
 * Fixed: After moving to another host or changing the security keys in wp-config.php, saved PAYUNi and LINE Pay credentials that can no longer be decrypted are treated as empty. The payment and shipping methods that need them are hidden, and an admin notice lists them with a link to enter them again.
@@ -394,6 +400,9 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 * PAYUNi uncaptured card payments can be cancelled from the refund screen; refunds work for disabled payment methods; split shipments, PAYUNi printing, cash on delivery limits, checkout phone and invoice checks, SmilePay test mode and email fixes.
 
 == Upgrade Notice ==
+
+= 1.34.5 =
+Safer TapPay payments when the payment service is slow, no double-recorded payments, and shipping cost formulas that are checked instead of silently charging 0. Recommended for all stores.
 
 = 1.34.4 =
 Shows which saved credentials need to be entered again after a host move, instead of failing quietly. Recommended for all stores.

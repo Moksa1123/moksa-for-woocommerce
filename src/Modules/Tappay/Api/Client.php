@@ -25,6 +25,7 @@ final class Client {
 
 		return [
 			'ok'          => $result['ok'],
+			'unknown'     => $result['unknown'],
 			'status'      => $result['status'],
 			'msg'         => $result['msg'],
 			'needs_3ds'   => $needs_3ds,
@@ -142,10 +143,11 @@ final class Client {
 		$partner_key = Helper::partner_key();
 		if ( '' === $partner_key ) {
 			return [
-				'ok'     => false,
-				'status' => -1,
-				'msg'    => __( 'The TapPay partner key is not set.', 'moksa-for-woocommerce' ),
-				'data'   => [],
+				'ok'      => false,
+				'unknown' => false,
+				'status'  => -1,
+				'msg'     => __( 'The TapPay partner key is not set.', 'moksa-for-woocommerce' ),
+				'data'    => [],
 			];
 		}
 
@@ -165,11 +167,13 @@ final class Client {
 					'error' => $e->getMessage(),
 				]
 			);
+			// 請求可能已經送到 TapPay，只是沒收到回應：結果不明，不是失敗。
 			return [
-				'ok'     => false,
-				'status' => -1,
-				'msg'    => $e->getMessage(),
-				'data'   => [],
+				'ok'      => false,
+				'unknown' => true,
+				'status'  => -1,
+				'msg'     => $e->getMessage(),
+				'data'    => [],
 			];
 		}
 
@@ -188,11 +192,13 @@ final class Client {
 			]
 		);
 
+		// 回應裡沒有 status（例如 502、不是 JSON）：TapPay 有沒有處理不知道，同樣當成結果不明。
 		return [
-			'ok'     => $ok,
-			'status' => $status,
-			'msg'    => $msg,
-			'data'   => $decoded,
+			'ok'      => $ok,
+			'unknown' => ! isset( $decoded['status'] ),
+			'status'  => $status,
+			'msg'     => $msg,
+			'data'    => is_array( $decoded ) ? $decoded : [],
 		];
 	}
 }

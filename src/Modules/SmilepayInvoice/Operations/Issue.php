@@ -181,7 +181,7 @@ final class Issue {
 
 			'Name'               => $buyer_name,
 			'Address'            => '',  // 選填，只有紙本與統編發票才送（下面設定）
-			'Phone'              => $order->get_billing_phone(),
+			'Phone'              => \Moksafowo\Modules\Shared\Invoice\BuyerPhone::digits( (string) $order->get_billing_phone() ),
 			'Email'              => $order->get_billing_email(),
 		];
 

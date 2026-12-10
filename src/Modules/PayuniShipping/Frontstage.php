@@ -169,7 +169,12 @@ final class Frontstage {
 		if ( ! is_array( $gateways ) || ( is_admin() && ! wp_doing_ajax() ) || ! function_exists( 'WC' ) || ! WC()->session ) {
 			return $gateways;
 		}
-		if ( ! self::chosen_is_payuni_shipping() && ! self::order_pay_needs_payuni() ) {
+		// 「訂單付款」頁看那張訂單的運送方式，不看工作階段：工作階段裡可能是顧客之前結帳選過的。
+		if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-pay' ) ) {
+			if ( ! self::order_pay_needs_payuni() ) {
+				return $gateways;
+			}
+		} elseif ( ( function_exists( 'is_add_payment_method_page' ) && is_add_payment_method_page() ) || ! self::chosen_is_payuni_shipping() ) {
 			return $gateways;
 		}
 		return array_filter(

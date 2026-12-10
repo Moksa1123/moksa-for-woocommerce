@@ -4,6 +4,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Modules\Tappay\Api;
 
 use Moksafowo\Modules\Shared\Api\AbstractCredentialHelper;
+use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -198,6 +199,55 @@ final class Helper extends AbstractCredentialHelper {
 			$base .= 'T' . time();
 		}
 		return preg_replace( '/[^A-Za-z0-9_\-]/', '', $base ) ?? (string) $order->get_id();
+	}
+
+	/**
+	 * 送出扣款請求前記下這次的 order_number，並存檔。
+	 * 重付會換新編號，但前一次（例如 3D 驗證沒走完）之後仍可能在 TapPay 成功；
+	 * 每個送過的編號都記成一筆，付款通知與補查才找得到這張訂單。
+	 */
+	public static function remember_order_number( \WC_Order $order, string $order_number ): void {
+		$recorded = self::recorded_order_numbers( $order );
+		// 沒記在清單裡、只存在 TAPPAY_ORDER_NUMBER 的編號，換新編號前先補進清單。
+		$previous = (string) $order->get_meta( Keys::TAPPAY_ORDER_NUMBER );
+		// 存著的交易編號屬於上一次送出；留著的話，查單與付款通知會拿它去比對這一次的結果。
+		if ( '' !== $previous && $previous !== $order_number ) {
+			$order->delete_meta_data( Keys::TAPPAY_REC_TRADE_ID );
+		}
+		foreach ( [ $previous, $order_number ] as $number ) {
+			if ( '' !== $number && ! in_array( $number, $recorded, true ) ) {
+				$order->add_meta_data( Keys::TAPPAY_SENT_ORDER_NUMBER, $number );
+				$recorded[] = $number;
+			}
+		}
+		$order->update_meta_data( Keys::TAPPAY_ORDER_NUMBER, $order_number );
+		$order->save();
+	}
+
+	/** @return string[] 清單裡記下的編號（不含只存在 TAPPAY_ORDER_NUMBER 的）。 */
+	private static function recorded_order_numbers( \WC_Order $order ): array {
+		$numbers = [];
+		foreach ( $order->get_meta( Keys::TAPPAY_SENT_ORDER_NUMBER, false ) as $meta ) {
+			$value = is_object( $meta ) && isset( $meta->value ) ? (string) $meta->value : '';
+			if ( '' !== $value ) {
+				$numbers[] = $value;
+			}
+		}
+		return $numbers;
+	}
+
+	/**
+	 * 這張訂單送過的所有 order_number，最新的在前。
+	 *
+	 * @return string[]
+	 */
+	public static function sent_order_numbers( \WC_Order $order ): array {
+		$numbers = self::recorded_order_numbers( $order );
+		$current = (string) $order->get_meta( Keys::TAPPAY_ORDER_NUMBER );
+		if ( '' !== $current ) {
+			$numbers[] = $current;
+		}
+		return array_values( array_unique( array_reverse( $numbers ) ) );
 	}
 
 	/**

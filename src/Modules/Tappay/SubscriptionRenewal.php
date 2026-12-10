@@ -113,6 +113,7 @@ final class SubscriptionRenewal {
 		$order_number = Helper::build_order_number( $renewal, $retry );
 		$amt          = (int) round( (float) $amount );
 
+		Helper::remember_order_number( $renewal, $order_number );
 		$resp = Client::pay_by_token(
 			[
 				'card_key'                          => $card_key,
@@ -141,21 +142,19 @@ final class SubscriptionRenewal {
 		$renewal->update_meta_data( Keys::TAPPAY_TRANSACTION_STATUS, (string) $resp['status'] );
 		$renewal->save();
 
-		// status -1 是連線失敗或回應讀不到，TapPay 可能已經扣款：用這次的 order_number 查交易紀錄。
-		// 查到成功就當成功；確定失敗才判失敗；其餘（查不到、待付款、查詢也失敗）一律保留並排程再查，
+		// 結果不明（連線失敗或回應讀不到），TapPay 可能已經扣款：用這次的 order_number 查交易紀錄。
+		// 查到成功就當成功；確定失敗才判失敗；其餘一律保留並排程再查，
 		// 不能判失敗，否則 WCS 重試會換新 order_number 再扣一次。
-		if ( -1 === (int) $resp['status'] ) {
-			$query  = Client::query_by_order_number( $order_number );
-			$record = (array) ( $query['data']['trade_records'][0] ?? [] );
-			$state  = (string) ( $record['record_status'] ?? '' );
-			if ( $query['ok'] && in_array( $state, [ '0', '1' ], true ) ) {
+		if ( ! empty( $resp['unknown'] ) ) {
+			$resolved = Api\IpnHandler::resolve_unknown_charge( $order_number, $amt );
+			if ( 'paid' === $resolved['state'] ) {
 				$resp = [
 					'ok'     => true,
 					'status' => 0,
 					'msg'    => '',
-					'data'   => $record,
+					'data'   => $resolved['record'],
 				];
-			} elseif ( ! $query['ok'] || ! in_array( $state, [ '-1', '5' ], true ) ) {
+			} elseif ( 'unknown' === $resolved['state'] ) {
 				$renewal->update_status(
 					'on-hold',
 					sprintf(

@@ -72,6 +72,8 @@ final class Plugin {
 
 		// 訂單 meta 反查的自訂查詢參數（Order\Lookup::orders() 查詢前也會再確認一次）。
 		Order\Lookup::register();
+		// 入帳時拿不到鎖而排的重試（Action Scheduler 在 cron／背景請求執行，不能只在模組啟用時掛）。
+		Modules\Shared\Gateways\PaidOrder::init();
 		// 結帳欄位的 nonce 要在 WC 建立新帳號、換掉目前使用者之前驗（見 Http\CheckoutInput）。
 		add_action( 'woocommerce_checkout_process', [ Http\CheckoutInput::class, 'prime' ], 0 );
 		// 記下寫過的 option，解除安裝時照表刪（WP 沒有依前綴刪 option 的 API）。

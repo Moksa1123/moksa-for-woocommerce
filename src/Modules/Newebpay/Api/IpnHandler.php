@@ -120,6 +120,11 @@ final class IpnHandler {
 		// 已付款的單收到取號封包（沒有 PayTime，顧客瀏覽器拿得到可重送）或另一筆交易的成功通知：
 		// 照常處理會把訂單打回保留、覆寫交易編號（退款會用錯那筆）。只留備註。
 		$stored_trade = (string) $order->get_transaction_id();
+		if ( $order->is_paid() && 'SUCCESS' === $status && '' !== $pay_time && '' !== $stored_trade && '' !== $trade_no && $stored_trade !== $trade_no ) {
+			\Moksafowo\Modules\Shared\Gateways\PaidOrder::duplicate_payment( $order, 'NewebPay', $trade_no, Helper::is_sandbox() );
+			echo '1|OK';
+			exit;
+		}
 		if ( $order->is_paid() && ( '' === $pay_time || ( '' !== $stored_trade && '' !== $trade_no && $stored_trade !== $trade_no ) ) ) {
 			$order->add_order_note(
 				sprintf(

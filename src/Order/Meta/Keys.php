@@ -381,6 +381,7 @@ final class Keys {
 	public const SMILEPAY_INVOICE_SCHEDULED_AT   = '_moksafowo_smilepay_invoice_scheduled_at';
 
 	public const TAPPAY_ORDER_NUMBER        = '_moksafowo_tappay_order_number';       // 送 pay-by-prime 的 order_number（冪等鍵）.
+	public const TAPPAY_SENT_ORDER_NUMBER   = '_moksafowo_tappay_sent_order_number';  // 每次送出的 order_number 各一筆（重付換編號後，舊編號的通知仍找得到訂單）.
 	public const TAPPAY_REC_TRADE_ID        = '_moksafowo_tappay_rec_trade_id';        // TapPay 交易主鍵（refund / query 用）.
 	public const TAPPAY_BANK_TRANSACTION_ID = '_moksafowo_tappay_bank_transaction_id'; // 收單行交易序號.
 	public const TAPPAY_AUTH_CODE           = '_moksafowo_tappay_auth_code';           // 授權碼.
@@ -406,6 +407,9 @@ final class Keys {
 
 	// 測試模式收到付款成功通知而轉保留的訂單（測試環境沒有實際收款，不自動入帳）.
 	public const SANDBOX_PAYMENT_HELD = '_moksafowo_sandbox_payment_held';
+
+	// 已付款的訂單又收到另一筆成功付款、已寄信通知站長的交易編號（逗號分隔；同一筆重送不再寄）.
+	public const DUPLICATE_PAYMENT_ALERTED = '_moksafowo_duplicate_payment_alerted';
 
 	/**
 	 * 可以拿來再次扣款的卡片憑證。解除安裝時只清這些（交易紀錄保留、憑證清掉），

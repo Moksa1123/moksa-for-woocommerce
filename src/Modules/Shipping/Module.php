@@ -31,6 +31,7 @@ final class Module {
 		if ( is_admin() ) {
 			ProductTempField::init();
 			CvsStoreEditor::init();
+			Admin\BrokenCostNotice::init();
 		}
 		// CSV hooks 需在 WPCLI / cron / REST 也能 fire，脫離 admin guard
 		ProductTempField::init_csv_hooks();

@@ -191,6 +191,7 @@ abstract class AbstractDeviceWalletGateway extends \WC_Payment_Gateway {
 			],
 		];
 
+		Helper::remember_order_number( $order, $order_number );
 		$resp = Client::pay_by_prime( $payload );
 
 		Helper::log(
@@ -205,6 +206,28 @@ abstract class AbstractDeviceWalletGateway extends \WC_Payment_Gateway {
 		);
 
 		$order->update_meta_data( Keys::TAPPAY_ORDER_NUMBER, $order_number );
+
+		// 結果不明（連線逾時、回應讀不到）：先查一次交易紀錄，查得到就照查到的結果，查不到才轉保留。
+		if ( ! empty( $resp['unknown'] ) ) {
+			$resolved = \Moksafowo\Modules\Tappay\Api\IpnHandler::resolve_unknown_charge( $order_number, (int) $payload['amount'] );
+			if ( 'paid' === $resolved['state'] ) {
+				$resp = [
+					'ok'          => true,
+					'unknown'     => false,
+					'status'      => 0,
+					'msg'         => '',
+					'needs_3ds'   => false,
+					'payment_url' => '',
+					'data'        => $resolved['record'],
+				];
+			} elseif ( 'unknown' === $resolved['state'] ) {
+				$order->update_meta_data( Keys::TAPPAY_TRANSACTION_STATUS, '-1' );
+				return \Moksafowo\Modules\Tappay\Api\IpnHandler::hold_unknown_charge( $order, $this->default_title() );
+			} else {
+				// 確定失敗：顧客看的是銀行回的原因，不是連線錯誤的原文。
+				$resp['msg'] = (string) ( $resolved['record']['bank_result_msg'] ?? ( $resolved['record']['msg'] ?? '' ) );
+			}
+		}
 
 		if ( ! $resp['ok'] ) {
 			$order->update_meta_data( Keys::TAPPAY_TRANSACTION_STATUS, (string) $resp['status'] );

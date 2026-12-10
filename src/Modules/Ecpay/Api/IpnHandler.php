@@ -88,6 +88,14 @@ final class IpnHandler {
 			exit;
 		}
 
+		// 已付款的單又收到另一筆交易的付款成功：顧客可能被扣兩次。不覆寫交易編號（退款要用原本那筆），通知站長。
+		$stored_trade = (string) $order->get_meta( Keys::ECPAY_TRADE_NO );
+		if ( $order->is_paid() && 1 === $rtn_code && '' !== $stored_trade && '' !== $trade_no && $stored_trade !== $trade_no ) {
+			\Moksafowo\Modules\Shared\Gateways\PaidOrder::duplicate_payment( $order, 'ECPay', $trade_no, Helper::is_sandbox() );
+			echo '1|OK';
+			exit;
+		}
+
 		$order->update_meta_data( Keys::ECPAY_TRADE_NO, $trade_no );
 		$order->update_meta_data( Keys::ECPAY_MERCHANT_TRADE_NO, $merchant_trade_no );
 		$order->update_meta_data( Keys::ECPAY_PAYMENT_TYPE, $payment_type );
