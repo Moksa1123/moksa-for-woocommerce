@@ -6,21 +6,12 @@ namespace Moksafowo\Modules\OrderLookup;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 唯讀：向金流商實際打 API 問這筆交易的現況。
- *
- * 跟 get-payment-status 的差別 —— 那支只讀訂單上的 meta（我們自己記的），
- * 對不上帳時沒用；這支是真的去問金流商，用在「顧客說付了但系統沒收到」、
- * 「請款到底成功沒」這種情境。
- *
- * 輸出只給白名單欄位，並且再過一次卡號類關鍵字 —— 金流商回應可能帶卡片資訊，
- * 那不該進到 AI 對話（也不該進 log，見 Logging\Redactor）。
- */
+// 真的去問金流商（get-payment-status 只讀自己記的 meta）；輸出只留白名單欄位並再濾卡號類關鍵字，免得卡片資訊進 AI 對話。
 final class QueryPayment {
 
 	const CAP = 'manage_woocommerce';
 
-	/** 允許輸出的欄位（其餘一律丟掉，寧可少給也不要外洩） */
+	// 其餘欄位一律丟掉，寧可少給。
 	private const ALLOWED = [
 		// 交易不存在時綠界只回這兩個 —— 一定要留，否則 AI 拿到空物件會不知道發生什麼事
 		'RtnCode',
@@ -43,10 +34,6 @@ final class QueryPayment {
 		'status',
 	];
 
-	/**
-	 * @param mixed $args { order: string|int }.
-	 * @return array<string,mixed>|\WP_Error
-	 */
 	public static function run( $args ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
@@ -62,7 +49,6 @@ final class QueryPayment {
 
 		$gateway = (string) $order->get_payment_method();
 
-		// 綠界信用卡類（一次付清、分期、Apple Pay、單一入口刷卡）都用同一支信用卡查詢，只看交易編號。
 		if ( in_array( $gateway, [ 'moksafowo_ecpay_credit', 'moksafowo_ecpay_applepay', 'moksafowo_ecpay_unified' ], true ) || str_starts_with( $gateway, 'moksafowo_ecpay_credit_' ) ) {
 			return self::from_ecpay( $order, $gateway );
 		}
@@ -81,9 +67,6 @@ final class QueryPayment {
 		);
 	}
 
-	/**
-	 * @return array<string,mixed>|\WP_Error
-	 */
 	private static function from_ecpay( \WC_Order $order, string $gateway ) {
 		if ( ! class_exists( \Moksafowo\Modules\Ecpay\Api\Helper::class ) ) {
 			return new \WP_Error( 'moksafowo_ai_module_off', __( 'The ECPay payment module is switched off, so the provider cannot be contacted.', 'moksa-for-woocommerce' ) );
@@ -105,15 +88,12 @@ final class QueryPayment {
 		];
 	}
 
-	/**
-	 * @return array<string,mixed>|\WP_Error
-	 */
 	private static function from_payuni( \WC_Order $order, string $gateway ) {
 		if ( ! class_exists( \Moksafowo\Modules\Payuni\Api\PaymentRequest::class ) ) {
 			return new \WP_Error( 'moksafowo_ai_module_off', __( 'The PAYUNi payment module is switched off, so the provider cannot be contacted.', 'moksa-for-woocommerce' ) );
 		}
 
-		// add_note = false：這是唯讀查詢，不該在訂單留下一堆備註
+		// 唯讀查詢，不在訂單留備註。
 		$result = \Moksafowo\Modules\Payuni\Api\PaymentRequest::query( $order->get_id(), false );
 		if ( false === $result || ! is_array( $result ) ) {
 			return new \WP_Error( 'moksafowo_ai_query_failed', __( 'PAYUNi did not return any information for this order.', 'moksa-for-woocommerce' ) );
@@ -128,12 +108,6 @@ final class QueryPayment {
 		];
 	}
 
-	/**
-	 * 白名單過濾 + 卡片關鍵字二次防守。
-	 *
-	 * @param array<string,mixed> $data Raw provider response.
-	 * @return array<string,mixed>
-	 */
 	private static function clean( array $data ): array {
 		$out = [];
 		foreach ( $data as $key => $value ) {

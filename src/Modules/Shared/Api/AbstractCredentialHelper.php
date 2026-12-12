@@ -21,10 +21,7 @@ abstract class AbstractCredentialHelper {
 		return 'yes' === get_option( static::option_prefix() . '_debug_log_enabled', 'no' );
 	}
 
-	/**
-	 * 驗章失敗、來源不符這類「可能有人偽造」的事件：不受除錯開關影響，一律以 warning 記錄。
-	 * 商家多半沒開除錯 log，出事時才有線索可查。
-	 */
+	// 可能有人偽造的事件不受除錯開關影響，一律記 warning，商家沒開除錯也有線索。
 	public static function warn( string $message, array $context = [] ): void {
 		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? filter_var( wp_unslash( $_SERVER['REMOTE_ADDR'] ), FILTER_VALIDATE_IP ) : false;
 		if ( false !== $ip ) {

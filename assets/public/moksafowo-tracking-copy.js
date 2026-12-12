@@ -1,9 +1,4 @@
-/**
- * Shared 「複製貨號」clipboard JS — 三家物流的顧客頁 + admin 訂單編輯頁共用。
- *
- * 之前 inline in TrackingLink::copy_script() 並透過 wp_footer / wp_add_inline_script
- * 各模組各印一份。集中成一支 .js 用 wp_register_script + wp_enqueue_script 取代。
- */
+/* 複製貨號（顧客訂單頁與後台共用）。 */
 ( function () {
 	'use strict';
 	document.addEventListener( 'click', function ( e ) {

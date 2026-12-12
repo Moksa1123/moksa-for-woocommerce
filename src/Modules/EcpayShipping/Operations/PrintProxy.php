@@ -16,11 +16,7 @@ final class PrintProxy {
 	private const ACTION_QUICK       = 'moksafowo_ecpay_shipping_print_quick';
 	private const NONCE_ACTION_QUICK = 'moksafowo_ecpay_shipping_print_quick';
 
-	/**
-	 * 支援 A6 標籤機的物流子類型。其餘（TCAT / FAMI / HILIFE / OK）只有 A4。
-	 *
-	 * 各處都讀這一份清單，不要另外複製。
-	 */
+	/** 支援 A6 的物流子類型，其餘只有 A4。 */
 	public const A6_SUBTYPES = [ 'UNIMARTC2C', 'UNIMART', 'UNIMARTFREEZE', 'POST' ];
 
 	public static function init(): void {
@@ -47,7 +43,6 @@ final class PrintProxy {
 			return $actions;
 		}
 
-		// 任一 record 是 A6-capable subtype 就顯示 A6 按鈕；其他 subtype 自動 fallback A4
 		$a6_subtypes      = self::A6_SUBTYPES;
 		$any_a6_supported = false;
 		foreach ( $records as $r ) {
@@ -159,7 +154,6 @@ JS;
 			wp_die( esc_html__( 'This order has no shipment yet.', 'moksa-for-woocommerce' ), '', 400 );
 		}
 
-		// 多溫層：各 subtype 各一筆 API；同 subtype 多筆 ID comma-separated（一張 PDF）
 		$buckets = [];
 		foreach ( $records as $r ) {
 			$id      = (string) ( $r['id'] ?? '' );
@@ -172,7 +166,6 @@ JS;
 			wp_die( esc_html__( 'The shipment details are incomplete.', 'moksa-for-woocommerce' ), '', 400 );
 		}
 
-		// TCAT / FAMI / HILIFE / OK 不支援 A6；自動降 A4
 		$a6_subtypes = self::A6_SUBTYPES;
 
 		$nonce      = wp_create_nonce( self::NONCE_ACTION );
@@ -234,13 +227,13 @@ JS;
 
 		$mer = Helper::merchant_id( $subtype );
 
-		$data = [
+		$data         = [
 			'MerchantID'       => $mer,
 			'LogisticsID'      => $ids,
 			'LogisticsSubType' => $subtype,
 			'PrintMode'        => '2' === $mode ? 2 : 1, // 1=A4, 2=A6
 		];
-		$args = [
+		$args         = [
 			'MerchantID' => $mer,
 			'RqHeader'   => [
 				'Timestamp' => time(),
@@ -248,7 +241,6 @@ JS;
 			],
 			'Data'       => wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ),
 		];
-		// ECPay V2: urlencode → AES-128-CBC encrypt，用對應 subtype 的 hash key/iv
 		$args['Data'] = self::ecpay_urlencode( (string) $args['Data'] );
 		$args['Data'] = openssl_encrypt(
 			$args['Data'],
@@ -291,7 +283,7 @@ JS;
 			wp_die( esc_html( sprintf( 'ECPay HTTP %d: %s', $code, substr( $body, 0, 200 ) ) ) );
 		}
 
-		// ECPay V2 可能回標籤 HTML 或轉址中繼頁；form/input 入 allowlist，submit 補回（CSP safe）
+		// 綠界可能回轉址中繼頁，所以 allowlist 要放行 form／input。
 		$allow          = self::label_allowlist();
 		$allow['form']  = [
 			'method'         => true,
@@ -309,7 +301,7 @@ JS;
 			'id'    => true,
 		];
 
-		// 宣告 UTF-8，避免 ECPay 中繼頁中文被瀏覽器猜錯編碼
+		// 宣告 UTF-8，避免綠界中繼頁中文變亂碼。
 		if ( ! headers_sent() ) {
 			header( 'Content-Type: text/html; charset=utf-8' );
 		}
@@ -318,7 +310,6 @@ JS;
 			|| ( preg_match( '/<form/i', $body ) && preg_match( '/<input/i', $body ) && ! preg_match( '/<table|<img/i', $body ) );
 
 		if ( $is_forward ) {
-			// 隱藏 ECPay 中繼頁（避免閃亂碼），由下方 script 程式化 submit
 			echo '<!DOCTYPE html><meta charset="utf-8"><div style="font-family:-apple-system,\'Microsoft JhengHei\',sans-serif;text-align:center;margin-top:18vh;color:#1d2327;font-size:16px">' . esc_html__( 'Generating the shipping label…', 'moksa-for-woocommerce' ) . '</div>';
 			echo '<div style="display:none">' . wp_kses( $body, $allow ) . '</div>';
 		} else {
@@ -340,7 +331,7 @@ JS;
 	}
 
 	private static function ecpay_urlencode( string $s ): string {
-		// 對齊 ECPay SDK：保留 - _ . * ! ( )
+		// 跟綠界 SDK 一樣保留 - _ . * ! ( )
 		return str_replace(
 			[ '%2D', '%2d', '%5F', '%5f', '%2E', '%2e', '%2A', '%2a', '%21', '%28', '%29' ],
 			[ '-', '-', '_', '_', '.', '.', '*', '*', '!', '(', ')' ],

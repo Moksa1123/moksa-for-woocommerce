@@ -12,7 +12,6 @@ defined( 'ABSPATH' ) || exit;
 final class OrderMetaBox {
 
 	public static function init(): void {
-		// LINE Pay 交易資訊整合進統一的「金流 / 物流 / 電子發票」metabox（slot=payment），不再獨立 postbox。
 		OrderInfoLayout::boot();
 		add_filter( 'moksafowo_order_info_cards', array( __CLASS__, 'add_card' ), 10, 2 );
 	}
@@ -45,7 +44,7 @@ final class OrderMetaBox {
 		ob_start();
 		echo '<table style="width:100%;font-size:12px;table-layout:fixed;">';
 		echo '<tr><th style="text-align:left;">' . esc_html__( 'Payment method', 'moksa-for-woocommerce' ) . '</th><td>' . esc_html__( 'LINE Pay', 'moksa-for-woocommerce' ) . '</td></tr>';
-		// 交易序號空的時候藏起那一列（#order-id 仍要留給 JS 讀），狀態空的時候說明還沒付款。
+		// #order-id 那列要留給 JS 讀。
 		$txn = (string) $order->get_meta( '_moksafowo_linepay_reserved_transaction_id' );
 		echo '<tr' . ( '' === $txn ? ' style="display:none;"' : '' ) . '><th style="text-align:left;"><div id="order-id" data-order-id="' . esc_attr( (string) $order->get_id() ) . '">' . esc_html__( 'Transaction ID', 'moksa-for-woocommerce' ) . '</div></th><td style="word-break:break-all;">' . esc_html( $txn ) . '</td></tr>';
 		if ( '' !== $status_label ) {
@@ -60,7 +59,6 @@ final class OrderMetaBox {
 
 		echo '</table>';
 
-		// 退款紀錄跟其他金流卡片一樣接在後面。
 		return (string) ob_get_clean() . \Moksafowo\Modules\Shared\Admin\CardRenderers::render_refund_block( $order );
 	}
 }

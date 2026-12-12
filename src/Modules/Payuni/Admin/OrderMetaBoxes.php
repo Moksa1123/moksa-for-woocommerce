@@ -18,7 +18,6 @@ class OrderMetaBoxes {
 	public static function init() {
 		self::get_instance();
 
-		// PAYUNi 交易資訊整合進統一的「金流 / 物流 / 電子發票」metabox（slot=payment），不再獨立 postbox。
 		OrderInfoLayout::boot();
 		add_filter( 'moksafowo_order_info_cards', array( __CLASS__, 'add_card' ), 10, 2 );
 	}
@@ -31,7 +30,6 @@ class OrderMetaBoxes {
 		$cards[] = [
 			'slot'  => 'payment',
 			'title' => __( 'Payment information', 'moksa-for-woocommerce' ),
-			// 退款紀錄跟其他金流卡片一樣接在後面。
 			'html'  => self::card_html( $order ) . \Moksafowo\Modules\Shared\Admin\CardRenderers::render_refund_block( $order ),
 		];
 		return $cards;
@@ -48,7 +46,6 @@ class OrderMetaBoxes {
 		$payuni_order_no_key = PayuniPayment::get_order_meta_key( $order, OrderMeta::PAYUNI_ORDER_NO );
 		echo '<tr><td><strong>' . esc_html__( 'Transaction ID', 'moksa-for-woocommerce' ) . '</strong></td><td style="word-break:break-all;">' . esc_html( $order->get_meta( $payuni_order_no_key ) ) . '</td></tr>';
 		foreach ( $gateway::get_order_metas() as $key => $value ) {
-			// for backward compatibility.
 			$key = PayuniPayment::get_order_meta_key( $order, $key );
 			if ( '' === (string) $order->get_meta( $key ) ) {
 				continue;
@@ -65,7 +62,7 @@ class OrderMetaBoxes {
 					echo '<tr><td><strong>' . esc_html( $value ) . '</strong></td><td></td></tr>';
 				}
 			} elseif ( $key === OrderMeta::CREDIT_TOKEN_ID ) {
-				// 續扣憑證只顯示頭尾，完整值不必出現在畫面（截圖、旁人）上。
+				// 續扣憑證只顯示頭尾，免得出現在截圖上。
 				$hash = (string) $order->get_meta( $key );
 				echo '<tr><td><strong>' . esc_html( $value ) . '</strong></td><td>' . esc_html( strlen( $hash ) > 12 ? substr( $hash, 0, 6 ) . '…' . substr( $hash, -4 ) : $hash ) . '</td></tr>';
 			} elseif ( $key === OrderMeta::MESSAGE ) {
@@ -89,7 +86,6 @@ class OrderMetaBoxes {
 				echo '<tr><td><strong>' . esc_html( $label ) . '</strong></td><td>' . esc_html( (string) $invoice_value ) . '</td></tr>';
 			}
 
-			// 只印有值的列，顯示中文說明；對不到的代碼才原樣顯示。
 			$invoice_labels = [
 				[
 					__( 'Invoice type', 'moksa-for-woocommerce' ),
@@ -126,7 +122,7 @@ class OrderMetaBoxes {
 				}
 				echo '<tr><td><strong>' . esc_html( $label ) . '</strong></td><td>' . esc_html( $map[ $code ] ?? $code ) . '</td></tr>';
 			}
-		}// end einvoice enabled
+		}
 
 		echo '<tr id="moksafowo-payuni-action"><td colspan="2"><button id="moksafowo-payuni-query-btn" class="button" data-id="' . esc_attr( (string) $order->get_id() ) . '">' . esc_html__( 'Look up', 'moksa-for-woocommerce' ) . '</button></td></tr>';
 		echo '</table>';

@@ -6,18 +6,8 @@ namespace Moksafowo\Modules\OrderLookup;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 訂單付款狀態(唯讀)。通用回傳已記錄的付款資訊(付款方式、是否已付、交易序號、卡末四、
- * ATM 虛擬帳號、超商繳費代碼);若是藍新金流訂單,額外向藍新做 B02 即時查詢。
- *
- * 號碼類欄位重用 SearchableKeys::field_value(payment / card / atm / cvs)— 不受搜尋開關 gate。
- */
 final class PaymentStatus {
 
-	/**
-	 * @param mixed $input { order: string }。
-	 * @return array<string,mixed>
-	 */
 	public static function execute( $input ): array {
 		if ( ! current_user_can( 'edit_shop_orders' ) ) {
 			return array();
@@ -51,12 +41,6 @@ final class PaymentStatus {
 		return $out;
 	}
 
-	/**
-	 * 藍新訂單 → B02 即時查詢交易狀態。非藍新或查不到回 null。
-	 *
-	 * @param \WC_Order $order 訂單。
-	 * @return array<string,mixed>|null
-	 */
 	private static function newebpay_live( \WC_Order $order ): ?array {
 		if ( 0 !== strpos( (string) $order->get_payment_method(), 'moksafowo_newebpay' ) ) {
 			return null;

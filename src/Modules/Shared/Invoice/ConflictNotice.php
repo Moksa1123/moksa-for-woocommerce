@@ -7,11 +7,7 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 訂單頁提示：同一張單有不只一張有效發票時，告訴商家是哪幾張、這一頁處理的是哪一張。
- *
- * 只提示，不作廢：要留哪一張由商家決定。
- */
+// 只提示，不作廢：要留哪一張由商家決定。
 final class ConflictNotice {
 
 	public static function html( \WC_Order $order ): string {

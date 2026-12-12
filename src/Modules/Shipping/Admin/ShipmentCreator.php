@@ -11,14 +11,10 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 依訂單的運送方式找到對應物流商，向它建單取號。訂單列表按鈕與 AI 助手共用。
- */
+/** 依運送方式找物流商建單取號，訂單列表按鈕與 AI 助手共用。 */
 final class ShipmentCreator {
 
-	/**
-	 * @return array<string, array{0: class-string|null, 1: string}> provider => [ 建單類別, 顯示名 ]
-	 */
+	/** @return array<string, array{0: class-string|null, 1: string}> provider => [ 建單類別, 顯示名 ] */
 	public static function providers(): array {
 		return [
 			'ecpay'    => [ EcpayCreate::class, __( 'ECPay', 'moksa-for-woocommerce' ) ],
@@ -28,7 +24,6 @@ final class ShipmentCreator {
 		];
 	}
 
-	/** 訂單運送方式所屬、而且模組有啟用的物流商；沒有就回空字串。 */
 	public static function provider_for( \WC_Order $order ): string {
 		foreach ( $order->get_shipping_methods() as $m ) {
 			if ( preg_match( '/^moksafowo_(ecpay|payuni|newebpay|smilepay)_shipping_/', (string) $m->get_method_id(), $mm )
@@ -39,7 +34,7 @@ final class ShipmentCreator {
 		return '';
 	}
 
-	/** 已經向物流商建過單的識別值（不一定是可查件的物流編號，PAYUNi 會先只有交易序號）。 */
+	/** 不一定是可查件的物流編號，PAYUNi 會先只有交易序號。 */
 	public static function shipment_ref( \WC_Order $order ): string {
 		$records = $order->get_meta( Keys::ECPAY_LOGISTIC_RECORDS );
 		if ( is_array( $records ) && ! empty( $records ) ) {
@@ -63,9 +58,7 @@ final class ShipmentCreator {
 		return \Moksafowo\Modules\Shared\Compat\LegacyOrderData::tracking_no( $order );
 	}
 
-	/**
-	 * @return array{ok: bool, message?: string}
-	 */
+	/** @return array{ok: bool, message?: string} */
 	public static function create( \WC_Order $order ): array {
 		$provider = self::provider_for( $order );
 		if ( '' === $provider ) {
@@ -78,7 +71,7 @@ final class ShipmentCreator {
 	}
 
 	/**
-	 * PAYUNi 的完整入口不回傳結果，以建單後有沒有新出現物流單號判斷成敗；其他家走各自的 run()。
+	 * PAYUNi 的入口不回傳結果，以有沒有新出現物流單號判斷成敗。
 	 *
 	 * @return array{ok: bool, message?: string}
 	 */

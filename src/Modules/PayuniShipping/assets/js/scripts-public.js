@@ -19,17 +19,15 @@ var listeners;
 		}
 
 		if ( typeof data.fragments.moksafowo_payuni_shipping_info.shipping_data.ShipType == 'undefined' && data.fragments.ecpay_shipping_info == undefined) {
-			return;//do nothing
+			return;
 		}
 
 		if ( typeof data.fragments.moksafowo_payuni_shipping_info.shipping_data.ShipType !== 'undefined' ) {
-			//detach and reattach the handler setTimout to 500 ms
 			$(document.body).off('updated_checkout.wpbr_payuni_shipping', update_payuni_cvs_shipping_fields);
 			movePayuniShippingToEnd();
 			$(document.body).on('updated_checkout.wpbr_payuni_shipping', update_payuni_cvs_shipping_fields);
 	        
 		} else {
-			// reset the order of the handler
 			resetUpdatedCheckoutOrder();
 		}
 	});
@@ -37,13 +35,11 @@ var listeners;
 	function resetUpdatedCheckoutOrder() {
 		var currentListeners = $._data($(document.body)[0], 'events').updated_checkout;
 
-		//find the payuni event attach listener
 		const attachListener = currentListeners.find(listener => 
 			listener.namespace === 'wpbr_payuni_event_attach'
 		);
 		if (attachListener) {
 			const attachIndex = currentListeners.indexOf(attachListener);
-			//find the payuni shipping listener and move it after the attach listener
 			const shippingListener = currentListeners.find(listener => 
 				listener.namespace === 'wpbr_payuni_shipping'
 			);
@@ -56,7 +52,6 @@ var listeners;
 
 	function movePayuniShippingToEnd() {
 		var currentListeners = $._data($(document.body)[0], 'events').updated_checkout;
-		//using find to get the listener
 		const listener = currentListeners.find(listener => listener.namespace == 'wpbr_payuni_shipping');
 		if ( listener ) {
 			moveListener(listener, currentListeners.length - 1);
@@ -79,7 +74,6 @@ var listeners;
 
 	function moveListener(listener, toPosition) {
 		var currentListeners = $._data($(document.body)[0], 'events').updated_checkout;
-		// Find the index of the listener first
 		const fromPosition = currentListeners.indexOf(listener);
 		if ( fromPosition == toPosition ) {
 			return;

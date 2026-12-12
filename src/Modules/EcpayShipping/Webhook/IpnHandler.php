@@ -13,8 +13,7 @@ defined( 'ABSPATH' ) || exit;
 final class IpnHandler {
 
 	public static function handle(): void {
-		// 綠界物流幕後通知帶不了 WP nonce：先用 CheckMacValue（MD5，hash_equals）驗過才讀任何欄位、才動訂單。
-		// 讀原始請求（未加反斜線），簽章才會跟綠界算的一致；驗過後下面逐欄清理。
+		// 沒有 nonce，先驗 CheckMacValue 才動訂單；要用未清理的原始值驗，簽章才對得上。
 		$raw = Input::all_post();
 
 		if ( empty( $raw ) ) {
@@ -57,8 +56,7 @@ final class IpnHandler {
 		$rtn_code     = (string) ( $posted['RtnCode'] ?? '' );
 		$rtn_msg      = (string) ( $posted['RtnMsg'] ?? '' );
 		$logistics_id = (string) ( $posted['AllPayLogisticsID'] ?? '' );
-		// 貨態通知一定帶貨態碼與物流交易編號。開選店地圖時本外掛也會替訪客簽一份同樣用 CheckMacValue
-		// 的參數，沒有這兩欄的就不是貨態通知，不能拿來動訂單。
+		// 選店地圖的參數也用同一套簽章，沒有這兩欄就不是貨態通知。
 		if ( '' === $rtn_code || '' === $logistics_id ) {
 			Helper::warn( 'shipping IPN without RtnCode / AllPayLogisticsID — rejected', [ 'order_id' => $order_id ] );
 			status_header( 400 );
@@ -66,7 +64,7 @@ final class IpnHandler {
 			exit;
 		}
 
-		// 只接受這張訂單自己建過的物流單：物流交易編號與廠商交易編號都要對得上。
+		// 物流交易編號與廠商交易編號都要是這張訂單建過的。
 		$record = null;
 		foreach ( CreateOrder::get_records( $order ) as $r ) {
 			$record_mtn = (string) ( $r['mtn'] ?? '' );
@@ -84,7 +82,6 @@ final class IpnHandler {
 
 		$order->update_meta_data( Keys::ECPAY_LOGISTIC_ID, $logistics_id );
 
-		// 同一包同一個貨態被重送時不重寫備註、不重跑轉換（同補查）。
 		$previous = (string) ( $record['rtn_code'] ?? '' );
 		CreateOrder::update_record_status( $order, $logistics_id, $rtn_code, $rtn_msg );
 		if ( $previous === $rtn_code ) {
@@ -95,7 +92,6 @@ final class IpnHandler {
 
 		do_action( 'moksafowo_ecpay_shipping_status_received', $order, $rtn_code, $rtn_msg );
 
-		// 狀態有變時 mapper 已寫一則；沒變才補這則，並註明是哪一包。
 		if ( ! \Moksafowo\Modules\Shipping\Webhook\AbstractStatusMapper::wrote_note( $order ) ) {
 			$order->add_order_note(
 				\Moksafowo\Order\Note::build(
@@ -120,7 +116,7 @@ final class IpnHandler {
 			return null;
 		}
 
-		// MTN 格式：前綴＋訂單 ID（補零至少 6 位，超過 999999 就是 7 位以上）＋R＋hex[＋T溫層]
+		// MTN：前綴＋訂單 ID（至少 6 位）＋R＋hex［＋T溫層］
 		if ( preg_match( '/^[A-Za-z]+(\d{6,})R[a-f0-9]+(?:T\d)?$/', $merchant_trade_no, $m ) ) {
 			$order_id = (int) ltrim( $m[1], '0' );
 			if ( $order_id > 0 && wc_get_order( $order_id ) ) {
@@ -143,7 +139,6 @@ final class IpnHandler {
 			return $order instanceof \WC_Order ? $order->get_id() : null;
 		}
 
-		// Fallback：拆單 T1/T2 IPN 對不到單一欄位（只鏡射最後一包），直接在拆單紀錄裡找這個 MTN。
 		$candidates = \Moksafowo\Order\Lookup::orders(
 			[
 				'limit'                            => 5,

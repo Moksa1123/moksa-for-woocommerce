@@ -26,7 +26,7 @@ final class Allowance {
 			];
 		}
 
-		// 規格：折讓帶的是「開立發票時提供之自訂編號」，不是新的編號。
+		// 帶的是開立發票時的自訂編號，不是新編號。
 		$merchant_order_no = (string) $order->get_meta( Keys::EZPAY_MERCHANT_ORDER_NO );
 		if ( '' === $merchant_order_no ) {
 			return [
@@ -49,7 +49,7 @@ final class Allowance {
 			'MerchantOrderNo' => $merchant_order_no,
 			'ItemName'        => mb_substr( $item_name, 0, 30 ),
 			'ItemCount'       => '1',
-			// 送給財政部的品項單位，不隨網站語系變動。
+			// 送給財政部的單位，不隨網站語系變動。
 			'ItemUnit'        => '式',
 			'ItemPrice'       => (string) $amount,
 			'ItemAmt'         => (string) $amount,

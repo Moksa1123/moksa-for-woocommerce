@@ -7,14 +7,14 @@ use Moksafowo\Modules\Payuni\Credentials;
 
 defined( 'ABSPATH' ) || exit;
 
-// Wire format = bin2hex(raw_ct.':::'.b64(tag)) — PAYUNi spec，不可改
+// PAYUNi 格式：bin2hex(密文 . ':::' . base64(tag))。
 final class Crypto {
 
 	public static function encrypt( array $encrypt_info ): string {
 		$tag = '';
 		$key = Credentials::hashkey();
 		$iv  = Credentials::hashiv();
-		// 金鑰沒填或解不開：回空字串，PAYUNi 會拒收這個請求，由呼叫端照 API 失敗處理。
+		// 金鑰沒填或解不開回空字串，PAYUNi 會拒收。
 		if ( '' === $key || '' === $iv ) {
 			return '';
 		}
@@ -35,7 +35,7 @@ final class Crypto {
 		if ( false === $blob ) {
 			return [];
 		}
-		$sep_pos = strrpos( $blob, ':::' ); // strrpos 從右：base64(tag) 無 ':'，避免 ciphertext 含 ':::' 切錯
+		$sep_pos = strrpos( $blob, ':::' ); // 從右找：密文本身可能含 ':::'。
 		if ( false === $sep_pos ) {
 			return [];
 		}
@@ -53,7 +53,7 @@ final class Crypto {
 	}
 
 	public static function hash_info( string $encrypt_str = '' ): string {
-		// 金鑰沒填時 HashInfo 只是公開密文的雜湊，任何人都算得出來：回傳不可能相符的值。
+		// 金鑰沒填時任何人都算得出雜湊，回傳不可能相符的值。
 		if ( '' === Credentials::hashkey() || '' === Credentials::hashiv() ) {
 			return 'NO-CREDENTIALS-' . wp_generate_password( 32, false );
 		}

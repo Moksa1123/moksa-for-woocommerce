@@ -6,23 +6,11 @@ namespace Moksafowo\Modules\OrderLookup;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 破壞性操作:批次更改多筆訂單狀態。
- *
- * 與 UpdateOrderStatus 同樣走「prepare 只驗證描述 / apply 才執行」的人工確認關卡,
- * 差別在一次處理多筆,apply 逐筆執行並回報成功 / 失敗(partial success)。
- */
 final class BatchUpdateOrderStatus {
 
 	const CAP = 'manage_woocommerce';
 	const MAX = 50;
 
-	/**
-	 * 驗證並描述要做的批次變更(不執行)。
-	 *
-	 * @param mixed $args { orders: array|string, status: string }。
-	 * @return array<string,mixed>|\WP_Error
-	 */
 	public static function prepare( $args ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
@@ -89,12 +77,6 @@ final class BatchUpdateOrderStatus {
 		);
 	}
 
-	/**
-	 * 真正逐筆執行批次變更(使用者確認後)。
-	 *
-	 * @param array<string,mixed> $params prepare() 的回傳值。
-	 * @return string|\WP_Error
-	 */
 	public static function apply( array $params ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
@@ -143,12 +125,6 @@ final class BatchUpdateOrderStatus {
 		return $msg;
 	}
 
-	/**
-	 * 把 orders 參數正規化成訂單參照字串陣列(去重、去空、上限保護)。
-	 *
-	 * @param mixed $raw array 或逗號 / 空白分隔字串。
-	 * @return string[]
-	 */
 	private static function normalize_refs( $raw ): array {
 		if ( is_string( $raw ) ) {
 			$raw = preg_split( '/[\s,，、]+/u', $raw ) ?: array();

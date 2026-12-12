@@ -28,8 +28,7 @@ final class BatchPrint {
 			return [];
 		}
 
-		// PAYUNi 一次 print_label 只能帶一組 LgsType／GoodsType（黑貓還有 Spec），混著送會有整批印不出來。
-		// 依這幾個值分組，每組一張表單；拆溫層的訂單每一包各自歸組。
+		// 一次列印只能一組 LgsType／GoodsType（黑貓還有 Spec），混送整批印不出；依此分組，拆溫層的每包各自歸組。
 		$groups = [];
 		foreach ( $orders as $order ) {
 			if ( ! $order instanceof \WC_Order ) { // wc_get_orders 在有退款時可能回傳 OrderRefund
@@ -85,7 +84,7 @@ final class BatchPrint {
 			$ship_date = ( $lgs_type === LgsType::B2C )
 				? $tw_now->modify( '+1 day' )->format( 'Ymd' )
 				: $tw_now->format( 'Ymd' );
-			// LabelMode: 1=A4 / 2=直立式（僅 B2C）；C2C 禁 mode=2
+			// C2C 不能用 mode=2。
 			$modal_mode = isset( $options['mode'] ) && '2' === (string) $options['mode'] ? '2' : '';
 			$label_mode = '' !== $modal_mode ? $modal_mode : (string) get_option( 'moksafowo_payuni_shipping_cvs_label_mode', '1' );
 			if ( LgsType::B2C !== $lgs_type ) {
@@ -104,7 +103,7 @@ final class BatchPrint {
 		} else {
 			$api_url       = PayuniShipping::$api_url . '/home_delivery/get_obt_number_pdf';
 			$shipping_date = (int) get_option( 'moksafowo_payuni_shipping_tcat_estimate_shipping_date', '1' );
-			// Spec 未設時 PAYUNi HOME01077 拒收；訂單 meta > 設定預設 > '1'
+			// 沒有 Spec 會被 HOME01077 拒收。
 			if ( '' === $package_spec ) {
 				$package_spec = (string) get_option( 'moksafowo_payuni_shipping_tcat_default_spec', '1' );
 			}

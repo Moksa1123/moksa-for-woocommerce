@@ -11,9 +11,6 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * WooCommerce Subscriptions 續扣：WCS 排程到期時，用首期綁定的付款工具建立定期扣款（Recurring）交易。
- */
 final class SubscriptionRenewal {
 
 	private const CARD_META = [ Keys::SLP_CUSTOMER_ID, Keys::SLP_INSTRUMENT_ID, Keys::SLP_CARD_LAST4 ];
@@ -30,7 +27,6 @@ final class SubscriptionRenewal {
 		add_action( 'woocommerce_subscription_status_cancelled', [ self::class, 'revoke_on_end' ] );
 		add_action( 'woocommerce_subscription_status_expired', [ self::class, 'revoke_on_end' ] );
 		add_action( 'moksafowo_subscription_credentials_replaced', [ self::class, 'revoke_replaced' ], 10, 2 );
-		// 顧客自行換卡：綁卡成功才切換付款方式，換卡表單顯示在訂閱頁上方。
 		add_filter( 'moksafowo_subscription_delayed_change_gateways', [ self::class, 'delayed_change_gateway' ] );
 		add_action( 'woocommerce_account_view-subscription_endpoint', [ CardGateway::class, 'render_change_form' ], 5 );
 		add_action( 'woocommerce_api_moksafowo_slp_card_change', [ CardGateway::class, 'start_change' ] );
@@ -44,7 +40,6 @@ final class SubscriptionRenewal {
 		return $ids;
 	}
 
-	/** 訂閱結束後，付款工具沒有其他訂閱在用就向 Shopline 解綁。 */
 	public static function revoke_on_end( $subscription ): void {
 		if ( ! $subscription instanceof \WC_Order || CardGateway::GATEWAY_ID !== $subscription->get_payment_method() ) {
 			return;
@@ -85,7 +80,7 @@ final class SubscriptionRenewal {
 
 		$customer_id   = (string) $renewal->get_meta( Keys::SLP_CUSTOMER_ID );
 		$instrument_id = (string) $renewal->get_meta( Keys::SLP_INSTRUMENT_ID );
-		// 官方建議扣款前先查付款工具狀態；首期通知沒帶付款工具 ID 時也從這裡補。
+		// 官方建議扣款前先查付款工具狀態。
 		$usable = '' !== $customer_id ? self::usable_instrument( $customer_id, $instrument_id ) : '';
 		if ( '' === $usable ) {
 			$renewal->update_status( 'failed', __( 'Shopline Payments renewal failed: the saved card is missing, expired or no longer usable. Ask the customer to pay with a new card.', 'moksa-for-woocommerce' ) );
@@ -113,7 +108,7 @@ final class SubscriptionRenewal {
 			],
 			'language'         => 'zh-TW',
 			'returnUrl'        => $renewal->get_checkout_order_received_url(),
-			// 定期扣款不經 SDK，但欄位不可省略。型別是 JSON 字串：送空物件會回 1004 參數錯誤（沙箱實測）。
+			// 欄位不可省略；送空物件會回 1004。
 			'paySession'       => '{}',
 			'confirm'          => [
 				'paymentMethod'     => 'CreditCard',
@@ -153,8 +148,7 @@ final class SubscriptionRenewal {
 		}
 		$renewal->save();
 
-		// 連線失敗、5xx、429：Shopline 可能已經扣款，結果會由交易通知（webhook）補上。
-		// 判失敗的話 WCS 重試會換新的單號與冪等金鑰，等於再扣一次。
+		// 連線失敗、5xx、429：可能已扣款，判失敗的話 WCS 重試會再扣一次。
 		$http = (int) ( $resp['http'] ?? 0 );
 		if ( ! $resp['ok'] && 'NO_CREDENTIALS' !== $resp['code'] && ( 'TRANSPORT' === $resp['code'] || 0 === $http || $http >= 500 || 429 === $http ) ) {
 			$renewal->update_status(
@@ -193,20 +187,15 @@ final class SubscriptionRenewal {
 			return;
 		}
 
-		// 處理中：結果由交易通知（webhook）補上，先別判失敗，否則重試會重複扣款。
+		// 先別判失敗，否則重試會重複扣款。
 		$renewal->update_status( 'on-hold', __( 'Shopline Payments is still processing the renewal charge. The order will be updated when the result arrives.', 'moksa-for-woocommerce' ) );
 	}
 
-	/**
-	 * 回傳可扣款的付款工具 ID。
-	 *
-	 * 有記錄付款工具時只用那一張：失效就判失敗請顧客換卡，不自動改扣同一會員的其他卡
-	 * （顧客沒同意用那張卡付這個訂閱）。只有首期通知沒帶付款工具 ID 時，才取該會員第一張可用的卡。
-	 */
+	/** 有記錄付款工具就只用那一張（顧客沒同意用其他卡）；沒記錄才取會員第一張可用的。 */
 	private static function usable_instrument( string $customer_id, string $preferred ): string {
 		$resp = Client::query_instruments( $customer_id );
 		if ( ! $resp['ok'] ) {
-			// 查詢失敗不擋扣款，照記錄的付款工具送，由交易結果決定成敗；沒有記錄就無從扣款。
+			// 查詢失敗不擋扣款，由交易結果決定成敗。
 			return $preferred;
 		}
 		$list   = (array) ( $resp['data']['paymentInstruments'] ?? [] );
@@ -250,9 +239,6 @@ final class SubscriptionRenewal {
 		return $meta;
 	}
 
-	/**
-	 * @throws \Exception 沒填會員 ID 時擋下儲存.
-	 */
 	public static function validate_payment_meta( $meta, $subscription ): void {
 		if ( '' === trim( (string) ( $meta['post_meta'][ Keys::SLP_CUSTOMER_ID ]['value'] ?? '' ) ) ) {
 			throw new \Exception( esc_html__( 'Enter the Shopline Payments customer ID.', 'moksa-for-woocommerce' ) );

@@ -9,8 +9,7 @@ use Moksafowo\Order\Meta\Keys;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * AFTEE 先享後付請款（NPA-B62）。藍新後台設成手動請款時，要整筆請款才會撥款；
- * 交易成立後 89 天內可請，金額須等於訂單完成金額。
+ * AFTEE 手動請款：交易成立後 89 天內整筆請款才會撥款，金額須等於訂單完成金額。
  */
 final class BnplSettle {
 

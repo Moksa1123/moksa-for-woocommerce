@@ -43,7 +43,7 @@ final class SettingsTab {
 				'title' => __( 'Live merchant transaction password', 'moksa-for-woocommerce' ),
 				'id'    => 'moksafowo_paynow_trade_password',
 				'type'  => 'text',
-				// 付款通知只靠這組密碼驗證，而它能從結帳頁的資料離線猜測，太短等於沒有防護。
+				// 付款通知只靠這組密碼驗證，又能離線猜測，太短等於沒防護。
 				'desc'  => __( 'Set this in the PayNow merchant dashboard to a random mix of at least 16 letters and numbers. Payment notifications are verified with it, so a short password is easy to guess.', 'moksa-for-woocommerce' ),
 			],
 			[

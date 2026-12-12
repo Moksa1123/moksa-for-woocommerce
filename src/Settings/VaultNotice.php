@@ -1,6 +1,6 @@
 <?php
 /**
- * 存著的金鑰解不開時（換主機、wp-config 的 salt 變了），後台提醒重新輸入。
+ * 存著的金鑰解不開時（換主機、salt 變了），後台提醒重新輸入。
  *
  * @package Moksafowo
  */
@@ -13,9 +13,6 @@ use Moksafowo\Crypto\Vault;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 只讀 Vault 記下的清單，只重解清單上的欄位；清單空的時候什麼都不做。
- */
 final class VaultNotice {
 
 	/** option 名稱前綴 => [顯示名稱, 設定頁 section]。 */

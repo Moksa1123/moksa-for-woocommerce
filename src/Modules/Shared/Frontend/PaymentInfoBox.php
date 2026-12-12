@@ -17,7 +17,6 @@ final class PaymentInfoBox {
 	public static function register( callable $resolver ): void {
 		self::$resolvers[] = $resolver;
 
-		// 獨立繳費通知 Email — 只註冊一次（多個 provider 共用同一封）。
 		if ( ! self::$email_registered ) {
 			self::$email_registered = true;
 			add_filter(
@@ -27,8 +26,7 @@ final class PaymentInfoBox {
 					return $emails;
 				}
 			);
-			// WC 11 的區塊信件編輯器只認一份白名單，沒加進去的信件在新介面
-			// 沒有「編輯 / 預覽 / 測試信」，商家等於不能自訂內容。
+			// 區塊信件編輯器只認白名單，沒加進去就不能在新介面編輯、預覽、測試。
 			add_filter(
 				'woocommerce_transactional_emails_for_block_editor',
 				static function ( array $ids ): array {
@@ -56,7 +54,6 @@ final class PaymentInfoBox {
 			}
 		};
 
-		// Thankyou 頁（傳 order_id）。
 		add_action(
 			'woocommerce_thankyou',
 			static function ( $order_id ) use ( $render ): void {
@@ -64,12 +61,10 @@ final class PaymentInfoBox {
 			},
 			15
 		);
-		// my-account / view-order 頁（傳 WC_Order）。
 		add_action( 'woocommerce_order_details_after_order_table', $render, 15, 1 );
 	}
 
 
-	/** 已取消、失敗、已退款的訂單不該再叫顧客去繳費。 */
 	private static function awaiting_payment( \WC_Order $order ): bool {
 		return ! $order->has_status( [ 'cancelled', 'failed', 'refunded' ] );
 	}
@@ -93,10 +88,7 @@ final class PaymentInfoBox {
 		return [];
 	}
 
-	/**
-	 * 各家的繳費期限格式都不一樣（2026/10/20、2026-10-20、20261020、帶或不帶時間），
-	 * 統一照 WC 的日期設定顯示。原值有時間才顯示時間，不自己補；解析不了就原樣顯示。
-	 */
+	// 各家期限格式不同，統一照 WC 日期設定顯示；原值有時間才顯示時間，解析不了就原樣顯示。
 	private static function format_deadline( string $raw ): string {
 		$raw = trim( $raw );
 		if ( '' === $raw ) {
@@ -141,7 +133,7 @@ final class PaymentInfoBox {
 			if ( '' === $value ) {
 				continue;
 			}
-			// 帶 url 的列（例如錢包付款連結）畫成可點的連結；value 仍是網址本身，純文字信也看得到。
+			// value 仍是網址本身，純文字信也看得到。
 			if ( '' !== (string) ( $row['url'] ?? '' ) ) {
 				echo '<li style="margin:.35em 0;"><strong>' . esc_html( $label ) . '：</strong><a href="' . esc_url( (string) $row['url'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Open the payment page', 'moksa-for-woocommerce' ) . '</a></li>';
 				continue;
@@ -156,12 +148,7 @@ final class PaymentInfoBox {
 	}
 
 
-	/**
-	 * kses allowlist for the 繳費資訊 markup emitted by render_html()
-	 * （static structure；所有動態值在 render_html 內已 esc_html）。
-	 *
-	 * @return array<string, array<string, bool>>
-	 */
+	// 動態值在 render_html 內已 esc_html。
 	public static function kses_allowlist(): array {
 		$style = [
 			'class' => true,

@@ -16,7 +16,7 @@ final class GatewayAllowlistMigrator {
 		$opt_key   = 'moksafowo_' . $provider . '_enabled_methods';
 		$allowlist = get_option( $opt_key, null );
 
-		// 已明確設過非空 allowlist → 商家已自選，標記 seeded 不動。autoload=false：seeded flag 非熱路徑用。
+		// 商家已自選 allowlist 就只標記 seeded。
 		if ( is_array( $allowlist ) && ! empty( $allowlist ) ) {
 			update_option( $flag_key, 'yes', false );
 			return;

@@ -80,9 +80,7 @@ abstract class AbstractGatewayModule extends AbstractModule {
 	}
 
 	public static function register_gateways( array $gateways ): array {
-		// Block Store API 試算每次 cart update 都 fire WC()->payment_gateways() →
-		// register_gateways → foreach gateway × 2 get_option。ECPay 17 + PAYUNi 20 等
-		// gateway loop 變成數百次 get_option。entry 一次性 fetch 兩個 option 傳給 callee。
+		// 試算每次 cart update 都會跑 gateway 迴圈，兩個 option 在這裡一次讀好傳下去。
 		[ $mode, $allowlist ] = static::fetch_gateway_options();
 		$all                  = \Moksafowo\Modules\Shared\Admin\RefundContext::needs_all_gateways();
 		foreach ( static::gateway_map() as $id => $class ) {

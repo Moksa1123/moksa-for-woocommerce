@@ -92,7 +92,7 @@ abstract class AbstractMowcGateway extends \WC_Payment_Gateway {
 		if ( 0 === $min && 0 === $max ) {
 			return true;
 		}
-		// 沒有購物車也不是付款頁（後台、REST、排程）時沒有金額可比；get_order_total() 這時會讀空的購物車而發出警告。
+		// 後台、REST、排程沒有金額可比，get_order_total() 會讀空購物車而警告。
 		if ( ! WC()->cart && 0 === absint( get_query_var( 'order-pay' ) ) ) {
 			return true;
 		}

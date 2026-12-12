@@ -34,7 +34,7 @@ final class Allowance {
 			break;
 		}
 
-		// 原發票日期：開立時存的是 UTC 時間，換成台灣日期。
+		// 開立時存的是 UTC，換成台灣日期。
 		$issued_at = (string) $order->get_meta( Keys::AMEGO_INVOICE_ISSUED_AT );
 		if ( '' === $issued_at ) {
 			return [
@@ -46,16 +46,16 @@ final class Allowance {
 			->setTimezone( new \DateTimeZone( 'Asia/Taipei' ) )
 			->format( 'Ymd' );
 
-		// g0401 的單價、小計、合計都是未稅，稅額另列（官方範例：含稅 4578 → 4360 + 218）。
+		// 單價、小計、合計都是未稅，稅額另列。
 		$untaxed = (int) round( $amount / 1.05, 0 );
 		$tax     = $amount - $untaxed;
 
 		$allowance_number = 'A' . substr( (string) $order->get_id(), 0, 6 ) . substr( (string) time(), -6 );  // ≤16 chars
 		$args             = [
 			'AllowanceNumber'   => $allowance_number,
-			// 2025/1/1 起 AllowanceType=1（買方申請）已禁用，必為 2（賣方開立折讓通知單）
+			// AllowanceType=1 已禁用。
 			'AllowanceType'     => 2,
-			// 台灣當日，且不早於原發票日（站台時區不是台北時可能差一天）。
+			// 台灣當日，且不早於原發票日。
 			'AllowanceDate'     => max( ( new \DateTimeImmutable( 'now', new \DateTimeZone( 'Asia/Taipei' ) ) )->format( 'Ymd' ), $invoice_date ),
 			'BuyerIdentifier'   => (string) ( $order->get_meta( Keys::INVOICE_BUYER_UBN ) ?: '0000000000' ),
 			'BuyerName'         => trim( $order->get_billing_last_name() . $order->get_billing_first_name() ) ?: '客人',
@@ -85,7 +85,7 @@ final class Allowance {
 			]
 		);
 
-		// g0401 spec：data 必為陣列（即使單張）— 同 f0501 模式
+		// data 一定要是陣列。
 		$resp = Request::post( '/json/g0401', [ $args ] );
 		if ( ! $resp['ok'] ) {
 			$order->add_order_note(

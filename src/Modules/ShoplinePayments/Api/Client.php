@@ -20,7 +20,7 @@ final class Client {
 	}
 
 
-	/** 內嵌式（SDK）建立付款交易；定期扣款也走這支。 */
+	/** 定期扣款也走這支。 */
 	public static function create_payment( array $body, string $idempotent_key = '' ): array {
 		return self::post( Helper::payment_create_url(), $body, $idempotent_key );
 	}
@@ -33,7 +33,6 @@ final class Client {
 		return self::post( Helper::instruments_url(), [ 'customerId' => $customer_id ] );
 	}
 
-	/** 解綁付款工具（/api/v1/customer/paymentInstrument/unbind）。 */
 	public static function unbind_instrument( string $customer_id, string $instrument_id ): array {
 		return self::post(
 			Helper::base_url() . '/api/v1/customer/paymentInstrument/unbind',

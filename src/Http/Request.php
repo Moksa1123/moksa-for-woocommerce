@@ -31,10 +31,7 @@ final class Request {
 		return self::handle( $url, $resp );
 	}
 
-	/**
-	 * 對外 API 呼叫用的 User-Agent。藍新（ccore／core.newebpay.com）的 WAF 會把 WordPress 預設的
-	 * 「WordPress/x.y; 網址」擋成 403，直接用 wp_remote_* 的地方也要帶這個。
-	 */
+	/** 藍新的 WAF 會擋 WordPress 預設 User-Agent（403），直接用 wp_remote_* 也要帶。 */
 	public static function user_agent(): string {
 		return sprintf( 'Moksa/%s WordPress/%s', MOKSAFOWO_VERSION, get_bloginfo( 'version' ) );
 	}

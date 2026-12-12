@@ -194,7 +194,7 @@ class SettingsTab extends \WC_Settings_Page {
 				array(
 					'title'   => __( 'Enable test mode', 'moksa-for-woocommerce' ),
 					'type'    => 'checkbox',
-					// 與 Credentials::test_mode_enabled() 的讀取預設一致：沒存過設定的站照舊走正式環境。
+					// 要和 Credentials::test_mode_enabled() 的預設一致。
 					'default' => 'no',
 					'desc'    => __( 'For use before going live. While this is ticked every transaction runs against the test environment and no money changes hands. Untick it once you go live.', 'moksa-for-woocommerce' ),
 					'id'      => 'moksafowo_payuni_payment_testmode_enabled',

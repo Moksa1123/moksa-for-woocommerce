@@ -18,12 +18,11 @@ final class CreateOrder {
 
 
 	public static function run( \WC_Order $order ): array {
-		// 送出的回呼網址都帶每單 key；通知進來時據此驗證。
+		// 回呼網址都帶每單 key，通知進來時據此驗證。
 		if ( 'yes' !== $order->get_meta( Keys::SMILEPAY_SHIPPING_KEYED ) ) {
 			$order->update_meta_data( Keys::SMILEPAY_SHIPPING_KEYED, 'yes' );
 			$order->save();
 		}
-		// 從訂單裡識別運送方式 → 決定走 CVS / TCAT / unified-TCat 路徑
 		$method_id = '';
 		foreach ( $order->get_shipping_methods() as $m ) {
 			$method_id = (string) $m->get_method_id();
@@ -36,7 +35,6 @@ final class CreateOrder {
 			];
 		}
 
-		// 寄件人資訊驗證
 		$sender = Helper::sender_info();
 		if ( '' === $sender['name'] || '' === $sender['phone'] ) {
 			return [
@@ -45,7 +43,6 @@ final class CreateOrder {
 			];
 		}
 
-		// 多溫層 unified TCat → 走拆單流程
 		if ( self::UNIFIED_TCAT_ID === $method_id ) {
 			return self::run_unified_tcat( $order );
 		}
@@ -59,7 +56,6 @@ final class CreateOrder {
 			];
 		}
 
-		// Step 1 — 取 smseid（如果之前沒取過）
 		$smseid = (string) $order->get_meta( Keys::SMILEPAY_SHIPPING_NO );
 		if ( '' === $smseid ) {
 			$step1 = self::do_step1_request_smseid( $order, $is_cvs, $method_id );
@@ -80,7 +76,6 @@ final class CreateOrder {
 			];
 		}
 
-		// Step 2 — 確認建單
 		if ( $is_cvs ) {
 			return self::do_step2_cvs( $order, $smseid, $method_id );
 		}
@@ -103,10 +98,8 @@ final class CreateOrder {
 		$created  = [];
 		$errors   = [];
 		$existing = self::get_records( $order );
-		// 預先算一次時戳 — loop 內 N 次重跑 timezone 換算沒意義。
-		$now = current_time( 'mysql' );
+		$now      = current_time( 'mysql' );
 
-		// 已建立過的 temp 不重建（避免重複呼 API）
 		$existing_temps = [];
 		foreach ( $existing as $r ) {
 			$t = (int) ( $r['temp'] ?? 0 );
@@ -121,7 +114,6 @@ final class CreateOrder {
 				continue;  // 此溫層 record 已存在，跳過
 			}
 
-			// Step 1 — 取 smseid（每包獨立）
 			$args  = self::build_smseid_args_for_package( $order, $pkg );
 			$step1 = ShippingRequest::request_smseid( $args );
 			if ( ! $step1['ok'] ) {
@@ -140,7 +132,6 @@ final class CreateOrder {
 				continue;
 			}
 
-			// Step 2 — 確認 TCat 建單
 			$temperature_code = self::temp_to_temperature_code( $temp );
 			$step2            = ShippingRequest::confirm_tcat( $smseid, $temperature_code );
 			if ( ! $step2['ok'] ) {
@@ -177,14 +168,13 @@ final class CreateOrder {
 			];
 		}
 
-		// Append 新 records
 		$records = $existing;
 		foreach ( $created as $r ) {
 			$records[] = $r;
 		}
 		$order->update_meta_data( Keys::SMILEPAY_SHIPPING_RECORDS, $records );
 
-		// Mirror 最新一筆到 single keys（既有 UI 向下相容）
+		// 最新一筆鏡射到單鍵給既有畫面用。
 		if ( ! empty( $records ) ) {
 			$last = end( $records );
 			$order->update_meta_data( Keys::SMILEPAY_SHIPPING_NO, (string) $last['smseid'] );
@@ -192,7 +182,6 @@ final class CreateOrder {
 			$order->update_meta_data( Keys::SMILEPAY_SHIPPING_TRACK_NO, (string) $last['track_num'] );
 		}
 
-		// Order note
 		if ( count( $created ) > 1 ) {
 			$lines = [];
 			foreach ( $created as $r ) {
@@ -252,10 +241,7 @@ final class CreateOrder {
 		return [];
 	}
 
-	/**
-	 * 刪掉一筆記錄（只刪站上的記錄，不會通知速買配作廢）。
-	 * 刪完要重新鏡射最新一筆到單鍵，否則 UI 會顯示已經不存在的物流單。
-	 */
+	/** 只刪站上的記錄，不通知速買配；刪完要重新鏡射最新一筆到單鍵。 */
 	public static function delete_record( \WC_Order $order, string $smseid ): bool {
 		$records = self::get_records( $order );
 		$kept    = array_values(
@@ -307,15 +293,14 @@ final class CreateOrder {
 		if ( '' === $pur_name ) {
 			$pur_name = trim( $order->get_billing_last_name() . $order->get_billing_first_name() );
 		}
-		$phone = $order->get_billing_phone();
-		// 黑貓宅配 — 收件地址走 shipping address
+		$phone   = $order->get_billing_phone();
 		$address = $order->get_shipping_address_1();
 		if ( '' === $address ) {
 			$address = $order->get_billing_address_1();
 		}
 
 		return [
-			// 0 元的包裹（贈品、全額折抵）沒有錢要收，不能代收（Amount 最少 1 只是報值）。
+			// 0 元的包裹沒錢要收，不能代收。
 			'Pay_zg'           => Tcat::payzg_for_temp( $temp, 'cod' === (string) $order->get_payment_method() && (int) $pkg['amount'] > 0 ),
 			'Pay_subzg'        => 'TCAT',
 			'Pur_name'         => mb_substr( $pur_name, 0, 5 ),
@@ -324,7 +309,7 @@ final class CreateOrder {
 			'Address'          => $address,
 			'Email'            => $order->get_billing_email(),
 			'Data_id'          => (string) $order->get_id() . 'T' . $temp,
-			// 按顯示寬度切（全形算 2），與物流業者計算長度的方式一致
+			// 全形算 2，跟物流業者算長度的方式一致。
 			'od_sob'           => mb_strimwidth( (string) $pkg['goods_name'], 0, 60, '', 'UTF-8' ),
 			'Amount'           => max( 1, (int) $pkg['amount'] ),
 			'Logistics_store'  => '',
@@ -357,7 +342,7 @@ final class CreateOrder {
 		}
 
 		$products = self::build_product_list( $order );
-		// 代收金額要扣掉已退款。
+		// 扣掉已退款。
 		$amount   = max( 1, (int) ceil( (float) $order->get_total() - (float) $order->get_total_refunded() ) );
 		$pur_name = trim( $order->get_shipping_last_name() . $order->get_shipping_first_name() );
 		$phone    = $order->get_billing_phone();
@@ -472,12 +457,7 @@ final class CreateOrder {
 		return null;
 	}
 
-	/**
-	 * 速買配 SPPayment 的物流編碼（規格「Pay_zg / Pay_subzg 編碼矩陣」，官方外掛同）：
-	 * 超商 C2C 取貨付款 51／純取貨 52，7-11 B2C 55／56；黑貓 81／82。
-	 * 副分類 7-11 用 7NET（C2C、B2C 都是）、全家用 FAMI、黑貓用 TCAT。全家沒有 B2C。
-	 * 代收與否在這一步就定了，所以一定要依付款方式送。
-	 */
+	/** 代收與否在 Pay_zg 這一步就定了，所以一定要依付款方式送。全家沒有 B2C。 */
 	private static function resolve_pay_zg( string $method_id, bool $is_cod ): array {
 		$is_b2c = 'B2C' === Helper::cvs_service_type();
 		switch ( $method_id ) {

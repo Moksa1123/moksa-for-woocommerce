@@ -29,10 +29,7 @@ final class Tcat extends AbstractHomeShippingMethod {
 		return 'TCAT';
 	}
 
-	/**
-	 * 速買配黑貓的 Pay_zg 只分「代收（81）／不代收（82）」，Pay_subzg 固定 TCAT；
-	 * 常溫／冷藏／冷凍靠 temperature 參數，不靠 Pay_zg。$temp 保留給呼叫端紀錄用。
-	 */
+	/** Pay_zg 只分代收（81）／不代收（82），溫層靠 temperature 參數。 */
 	public static function payzg_for_temp( int $temp, bool $is_cod = false ): string {
 		unset( $temp );
 		return $is_cod ? '81' : '82';

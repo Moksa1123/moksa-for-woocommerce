@@ -67,7 +67,6 @@ final class Module extends AbstractGatewayModule {
 			'moksafowo_ecpay_jkopay'     => Gateways\Jkopay::class,
 			'moksafowo_ecpay_ipass'      => Gateways\Ipass::class,
 		] + [
-			// 站內付 2.0 綁卡（訂閱續扣）。
 			Gateways\CreditBind::GATEWAY_ID => Gateways\CreditBind::class,
 		];
 	}
@@ -87,9 +86,7 @@ final class Module extends AbstractGatewayModule {
 		add_action( 'woocommerce_api_moksafowo_ecpay_bind_notify', [ Api\BindHandler::class, 'notify' ] );
 	}
 
-	/**
-	 * 綁卡付款方式不屬於整合付款頁（Unified）能代替的範圍，單一入口模式下也要能勾選。
-	 */
+	/** 綁卡不屬於 Unified 能代替的範圍，單一入口模式也要能勾。 */
 	public static function should_register_gateway( string $id, ?string $mode = null, ?array $allowlist = null ): bool {
 		if ( Gateways\CreditBind::GATEWAY_ID === $id ) {
 			return parent::should_register_gateway( $id, 'multi', $allowlist );

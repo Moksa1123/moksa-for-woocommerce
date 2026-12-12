@@ -8,16 +8,8 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 單筆訂單明細 —— 通用 WC 欄位 + moksa-for-woocommerce 台灣特有號碼（發票 / 物流 / 金流 / 取貨門市），
- * 整理成 AI / REST 好讀的結構。給「這筆發票開了嗎？物流單號多少？取哪間門市？」這類問題用。
- */
 final class OrderDetails {
 
-	/**
-	 * @param string $term 訂單編號 / 發票 / 物流 / 金流號碼。
-	 * @return array<string, mixed>|null 找不到回 null。
-	 */
 	public static function resolve( string $term ): ?array {
 		$hits = OrderNumberLookup::resolve( $term, 1 );
 		if ( empty( $hits ) ) {
@@ -63,12 +55,6 @@ final class OrderDetails {
 		];
 	}
 
-	/**
-	 * 取貨門市名稱：先讀共用 key，沒有再退回各 provider 專屬 key。
-	 *
-	 * @param \WC_Order $order 訂單。
-	 * @return string
-	 */
 	private static function cvs_store( \WC_Order $order ): string {
 		$keys = [
 			Keys::SHIPPING_CVS_STORE_NAME,

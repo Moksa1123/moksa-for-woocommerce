@@ -5,18 +5,8 @@ namespace Moksafowo\Modules\Shared\Admin;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 開發票／建物流單最後一次失敗的原因，讓訂單列表不用點進訂單就看得到。
- */
 final class LastError {
 
-	/**
-	 * @param \WC_Order           $order    訂單。
-	 * @param string              $meta_key 存放失敗原因的 meta key。
-	 * @param string              $provider 金流／物流／發票商代號。
-	 * @param array<string,mixed> $result   各家 run() 的回傳，至少有 ok、message。
-	 * @return array<string,mixed> 原樣回傳，方便呼叫端直接接著用。
-	 */
 	public static function record( \WC_Order $order, string $meta_key, string $provider, array $result ): array {
 		// 因為已經有發票而沒開，不是開立失敗：不記，免得訂單帶著失敗紀錄、列表又優先挑這家重試。
 		if ( ! empty( $result['blocked'] ) ) {
@@ -46,9 +36,7 @@ final class LastError {
 		return $result;
 	}
 
-	/**
-	 * @return array{provider: string, message: string, time: int}|null
-	 */
+	/** @return array{provider: string, message: string, time: int}|null */
 	public static function get( \WC_Order $order, string $meta_key ): ?array {
 		$raw = $order->get_meta( $meta_key );
 		if ( ! is_array( $raw ) || '' === (string) ( $raw['message'] ?? '' ) ) {

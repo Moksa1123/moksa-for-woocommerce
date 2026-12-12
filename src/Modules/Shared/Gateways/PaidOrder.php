@@ -8,37 +8,19 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 金流回報付款成功時一律走這裡，不直接呼叫 payment_complete()。
- *
- * WC 預設允許已取消的訂單被標成已付款（接著扣庫存、開發票、建物流單）。
- * 已取消的訂單收到付款通知時不直接入帳；但逾時被自動取消後顧客才去繳費也是真的收到錢，
- * 所以不丟掉：改成保留並寫備註，由商家確認後決定出貨或退款。
- *
- * 保留的訂單 WC 也允許標成已付款，所以要記下標記：同一張單之後再來的通知（包括同一則通知重送）都不動。
- */
+// WC 允許已取消訂單被標成已付款；這裡改成保留並寫備註，之後同一張單的通知都不動。
 final class PaidOrder {
 
-	/**
-	 * 測試模式（$sandbox）收到的付款通知一律不入帳：測試環境沒有實際收款，而且綠界、TapPay
-	 * 沒填測試金鑰時用的是公開的測試金鑰，簽章擋不住。所以一律轉保留並寫備註，由商家自己判斷。
-	 *
-	 * @param \WC_Order $order          訂單。
-	 * @param string    $transaction_id 金流交易編號。
-	 * @param bool      $sandbox        這則通知是在測試模式下收到的。
-	 * @return bool 訂單真的被標成已付款才回 true；呼叫端據此決定要不要寫「付款完成」備註。
-	 */
+	// 測試模式的通知一律轉保留：公開測試金鑰讓簽章擋不住。回 true 表示真的標成已付款。
 	public static function complete( \WC_Order $order, string $transaction_id = '', bool $sandbox = false ): bool {
 		if ( $sandbox ) {
 			self::hold_sandbox( $order, $transaction_id );
 			return false;
 		}
-		// 背景通知和顧客返回可能同時到：依訂單上鎖，鎖內從資料庫重讀，還沒付款才入帳。
-		// 不鎖的話兩邊都讀到待付款，會各自入帳（庫存扣兩次、通知信寄兩次）。
+		// 背景通知和顧客返回可能同時到，不鎖會各自入帳（庫存扣兩次）。
 		$lock = 'moksafowo_paid_' . $order->get_id();
 		if ( ! \Moksafowo\Modules\Shared\Lock::acquire_wait( $lock, 120, 50, 200 ) ) {
-			// 另一個請求正在處理同一張單的入帳。呼叫端照常回應金流商（金流商就不會再送），
-			// 所以這筆付款要自己記著：排一次稍後重試，那時持鎖的請求若沒完成（例如中途中斷），由重試入帳。
+			// 已回應金流商就不會再送，所以排一次重試，以防持鎖的請求中途中斷。
 			Logger::warning( 'payment-callback', 'payment already being recorded by another request — retry scheduled', [ 'order_id' => $order->get_id() ] );
 			self::schedule_retry( $order->get_id(), $transaction_id );
 			return false;
@@ -78,14 +60,7 @@ final class PaidOrder {
 		as_schedule_single_action( time() + 3 * MINUTE_IN_SECONDS, self::RETRY_HOOK, $args, 'moksa-for-woocommerce' );
 	}
 
-	/**
-	 * 排程重試：通知在呼叫 complete() 之前已經驗過簽章與金額，這裡只補做入帳。
-	 * 只處理還在等付款的單（待付款、保留中，例如 ATM 取號後）；已付款、已取消、已失敗的不動，
-	 * 狀態已經由別的請求或商家決定。
-	 *
-	 * @param mixed $order_id       訂單 ID。
-	 * @param mixed $transaction_id 金流交易編號。
-	 */
+	// 簽章與金額已在呼叫前驗過；只處理還在等付款的單。
 	public static function retry( $order_id, $transaction_id = '' ): void {
 		$order = wc_get_order( absint( $order_id ) );
 		if ( ! $order instanceof \WC_Order || $order->is_paid() || ! $order->has_status( [ 'pending', 'on-hold' ] ) ) {
@@ -96,15 +71,7 @@ final class PaidOrder {
 		}
 	}
 
-	/**
-	 * 已付款的訂單又收到另一筆成功付款（顧客被扣了兩次）：訂單不動，寫備註並寄信給站長去退款。
-	 * 同一筆交易的通知重送只處理一次。
-	 *
-	 * @param \WC_Order $order          已付款的訂單。
-	 * @param string    $provider       金流名稱（寫進備註與信件）。
-	 * @param string    $transaction_id 這筆多出來的交易編號。
-	 * @param bool      $sandbox        測試模式收到的通知（測試金鑰可能是公開的，簽章擋不住）：只記 log。
-	 */
+	// 顧客被扣兩次：訂單不動，寫備註並寄信給站長；測試模式只記 log。
 	public static function duplicate_payment( \WC_Order $order, string $provider, string $transaction_id, bool $sandbox = false ): void {
 		$context = [
 			'order_id'       => $order->get_id(),
@@ -146,6 +113,51 @@ final class PaidOrder {
 			$subject = sprintf(
 				/* translators: %s: order number */
 				__( 'Order #%s may have been charged twice', 'moksa-for-woocommerce' ),
+				$order->get_order_number()
+			);
+			$body = '<p>' . esc_html( $message ) . '</p><p><a href="' . esc_url( $order->get_edit_order_url() ) . '">' . esc_html__( 'Open the order', 'moksa-for-woocommerce' ) . '</a></p>';
+			$mailer->send( (string) get_option( 'admin_email' ), $subject, $mailer->wrap_message( $subject, $body ) );
+		}
+	}
+
+	/** 已付款訂單的同一筆交易金額不同：訂單不動，寫備註並通知站長（測試模式不寄信）。 */
+	public static function amount_mismatch( \WC_Order $order, string $provider, string $transaction_id, int $amount, bool $sandbox = false ): void {
+		$context = [
+			'order_id'       => $order->get_id(),
+			'transaction_id' => $transaction_id,
+			'amount'         => $amount,
+		];
+		$entry   = $transaction_id . ':' . $amount;
+		$seen    = array_filter( explode( ',', (string) $order->get_meta( Keys::AMOUNT_MISMATCH_ALERTED ) ) );
+		if ( in_array( $entry, $seen, true ) ) {
+			return;
+		}
+		if ( count( $seen ) >= 20 ) {
+			Logger::warning( 'payment-callback', 'too many amount mismatches reported for one order — not recorded', $context );
+			return;
+		}
+		$seen[] = $entry;
+		$order->update_meta_data( Keys::AMOUNT_MISMATCH_ALERTED, implode( ',', $seen ) );
+		$message = sprintf(
+			/* translators: 1: payment provider name, 2: order number, 3: transaction ID, 4: amount in the notice, 5: order total */
+			__( '%1$s sent a successful payment notice for order #%2$s, which was already paid, with the same transaction %3$s but an amount of %4$s instead of the order total of %5$s. The order was not changed. Check the transaction in the %1$s dashboard.', 'moksa-for-woocommerce' ),
+			$provider,
+			$order->get_order_number(),
+			'' !== $transaction_id ? $transaction_id : '—',
+			$amount,
+			$order->get_total()
+		);
+		$order->add_order_note( $message );
+		$order->save();
+		Logger::warning( 'payment-callback', 'paid order received a notice with a different amount', $context );
+		if ( $sandbox ) {
+			return;
+		}
+		if ( function_exists( 'WC' ) && WC()->mailer() ) {
+			$mailer  = WC()->mailer();
+			$subject = sprintf(
+				/* translators: %s: order number */
+				__( 'Check the payment amount of order #%s', 'moksa-for-woocommerce' ),
 				$order->get_order_number()
 			);
 			$body = '<p>' . esc_html( $message ) . '</p><p><a href="' . esc_url( $order->get_edit_order_url() ) . '">' . esc_html__( 'Open the order', 'moksa-for-woocommerce' ) . '</a></p>';

@@ -5,12 +5,7 @@ namespace Moksafowo\Modules\Shared;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 不可逆動作需要的權限。後台按鈕與 AI／MCP 能力共用同一個判斷，
- * 不然只能編輯訂單的帳號在後台就能做到 AI 那邊擋下的事。
- *
- * 預設店長等級（manage_woocommerce）；店家可用 moksafowo_cap_<action> filter 調整。
- */
+// 後台按鈕與 AI／MCP 共用同一判斷；店家可用 moksafowo_cap_<action> filter 調整。
 final class Caps {
 
 	public const INVOICE_VOID      = 'invoice_void';

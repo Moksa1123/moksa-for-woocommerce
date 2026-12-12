@@ -21,7 +21,7 @@ final class AdminActions extends AbstractAdminActions {
 					return 'PAYUNi'; }
 				public function meta_key_trade_no(): string {
 					return OrderMeta::ShipTradeNo; }
-				// 「未列印訂單」的 NOT EXISTS 篩選靠這個 key，必須是 OrderMeta::ShipNo（'_..._sno'）。
+				// 「未列印訂單」的 NOT EXISTS 篩選靠這個 key，必須是 OrderMeta::ShipNo。
 				public function meta_key_ship_no(): string {
 					return OrderMeta::ShipNo; }
 				public function is_supported_method( string $method_id ): bool {
@@ -54,7 +54,6 @@ final class AdminActions extends AbstractAdminActions {
 			return admin_url( 'admin.php?page=wc-orders&moksafowo_payuni_print=invalid' );
 		}
 
-		// 只取已 ShipTradeNo 但無 ShipNo 的訂單（已建單未列印）
 		$valid = [];
 		foreach ( $order_ids as $oid ) {
 			$order = wc_get_order( (int) $oid );
@@ -66,7 +65,7 @@ final class AdminActions extends AbstractAdminActions {
 			if ( empty( $trade_no ) ) {
 				continue;
 			}
-			// TCat 已印過不重印；CVS 可重印
+			// 黑貓印過不重印；超商可重印。
 			if ( ! empty( $ship_no ) && ShipType::TCAT === $ship_type ) {
 				continue;
 			}

@@ -1,8 +1,5 @@
 /**
- * 超商取貨不用填地址：依選的運送方式切換 body class，CSS 把地址欄藏起來。
- *
- * - 傳統結帳：必填在伺服器端已依運送方式改掉；這裡切換畫面與必填標記，切回宅配時恢復。
- * - 區塊結帳：結帳頁的地址欄仍是必填（切回宅配時標籤才正確），藏起來那幾欄的前端驗證錯誤在這裡清掉。
+ * 依運送方式切換 body class 藏地址欄；區塊結帳藏起來那幾欄的驗證錯誤在這裡清掉。
  */
 ( function () {
 	'use strict';
@@ -33,7 +30,6 @@
 		document.body.classList.toggle( cfg.bodyClass, !! on );
 	}
 
-	/* ---------- 區塊結帳 ---------- */
 
 	var HIDDEN_ERROR = /^(shipping|billing)[_-](country|state|city|postcode|address_1|address_2|company)$/;
 	var blockActive = false;
@@ -53,7 +49,7 @@
 		return picked;
 	}
 
-	// 超商時清掉的錯誤先記著：藏起來的欄位不會再被碰到，WC 不會自己重驗，切回宅配要還回去才擋得住空地址。
+	// 清掉的錯誤先記著，切回宅配要還回去才擋得住空地址。
 	var clearedErrors = {};
 
 	function clearHiddenErrors() {
@@ -93,7 +89,7 @@
 		var restore = {};
 		Object.keys( clearedErrors ).forEach( function ( k ) {
 			if ( '' === addressValue( k ) ) {
-				// hidden：跟剛進頁面時一樣先不顯示，按下單才一起秀出來。
+				// 跟剛進頁面一樣先不顯示，按下單才秀出來。
 				restore[ k ] = Object.assign( {}, clearedErrors[ k ], { hidden: true } );
 			}
 		} );
@@ -125,7 +121,6 @@
 		wp.data.subscribe( updateBlock );
 	}
 
-	/* ---------- 傳統結帳 ---------- */
 
 	function selectedClassicMethods() {
 		var $ = window.jQuery;

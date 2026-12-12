@@ -6,21 +6,11 @@ namespace Moksafowo\Modules\OrderLookup;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 金流 / 物流 / 電子發票「管道」的啟用狀態查詢與切換。
- *
- * 查詢(list)唯讀直接給;切換(toggle)是破壞性(停用會影響結帳結帳可用方式、
- * 啟用未設憑證的管道會在前台壞掉),故走人工確認關卡。憑證、測試/正式切換不在此處理。
- */
 final class ChannelOps {
 
 	const CAP = 'manage_woocommerce';
 
-	/**
-	 * 可切換的管道(只含金流 / 物流 / 發票;排除工具類模組)。slug => [label, category]。
-	 *
-	 * @return array<string, array{label:string, category:string}>
-	 */
+	/** @return array<string, array{label:string, category:string}> */
 	private static function channels(): array {
 		return array(
 			'ecpay'             => array(
@@ -102,12 +92,6 @@ final class ChannelOps {
 		return 'yes' === get_option( 'moksafowo_' . $slug . '_enabled', 'no' );
 	}
 
-	/**
-	 * 由 slug 或管道名稱(模糊)解析出 slug,讓 AI 不必先查清單。
-	 *
-	 * @param string $input slug 或名稱。
-	 * @return string slug,解析不到回空字串。
-	 */
 	private static function resolve_slug( string $input ): string {
 		$input    = trim( $input );
 		$channels = self::channels();
@@ -128,12 +112,6 @@ final class ChannelOps {
 		return '';
 	}
 
-	/**
-	 * 唯讀:列出管道與啟用狀態。category 用 all 取全部,或 payment / shipping / invoice 篩選。
-	 *
-	 * @param mixed $input { category: string }。
-	 * @return array<string,mixed>
-	 */
 	public static function list_channels( $input ): array {
 		if ( ! current_user_can( self::CAP ) ) {
 			return array( 'channels' => array() );
@@ -157,10 +135,6 @@ final class ChannelOps {
 		return array( 'channels' => $rows );
 	}
 
-	/**
-	 * @param mixed $args { channel: string(slug), enable: bool }。
-	 * @return array<string,mixed>|\WP_Error
-	 */
 	public static function toggle_prepare( $args ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
@@ -197,10 +171,6 @@ final class ChannelOps {
 		);
 	}
 
-	/**
-	 * @param array<string,mixed> $params toggle_prepare() 的回傳。
-	 * @return string|\WP_Error
-	 */
 	public static function toggle_apply( array $params ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );

@@ -16,7 +16,6 @@ final class Issue {
 	}
 
 	private static function issue( \WC_Order $order ): array {
-		// idempotent — 已開過就不重開
 		$existing = (string) $order->get_meta( Keys::EZPAY_INVOICE_NUMBER );
 		if ( '' !== $existing ) {
 			return [
@@ -25,7 +24,6 @@ final class Issue {
 			];
 		}
 
-		// 沒選發票類型就不開（顧客結帳沒填）
 		$type = (string) $order->get_meta( Keys::INVOICE_TYPE );
 		if ( '' === $type ) {
 			return [
@@ -36,7 +34,7 @@ final class Issue {
 
 		$args = self::build_args( $order );
 
-		// 0 元跟負額 — 不送 API（同 RY pattern）
+		// 0 元不送 API。
 		if ( 0 === (int) $args['TotalAmt'] ) {
 			$order->update_meta_data( Keys::EZPAY_INVOICE_NUMBER, 'zero' );
 			$order->add_order_note( __( 'The order total is 0, so no ezPay invoice was issued.', 'moksa-for-woocommerce' ) );
@@ -58,7 +56,6 @@ final class Issue {
 			];
 		}
 
-		// ItemName/Count/Amt 是 array — 送出時要 implode '|'
 		foreach ( [ 'ItemName', 'ItemCount', 'ItemPrice', 'ItemUnit', 'ItemAmt' ] as $k ) {
 			if ( isset( $args[ $k ] ) && is_array( $args[ $k ] ) ) {
 				$args[ $k ] = implode( '|', $args[ $k ] );
@@ -111,7 +108,6 @@ final class Issue {
 		$order->update_meta_data( Keys::EZPAY_INVOICE_TRANS_NO, $trans_no );
 		$order->update_meta_data( Keys::EZPAY_MERCHANT_ORDER_NO, (string) $args['MerchantOrderNo'] );
 		$order->update_meta_data( Keys::EZPAY_CREATE_TIME, $created ?: current_time( 'mysql' ) );
-		// 開立後清掉 scheduled_at（如果是延後開立路徑進來的）
 		$order->delete_meta_data( Keys::EZPAY_SCHEDULED_AT );
 
 		$order->add_order_note(
@@ -173,7 +169,6 @@ final class Issue {
 			'BuyerEmail'      => $order->get_billing_email(),
 		];
 
-		// 依 INVOICE_TYPE 設 Category / Carrier / LoveCode
 		$type    = (string) $order->get_meta( Keys::INVOICE_TYPE );
 		$carrier = (string) $order->get_meta( Keys::INVOICE_CARRIER_TYPE );
 		$cnum    = (string) $order->get_meta( Keys::INVOICE_CARRIER_NUM );
@@ -213,7 +208,6 @@ final class Issue {
 				break;
 		}
 
-		// 商品逐項
 		$total_refunded = (float) $order->get_total_refunded();
 		foreach ( $order->get_items( [ 'line_item' ] ) as $item ) {
 			$item_total      = (float) $item->get_total();
@@ -229,7 +223,6 @@ final class Issue {
 			$args['ItemAmt'][]   = $line_total;
 		}
 
-		// 運費
 		$shipping_fee    = (float) $order->get_shipping_total() - (float) $order->get_total_shipping_refunded();
 		$total_refunded -= (float) $order->get_total_shipping_refunded();
 		if ( 0.0 !== $shipping_fee ) {
@@ -238,7 +231,7 @@ final class Issue {
 			$args['ItemAmt'][]   = $shipping_fee;
 		}
 
-		// 費用項目（手續費等外掛加的 fee）；總額含它們，明細不列就對不上。
+		// 總額含費用項目，明細不列就對不上。
 		foreach ( $order->get_items( [ 'fee' ] ) as $fee ) {
 			$fee_refunded    = (float) $order->get_total_refunded_for_item( $fee->get_id(), 'fee' );
 			$total_refunded -= $fee_refunded;
@@ -251,14 +244,13 @@ final class Issue {
 			$args['ItemAmt'][]   = $fee_total;
 		}
 
-		// 額外退款（部分退款超過商品/運費的部份）
+		// 部分退款超過商品與運費的部分。
 		if ( 0.0 !== $total_refunded ) {
 			$args['ItemName'][]  = __( 'Refund', 'moksa-for-woocommerce' );
 			$args['ItemCount'][] = '1';
 			$args['ItemAmt'][]   = -$total_refunded;
 		}
 
-		// 金額重算 + ItemPrice 反推
 		foreach ( $args['ItemName'] as $i => $name ) {
 			$amt   = (float) $args['ItemAmt'][ $i ];
 			$count = (float) $args['ItemCount'][ $i ];

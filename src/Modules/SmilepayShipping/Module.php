@@ -60,10 +60,6 @@ final class Module extends AbstractModule {
 		Emails\EmailTrackingProvider::init();
 	}
 
-	/**
-	 * @param array<string,array<string,mixed>> $providers Registered providers.
-	 * @return array<string,array<string,mixed>>
-	 */
 	public static function register_cvs_store_editor( array $providers ): array {
 		$providers['smilepay'] = [
 			'label'            => __( 'SmilePay convenience store pickup', 'moksa-for-woocommerce' ),
@@ -71,7 +67,6 @@ final class Module extends AbstractModule {
 				'moksafowo_smilepay_shipping_cvs_711'  => 'moksafowo_smilepay_shipping_cvs_711',
 				'moksafowo_smilepay_shipping_cvs_fami' => 'moksafowo_smilepay_shipping_cvs_fami',
 			],
-			// 速買配自己一組鍵，沒併進共用鍵 —— 建單與顯示都讀這三個
 			'meta'             => [
 				'id'      => \Moksafowo\Order\Meta\Keys::SMILEPAY_SHIPPING_STORE_ID,
 				'name'    => \Moksafowo\Order\Meta\Keys::SMILEPAY_SHIPPING_STORE_NAME,
@@ -79,7 +74,7 @@ final class Module extends AbstractModule {
 			],
 			'open_map'         => [ Frontend\StoreSelector::class, 'admin_map_payload' ],
 			'session_store_id' => [ Frontend\StoreSelector::class, 'session_store_id' ],
-			// 到店／關轉通知信、客服查單讀的是共用鍵，換門市時一起寫，不然信裡還是舊門市
+			// 通知信、客服查單讀共用鍵，換門市時一起寫。
 			'sync'             => static function ( \WC_Order $order, array $store ): void {
 				$order->update_meta_data( \Moksafowo\Order\Meta\Keys::SHIPPING_CVS_STORE_PROVIDER, 'smilepay' );
 				$order->update_meta_data( \Moksafowo\Order\Meta\Keys::SHIPPING_CVS_STORE_ID, $store['id'] );
@@ -109,7 +104,6 @@ final class Module extends AbstractModule {
 	}
 
 	public static function relax_cvs_required_fields( array $fields ): array {
-		// 暫不修改 — 留待結帳頁 hook 動態判斷 chosen shipping
 		return $fields;
 	}
 
@@ -120,8 +114,7 @@ final class Module extends AbstractModule {
 			'moksafowo_smilepay_shipping_cvs_711'  => __( 'SmilePay 7-ELEVEN pickup', 'moksa-for-woocommerce' ),
 			'moksafowo_smilepay_shipping_cvs_fami' => __( 'SmilePay FamilyMart pickup', 'moksa-for-woocommerce' ),
 		];
-		// AI / MCP 用：列出與刪除物流單記錄（走 ShipmentRecords 門面）
-		$lister  = static function ( \WC_Order $o ): array {
+		$lister     = static function ( \WC_Order $o ): array {
 			$out = [];
 			foreach ( Operations\CreateOrder::get_records( $o ) as $r ) {
 				$out[] = [
@@ -134,7 +127,7 @@ final class Module extends AbstractModule {
 			}
 			return $out;
 		};
-		$deleter = static fn( \WC_Order $o, string $id ): bool => Operations\CreateOrder::delete_record( $o, $id );
+		$deleter    = static fn( \WC_Order $o, string $id ): bool => Operations\CreateOrder::delete_record( $o, $id );
 
 		$providers['smilepay-cvs'] = [
 			'label'          => __( 'SmilePay convenience store labels', 'moksa-for-woocommerce' ),
@@ -144,7 +137,6 @@ final class Module extends AbstractModule {
 			'record_counter' => $counter,
 			'record_lister'  => $lister,
 			'record_deleter' => $deleter,
-			// SmilePay CVS print API 固定格式，不分紙張
 			'paper_modes'    => [ '1' ],
 		];
 

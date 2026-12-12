@@ -16,7 +16,7 @@ final class LinePay {
 
 	private static $instance;
 
-	/** 付款失敗後可設定的訂單狀態（都是未付款狀態）。 */
+	/** 都是未付款狀態。 */
 	public const FAIL_STATUSES = [ 'wc-failed', 'wc-cancelled', 'wc-pending', 'wc-on-hold' ];
 
 	public static $fail_order_status;
@@ -86,7 +86,7 @@ final class LinePay {
 			wp_send_json_error( array( 'message' => __( 'That order could not be found.', 'moksa-for-woocommerce' ) ), 404 );
 		}
 
-		// 跟退款共用同一把訂單鎖：退款途中不能按請款；之前有結果未知的退款或請款，先處理完才能再請款。
+		// 跟退款共用訂單鎖；有結果未知的退款或請款要先處理完。
 		$not_ready = \Moksafowo\Refund\Guard::not_ready( $order );
 		if ( null !== $not_ready ) {
 			wp_send_json_error( array( 'message' => $not_ready ), 409 );
@@ -96,7 +96,6 @@ final class LinePay {
 		$request = new PaymentRequest( $gateway );
 
 		try {
-			// confirm 已完成授權（先授權後請款）就改呼叫 capture；否則照舊 confirm。
 			$authorized = Constants::PAYMENT_STATUS_AUTHED === $order->get_meta( '_moksafowo_linepay_payment_status' )
 				&& wc_string_to_bool( $order->get_meta( '_moksafowo_linepay_confirmed' ) );
 			if ( $authorized ? $request->capture( $order ) : $request->confirm( $order->get_id(), false ) ) {
@@ -136,7 +135,6 @@ final class LinePay {
 	}
 
 	public function admin_scripts( $hook = '' ): void {
-		// 只用在訂單編輯頁的 metabox 與外掛自己的設定分頁（金鑰欄位切換）。
 		$hook = (string) $hook;
 		if ( ! \Moksafowo\Modules\Shared\Admin\AdminScreen::is_order_edit( $hook ) && ! \Moksafowo\Modules\Shared\Admin\AdminScreen::is_moksa_settings( $hook ) ) {
 			return;

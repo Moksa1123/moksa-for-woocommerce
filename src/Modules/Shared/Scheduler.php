@@ -5,13 +5,7 @@ namespace Moksafowo\Modules\Shared;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 等 Action Scheduler 可以排程了再執行。
- *
- * 模組在 woocommerce_init 開機，那是 init 優先序 0；Action Scheduler 到 init 優先序 1 才初始化資料儲存。
- * 用 did_action( 'init' ) 判斷會在 init 進行中就當成「已經可以」，排程被擋下（_doing_it_wrong），
- * 舊站的背景搬遷因此從沒排進去過。改看 Action Scheduler 自己的狀態，還沒好就等 action_scheduler_init。
- */
+// Action Scheduler 到 init 優先序 1 才可用，did_action( 'init' ) 在 init 進行中就會誤判，所以看它自己的狀態。
 final class Scheduler {
 
 	public static function when_ready( callable $callback ): void {

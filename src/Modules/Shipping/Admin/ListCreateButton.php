@@ -9,9 +9,7 @@ use Moksafowo\Http\Input;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 訂單列表「物流單號」欄：還沒建單的訂單直接有「建立物流單」按鈕，上次建單失敗的附上原因。
- */
+/** 訂單列表「物流單號」欄的建單按鈕與失敗原因。 */
 final class ListCreateButton {
 
 	private const AJAX_ACTION = 'moksafowo_shipping_list_create';
@@ -23,7 +21,6 @@ final class ListCreateButton {
 		add_action( 'admin_enqueue_scripts', [ __CLASS__, 'enqueue' ] );
 	}
 
-	/** 沒有物流單號、而且可以建單時的欄位內容；不能建單回空字串。 */
 	public static function render_cell( \WC_Order $order ): string {
 		if ( ! self::can_create( $order ) ) {
 			return '';
@@ -45,10 +42,7 @@ final class ListCreateButton {
 		return $html;
 	}
 
-	/**
-	 * PAYUNi 7-11 建單後要先印標籤，寄件代碼才會回傳；這段期間列表沒有號碼可顯示，改放「列印標籤」。
-	 * 按鈕沿用訂單頁那顆的 class 與 data，由 PAYUNi 後台腳本處理。
-	 */
+	/** PAYUNi 7-11 要先印標籤才會回傳寄件代碼，這段期間改放「列印標籤」。 */
 	public static function render_print_cell( \WC_Order $order ): string {
 		if ( 'payuni' !== ShipmentCreator::provider_for( $order ) || '' === ShipmentCreator::shipment_ref( $order ) || ! current_user_can( self::CAPABILITY ) ) {
 			return '';

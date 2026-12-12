@@ -11,13 +11,7 @@ use Moksafowo\Http\CheckoutInput;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 內嵌式（SDK）信用卡：卡號在結帳頁的 SLP 欄位輸入，不跳轉。
- *
- * 導轉式收銀台只做一般付款；綁卡、定期扣款只有內嵌式支援，所以訂閱走這個付款方式。
- * 流程：SDK createPayment() 取得 paySession → 這裡建立交易拿回 nextAction →
- * 前端 payment.pay( nextAction )，3D 驗證後回到 returnUrl，結果以 webhook 為準。
- */
+/** 內嵌式（SDK）信用卡。綁卡、定期扣款只有內嵌式支援，所以訂閱走這個；結果以 webhook 為準。 */
 final class CardGateway extends \WC_Payment_Gateway {
 
 	use TradePayload;
@@ -86,8 +80,7 @@ final class CardGateway extends \WC_Payment_Gateway {
 		if ( ! parent::is_available() || ! \Moksafowo\Modules\Shared\Gateways\TwdOnly::ok() ) {
 			return false;
 		}
-		// 「付款」頁是一般表單送出，拿不到建立交易後要交給 SDK 的 nextAction。
-		// 例外：訂閱「變更付款方式」，送出後帶到訂閱頁的換卡表單再輸入卡號。
+		// 付款頁是一般表單送出，拿不到要交給 SDK 的 nextAction；訂閱換付款方式例外。
 		if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-pay' ) ) {
 			$order = wc_get_order( absint( get_query_var( 'order-pay' ) ) );
 			if ( ! $order instanceof \WC_Order || ! Subscriptions::is_changing_payment_method( $order ) ) {
@@ -121,8 +114,7 @@ final class CardGateway extends \WC_Payment_Gateway {
 		}
 
 		if ( Subscriptions::is_changing_payment_method( $order ) ) {
-			// 顧客換卡：先不動訂閱（Subscriptions::delay_payment_method_change），帶到訂閱頁的換卡表單；
-			// SLP 以 1 元驗卡、自動取消授權，webhook 確認綁卡成功才切換（WebhookHandler::handle_change）。
+			// 顧客換卡：先不動訂閱，webhook 確認綁卡成功才切換。
 			if ( (int) $order->get_user_id() !== get_current_user_id() ) {
 				wc_add_notice( __( 'This subscription could not be found.', 'moksa-for-woocommerce' ), 'error' );
 				return [
@@ -130,7 +122,7 @@ final class CardGateway extends \WC_Payment_Gateway {
 					'redirect' => '',
 				];
 			}
-			// 次數上限在真的送出卡號時才扣（start_change）；「同時更新所有訂閱」不支援（同綠界）。
+			// 「同時更新所有訂閱」不支援。
 			unset( $_POST['update_all_subscriptions_payment_method'] );
 			$order->update_meta_data( Keys::SLP_CHANGE_UNTIL, (string) ( time() + self::CHANGE_TTL ) );
 			$order->save();
@@ -152,7 +144,7 @@ final class CardGateway extends \WC_Payment_Gateway {
 		$for_subscription = Subscriptions::order_has_subscription( $order );
 		$total            = (float) $order->get_total();
 		if ( $for_subscription ) {
-			// 首期 0 元（試用期）只綁卡：SLP 固定以 1 元驗卡後自動取消授權。
+			// 試用期 0 元只綁卡。
 			$behavior = $total > 0 ? 'CardBindPayment' : 'CardBind';
 		} else {
 			$behavior = 'Regular';
@@ -185,7 +177,7 @@ final class CardGateway extends \WC_Payment_Gateway {
 			'client'           => $this->build_client(),
 		];
 
-		// 每次送出都記下單號：建立失敗後重試要換單號，否則同一把冪等金鑰可能一直拿到上次的錯誤。
+		// 重試要換單號，否則同一把冪等金鑰可能一直拿到上次的錯誤。
 		$order->update_meta_data( Keys::SLP_REFERENCE_ID, $reference_id );
 		$order->save();
 		$resp = Client::create_payment( $body, Helper::idempotent_key( 'pay-' . $reference_id . '-' . $pay_session ) );
@@ -225,7 +217,7 @@ final class CardGateway extends \WC_Payment_Gateway {
 		$order->update_status( 'pending', __( 'Waiting for the customer to finish the Shopline Payments card payment.', 'moksa-for-woocommerce' ) );
 		$order->save();
 
-		// 官方回應範例寫 customer.CustomerId（大寫 C），欄位表寫 customerId；兩種都收。
+		// 官方範例和欄位表大小寫不同，兩種都收。
 		$customer_id = (string) ( $data['customer']['customerId'] ?? $data['customer']['CustomerId'] ?? $data['order']['customer']['customerId'] ?? '' );
 		if ( $for_subscription && '' !== $customer_id ) {
 			Subscriptions::store_payment_meta( $order, [ Keys::SLP_CUSTOMER_ID => $customer_id ] );
@@ -234,15 +226,12 @@ final class CardGateway extends \WC_Payment_Gateway {
 		return [
 			'result'                    => 'success',
 			'redirect'                  => $order->get_checkout_order_received_url(),
-			// 前端拿去 payment.pay()；官方要求原樣交給 SDK、不要解析。
+			// 官方要求原樣交給 SDK、不要解析。
 			'moksafowo_slp_next_action' => null === $next_action ? '' : (string) wp_json_encode( $next_action ),
 		];
 	}
 
-	/**
-	 * 訂閱要綁卡，referenceCustomerId 不能用可預測的 WP 使用者編號（兩個站共用 Shopline 帳號時會對到同一個
-	 * Shopline 會員）；改用每位會員專屬的隨機識別碼（最長 32 字，這裡 28 字）。
-	 */
+	/** 不能用可預測的使用者編號：兩個站共用 Shopline 帳號時會對到同一個會員。 */
 	protected function build_customer( \WC_Order $order ): array {
 		$customer  = $this->build_customer_base( $order );
 		$member_id = Subscriptions::member_id( $order );
@@ -252,7 +241,6 @@ final class CardGateway extends \WC_Payment_Gateway {
 		return $customer;
 	}
 
-	/** 續扣（SubscriptionRenewal）建立交易時共用同一套訂單、帳單、顧客資料。 */
 	public function trade_order( \WC_Order $order ): array {
 		return $this->build_order( $order );
 	}
@@ -269,16 +257,13 @@ final class CardGateway extends \WC_Payment_Gateway {
 		return $this->slp_refund( $order_id, $amount, (string) $reason );
 	}
 
-	/** 換卡頁有效期限：從「變更付款方式」送出起 30 分鐘。 */
 	private const CHANGE_TTL = 1800;
 
-	/** 這個訂閱有沒有進行中的顧客換卡。 */
 	public static function change_pending( \WC_Order $subscription ): bool {
 		return Subscriptions::is_changing_payment_method( $subscription )
 			&& (int) $subscription->get_meta( Keys::SLP_CHANGE_UNTIL ) > time();
 	}
 
-	/** 訂閱本人、換卡期限內才回傳訂閱。 */
 	private static function owned_pending_subscription( int $subscription_id ): ?\WC_Order {
 		if ( ! Subscriptions::active() ) {
 			return null;
@@ -290,11 +275,7 @@ final class CardGateway extends \WC_Payment_Gateway {
 		return $subscription;
 	}
 
-	/**
-	 * 「我的帳號 → 訂閱 → 查看」帶 moksafowo_slp_card_change：顯示 SLP 卡號欄位與送出按鈕。
-	 *
-	 * @param mixed $subscription_id WCS 傳入的訂閱 ID。
-	 */
+	/** @param mixed $subscription_id WCS 傳入的訂閱 ID。 */
 	public static function render_change_form( $subscription_id ): void {
 		if ( '1' !== \Moksafowo\Http\Input::get( 'moksafowo_slp_card_change' ) || '' === Helper::client_key() ) {
 			return;
@@ -339,10 +320,7 @@ final class CardGateway extends \WC_Payment_Gateway {
 		<?php
 	}
 
-	/**
-	 * 換卡表單送出（wc-api moksafowo_slp_card_change）：以 SDK 的 paySession 建立 1 元驗卡綁卡交易，
-	 * 回傳 nextAction 給前端 payment.pay()。只限訂閱本人（nonce＋登入）、換卡期限內。
-	 */
+	/** 換卡表單送出：建立 1 元驗卡綁卡交易，只限訂閱本人、換卡期限內。 */
 	public static function start_change(): void {
 		$subscription_id = absint( \Moksafowo\Http\Input::post( 'subscription_id' ) );
 		$nonce           = sanitize_text_field( \Moksafowo\Http\Input::post( 'nonce' ) );
@@ -357,7 +335,7 @@ final class CardGateway extends \WC_Payment_Gateway {
 		if ( '' === $pay_session ) {
 			wp_send_json_error( [ 'message' => __( 'The card details were not received. Please enter the card again.', 'moksa-for-woocommerce' ) ] );
 		}
-		// 每送出一次卡號就會向發卡行驗卡：次數上限算在這裡。
+		// 每送一次卡號就會向發卡行驗卡，次數上限算在這裡。
 		if ( ! Subscriptions::take_card_change_slot( get_current_user_id(), self::GATEWAY_ID ) ) {
 			wp_send_json_error( [ 'message' => __( 'You have changed or tried to change your card too many times today. Please try again tomorrow or contact the store.', 'moksa-for-woocommerce' ) ], 429 );
 		}
@@ -409,7 +387,7 @@ final class CardGateway extends \WC_Payment_Gateway {
 		if ( ! $resp['ok'] || 'FAILED' === (string) ( $data['status'] ?? '' ) ) {
 			wp_send_json_error( [ 'message' => (string) ( $data['paymentMsg']['msg'] ?? $resp['message'] ) ] );
 		}
-		// 記下交易編號：webhook 沒到時，回到訂閱頁可以主動查（change_return_notice）。
+		// webhook 沒到時，回到訂閱頁可以主動查。
 		$trade_order_id = (string) ( $data['tradeOrderId'] ?? '' );
 		if ( '' !== $trade_order_id ) {
 			$fresh                   = wc_get_order( $subscription->get_id() );
@@ -428,7 +406,6 @@ final class CardGateway extends \WC_Payment_Gateway {
 		);
 	}
 
-	/** 3D 驗證後回到訂閱頁（returnUrl）：依 webhook 是否已確認顯示訊息。 */
 	public static function change_return_notice(): void {
 		$ref = sanitize_text_field( \Moksafowo\Http\Input::get( 'moksafowo_slp_card_return' ) );
 		if ( '' === $ref || ! function_exists( 'wc_add_notice' ) || ! Subscriptions::active() ) {
@@ -440,7 +417,6 @@ final class CardGateway extends \WC_Payment_Gateway {
 		}
 		$done = $subscription->get_meta( Keys::SLP_CHANGE_DONE );
 		if ( ! is_array( $done ) || ! in_array( $ref, $done, true ) ) {
-			// webhook 還沒到：主動向 SLP 查這筆交易的結果。
 			$trades = $subscription->get_meta( Keys::SLP_CHANGE_TRADES );
 			if ( is_array( $trades ) && '' !== (string) ( $trades[ $ref ] ?? '' ) ) {
 				\Moksafowo\Modules\ShoplinePayments\Api\WebhookHandler::reconcile_change( $subscription, $ref, (string) $trades[ $ref ] );

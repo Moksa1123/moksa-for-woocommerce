@@ -22,16 +22,11 @@ final class CheckoutFields {
 		);
 	}
 
-	/**
-	 * 載具 / 愛心碼真驗 — 走 ECPay CheckBarcode / CheckLoveCode API 查財政部資料庫，
-	 * 避免顧客輸入合法格式但偽造的載具導致後續開立發票失敗、訂單卡死。
-	 * 經 InvoiceFieldConfig 注入 registrar（解耦：Helper 不進 Shared）。
-	 */
+	/** 向財政部查載具與愛心碼是否存在，免得偽造的載具讓開立失敗、訂單卡住。 */
 	public static function validate_carrier_via_api( $data, $errors ): void {
 		if ( ! ( $errors instanceof \WP_Error ) ) {
 			return;
 		}
-		// 商家 opt-out。
 		if ( 'yes' !== get_option( 'moksafowo_ecpay_invoice_carrier_api_check', 'yes' ) ) {
 			return;
 		}
@@ -50,16 +45,15 @@ final class CheckoutFields {
 		);
 		$love_code   = InvoiceCheckoutFields::field_value( $data, [ 'moksafowo_invoice_love_code', '_moksafowo/invoice-love-code', 'moksafowo/invoice-love-code' ] );
 
-		// 個人 + 手機條碼 → CheckBarcode。真驗失敗（exists=N）才擋；HTTP / 解密錯不擋（避免服務問題擋單）。
+		// 只有查回不存在才擋；HTTP、解密錯誤不擋（服務出問題不能擋單）。
 		if ( 'b2c_carrier' === $type && 'mobile' === $carrier && '' !== $carrier_num ) {
 			$result = Helper::check_barcode( $carrier_num );
 			if ( $result['ok'] && ! $result['exists'] ) {
 				$errors->add( 'moksafowo_ecpay_invoice_barcode_invalid', $result['message'] );
 			}
-			// 格式錯誤（1040/1041）已由 validate_format + Block additional field 擋下，此處不重複報錯。
+			// 格式錯誤已在別處擋下。
 		}
 
-		// 捐贈 → CheckLoveCode。
 		if ( 'b2c_donate' === $type && '' !== $love_code ) {
 			$result = Helper::check_love_code( $love_code );
 			if ( $result['ok'] && ! $result['exists'] ) {

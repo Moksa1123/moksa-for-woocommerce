@@ -61,7 +61,7 @@ final class CustomerPaymentInfo {
 			return self::append( $rows, (string) $order->get_meta( Keys::PAYNOW_BARCODE_DUE_DATE ) );
 		}
 
-		// 依哪個代碼有值決定標籤，顧客才知道要去 7-11 還是全家；不單看 CodeType，通知可能沒帶。
+		// 依哪個代碼有值決定標籤；CodeType 通知可能沒帶。
 		if ( '' !== $ibon || '' !== $fami || '' !== $icash ) {
 			if ( '' !== $ibon ) {
 				$label = __( 'ibon payment code', 'moksa-for-woocommerce' );

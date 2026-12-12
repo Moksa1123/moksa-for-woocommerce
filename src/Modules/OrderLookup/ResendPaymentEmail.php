@@ -8,14 +8,7 @@ use Moksafowo\Modules\Shared\Frontend\PaymentInfoBox;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 重寄「付款資訊信」(ATM 虛擬帳號 / 超商繳費代碼等)給顧客。
- *
- * 走人工確認關卡:寄信給顧客屬可逆但會打擾的動作。底層 fire
- * do_action('moksafowo_payment_info_email', $id)(與首次取號通知同一條路),
- * 直接觸發、不看 PAYMENT_INFO_EMAIL_SENT(本來就是要重寄)。
- * 只有「有付款資訊可寄」(ATM/CVS 等,信用卡訂單沒有)的訂單才允許。
- */
+// 直接觸發、不看 PAYMENT_INFO_EMAIL_SENT（本來就是要重寄）。
 final class ResendPaymentEmail {
 
 	const CAP = 'manage_woocommerce';
@@ -27,10 +20,6 @@ final class ResendPaymentEmail {
 		return ( $order && 'shop_order' === $order->get_type() ) ? $order : null;
 	}
 
-	/**
-	 * @param mixed $args { order: string }。
-	 * @return array<string,mixed>|\WP_Error
-	 */
 	public static function prepare( $args ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
@@ -60,10 +49,6 @@ final class ResendPaymentEmail {
 		);
 	}
 
-	/**
-	 * @param array<string,mixed> $params prepare() 的回傳。
-	 * @return string|\WP_Error
-	 */
 	public static function apply( array $params ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );

@@ -86,7 +86,7 @@ final class WebhookHandler {
 				self::reply( 200, 'order not found' );
 		}
 
-		// 顧客換卡的交易（referenceOrderId 是訂閱）：不能走一般付款流程（會把訂閱當成訂單入帳）。
+		// 換卡交易的 referenceOrderId 是訂閱，不能當訂單入帳。
 		if ( Subscriptions::is_changing_payment_method( $order ) ) {
 			if ( '' === $event_id || ! self::is_duplicate( $order, $event_id ) ) {
 				self::handle_change( $order, $type, $data );
@@ -109,8 +109,7 @@ final class WebhookHandler {
 			self::reply( 200, 'duplicate' );
 		}
 
-		// 已付款訂單收到另一筆付款嘗試的失敗／逾時通知：只留備註。照常處理會把訂單改成失敗，
-		// 並把 tradeOrderId 換成失敗那筆，之後退款就打到錯的交易。
+		// 已付款訂單收到另一筆的失敗通知只留備註：照常處理會覆寫 tradeOrderId，退款就打到錯的交易。
 		if ( $order->is_paid() && in_array( $type, [ 'trade.failed', 'trade.expired', 'session.expired', 'session.created' ], true ) ) {
 			$order->add_order_note(
 				sprintf(
@@ -126,8 +125,7 @@ final class WebhookHandler {
 				)
 			);
 		} elseif ( $order->is_paid() && in_array( $type, [ 'trade.succeeded', 'session.succeeded' ], true ) && self::is_other_trade( $order, $data ) ) {
-			// 已付款的訂單又收到另一筆交易成功：可能是續扣結果不明時重送造成的重複扣款。
-			// 不覆寫原本的交易資料（退款要打原交易），只留醒目備註請商家處理。
+			// 已付款又收到另一筆成功：不覆寫原交易（退款要打原交易），只留備註。
 			$order->add_order_note(
 				sprintf(
 					/* translators: %s: Shopline Payments transaction ID */
@@ -223,15 +221,7 @@ final class WebhookHandler {
 		return null;
 	}
 
-	/**
-	 * 顧客換卡的結果（已驗過簽章）。只認這個訂閱送出過的 referenceOrderId、CardBind、成功，
-	 * 而且要有 SLP 會員與付款工具；寫入新的續扣憑證後才把訂閱切到 SLP。
-	 * 1 元驗卡由 SLP 自動取消授權，不用另外處理。
-	 *
-	 * @param \WC_Order $subscription 訂閱。
-	 * @param string    $type         事件類型。
-	 * @param array     $data         事件 data。
-	 */
+	/** 只認這個訂閱送出過的 referenceOrderId、成功的 CardBind；寫入新憑證後才切到 SLP。 */
 	private static function handle_change( \WC_Order $subscription, string $type, array $data ): void {
 		$ref  = (string) ( $data['referenceId'] ?? $data['referenceOrderId'] ?? '' );
 		$sent = $subscription->get_meta( Keys::SLP_CHANGE_REFS );
@@ -242,7 +232,7 @@ final class WebhookHandler {
 		if ( ! in_array( $type, [ 'trade.failed', 'trade.succeeded' ], true ) ) {
 			return;
 		}
-		// 同一筆事件可能同時重送兩次：只讓一個處理。
+		// 同一筆事件可能同時重送兩次。
 		$lock = 'slp-change-' . $subscription->get_id();
 		if ( ! Subscriptions::lock( $lock ) ) {
 			return;
@@ -263,7 +253,6 @@ final class WebhookHandler {
 		if ( in_array( $ref, $done, true ) ) {
 			return;
 		}
-		// 有結果了（成功或失敗）：這次換卡期限結束、這個編號不再處理。
 		$done[] = $ref;
 		$subscription->update_meta_data( Keys::SLP_CHANGE_DONE, array_slice( $done, -20 ) );
 		$subscription->delete_meta_data( Keys::SLP_CHANGE_UNTIL );
@@ -309,17 +298,12 @@ final class WebhookHandler {
 		);
 	}
 
-	/**
-	 * 純綁卡交易（CardBind，1 元驗卡）。文件寫 CardBind，沙箱實際回 cardBind，大小寫不拘。
-	 */
+	/** 文件寫 CardBind，沙箱回 cardBind，大小寫不拘。 */
 	private static function is_card_bind( array $data ): bool {
 		return 0 === strcasecmp( (string) ( $data['payment']['paymentBehavior'] ?? '' ), 'CardBind' );
 	}
 
-	/**
-	 * 換卡：顧客回到訂閱頁時 webhook 還沒到（或商家沒設 webhook），向 SLP 查這筆交易（payment/get，
-	 * 回應 data 與 trade.* webhook 相同）再走同一套處理。用我們自己的 API 金鑰查，結果可信。
-	 */
+	/** webhook 還沒到時用自己的金鑰向 SLP 查這筆交易，再走同一套處理。 */
 	public static function reconcile_change( \WC_Order $subscription, string $ref, string $trade_order_id ): void {
 		$resp = Client::get_payment( $trade_order_id );
 		$data = is_array( $resp['data'] ?? null ) ? map_deep( $resp['data'], static fn( $v ) => is_string( $v ) ? sanitize_text_field( $v ) : $v ) : [];
@@ -364,7 +348,7 @@ final class WebhookHandler {
 			$order->update_meta_data( Keys::SLP_SUB_STATUS, $sub_status );
 		}
 
-		// trade.* 事件的付款資訊在 data.payment；session 事件在 paymentDetails[0]。
+		// trade.* 在 data.payment；session 事件在 paymentDetails[0]。
 		$trade_payment = is_array( $data['payment'] ?? null ) ? $data['payment'] : [];
 		$method        = (string) ( $trade_payment['paymentMethod'] ?? $payment['paymentMethod'] ?? $data['paymentMethod'] ?? '' );
 		if ( '' !== $method ) {
@@ -384,8 +368,7 @@ final class WebhookHandler {
 			$order->update_meta_data( Keys::SLP_REFUND_ORDER_ID, $refund_order_id );
 		}
 
-		// 訂閱首期綁卡成功：記下 SLP 會員與付款工具，續扣（Recurring）兩個都要帶。
-		// 官方事件範例的會員 ID 在 data.order.customer.customerId（event_model）；其他位置當備援。
+		// 續扣要帶會員與付款工具；會員 ID 以 data.order.customer.customerId 為主，其他位置當備援。
 		$customer_id   = (string) ( $data['order']['customer']['customerId'] ?? $data['customer']['customerId'] ?? $trade_payment['paymentCustomerId'] ?? '' );
 		$instrument_id = (string) ( $trade_payment['paymentInstrument']['paymentInstrumentId'] ?? '' );
 		if ( ( '' !== $customer_id || '' !== $instrument_id ) && Subscriptions::order_has_subscription( $order ) ) {
@@ -407,18 +390,18 @@ final class WebhookHandler {
 		switch ( $type ) {
 			case 'trade.succeeded':
 			case 'session.succeeded':
-				// session 和 trade 兩個成功事件會各來一次，只有真的把訂單標成已付款的那次寫備註。
+				// session 和 trade 成功事件各來一次，只有真的標成已付款那次寫備註。
 				if ( ! $order->is_paid() ) {
 					$payment = self::first_payment_detail( $data );
 					$txn     = (string) ( $payment['tradeOrderId'] ?? $data['tradeOrderId'] ?? '' );
-					// 訂閱試用期首期 0 元只綁卡，SLP 以 1 元驗卡後自動取消，金額本來就對不上。
+					// 試用期 0 元只綁卡，SLP 以 1 元驗卡，金額本來就對不上。
 					if ( self::is_card_bind( $data ) && (float) $order->get_total() <= 0 ) {
 						if ( \Moksafowo\Modules\Shared\Gateways\PaidOrder::complete( $order, $txn ) ) {
 							$order->add_order_note( __( 'The card was saved with Shopline Payments for subscription renewals.', 'moksa-for-woocommerce' ) );
 						}
 						break;
 					}
-					// 金額以「元 × 100」表示。建立付款頁後訂單被改了金額，顧客用舊頁面付的金額會對不上。
+					// 金額是「元 × 100」；訂單改過金額時顧客用舊頁面付的會對不上。
 					$paid     = self::paid_amount( $data );
 					$expected = (int) round( (float) $order->get_total() * 100 );
 					if ( $paid > 0 && $paid !== $expected ) {
@@ -433,7 +416,7 @@ final class WebhookHandler {
 						);
 						break;
 					}
-					// 沒有金額就無從比對，不直接入帳，留給商家到 Shopline Payments 後台確認。
+					// 沒有金額就不入帳，留給商家確認。
 					if ( 0 === $paid ) {
 						Helper::log( 'success event without amount', [ 'order_id' => $order->get_id() ] );
 						$order->update_status( 'on-hold', __( 'Shopline Payments reported a successful payment without an amount. Please check the payment in the Shopline Payments dashboard before fulfilling the order.', 'moksa-for-woocommerce' ) );
@@ -494,7 +477,6 @@ final class WebhookHandler {
 				break;
 
 			default:
-				// 建立、處理中、等待顧客操作、已請款等過程事件對商家沒有動作意義，只留 log。
 				Helper::log(
 					'webhook event without order note',
 					[
@@ -505,10 +487,7 @@ final class WebhookHandler {
 		}
 	}
 
-	/**
-	 * 實付金額（元 × 100）。trade.succeeded 依規格在 data.payment.paidAmount，
-	 * 沒有時退回訂單金額 data.order.amount；session.succeeded 只有 data.amount。
-	 */
+	/** 元 × 100：trade 事件在 data.payment.paidAmount（沒有就用 data.order.amount），session 事件在 data.amount。 */
 	private static function paid_amount( array $data ): int {
 		$payment = self::first_payment_detail( $data );
 		return (int) (

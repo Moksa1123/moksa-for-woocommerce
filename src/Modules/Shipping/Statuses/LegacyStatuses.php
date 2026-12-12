@@ -7,17 +7,12 @@ use Moksafowo\Http\Input;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 舊外掛的出貨訂單狀態：RY Tools 的三個超商狀態、woomp 的「已出貨」「配送中」，
- * 以及自訂訂單狀態外掛常用的「已出貨」（shipped）。
- * 舊外掛停用後沒人註冊，用這些狀態的訂單會從訂單列表消失；這裡在舊外掛沒有註冊時補上，
- * 名稱與「視為已付款」都跟原外掛一致，並可批次轉成 Moksa 狀態（不寄信）。
- */
+/** 舊外掛停用後，它們的出貨狀態沒人註冊、訂單會從列表消失；這裡補註冊並可批次轉成 Moksa 狀態。 */
 final class LegacyStatuses {
 
 	private const BULK_ACTION = 'moksafowo_convert_ry_status';
 
-	/** 舊狀態 => Moksa 狀態（都不含 wc- 前綴）。Moksa 沒有「配送中」，woomp 的配送中也轉成已出貨。 */
+	/** 舊狀態 => Moksa 狀態（不含 wc-）。Moksa 沒有「配送中」，一律轉已出貨。 */
 	private const CONVERT = [
 		'ry-at-cvs'       => 'moksa-cvs-arrived',
 		'ry-out-cvs'      => 'moksa-unclaimed',
@@ -27,16 +22,12 @@ final class LegacyStatuses {
 		'shipped'         => 'moksa-shipped',
 	];
 
-	/**
-	 * 很多外掛都會用的通用代碼（不含 wc- 前綴）：只有 Moksa 自己補註冊時（原本的外掛已停用）才接手，
-	 * 別的外掛還在用的時候不算已付款、也不轉換，免得改到那個外掛管的訂單。
-	 */
+	/** 通用代碼：只有 Moksa 自己補註冊時才接手，免得改到別的外掛管的訂單。 */
 	private const GENERIC = [ 'shipped' ];
 
-	/** @var string[] 這次請求由 Moksa 補註冊的狀態（不含 wc- 前綴）。 */
+	/** @var string[] */
 	private static array $registered = [];
 
-	/** 目前有幾張訂單停在舊狀態（批次轉換前先看數量）。 */
 	public static function count(): int {
 		$count = 0;
 		foreach ( array_keys( self::conversions() ) as $status ) {
@@ -45,7 +36,6 @@ final class LegacyStatuses {
 		return $count;
 	}
 
-	/** @return array<string,string> 舊狀態 => Moksa 狀態（別的外掛還在用的通用代碼不算）。 */
 	public static function conversions(): array {
 		$out = [];
 		foreach ( self::CONVERT as $from => $to ) {
@@ -56,7 +46,6 @@ final class LegacyStatuses {
 		return $out;
 	}
 
-	/** @param string $status 不含 wc- 前綴。 */
 	private static function is_handled( string $status ): bool {
 		return ! in_array( $status, self::GENERIC, true ) || in_array( $status, self::$registered, true );
 	}
@@ -76,12 +65,6 @@ final class LegacyStatuses {
 		}
 	}
 
-	/**
-	 * 只有還有 RY 狀態的訂單時才出現。
-	 *
-	 * @param array<string,string> $actions 批次動作。
-	 * @return array<string,string>
-	 */
 	public static function add_bulk_action( array $actions ): array {
 		if ( self::count() > 0 ) {
 			$actions[ self::BULK_ACTION ] = __( 'Switch earlier plugin statuses to Moksa statuses', 'moksa-for-woocommerce' );
@@ -89,13 +72,7 @@ final class LegacyStatuses {
 		return $actions;
 	}
 
-	/**
-	 * 只動 RY 狀態的訂單；轉換時不寄任何信，避免舊訂單的顧客又收到到店／出貨通知。
-	 *
-	 * @param string $redirect_to 完成後導回的網址。
-	 * @param string $action      批次動作。
-	 * @param int[]  $ids         勾選的訂單。
-	 */
+	/** 轉換時不寄信，避免舊訂單顧客又收到通知。 */
 	public static function handle_bulk_action( $redirect_to, $action, $ids ) {
 		if ( self::BULK_ACTION !== $action ) {
 			return $redirect_to;
@@ -142,7 +119,6 @@ final class LegacyStatuses {
 		);
 	}
 
-	/** @return array<string,string> slug（含 wc- 前綴）=> 顯示名稱 */
 	private static function statuses(): array {
 		return [
 			'wc-ry-at-cvs'       => _x( 'Awaiting pickup at store', 'Order status', 'moksa-for-woocommerce' ),
@@ -154,7 +130,6 @@ final class LegacyStatuses {
 		];
 	}
 
-	/** @return array<string,array<int|string,mixed>> */
 	private static function label_counts(): array {
 		return [
 			/* translators: %s: number of orders */
@@ -192,10 +167,6 @@ final class LegacyStatuses {
 		}
 	}
 
-	/**
-	 * @param array<string,string> $statuses WooCommerce 的訂單狀態清單。
-	 * @return array<string,string>
-	 */
 	public static function add_to_list( array $statuses ): array {
 		foreach ( self::statuses() as $slug => $label ) {
 			if ( ! isset( $statuses[ $slug ] ) && self::is_handled( substr( $slug, 3 ) ) ) {
@@ -205,10 +176,6 @@ final class LegacyStatuses {
 		return $statuses;
 	}
 
-	/**
-	 * @param string[] $statuses 視為已付款的狀態（不含 wc- 前綴）。
-	 * @return string[]
-	 */
 	public static function add_paid( array $statuses ): array {
 		foreach ( array_keys( self::statuses() ) as $slug ) {
 			$bare = substr( $slug, 3 );

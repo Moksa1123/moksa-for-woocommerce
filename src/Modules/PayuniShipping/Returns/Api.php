@@ -7,22 +7,12 @@ use Moksafowo\Modules\PayuniShipping\PayuniShipping;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 統一金流退貨 API：7-11 退貨便要號、黑貓退貨單、退貨查詢。
- *
- * 這兩支建立 API 要商店先向統一金流申請「物流幕後 API」才能用；沒開通時回 DEF05004／HOME01064。
- * 回應一律先驗 HashInfo 再解密。
- */
+/** 統一金流退貨 API。要商店先申請「物流幕後 API」，沒開通回 DEF05004／HOME01064。 */
 final class Api {
 
-	/** 錯誤碼：請求可能已經送到統一金流（逾時、回應無法辨識或驗不過、成功卻缺欄位），不確定有沒有建立。 */
+	/** 請求可能已送到統一金流，不確定有沒有建立。 */
 	public const UNCERTAIN = 'moksafowo_payuni_return_uncertain';
 
-	/**
-	 * 常見錯誤碼對成商家看得懂的說明；其他錯誤顯示統一金流的原文。
-	 *
-	 * @return array<string, string>
-	 */
 	private static function error_messages(): array {
 		return [
 			'DEF05004'  => __( 'This PAYUNi store has not been enabled for returns yet. Ask PAYUNi to enable the back-end logistics API (7-ELEVEN returns also need merchant shipping).', 'moksa-for-woocommerce' ),
@@ -35,10 +25,7 @@ final class Api {
 	}
 
 	/**
-	 * 建立 7-11 退貨便。
-	 *
 	 * @param array{service_type:int, trade_amt:int, ship_amt:int, shopper_name:string, ship_trade_no:string} $args 已檢查過的欄位。
-	 * @return array<string, string>|\WP_Error 解密後的回應。
 	 */
 	public static function create_c2b( array $args ) {
 		$info = [
@@ -68,12 +55,6 @@ final class Api {
 		return $resp;
 	}
 
-	/**
-	 * 建立黑貓退貨單。
-	 *
-	 * @param array<string, string|int> $fields EncryptInfo 欄位（不含 MerID、Timestamp）。
-	 * @return array<string, string>|\WP_Error
-	 */
 	public static function create_home( array $fields ) {
 		$info = array_merge(
 			[
@@ -94,12 +75,6 @@ final class Api {
 		return $resp;
 	}
 
-	/**
-	 * 查一筆退貨的貨態。
-	 *
-	 * @param array<string, mixed> $record Store 的紀錄。
-	 * @return array<string, string>|\WP_Error
-	 */
 	public static function query( array $record ) {
 		$info = [
 			'MerID'     => PayuniShipping::get_mer_id(),
@@ -116,12 +91,6 @@ final class Api {
 		return self::post( '/logistics/query', $info, '1.1' );
 	}
 
-	/**
-	 * @param string               $path    API 路徑。
-	 * @param array<string, mixed> $info    EncryptInfo 欄位。
-	 * @param string               $version API 版本。
-	 * @return array<string, string>|\WP_Error
-	 */
 	private static function post( string $path, array $info, string $version ) {
 		if ( '' === (string) PayuniShipping::get_mer_id() ) {
 			return new \WP_Error( 'moksafowo_payuni_return', __( 'The PAYUNi merchant ID is not set.', 'moksa-for-woocommerce' ) );

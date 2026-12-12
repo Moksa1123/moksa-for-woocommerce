@@ -8,15 +8,10 @@ use Moksafowo\Modules\AbstractModule;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 前台客服 — 顧客自助查單(訂單編號 + 帳單電話末三碼二次驗證)。
- *
- * P1:自助查訂單狀態 / 物流 / 發票 / 付款(全唯讀去敏),前台浮動窗 + 頁面顯示規則。
- * 完全面向未登入訪客,安全第一;不重用後台店家權限的 ability。
- */
+/** 前台客服：未登入顧客以訂單編號＋電話末三碼驗證後自助查單，全唯讀去敏。 */
 final class Module extends AbstractModule {
 
-	/** 客服視窗顯示模式（moksafowo_customer_service_display_mode 存的值，不可改）。 */
+	/** 存在 option 裡的值，不可改。 */
 	public const DISPLAY_ALL     = 'all';
 	public const DISPLAY_INCLUDE = 'include';
 	public const DISPLAY_EXCLUDE = 'exclude';
@@ -42,7 +37,7 @@ final class Module extends AbstractModule {
 	}
 
 	public function boot(): void {
-		// 模組卡片（moksafowo_customer_service_enabled）是唯一的開關，見 AiAssistant\Module::boot()。
+		// 模組卡片是唯一的開關，見 AiAssistant\Module::boot()。
 		ThreadPosts::boot();
 		if ( is_admin() ) {
 			add_action( 'admin_notices', array( self::class, 'unmoved_messages_notice' ) );
@@ -51,10 +46,7 @@ final class Module extends AbstractModule {
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue' ) );
 	}
 
-	/**
-	 * 舊資料表的客服訊息沒搬完就升上來的站（儲存模式停在 legacy／migrating）：外掛已不讀舊表，
-	 * 這些訊息在後台看不到，提醒店家。
-	 */
+	/** 外掛已不讀舊資料表，沒搬完的訊息在後台看不到，提醒店家。 */
 	public static function unmoved_messages_notice(): void {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
 			return;
@@ -134,9 +126,6 @@ final class Module extends AbstractModule {
 		);
 	}
 
-	/**
-	 * 頁面顯示規則:全部 / 僅指定頁面 / 排除指定頁面(以頁面 ID 清單)。
-	 */
 	private static function should_show(): bool {
 		$mode = (string) get_option( 'moksafowo_customer_service_display_mode', self::DISPLAY_ALL );
 		if ( self::DISPLAY_ALL === $mode ) {

@@ -5,13 +5,7 @@ namespace Moksafowo\Modules\Shared\Frontend;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 獨立過場頁（auto-submit form / 等待頁）共用輸出器。
- *
- * 這些頁面在 admin-post / wc-api context 輸出、不掛佈景主題，無法走一般
- * enqueue 管線 — 樣式用 style 屬性逐元素帶（無 <style> 區塊），JS 一律走
- * wp_print_inline_script_tag()（WP 6.3+ 官方 inline script 輸出 API）。
- */
+// 這些頁面不掛佈景主題、走不了 enqueue：樣式用 style 屬性，JS 用 wp_print_inline_script_tag()。
 final class Interstitial {
 
 	private const BODY_STYLE = 'font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;padding:32px;text-align:center;color:#374151;background:#f0f0f0;margin:0;';
@@ -19,15 +13,7 @@ final class Interstitial {
 	private const H_STYLE    = 'margin:0 0 12px;color:#333;';
 	private const P_STYLE    = 'margin:4px 0;color:#6b7280;';
 
-	/**
-	 * 輸出整頁過場 HTML 並結束請求前的所有輸出（呼叫端自行 exit）。
-	 *
-	 * @param string   $title     <title> 文字。
-	 * @param string   $heading   卡片標題。
-	 * @param string[] $paragraphs 說明段落（純文字，逐行輸出）。
-	 * @param string   $forms_html 已組好的 <form>（含 hidden inputs）HTML；經 wp_kses 過濾。
-	 * @param string   $script     要執行的 inline JS（auto submit 等）。
-	 */
+	// 呼叫端自行 exit。
 	public static function render( string $title, string $heading, array $paragraphs, string $forms_html, string $script ): void {
 		echo '<!DOCTYPE html><html ';
 		language_attributes( 'html' );
@@ -55,11 +41,6 @@ final class Interstitial {
 		echo '</body></html>';
 	}
 
-	/**
-	 * 過場頁 form 專用 kses allowlist。
-	 *
-	 * @return array<string, array<string, bool>>
-	 */
 	public static function form_allowlist(): array {
 		return [
 			'form'  => [
@@ -78,13 +59,7 @@ final class Interstitial {
 		];
 	}
 
-	/**
-	 * 物流標籤列印頁 kses allowlist — 物流商 print server 回傳的標籤 HTML
-	 * （表格 / 圖片 / 樣式）允許，active content（script / on* / iframe）剔除。
-	 * 各物流 PrintProxy 共用，避免重複定義。
-	 *
-	 * @return array<string, array<string, bool>>
-	 */
+	// 物流商標籤 HTML：允許表格、圖片、樣式，剔除 script、on*、iframe。
 	public static function label_allowlist(): array {
 		$attrs  = [
 			'id'          => true,

@@ -34,8 +34,7 @@ final class TappayBlocksMethod extends AbstractMowcBlocksMethod {
 		$base['appKey'] = Helper::app_key();
 		$base['env']    = Helper::sdk_env();
 
-		// 錢包 / 行動支付的區塊元件要知道該呼叫哪個 TPDirect 命名空間才能取 prime。
-		// 信用卡沒有這個方法（走 TPDirect.card），維持不帶。
+		// 錢包要知道呼叫哪個 TPDirect 命名空間；信用卡走 TPDirect.card 不帶。
 		$gateway = function_exists( 'WC' ) && WC()->payment_gateways
 			? ( WC()->payment_gateways()->payment_gateways()[ $this->name ] ?? null )
 			: null;

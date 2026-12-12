@@ -20,8 +20,7 @@
 		return ( cfg.carriers && cfg.carriers.length ) ? cfg.carriers : [ { ship_type: '1', name: '7-ELEVEN' } ];
 	}
 
-	// 藍新一個 CVS 方式涵蓋四大超商,靠 storeMap 的 ShipType 決定開哪家的電子地圖
-	// (每家各自的圖、地圖內不能切換),所以開圖前讓顧客先選超商。
+	// 藍新的電子地圖靠 ShipType 決定開哪家、地圖內不能切換，所以先讓顧客選超商。
 	function carrierButtonsHtml( btnPrefix ) {
 		const esc = M.escapeHtml;
 		const list = carriers();
@@ -59,7 +58,7 @@
 	}
 
 	function openMap( shipType ) {
-		// 剛切換的運送方式還沒寫回 session 時，伺服器會讀到舊的，先等購物車更新完。
+		// 剛切換的運送方式還沒寫回 session，先等購物車更新完。
 		M.whenCartIdle( function () {
 			sendOpenMap( shipType );
 		} );
@@ -103,8 +102,7 @@
 			.then( ( r ) => r.json() )
 			.then( ( res ) => {
 				if ( ! res || ! res.success ) {
-					// token 已被 template_redirect 兌換掉是正常情形 —— session 裡已經有門市，
-					// refresh() 會從那裡讀到。真正失效時 refresh() 顯示未選，顧客可再選一次。
+					// token 已被兌換是正常情形，refresh() 會從 session 讀到門市。
 					refresh();
 					return;
 				}
@@ -112,12 +110,11 @@
 				refresh();
 			} )
 			.catch( function () {
-				// 網路中斷或回應不是 JSON（例如 PHP 錯誤吐 HTML）。不能靜默 —— 否則顧客
-				// 明明選了門市卻看到空白，也不知道要重選。
+				// 不能靜默失敗，否則顧客選了門市卻看到空白。
 				refresh();
 			} )
 			.finally( function () {
-				// 無論成敗都清掉 query string，避免重新整理時重送已失效的 token。
+				// 避免重新整理時重送失效的 token。
 				const u = new URL( window.location.href );
 				u.searchParams.delete( cfg.token_query );
 				history.replaceState( null, '', u.toString() );
@@ -125,7 +122,7 @@
 	}
 
 	document.addEventListener( 'click', onClick );
-	// 「運送／取貨」切換是 div role=radio，不會觸發 change。
+	// 這個切換是 div role=radio，不會觸發 change。
 	document.addEventListener( 'click', ( e ) => {
 		if ( e.target && e.target.closest && e.target.closest( '.wc-block-checkout__shipping-method-option' ) ) {
 			setTimeout( refresh, 300 );
@@ -140,9 +137,7 @@
 			setTimeout( refresh, 200 );
 		}
 	} );
-	// 傳統結帳：卡片塞在 #shipping_method 裡，而 WC 的 update_order_review 會把整個
-	// 訂單摘要（含 #shipping_method）換掉 —— 切運送方式後 200ms 畫的卡片，AJAX 回來
-	// 就被清光，所以要接這個事件重畫（綠界 / PAYUNi / 速買配也一樣）。
+	// update_order_review 會換掉整個訂單摘要，卡片要在這個事件後重畫。
 	if ( window.jQuery ) {
 		window.jQuery( document.body ).on( 'updated_checkout updated_shipping_method', () => setTimeout( refresh, 0 ) );
 	}

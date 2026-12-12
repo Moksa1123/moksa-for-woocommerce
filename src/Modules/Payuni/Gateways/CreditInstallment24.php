@@ -19,7 +19,6 @@ class CreditInstallment24 extends GatewayBase {
 
 		$this->init_installment( 24, $this->min_amount );
 
-		// Load the settings.
 		$this->init_form_fields();
 		$this->init_settings();
 

@@ -9,31 +9,23 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 舊外掛發票的開立日期。綠界的作廢、折讓都要帶正確的 InvoiceDate（日期錯或空白一律「查無發票」），
- * 但 woomp 沒存：先看訂單備註，再用「查詢特定多筆發票」（B2CInvoice/GetIssueList，官方 /17229）
- * 在訂單建立後的區間找同號碼。找到就存進 Moksa 自己的 meta，舊外掛的資料不改。
- */
+/** 舊外掛發票的開立日期（作廢、折讓都要帶正確日期）：先看訂單備註，再向綠界查訂單建立後的區間。 */
 final class LegacyInvoiceDate {
 
-	/** 往後找幾天（woomp 手動開立，可能隔很久才開）。 */
+	/** 舊外掛手動開立，可能隔很久才開。 */
 	private const SEARCH_DAYS = 120;
 
-	/** 每頁筆數（官方上限 200）與最多翻幾頁。 */
+	/** 官方上限 200。 */
 	private const PER_PAGE  = 200;
 	private const MAX_PAGES = 10;
 
-	/**
-	 * @param \WC_Order                                               $order  訂單。
-	 * @param array{number: string, date: string, source_key: string} $legacy LegacyOrderData::invoice() 的回傳。
-	 * @return string Y-m-d；查不到回空字串。
-	 */
+	/** @return string Y-m-d；查不到回空字串。 */
 	public static function resolve( \WC_Order $order, array $legacy ): string {
 		$date = substr( (string) $legacy['date'], 0, 10 );
 		if ( self::valid( $date ) ) {
 			return $date;
 		}
-		// 備註取到的日期每次重新解析、不存；只有綠界查回來的才存（日期來自綠界本身）。
+		// 備註的日期每次重新解析、不存；只存綠界查回來的。
 		$noted = 'woomp' === $legacy['source_key'] ? LegacyOrderData::woomp_issue_date( $order, $legacy['number'] ) : '';
 		if ( '' !== $noted ) {
 			return substr( $noted, 0, 10 );

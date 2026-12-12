@@ -6,24 +6,12 @@ namespace Moksafowo\Mcp;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * MCP 的 resources 與 prompts。
- *
- * tools 是「讓 client 做事」，這兩個原語是「讓 client 先看懂這家店」：
- * - resources：一次讀完的店況快照（啟用了哪些金流物流發票、最近賣得怎樣、有哪些運送方式）。
- *   沒有這個，client 每次都要靠好幾輪 tool call 才拼得出上下文。
- * - prompts：把常見作業寫成樣板（每日出貨、對帳、發票檢查），
- *   商家不用自己想怎麼問。
- *
- * 兩者都唯讀，且一律過 capability —— 這裡吐的是營運資料。
- */
+/** MCP 的 resources（店況快照）與 prompts（常見作業樣板），一律唯讀並檢查 capability。 */
 final class Catalog {
 
 	private const CAP = 'manage_woocommerce';
 
-	/**
-	 * @return array<int, array<string,mixed>>
-	 */
+	/** @return array<int, array<string,mixed>> */
 	public static function resources(): array {
 		return [
 			[
@@ -50,9 +38,7 @@ final class Catalog {
 		];
 	}
 
-	/**
-	 * @return array<string,mixed>|\WP_Error
-	 */
+	/** @return array<string,mixed>|\WP_Error */
 	public static function read( string $uri ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_mcp_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
@@ -88,9 +74,7 @@ final class Catalog {
 		];
 	}
 
-	/**
-	 * @return array<int, array<string,mixed>>
-	 */
+	/** @return array<int, array<string,mixed>> */
 	public static function prompts(): array {
 		return [
 			[
@@ -143,11 +127,7 @@ final class Catalog {
 		];
 	}
 
-	/**
-	 * @param string              $name Prompt name.
-	 * @param array<string,mixed> $args Prompt arguments from the client.
-	 * @return array<string,mixed>|\WP_Error
-	 */
+	/** @return array<string,mixed>|\WP_Error */
 	public static function prompt( string $name, array $args ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_mcp_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );

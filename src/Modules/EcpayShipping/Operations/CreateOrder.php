@@ -64,16 +64,15 @@ final class CreateOrder {
 		}
 
 		$is_cod = 'cod' === (string) $order->get_payment_method();
-		// 中華郵政不能代收（規格：IsCollection 僅黑貓，郵局勿填）。照送會被退件或寄出卻沒收到錢。
+		// 中華郵政不能代收，照送會被退件或寄出卻收不到錢。
 		if ( $is_cod && 'POST' === $base_subtype ) {
 			return [
 				'ok'      => false,
 				'message' => __( 'Chunghwa Post cannot collect cash on delivery. Change the payment method or the shipping method before creating the shipment.', 'moksa-for-woocommerce' ),
 			];
 		}
-		$multi = count( $packages ) > 1;
-		$now   = current_time( 'mysql' );
-		// 冪等：已建溫層不重建（刪除記錄後可重建）
+		$multi          = count( $packages ) > 1;
+		$now            = current_time( 'mysql' );
 		$existing_temps = [];
 		foreach ( self::get_records( $order ) as $er ) {
 			if ( isset( $er['temp'] ) && '' !== (string) $er['temp'] ) {
@@ -222,7 +221,7 @@ final class CreateOrder {
 			];
 		}
 
-		// ECPay 在 CreateOrder 期間同步 fire IPN（獨立 PHP 進程），force-reload 防 WC INSERT 重複 meta
+		// 綠界建單時會同步打 IPN（另一個行程），先重讀 meta 才不會寫出重複列。
 		$order->read_meta_data( true );
 		$raw_records = $order->get_meta( Keys::ECPAY_LOGISTIC_RECORDS );
 		$records     = is_array( $raw_records ) ? array_values( $raw_records ) : [];
@@ -231,7 +230,6 @@ final class CreateOrder {
 		}
 		$order->update_meta_data( Keys::ECPAY_LOGISTIC_RECORDS, $records );
 
-		// 向下相容：mirror 最後一筆到 single keys
 		$last = $created[ count( $created ) - 1 ];
 		$order->update_meta_data( Keys::ECPAY_LOGISTIC_ID, $last['id'] );
 		$order->update_meta_data( Keys::ECPAY_LOGISTIC_MERCHANT_TRADE_NO, $last['mtn'] );
@@ -323,12 +321,11 @@ final class CreateOrder {
 		$temp       = (int) $package['temp'];
 		$raw_amount = (int) $package['amount'];
 		$amount     = max( 1, $raw_amount );
-		// 超商 GoodsAmount 只收 1–20,000（10500040）。預付時只是報值，夾在上限內；取貨付款不能改金額。
+		// 超商 GoodsAmount 只收 1–20,000；預付只是報值可夾上限，取貨付款不能改金額。
 		if ( $is_cvs && ! $is_cod ) {
 			$amount = min( 20000, $amount );
 		}
-		// 拆單後 0 元的包裹（贈品、全額折抵）沒有錢要收；GoodsAmount 最少 1 只是報值，不能拿來代收，
-		// 否則顧客取這包時被多收 1 元。
+		// 0 元包裹不代收，否則 GoodsAmount 最低 1 元會變成多收顧客 1 元。
 		if ( $is_cod && $raw_amount <= 0 ) {
 			$is_cod = false;
 		}
@@ -409,7 +406,6 @@ final class CreateOrder {
 		if ( '' === $logistics_id ) {
 			return false;
 		}
-		// legacy 單記錄訂單也須看到 rtn_* 更新
 		$order->update_meta_data( Keys::ECPAY_LOGISTIC_RTN_CODE, $rtn_code );
 		$order->update_meta_data( Keys::ECPAY_LOGISTIC_RTN_MSG, $rtn_msg );
 
@@ -514,25 +510,20 @@ final class CreateOrder {
 	}
 
 	/**
-	 * 綠界 GoodsName 的規則是「最多 50 字元，中文算 2 個」（英文 50 字 / 中文 25 字）。
-	 * mb_substr() 是按「字數」切，中文 50 字會被綠界算成 100 —— 建單就回
-	 * 10500038「商品名稱請設定為最多50字元」。改用 mb_strimwidth()，它的寬度計算
-	 * 跟綠界同一套（全形算 2、半形算 1），英文品名也還是能用滿 50 個字元。
-	 *
-	 * 違規字元換成空白而不是刪掉：SplitByTemp 用 # 串接多個品名，而 # 正好在綠界的
-	 * 禁用清單裡，直接刪會讓品名黏成一團。
+	 * 綠界 GoodsName 最多 50 寬度、中文算 2，所以用 mb_strimwidth() 而不是 mb_substr()。
+	 * 違規字元換空白不刪掉：多個品名用 # 串接，直接刪會黏成一團。
 	 */
 	private static function sanitize_goods_name( string $name ): string {
 		$name = preg_replace( '/[\^\'`!@#\$%&\*\+\\\\\"<>|_\[\]]/u', ' ', $name ) ?? '';
 		$name = trim( (string) preg_replace( '/\s+/u', ' ', $name ) );
 		$name = trim( mb_strimwidth( $name, 0, 50, '', 'UTF-8' ) );
 
-		// 整串都是違規字元時不能送空的，綠界會退件
+		// 送空字串綠界會退件。
 		return '' === $name ? '網路商品一批' : $name;
 	}
 
 	private static function sender_name(): string {
-		// SenderName 是 String(10)：中文一字佔兩格，最多 5 個中文字或 10 個英文字母。
+		// SenderName 寬度 10，中文一字佔 2。
 		return trim( mb_strimwidth( (string) get_option( 'moksafowo_ecpay_shipping_sender_name', '' ), 0, 10, '', 'UTF-8' ) );
 	}
 
@@ -549,7 +540,7 @@ final class CreateOrder {
 		if ( '' !== $zip ) {
 			return $zip;
 		}
-		// 舊設定沒有郵遞區號欄位：只在地址開頭就是郵遞區號時採用，不再抓地址中間的門牌號碼。
+		// 沒填郵遞區號時只取地址開頭的數字，避免抓到門牌號碼。
 		$addr = (string) get_option( 'moksafowo_ecpay_shipping_sender_address', '' );
 		return preg_match( '/^\s*(\d{3,6})/', $addr, $m ) ? $m[1] : '';
 	}
@@ -583,7 +574,6 @@ final class CreateOrder {
 			$state = (string) $tw_states[ $state ];
 		}
 
-		// 鄉鎮市區落地於 shipping_city；city 空才退用 Block 結帳附加欄位
 		$district = (string) $order->get_shipping_city();
 		if ( '' === $district ) {
 			$district = (string) $order->get_meta( '_wc_shipping/moksafowo/district' );

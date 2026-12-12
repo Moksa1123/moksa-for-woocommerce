@@ -10,14 +10,8 @@ use Moksafowo\Order\Meta\Keys;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * 退款成功後的發票處理（設計 §七）：
- * - 全額退、發票在本期（同一個雙月申報期）、沒折讓過 → 作廢
- * - 部分退或跨期 → 折讓（金額＝本次退款；不能超過發票金額−已折讓）
- * - 發票還沒開：全額退取消排程；部分退列入待處理，請店長開立時留意金額
- * - 發票商沒有折讓 API（速買配、PayNow）→ 列入待處理，請店長到後台手動
- *
- * 發票設定成「自動作廢」才自動執行（排 Action Scheduler，失敗重試 3 次）；手動時列在
- * 「退款待處理」由店長按執行。錢的退款不因發票失敗而回滾；任何沒有明確成功的都留在清單。
+ * 退款後的發票處理：全額退、同一申報期、沒折讓過 → 作廢；否則折讓。沒有折讓 API 的發票商列入待處理。
+ * 錢的退款不因發票失敗而回滾。
  */
 final class InvoiceSync {
 
@@ -53,7 +47,6 @@ final class InvoiceSync {
 		add_action( self::HOOK, [ __CLASS__, 'run' ], 10, 1 );
 	}
 
-	/** 退款完成時呼叫：決定要怎麼處理發票，記在退款紀錄上，自動模式就排程。 */
 	public static function start( \WC_Order_Refund $refund ): void {
 		$order = wc_get_order( $refund->get_parent_id() );
 		if ( ! $order instanceof \WC_Order ) {
@@ -70,9 +63,7 @@ final class InvoiceSync {
 		self::refresh_open( $order );
 	}
 
-	/**
-	 * @return array{0:string,1:string} [ 狀態, 說明或金額 ]
-	 */
+	/** @return array{0:string,1:string} [ 狀態, 說明或金額 ] */
 	public static function plan( \WC_Order $order, \WC_Order_Refund $refund ): array {
 		$p = InvoiceOps::provider_for( $order );
 		if ( ! $p ) {
@@ -80,7 +71,7 @@ final class InvoiceSync {
 		}
 		$slug   = $p['slug'];
 		$number = (string) $order->get_meta( $p['number_key'] );
-		// 發票是換外掛前的舊外掛開的：Moksa 這邊沒有號碼，不能當成「還沒開」去取消排程，請店家在訂單頁處理。
+		// 舊外掛開的發票：這邊沒號碼，不能當成「還沒開」去取消排程。
 		$legacy = \Moksafowo\Modules\Shared\Compat\LegacyOrderData::invoice( $order );
 		if ( '' === $number && null !== $legacy && 'external' === $legacy['source_key'] ) {
 			return [
@@ -109,15 +100,14 @@ final class InvoiceSync {
 		if ( '' !== (string) $order->get_meta( self::INVALID_AT[ $slug ] ) ) {
 			return [ 'skipped', __( 'The invoice was already voided.', 'moksa-for-woocommerce' ) ];
 		}
-		// 台灣發票字軌：2 個英文字母＋8 位數字；不是這個格式就當作還沒開（排程中、失敗殘值）。
+		// 不是字軌格式就當作還沒開。
 		if ( ! preg_match( '/^[A-Z]{2}[0-9]{8}$/', $number ) ) {
 			return $full
 				? [ 'todo_cancel_schedule', '' ]
 				: [ 'todo_manual', __( 'The invoice has not been issued yet. When it is issued, make sure the amount reflects this refund.', 'moksa-for-woocommerce' ) ];
 		}
 
-		// 已開的折讓＋其他退款還在等的折讓都要算：前一筆部分退款的折讓還沒開（排程中或等店長按），
-		// 這筆全額退時不能判成作廢，否則同一張發票同時有待開折讓和待作廢。
+		// 其他退款還在等的折讓也要算，否則同一張發票會同時待折讓又待作廢。
 		$prior = self::allowed_so_far( $order, $slug );
 		foreach ( $order->get_refunds() as $other ) {
 			if ( $other->get_id() !== $refund->get_id() && 'todo_allowance' === (string) $other->get_meta( Keys::REFUND_INVOICE_STATE ) ) {
@@ -138,7 +128,6 @@ final class InvoiceSync {
 		return [ 'todo_allowance', (string) $amount ];
 	}
 
-	/** 執行一筆退款的發票動作（排程或店長在清單按下）。 */
 	public static function run( $refund_id ): void {
 		$refund = wc_get_order( (int) $refund_id );
 		if ( ! $refund instanceof \WC_Order_Refund ) {
@@ -176,8 +165,7 @@ final class InvoiceSync {
 			} else {
 				$class = self::AUTO_INVALID[ $p['slug'] ];
 				call_user_func( [ $class, 'run' ], $order_id, true );
-				// 不能只假設成功：訂單狀態若被改回別的，AutoInvalid 只留備註就返回，排程的發票照樣會開。
-				// 排程旗標清掉了才算數。
+				// 訂單狀態被改回時 AutoInvalid 只留備註，要看排程旗標清掉了才算數。
 				$key    = ( new \ReflectionMethod( $class, 'scheduled_meta_key' ) )->invoke( null );
 				$after  = wc_get_order( $order_id );
 				$result = '' === $key || '' === (string) $after->get_meta( $key )
@@ -199,7 +187,7 @@ final class InvoiceSync {
 				$refund->update_meta_data( Keys::REFUND_INVOICE_TRIES, $tries );
 				$refund->update_meta_data( Keys::REFUND_INVOICE_ERROR, $error );
 				Guard::audit( $refund, 'invoice', $state . ':fail' );
-				// 折讓不自動重試：逾時時加值中心可能已經開了，再送會多開一張；作廢重送最多回「已作廢」，安全。
+				// 折讓不自動重試：逾時時可能已開，重送會多開一張；作廢重送是安全的。
 				if ( 'todo_allowance' !== $state && $tries <= count( self::RETRY ) && self::auto( $order ) && ! wp_doing_ajax() ) {
 					self::schedule( (int) $refund_id, self::RETRY[ $tries - 1 ] );
 				} else {
@@ -214,7 +202,6 @@ final class InvoiceSync {
 		}
 	}
 
-	/** 店長在清單略過（要填原因）。 */
 	public static function skip( \WC_Order_Refund $refund, string $reason ): void {
 		$refund->update_meta_data( Keys::REFUND_INVOICE_STATE, 'skipped' );
 		$refund->update_meta_data( Keys::REFUND_INVOICE_REF, $reason );
@@ -223,7 +210,6 @@ final class InvoiceSync {
 		self::refresh_open( wc_get_order( $refund->get_parent_id() ) );
 	}
 
-	/** 訂單的待處理旗標：有結果未知的退款，或有發票待處理／失敗。 */
 	public static function refresh_open( $order ): void {
 		if ( ! $order instanceof \WC_Order ) {
 			return;
@@ -244,12 +230,12 @@ final class InvoiceSync {
 		PendingPage::mark( $order->get_id(), $open );
 	}
 
-	/** 開立日與今天是不是同一個雙月申報期（1–2、3–4…月），以網站時區算。 */
+	/** 是否同一個雙月申報期。 */
 	public static function same_period( string $issued_at, ?int $now = null ): bool {
 		if ( '' === $issued_at ) {
 			return false;
 		}
-		// 申報期是台灣的雙月期：固定台北時區，不跟網站時區（網站設別的時區時交界會判錯）。
+		// 申報期固定用台北時區。
 		$tz = new \DateTimeZone( 'Asia/Taipei' );
 		try {
 			$issued = ctype_digit( $issued_at ) ? ( new \DateTimeImmutable( '@' . $issued_at ) )->setTimezone( $tz ) : new \DateTimeImmutable( $issued_at, $tz );

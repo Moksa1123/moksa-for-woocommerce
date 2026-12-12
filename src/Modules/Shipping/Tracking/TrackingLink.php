@@ -12,7 +12,7 @@ final class TrackingLink {
 		$subtype = (string) ( $record['subtype'] ?? '' );
 		$booking = (string) ( $record['booking_note'] ?? '' );
 		$pay     = (string) ( $record['cvs_payment_no'] ?? '' );
-		// 7-11 店到店的查詢號碼是寄件代碼加驗證碼（共 12 碼），只給寄件代碼查不到。
+		// 7-11 店到店要寄件代碼加驗證碼（12 碼）才查得到。
 		if ( 'UNIMARTC2C' === $subtype && '' !== $pay ) {
 			$pay .= (string) ( $record['cvs_validation_no'] ?? '' );
 		}
@@ -33,10 +33,7 @@ final class TrackingLink {
 		return null;
 	}
 
-	/**
-	 * PAYUNi 7-11 查詢號碼：店到店是 Odno＋驗證碼（12 碼）、大宗是 PartnerId＋Odno（11 碼）；
-	 * 黑貓是 Odno。單筆舊訂單直接帶已組好的 ship_no。
-	 */
+	/** 7-11 店到店 Odno＋驗證碼、大宗 PartnerId＋Odno；黑貓是 Odno；舊訂單直接用 ship_no。 */
 	private static function payuni_tracking_no( array $record ): string {
 		$ship_no = (string) ( $record['ship_no'] ?? '' );
 		if ( '' !== $ship_no ) {
@@ -76,14 +73,7 @@ final class TrackingLink {
 	}
 
 
-	/**
-	 * 藍新的物流資料是平鋪在 order meta 上（不像綠界是 records 陣列），
-	 * 所以呼叫端要自己組成 [ 'ship_type' => …, 'lgs_no' => … ] 再傳進來。
-	 *
-	 * NDNS ShipType：1=7-ELEVEN、2=全家、3=萊爾富、4=OK mart。
-	 *
-	 * @param array<string,mixed> $record 物流資料。
-	 */
+	/** 藍新的物流資料平鋪在 order meta，呼叫端自己組 ship_type、lgs_no 傳進來。ShipType 1=7-11、2=全家、3=萊爾富、4=OK。 */
 	public static function for_newebpay_record( array $record ): ?array {
 		$tracking_no = (string) ( $record['lgs_no'] ?? '' );
 		switch ( (string) ( $record['ship_type'] ?? '' ) ) {

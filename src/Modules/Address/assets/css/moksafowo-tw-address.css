@@ -1,26 +1,5 @@
-/**
- * 台灣地址工具 — Classic + Block checkout 共用 CSS。
- *
- * 為什麼用 !important：
- * Block 用 flexbox + @container queries 排版，預設規則：
- *   .wc-block-checkout__{shipping,billing}-fields
- *   .wc-block-components-address-form
- *   .wc-block-components-{state-input,text-input}            → flex: 1 0 calc(50% - 12px)（半寬）
- *   .wc-block-components-{country-input,address-form__address_1,
- *     address-form__address_2,address-form__company}        → flex: 0 0 100%（全寬）
- *
- * 三個 class chain 包在 container query 裡，純 specificity battle 要 4+ classes
- * 跑 selector chain 才贏，且要重複寫 shipping/billing 兩條 — 既冗長又脆弱。
- * 直接用 !important 一行解決，且加 body class 限定觸發條件，副作用可控。
- *
- * Body classes:
- *   moksafowo-tw-hide-country         隱藏「國家 / 地區」欄位
- *   欄位順序                          Classic 走 PHP priority；Block 走 TwAddress::block_field_order_css() 注入的 CSS order
- *   moksafowo-tw-disable-<field>      停用某欄位（Block React 元件用 CSS 蓋）
- *   moksafowo-tw-w-<field>-<50|100>   設定某欄位寬度（蓋 Block 預設 flex）
- */
+/* 用 !important：區塊結帳的規則包在 container query 裡，比 specificity 要寫很長又脆弱；以 body class 限定觸發。 */
 
-/* === Hide country === */
 .moksafowo-tw-hide-country .woocommerce-billing-fields #billing_country_field,
 .moksafowo-tw-hide-country .woocommerce-shipping-fields #shipping_country_field,
 .moksafowo-tw-hide-country .woocommerce-address-fields #billing_country_field,
@@ -32,15 +11,12 @@
 	display: none !important;
 }
 
-/* === 啟用 moksafowo/district 額外欄位時隱藏區塊結帳核心的 city 欄位 ===
-   district 取代 city：city 的值由 woocommerce_set_additional_field_value 同步寫入，但不顯示。
-   傳統結帳不走這條（city 直接輸出成下拉）。地址摘要卡片不動，只藏表單裡的 city。*/
+/* district 取代區塊結帳的 city，city 的值照常同步但不顯示。 */
 .moksafowo-tw-block-district-enabled .wc-block-components-address-form .wc-block-components-address-form__city {
 	display: none;
 }
 
-/* district wrapper 寬度繼承 city 的 moksafowo-tw-w-city-* body class — 同步 FieldManager 設定。
-   順序由 moksafowo-tw-district-block.js insertBefore 直接調整 DOM 位置（CSS order 不可靠）。*/
+/* 順序由 JS 直接搬 DOM，CSS order 不可靠。 */
 body.moksafowo-tw-w-city-50 :is(.moksafowo-tw-district-wrapper,.wc-block-components-select-input-moksafowo-district) {
 	flex: 1 0 calc(50% - 12px) !important;
 }
@@ -49,7 +25,7 @@ body.moksafowo-tw-w-city-100 :is(.moksafowo-tw-district-wrapper,.wc-block-compon
 	flex: 0 0 100% !important;
 }
 
-/* === FieldManager disabled — PHP unset 不掉 Block React 元件，CSS 補強 === */
+/* PHP unset 不掉區塊的 React 元件，用 CSS 補。 */
 .moksafowo-tw-disable-address_2 .wc-block-components-address-form__address_2,
 .moksafowo-tw-disable-address_2 .wc-block-components-address-form__address_2-toggle,
 .moksafowo-tw-disable-address_2 .wc-block-components-address-form__address_2-hidden-input,
@@ -82,7 +58,6 @@ body.moksafowo-tw-w-city-100 :is(.moksafowo-tw-district-wrapper,.wc-block-compon
 	display: none !important;
 }
 
-/* === Block 寬度 — 50% (本來全寬的欄位改半寬) === */
 .moksafowo-tw-w-country-50    .wc-block-components-country-input,
 .moksafowo-tw-w-address_1-50  .wc-block-components-address-form__address_1,
 .moksafowo-tw-w-address_2-50  .wc-block-components-address-form__address_2,
@@ -91,22 +66,18 @@ body.moksafowo-tw-w-city-100 :is(.moksafowo-tw-district-wrapper,.wc-block-compon
 	flex: 1 0 calc(50% - 12px) !important;
 }
 
-/* country 有 base .wc-block-components-country-input { margin-top: 16px }，
-   假設 country 自己一行。半寬並排時 margin/padding 全 reset + 強制
-   align-self: flex-start，確保跟 state 同高度對齊。*/
+/* 半寬並排時 reset margin 並靠上，才跟 state 對齊。 */
 .moksafowo-tw-w-country-50 .wc-block-components-country-input {
 	margin: 0 !important;
 	padding: 0 !important;
 	align-self: flex-start !important;
 }
 
-/* country 內層 select Block 預設 margin-top: 0（特例規則），但 state 內層 select 是 12px。
-   半寬並排時要對齊，把 country 補到 12px 跟 state 一致。*/
+/* state 內層 select 是 12px，country 補到一樣才對齊。 */
 .moksafowo-tw-w-country-50 .wc-block-components-country-input .wc-blocks-components-select {
 	margin-top: 12px !important;
 }
 
-/* === Block 寬度 — 100% (本來半寬的欄位改全寬) === */
 .moksafowo-tw-w-first_name-100 .wc-block-components-address-form__first_name,
 .moksafowo-tw-w-last_name-100  .wc-block-components-address-form__last_name,
 .moksafowo-tw-w-state-100      .wc-block-components-state-input,
@@ -115,17 +86,11 @@ body.moksafowo-tw-w-city-100 :is(.moksafowo-tw-district-wrapper,.wc-block-compon
 	flex: 0 0 100% !important;
 }
 
-/* === Block: row-gap 統一，避免 country / phone 等 full-width 行貼著上一行 === */
 .wp-block-woocommerce-checkout .wc-block-components-address-form {
 	row-gap: 1em !important;
 }
 
-/* === Classic 結帳 float 隔離 ===
-   PayuniShipping CVS 隱藏 form-row-last 欄位（公司名稱、city 等）後，前面的
-   form-row-first（電話）會留下懸空的 50% 右半部，後面的訂單備註 textarea
-   或發票區塊會被擠進那塊空隙、label 被壓成垂直文字（user-reported bug）。
-   每個 section 容器都建立新 BFC（display:flow-root + clear:both）阻擋
-   floats 跨容器流出。 */
+/* 欄位被藏掉後 float 會留下空隙，備註或發票區塊會被擠進去，所以每個容器建立新 BFC。 */
 form.woocommerce-checkout .woocommerce-shipping-fields__field-wrapper,
 form.woocommerce-checkout .woocommerce-billing-fields__field-wrapper,
 form.woocommerce-checkout .woocommerce-additional-fields,
@@ -135,8 +100,7 @@ form.woocommerce-checkout .moksafowo-invoice-section {
 	display: flow-root;
 }
 
-/* 每一對半寬欄位從新的一列開始。上一列左右兩格只要差幾 px 高（例如國家比縣市高 4px），
-   下一個左欄就會卡在較高那格的右緣，鄉鎮被擠到中間、郵遞區號掉到下一列。 */
+/* 上一列兩格高度差幾 px 時，下一個左欄會卡在右緣，所以每對從新的一列開始。 */
 form.woocommerce-checkout .moksafowo-w-50.form-row-first {
 	clear: left;
 }

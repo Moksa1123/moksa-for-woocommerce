@@ -70,11 +70,11 @@ final class SessionGateway extends \WC_Payment_Gateway {
 			throw new \Exception( esc_html__( 'The order could not be found', 'moksa-for-woocommerce' ) );
 		}
 
-		// 曾送過（失敗重試）→ referenceId 加時間後綴避免 SLP 端撞號。
+		// 失敗重試時 referenceId 加時間後綴，避免 SLP 撞號。
 		$retry        = '' !== (string) $order->get_meta( Keys::SLP_REFERENCE_ID );
 		$reference_id = Helper::build_reference_id( (int) $order_id, $retry );
 
-		// allowPaymentMethodList 為 SLP 必填 — 留空時 fallback 信用卡。
+		// SLP 必填；留空時用信用卡。
 		$allowed = Helper::allowed_payment_methods();
 		if ( $allowed === [] ) {
 			$allowed = [ 'CreditCard' ];
@@ -83,7 +83,7 @@ final class SessionGateway extends \WC_Payment_Gateway {
 		$body = [
 			'referenceId'            => $reference_id,
 			'amount'                 => [
-				// ×100：先 round WC total（避免浮點尾差）再轉整數 cents。TWD 仍 ×100。
+				// 先 round 避免浮點尾差；TWD 也要 ×100。
 				'value'    => (int) round( (float) $order->get_total() * 100 ),
 				'currency' => 'TWD',
 			],

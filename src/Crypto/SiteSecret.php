@@ -8,23 +8,13 @@ use Moksafowo\Modules\Shared\Lock;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 外掛自己的站台密鑰（存在 option），給要長期有效的回呼網址簽 key 用。
- *
- * 回呼網址送出去後，金流商可能隔好幾天才打回來（ATM、超商繳費、貨態）。用 wp-config 的 salt 簽，
- * 中間換主機或重產 salt 就對不上；這把密鑰跟著資料庫走，搬站不會變。
- * 取捨：只拿到資料庫（加上訂單的 order_key）就算得出回呼 key。
- */
+/** 長期有效回呼網址的簽章密鑰：存在資料庫，換主機或重產 salt 不會失效。 */
 final class SiteSecret {
 
 	private const OPTION = 'moksafowo_site_secret';
 	private const LOCK   = 'moksafowo_site_secret_init';
 
-	/**
-	 * 第一次用時產生。產生時上鎖並從資料庫重讀，兩個請求同時進來也只會留下同一把。
-	 *
-	 * @return string 密鑰；搶不到鎖又讀不到時回空字串（呼叫端改用 wp-config salt）。
-	 */
+	/** @return string 搶不到鎖又讀不到時回空字串（呼叫端改用 salt）。 */
 	public static function get(): string {
 		$secret = self::stored( false );
 		if ( '' !== $secret ) {

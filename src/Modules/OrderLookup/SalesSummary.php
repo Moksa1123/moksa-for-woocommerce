@@ -6,18 +6,11 @@ namespace Moksafowo\Modules\OrderLookup;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 營收 / 訂單統計(唯讀,看生意用)。某期間的訂單數、已付款營收、各狀態分布、平均客單價。
- * 不給日期則預設本月(伺服器當地時間)。走 wc_get_orders(日期區間)即時計算。
- */
+// 不給日期預設本月（伺服器當地時間）。
 final class SalesSummary {
 
 	const MAX = 2000;
 
-	/**
-	 * @param mixed $input { date_from?: string, date_to?: string }(YYYY-MM-DD)。
-	 * @return array<string,mixed>
-	 */
 	public static function execute( $input ): array {
 		if ( ! current_user_can( 'edit_shop_orders' ) ) {
 			return array();

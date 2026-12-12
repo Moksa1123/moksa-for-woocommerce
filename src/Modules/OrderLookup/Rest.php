@@ -6,9 +6,6 @@ namespace Moksafowo\Modules\OrderLookup;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 訂單查號 REST endpoint — 供命令面板（Ctrl+K）即時查詢用。
- */
 final class Rest {
 
 	const REST_NAMESPACE = 'moksa-for-woocommerce/v1';
@@ -34,10 +31,6 @@ final class Rest {
 		);
 	}
 
-	/**
-	 * @param \WP_REST_Request $request REST 請求。
-	 * @return \WP_REST_Response
-	 */
 	public static function lookup( \WP_REST_Request $request ): \WP_REST_Response {
 		$term    = (string) $request->get_param( 'number' );
 		$results = OrderNumberLookup::resolve( $term, 10 );

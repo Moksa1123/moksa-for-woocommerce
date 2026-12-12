@@ -105,7 +105,7 @@ final class PaymentRequest {
 			'MerchantOrderNo' => $merchant_order_no,
 			'Amt'             => $amt,
 		];
-		// NDNF 4.1.6：CheckValue 只由 Amt、MerchantID、MerchantOrderNo 組成，其他欄位放進去藍新會判驗章失敗。
+		// CheckValue 只能由這三個欄位組成，多放欄位藍新會判驗章失敗。
 		$args['CheckValue'] = Helper::generate_query_check_value( $args );
 
 		$resp = wp_remote_post(
@@ -193,7 +193,7 @@ final class PaymentRequest {
 					'EncryptData_' => $hex,
 					'HashData_'    => $hash,
 					'Version_'     => $version,
-					// 規格：回傳格式要跟加密資料的格式一致（JSON 字串加密帶 JSON，query string 帶 String）。
+					// 回傳格式要跟加密資料的格式一致。
 					'RespondType_' => $use_json ? 'JSON' : 'String',
 				],
 				'timeout'    => 30,
@@ -211,7 +211,7 @@ final class PaymentRequest {
 			parse_str( $body, $decoded );
 		}
 		Helper::log( 'API ' . $path, [ 'status' => (string) ( $decoded['Status'] ?? '' ) ] );
-		// NewebPay B06 reports SUCCESS as 1000; B07/B62 use "SUCCESS"
+		// 有的 API 成功回 1000，有的回 SUCCESS。
 		$ok = ( '1000' === ( $decoded['Status'] ?? '' ) ) || ( 'SUCCESS' === ( $decoded['Status'] ?? '' ) );
 		if ( ! $ok ) {
 			return [

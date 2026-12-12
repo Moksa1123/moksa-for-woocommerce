@@ -5,10 +5,7 @@ namespace Moksafowo\Modules\Shared\Invoice;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 發票的買受人電話：加值中心只收數字。
- * 台灣號碼寫成國際格式（+886 912…、886-2-…）時轉回 0 開頭；其他國家的號碼只去掉符號。
- */
+// 加值中心只收數字；台灣國際格式（+886）轉回 0 開頭。
 final class BuyerPhone {
 
 	public static function digits( string $phone, int $max = 20 ): string {

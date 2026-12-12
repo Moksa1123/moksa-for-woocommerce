@@ -11,11 +11,7 @@ use Moksafowo\Refund\Guard;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 對綠界官方外掛或 woomp 開的舊發票開折讓（部分退款用）。用 Moksa 綠界發票設定的商店帳號送出，
- * 兩邊要是同一組綠界帳號；折讓紀錄存在 Moksa 自己的 meta，舊外掛的資料不改。
- * 官方：B2CInvoice/Allowance（一般開立折讓）、B2CInvoice/AllowanceInvalid（作廢折讓）。
- */
+/** 對舊外掛開的發票開折讓。用 Moksa 綠界發票設定的帳號送出，紀錄存在自己的 meta，不改舊外掛資料。 */
 final class LegacyAllowance {
 
 	public const AJAX_ISSUE = 'moksafowo_ecpay_legacy_invoice_allowance';
@@ -26,15 +22,12 @@ final class LegacyAllowance {
 		add_action( 'wp_ajax_' . self::AJAX_VOID, [ __CLASS__, 'ajax_void' ] );
 	}
 
-	/**
-	 * @return array<int, array{no: string, amount: int, voided: bool}>
-	 */
+	/** @return array<int, array{no: string, amount: int, voided: bool}> */
 	public static function allowances( \WC_Order $order ): array {
 		$list = $order->get_meta( Keys::LEGACY_INVOICE_ALLOWANCES );
 		return is_array( $list ) ? array_values( $list ) : [];
 	}
 
-	/** 還有效的折讓總額。 */
 	public static function open_total( \WC_Order $order ): int {
 		$sum = 0;
 		foreach ( self::allowances( $order ) as $row ) {
@@ -48,7 +41,7 @@ final class LegacyAllowance {
 	public static function ajax_issue(): void {
 		check_ajax_referer( self::AJAX_ISSUE, 'nonce' );
 		$order = self::ajax_order( isset( $_POST['order_id'] ) ? absint( wp_unslash( $_POST['order_id'] ) ) : 0, Caps::INVOICE_ALLOWANCE );
-		// 只收純數字（「1,000」「-300」之類一律退回，不要被轉成別的金額送出去）。
+		// 只收純數字，「1,000」「-300」之類一律退回。
 		$raw    = isset( $_POST['amount'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['amount'] ) ) ) : '';
 		$amount = ctype_digit( $raw ) ? (int) $raw : 0;
 		$result = self::locked( $order->get_id(), static fn( \WC_Order $fresh ) => self::run( $fresh, $amount ) );
@@ -63,7 +56,6 @@ final class LegacyAllowance {
 		$result['ok'] ? wp_send_json_success( $result ) : wp_send_json_error( $result );
 	}
 
-	/** 呼叫前已 check_ajax_referer。 */
 	private static function ajax_order( int $order_id, string $cap ): \WC_Order {
 		if ( ! Caps::user_can( $cap ) ) {
 			wp_send_json_error( [ 'message' => __( 'You do not have permission to do this.', 'moksa-for-woocommerce' ) ], 403 );
@@ -76,11 +68,8 @@ final class LegacyAllowance {
 	}
 
 	/**
-	 * 同一張訂單的發票動作一次只跑一個（連點兩下不會開兩張折讓，折讓和作廢也不會同時跑）；
-	 * 拿到鎖之後才重新讀訂單，用的是最新的折讓清單。
+	 * 同一張單的發票動作一次只跑一個；拿到鎖之後才重讀訂單。
 	 *
-	 * @param int      $order_id 訂單 ID。
-	 * @param callable $action   收到重新讀取的訂單，回傳 ok／message。
 	 * @return array{ok: bool, message: string}
 	 */
 	public static function locked( int $order_id, callable $action ): array {
@@ -104,9 +93,7 @@ final class LegacyAllowance {
 		}
 	}
 
-	/**
-	 * @return array{ok: bool, message: string, allowance_no?: string}
-	 */
+	/** @return array{ok: bool, message: string, allowance_no?: string} */
 	public static function run( \WC_Order $order, int $amount ): array {
 		$legacy = LegacyOrderData::invoice( $order );
 		if ( null === $legacy || ! LegacyOrderData::ecpay_actionable( $legacy ) ) {
@@ -172,7 +159,7 @@ final class LegacyAllowance {
 
 		$no = sanitize_text_field( (string) ( $result['data']['IA_Allow_No'] ?? '' ) );
 		if ( '' === $no ) {
-			// 綠界說成功卻沒回折讓單號：記不下來就無法在這裡作廢，請店家到綠界後台確認。
+			// 沒回折讓單號就無法在這裡作廢，請店家到綠界後台確認。
 			$order->add_order_note(
 				sprintf(
 					/* translators: 1: amount, 2: invoice number */
@@ -210,16 +197,14 @@ final class LegacyAllowance {
 		];
 	}
 
-	/**
-	 * @return array{ok: bool, message: string}
-	 */
+	/** @return array{ok: bool, message: string} */
 	public static function void( \WC_Order $order, string $allowance_no ): array {
 		$legacy = LegacyOrderData::invoice( $order );
 		$found  = false;
 		foreach ( self::allowances( $order ) as $row ) {
 			$found = $found || ( (string) ( $row['no'] ?? '' ) === $allowance_no && empty( $row['voided'] ) );
 		}
-		// 外部標記（ERP開立）蓋過舊發票時，號碼不是真的字軌，絕不能拿去打綠界。
+		// 外部標記的號碼不是真的字軌，不能拿去打綠界。
 		if ( null === $legacy || ! LegacyOrderData::ecpay_actionable( $legacy ) || '' === $allowance_no || ! $found ) {
 			return [
 				'ok'      => false,

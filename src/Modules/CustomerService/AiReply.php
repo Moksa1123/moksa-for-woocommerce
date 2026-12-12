@@ -6,14 +6,7 @@ namespace Moksafowo\Modules\CustomerService;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 前台 AI 客服回覆(P3)—— 驗證後的顧客在客服窗發問,由 WP 7.0 AI Client 生成
- * 「接地氣」回覆。安全核心:
- * - AI 完全無工具 / 無操作權限(不 using_abilities)→ 純文字生成,無提權風險。
- * - 只注入「該顧客這筆訂單的去敏摘要 + 店家 FAQ」當依據;系統提示防 prompt injection。
- * - 必須:前台 AI 開關 + WP7 AI Client 都在。per-IP rate limit。
- *   （模組卡片是唯一開關，不再看 moksafowo_ai_enabled。）
- */
+/** 前台 AI 客服回覆：AI 沒有任何工具權限，只拿該訂單的去敏摘要與店家 FAQ 當依據。 */
 final class AiReply {
 
 	public static function enabled(): bool {
@@ -25,11 +18,9 @@ final class AiReply {
 		return max( 1, (int) get_option( 'moksafowo_cs_ai_rate', 20 ) );
 	}
 
-	/**
-	 * 全站每小時 AI 回覆上限（設定說明是控制用量與費用，不是每個訪客各自計算）。
-	 */
+	/** 全站每小時上限，不是每個訪客各自計算。 */
 	public static function rate_ok( int $order_id = 0, string $ip = '' ): bool {
-		// 每張訂單、每個 IP 各自有上限：同一個人開幾張單也不能用光全站額度。
+		// 每張訂單、每個 IP 各自有上限，同一個人開幾張單也不能用光全站額度。
 		$taken = array();
 		$steps = array();
 		if ( $order_id > 0 ) {
@@ -51,14 +42,7 @@ final class AiReply {
 		return true;
 	}
 
-	/**
-	 * 生成 AI 回覆;失敗 / 無 AI 回 null(呼叫端就只存顧客訊息等真人)。
-	 *
-	 * @param int                                  $order_id 已驗證訂單 id。
-	 * @param array<int, array<string,mixed>>      $history  既有對話(sender/body）。
-	 * @param string                               $message  顧客本則訊息。
-	 * @return string|null
-	 */
+	/** 失敗或沒有 AI 回 null，呼叫端就只存顧客訊息等真人。 */
 	public static function generate( int $order_id, array $history, string $message ): ?string {
 		if ( ! self::enabled() ) {
 			return null;
@@ -96,10 +80,6 @@ final class AiReply {
 		return null;
 	}
 
-	/**
-	 * @param array<string,mixed> $summary 訂單去敏摘要。
-	 * @param string              $convo   近期對話文字。
-	 */
 	private static function system_prompt( array $summary, string $convo ): string {
 		$shop = (string) get_bloginfo( 'name' );
 		$faq  = trim( (string) get_option( 'moksafowo_cs_faq', '' ) );

@@ -20,15 +20,12 @@ final class StoreSelector {
 		}
 		self::$booted = true;
 
-		// callback endpoint — SmilePay 選店後 redirect 回此
 		add_action( 'woocommerce_api_moksafowo_smilepay_shipping_emap', [ __CLASS__, 'handle_emap_callback' ] );
-		// 後台改門市走另一個 endpoint —— EMAP 的 url 參數不能帶 query string（SmilePay 回傳時會直接接 ?storeid=）
+		// EMAP 的 url 參數不能帶 query string（回傳時直接接 ?storeid=），後台改門市另開 endpoint。
 		add_action( 'woocommerce_api_moksafowo_smilepay_shipping_emap_admin', [ __CLASS__, 'handle_admin_emap_callback' ] );
 
-		// 結帳頁 enqueue JS 注入按鈕
 		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'enqueue' ] );
 
-		// 下單時 session → order meta
 		add_action( 'woocommerce_checkout_create_order', [ __CLASS__, 'save_to_order' ], 20, 2 );
 		add_action(
 			'woocommerce_store_api_checkout_update_order_from_request',
@@ -51,7 +48,6 @@ final class StoreSelector {
 		$js_path = MOKSAFOWO_PLUGIN_DIR . 'src/Modules/SmilepayShipping/assets/js/store-selector.js';
 		$ver     = file_exists( $js_path ) ? (string) filemtime( $js_path ) : MOKSAFOWO_VERSION;
 
-		// 共用超商選店卡片樣式 + moksafowoCvsStore helper(對齊 PAYUNi / 藍新)。
 		\Moksafowo\Modules\Shared\Frontend\CvsStoreAssets::enqueue();
 
 		wp_register_script(
@@ -62,10 +58,9 @@ final class StoreSelector {
 			true
 		);
 
-		// 預先計算 EMAP URL（per shipping method）讓 JS 直接打開
 		$cvs_service_type = Helper::cvs_service_type(); // C2C or B2C
 		$return_url       = home_url( '/wc-api/moksafowo_smilepay_shipping_emap' );
-		// 訪客的 wp_create_nonce 全站相同，擋不住跨站連結；改用 session 算出的值。
+		// 訪客的 nonce 全站相同，擋不住跨站連結，改用 session 算出的值。
 		$tempvar = \Moksafowo\Modules\Shared\Frontend\StoreSessionOwner::tag( 'smilepay-emap' );
 
 		$emap_urls = [
@@ -81,7 +76,6 @@ final class StoreSelector {
 			),
 		];
 
-		// 顯示已選的店（從 session 取）
 		$selected_store = WC()->session ? [
 			'id'      => (string) WC()->session->get( 'moksafowo_smilepay_shipping_store_id', '' ),
 			'name'    => (string) WC()->session->get( 'moksafowo_smilepay_shipping_store_name', '' ),
@@ -118,8 +112,7 @@ final class StoreSelector {
 	private const ADMIN_STATE = 'moksafowo_smilepay_admin_emap_';
 
 	/**
-	 * 後台改門市用的 EMAP 網址。SmilePay 是 GET 導頁，沒有簽章可驗，
-	 * 所以回程只認「同一個管理者剛剛開過地圖」的 transient，而且只畫頁面不寫訂單。
+	 * 後台改門市的 EMAP 網址。SmilePay 沒有簽章，回程只認同一個管理者剛開過地圖的 transient，且不寫訂單。
 	 *
 	 * @return array{url:string}|\WP_Error
 	 */
@@ -144,9 +137,7 @@ final class StoreSelector {
 	}
 
 	public static function handle_admin_emap_callback(): void {
-		// SmilePay EMAP 回程：GET 導頁、協定無簽章。這裡不寫任何訂單／session 狀態，
-		// 只把門市畫回開啟它的訂單編輯頁；門市要等商家在後台按更新訂單才會存。
-		// 開地圖時帶的 nonce 放在 tempvar，速買配會原樣帶回。
+		// 回程無簽章：只把門市畫回訂單編輯頁，商家按更新才存。
 		$tempvar = sanitize_text_field( Input::get( 'tempvar' ) );
 		if ( ! current_user_can( 'edit_shop_orders' ) || ! get_transient( self::ADMIN_STATE . get_current_user_id() )
 			|| ! wp_verify_nonce( $tempvar, 'moksafowo_smilepay_emap_' . get_current_user_id() ) ) {
@@ -167,16 +158,12 @@ final class StoreSelector {
 	}
 
 	public static function handle_emap_callback(): void {
-		// SmilePay EMAP store callback: no WP nonce possible (SmilePay redirects the browser back here).
-		// SmilePay EMAP protocol does not include a callback hash/signature.
-		// Guard: session-only write (no order state mutation here); storeid is validated to be non-empty
-		// before writing; all fields sanitized at capture via sanitize_text_field + wp_unslash.
-		// Order meta is written only at checkout via save_to_order(), which fires after WC checkout nonce check.
+		// 回程無簽章：只寫 session，訂單 meta 在結帳時才寫。
 		$store_id      = sanitize_text_field( Input::request( 'storeid' ) );
 		$store_name    = sanitize_text_field( Input::request( 'storename' ) );
 		$store_address = sanitize_text_field( Input::request( 'storeaddress' ) );
 
-		// tempvar 是開地圖時用 session 算出的值，速買配會原樣帶回。驗不過代表不是本人開的地圖，不採用。
+		// 驗不過代表不是本人開的地圖。
 		$tempvar = sanitize_text_field( Input::request( 'tempvar' ) );
 		if ( '' === $tempvar || ! hash_equals( \Moksafowo\Modules\Shared\Frontend\StoreSessionOwner::tag( 'smilepay-emap' ), $tempvar ) ) {
 			Helper::warn( 'EMAP callback tempvar invalid — ignored' );
@@ -190,14 +177,13 @@ final class StoreSelector {
 			exit;
 		}
 
-		// 寫進 session
 		if ( ! WC()->session ) {
 			WC()->initialize_session();
 		}
 		WC()->session->set( 'moksafowo_smilepay_shipping_store_id', $store_id );
 		WC()->session->set( 'moksafowo_smilepay_shipping_store_name', $store_name );
 		WC()->session->set( 'moksafowo_smilepay_shipping_store_address', $store_address );
-		// 記下是在哪個方式（7-11／全家）下選的；換方式時舊門市不能沿用。
+		// 換運送方式時舊門市不能沿用。
 		WC()->session->set( 'moksafowo_smilepay_shipping_store_method', self::chosen_method_id() );
 
 		Helper::log(
@@ -221,13 +207,11 @@ final class StoreSelector {
 		return self::bare_method_id( (string) ( $chosen[0] ?? '' ) );
 	}
 
-	/** 舊 session 沒記方式時照舊放行。 */
 	private static function store_matches( string $method_id ): bool {
 		$picked = WC()->session ? (string) WC()->session->get( 'moksafowo_smilepay_shipping_store_method', '' ) : '';
 		return '' === $picked || self::bare_method_id( $method_id ) === $picked;
 	}
 
-	/** 結帳驗證用：顧客這次 session 選了哪個門市（沒有就空字串）。 */
 	public static function session_store_id(): string {
 		if ( ! function_exists( 'WC' ) || ! WC()->session || ! self::store_matches( self::chosen_method_id() ) ) {
 			return '';
@@ -239,7 +223,6 @@ final class StoreSelector {
 		if ( ! $order instanceof \WC_Order || ! WC()->session ) {
 			return;
 		}
-		// 只處理 SmilePay shipping 訂單
 		$is_smilepay_cvs = false;
 		foreach ( $order->get_shipping_methods() as $m ) {
 			$mid = (string) $m->get_method_id();
@@ -260,13 +243,13 @@ final class StoreSelector {
 		$order->update_meta_data( Keys::SMILEPAY_SHIPPING_STORE_ID, $store_id );
 		$order->update_meta_data( Keys::SMILEPAY_SHIPPING_STORE_NAME, $store_name );
 		$order->update_meta_data( Keys::SMILEPAY_SHIPPING_STORE_ADDR, $store_addr );
-		// 共用的門市欄位：到店／關店通知信、客服查單、AI 都讀這組（藍新、綠界也有寫）。
+		// 共用門市欄位：通知信、客服查單、AI 都讀這組。
 		$order->update_meta_data( Keys::SHIPPING_CVS_STORE_PROVIDER, 'smilepay' );
 		$order->update_meta_data( Keys::SHIPPING_CVS_STORE_ID, $store_id );
 		$order->update_meta_data( Keys::SHIPPING_CVS_STORE_NAME, $store_name );
 		$order->update_meta_data( Keys::SHIPPING_CVS_STORE_ADDRESS, $store_addr );
 
-		// 清掉 session（避免下一張訂單沿用）
+		// 避免下一張訂單沿用。
 		WC()->session->__unset( 'moksafowo_smilepay_shipping_store_id' );
 		WC()->session->__unset( 'moksafowo_smilepay_shipping_store_name' );
 		WC()->session->__unset( 'moksafowo_smilepay_shipping_store_address' );

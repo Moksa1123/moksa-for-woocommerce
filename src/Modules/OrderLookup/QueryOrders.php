@@ -6,22 +6,12 @@ namespace Moksafowo\Modules\OrderLookup;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 訂單數量 / 狀態查詢核心。給 ability `moksa-for-woocommerce/query-orders` 用。
- *
- * 不給 status → 回各狀態的筆數分布;給 status → 額外回該狀態最近 10 筆樣本。
- */
 final class QueryOrders {
 
-	/**
-	 * @param mixed $input { status?: string }。
-	 * @return array<string, mixed>
-	 */
 	public static function run( $input ): array {
 		$status = is_array( $input ) && ! empty( $input['status'] )
 			? str_replace( 'wc-', '', sanitize_key( (string) $input['status'] ) )
 			: '';
-		// all / any = 不指定狀態,只回各狀態分布。
 		if ( in_array( $status, array( 'all', 'any', 'breakdown' ), true ) ) {
 			$status = '';
 		}

@@ -9,9 +9,6 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 導轉式（session）與內嵌式（SDK）建立交易共用的訂單、顧客資料組裝與退款。
- */
 trait TradePayload {
 
 	protected function slp_refund( $order_id, $amount, string $reason ) {
@@ -30,8 +27,7 @@ trait TradePayload {
 			return new \WP_Error( 'moksafowo_slp_invalid_amount', __( 'The refund amount must be greater than 0.', 'moksa-for-woocommerce' ) );
 		}
 
-		// 退款單號規格要求特店端唯一。WC 呼叫這裡之前已建好這筆退款紀錄，用它的 ID：
-		// 每筆退款不同，同一筆網路重試則相同（冪等）。開頭保留訂單號，Webhook 靠它反查訂單。
+		// 退款單號要唯一：用 WC 已建好的退款 ID，網路重試時相同（冪等）；開頭的訂單號給 webhook 反查。
 		$refunds            = $order->get_refunds();
 		$refund_id          = ! empty( $refunds ) ? (string) $refunds[0]->get_id() : (string) time();
 		$reference_order_id = $order_id . '-R' . $refund_id;
@@ -115,7 +111,7 @@ trait TradePayload {
 				'quantity' => $qty,
 				'sku'      => $product instanceof \WC_Product ? (string) $product->get_sku() : '',
 				'amount'   => [
-					// SLP 智慧風控必填 — 商品行總額 ×100（非單價）。
+					// 風控必填：商品行總額 ×100（不是單價）。
 					'value'    => (int) round( (float) $item->get_total() * 100 ),
 					'currency' => 'TWD',
 				],

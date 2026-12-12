@@ -72,7 +72,6 @@ final class Module extends AbstractGatewayModule {
 			'moksafowo_newebpay_aftee'              => Gateways\Aftee::class,
 			'moksafowo_newebpay_unionpay'           => Gateways\UnionPay::class,
 		] + [
-			// 信用卡定期定額（訂閱，藍新排程扣款）。
 			Gateways\CreditPeriod::GATEWAY_ID => Gateways\CreditPeriod::class,
 		];
 	}
@@ -94,8 +93,7 @@ final class Module extends AbstractGatewayModule {
 	}
 
 	/**
-	 * 向藍新查這筆訂單的權威付款狀態。只讀不寫金流狀態 —— 要不要據此改訂單狀態
-	 * 是商家的決定，這裡只把事實寫進備註讓他判斷。
+	 * 只讀：要不要改訂單狀態由商家判斷。
 	 *
 	 * @return array{ok:bool,message:string,lines:array<string,string>}
 	 */
@@ -118,9 +116,8 @@ final class Module extends AbstractGatewayModule {
 			];
 		}
 
-		$d      = (array) ( $res['data'] ?? [] );
-		$status = (string) ( $d['TradeStatus'] ?? '' );
-		// 代碼轉成文字，原始代碼留在括號裡給查問題用。
+		$d            = (array) ( $res['data'] ?? [] );
+		$status       = (string) ( $d['TradeStatus'] ?? '' );
 		$status_label = [
 			'0' => __( 'Unpaid', 'moksa-for-woocommerce' ),
 			'1' => __( 'Paid', 'moksa-for-woocommerce' ),
@@ -157,7 +154,6 @@ final class Module extends AbstractGatewayModule {
 		Api\PeriodHandler::boot();
 		add_filter( 'woocommerce_order_get_payment_method_title', [ __CLASS__, 'rebrand_legacy_payment_title' ], 10, 2 );
 
-		// 後台「查詢付款狀態」按鈕 —— 走共用層，UI 與權限只有一份。
 		add_filter(
 			'moksafowo_payment_query_handlers',
 			static function ( array $h ): array {
@@ -170,7 +166,6 @@ final class Module extends AbstractGatewayModule {
 		Frontend\SubscriptionCart::boot();
 		Admin\BnplSettle::init();
 
-		// NewebpayShipping fallback: shipping module uses payment credentials when no shipping-specific credentials set.
 		add_filter( 'moksafowo_newebpay_shipping_parse_order_id', [ Api\Helper::class, 'parse_order_id' ], 10, 2 );
 	}
 

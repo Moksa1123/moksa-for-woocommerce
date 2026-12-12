@@ -5,20 +5,13 @@ namespace Moksafowo\Modules\Shared\Compat;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 從 RY Tools 或綠界官方外掛換過來的商店，舊訂單上留著它們寫的發票號、物流單號與門市。
- * 只讀不改：讓 Moksa 看得到這些資料，並把它們當成「已開過票／已建過單」。
- */
+// 舊外掛留下的發票、物流單與門市：只讀不改，並當成已開過票／已建過單。
 final class LegacyOrderData {
 
-	/**
-	 * 舊外掛開立的發票，含之後在 Moksa 作廢的（voided=true）。綠界官方在自己那邊作廢時會清空號碼；
-	 * RY 作廢時刪除號碼，0 元／負數／延後開立則寫入 zero、negative、delay，這三種都不是發票。
-	 *
-	 * @return array{number: string, date: string, random: string, source: string, source_key: string, voided: bool}|null
-	 */
+	// zero、negative、delay 這些標記不是發票。
+	/** @return array{number: string, date: string, random: string, source: string, source_key: string, voided: bool}|null */
 	public static function invoice_record( \WC_Order $order ): ?array {
-		// 外部系統（ERP、POS）開的票：Moksa 的正式標記鍵。只擋開立，作廢折讓由開票的系統自己做。
+		// 外部系統（ERP、POS）開的票：只擋開立，作廢折讓由開票的系統自己做。
 		$external = sanitize_text_field( (string) $order->get_meta( \Moksafowo\Order\Meta\Keys::INVOICE_EXTERNAL ) );
 		if ( '' !== trim( $external ) ) {
 			return [
@@ -42,11 +35,10 @@ final class LegacyOrderData {
 				'voided'     => $voided,
 			];
 		}
-		// woomp（好用版擴充）的綠界發票：只存號碼與狀態（1 已開、0 已在 woomp 作廢並清空號碼），
-		// 沒存開立日期；日期要用時再從訂單備註或綠界查詢補（woomp_issue_date、LegacyInvoiceDate）。
+		// 這裡沒存開立日期，要用時再從訂單備註或綠界查詢補。
 		$number = trim( (string) $order->get_meta( '_ecpay_invoice_number' ) );
 		if ( '' !== $number && '0' !== (string) $order->get_meta( '_ecpay_invoice_status' ) ) {
-			// 不是字軌（例如 ERP 在 POS 鏡像單寫的「ERP開立」）：當成外部已開立，只擋開立。
+			// 不是字軌（例如 ERP 的佔位值）：當成外部已開立，只擋開立。
 			if ( ! preg_match( '/^[A-Z]{2}\d{8}$/', $number ) ) {
 				return [
 					'number'     => sanitize_text_field( $number ),
@@ -80,26 +72,17 @@ final class LegacyOrderData {
 		return null;
 	}
 
-	/**
-	 * 舊外掛開立、目前仍有效的發票。
-	 *
-	 * @return array{number: string, date: string, random: string, source: string, source_key: string, voided: bool}|null
-	 */
 	public static function invoice( \WC_Order $order ): ?array {
 		$record = self::invoice_record( $order );
 		return ( null !== $record && ! $record['voided'] ) ? $record : null;
 	}
 
-	/**
-	 * woomp 開票時只把開立時間寫進訂單備註（「產生時間: 2026-11-04 10:00:00」，英文介面是 Generate Time），
-	 * 找含這張發票號碼的備註，取裡面第一個日期時間。找不到回空字串。
-	 */
+	// 開立時間只寫在訂單備註（「產生時間」／Generate Time）。
 	public static function woomp_issue_date( \WC_Order $order, string $number ): string {
 		if ( '' === $number ) {
 			return '';
 		}
-		// 從最舊的備註找起，而且日期要緊接在「產生時間／Generate Time」標籤後面，
-		// 免得抓到店員或其他系統後來寫的、也提到這個號碼的備註裡的日期。
+		// 從最舊的備註找、日期要緊接標籤，免得抓到後來別人寫的備註日期。
 		$notes = array_reverse( wc_get_order_notes( [ 'order_id' => $order->get_id() ] ) );
 		foreach ( $notes as $note ) {
 			$text = wp_strip_all_tags( str_ireplace( [ '<br>', '<br/>', '<br />' ], "\n", (string) $note->content ) );
@@ -113,11 +96,6 @@ final class LegacyOrderData {
 		return '';
 	}
 
-	/**
-	 * woomp 結帳時存的發票資料（_ecpay_invoice_data），轉成後台顯示用的「欄位 => 值」。
-	 *
-	 * @return array<string,string>
-	 */
 	public static function woomp_buyer( \WC_Order $order ): array {
 		$data = $order->get_meta( '_ecpay_invoice_data' );
 		if ( ! is_array( $data ) ) {
@@ -144,12 +122,7 @@ final class LegacyOrderData {
 		return array_map( 'sanitize_text_field', $rows );
 	}
 
-	/**
-	 * 舊發票能不能由 Moksa 用綠界 API 作廢、折讓：綠界官方或 woomp 開的、號碼是真的字軌
-	 * （ERP 會在 POS 鏡像單寫「ERP開立」之類的佔位值擋開立，那不是能作廢的發票）。
-	 *
-	 * @param array<string,mixed>|null $legacy invoice() 的回傳。
-	 */
+	// 只有號碼是真字軌的才能作廢、折讓（ERP 佔位值不是發票）。
 	public static function ecpay_actionable( ?array $legacy ): bool {
 		return null !== $legacy
 			&& ! $legacy['voided']
@@ -157,9 +130,7 @@ final class LegacyOrderData {
 			&& (bool) preg_match( '/^[A-Z]{2}\d{8}$/', (string) $legacy['number'] );
 	}
 
-	/**
-	 * 訂單頁的開立表單前呼叫：已有舊外掛或外部系統開的發票時，印一行說明並回 true（呼叫端就不要印開立按鈕）。
-	 */
+	// 回 true 時呼叫端就不要印開立按鈕。
 	public static function render_issue_blocked( \WC_Order $order ): bool {
 		$legacy = self::invoice( $order );
 		if ( null === $legacy ) {
@@ -180,9 +151,6 @@ final class LegacyOrderData {
 		return self::invoice( $order )['number'] ?? '';
 	}
 
-	/**
-	 * 自動開立前呼叫：舊外掛已開過票就跳過，並留一則訂單備註說明。
-	 */
 	public static function skip_issue_if_invoiced( \WC_Order $order ): bool {
 		$legacy = self::invoice( $order );
 		if ( null === $legacy ) {
@@ -199,11 +167,7 @@ final class LegacyOrderData {
 		return true;
 	}
 
-	/**
-	 * 舊外掛建過的物流單。
-	 *
-	 * @return array<int, array{source: string, id: string, tracking: string, type: string, status: string}>
-	 */
+	/** @return array<int, array{source: string, id: string, tracking: string, type: string, status: string}> */
 	public static function shipments( \WC_Order $order ): array {
 		$list = [];
 		$ry   = [
@@ -243,17 +207,12 @@ final class LegacyOrderData {
 		return $list;
 	}
 
-	/** 最後一筆舊物流單的查件號碼，沒有回空字串。 */
 	public static function tracking_no( \WC_Order $order ): string {
 		$list = self::shipments( $order );
 		return $list ? (string) end( $list )['tracking'] : '';
 	}
 
-	/**
-	 * 舊外掛記下的取貨門市。
-	 *
-	 * @return array{id: string, name: string, address: string, phone: string}|null
-	 */
+	/** @return array{id: string, name: string, address: string, phone: string}|null */
 	public static function store( \WC_Order $order ): ?array {
 		$sources = [
 			'_shipping_cvs_store_'       => '_shipping_cvs_store_ID',

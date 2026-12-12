@@ -53,7 +53,6 @@ final class Module extends AbstractModule {
 		Webhook\Reconciler::init();
 		Frontend\StoreSelector::init();
 		Frontend\CustomerOrderView::init();
-		// WC 用 woocommerce_get_order_address（不是 woocommerce_order_get_address）
 		add_filter( 'woocommerce_order_get_formatted_shipping_address', [ Admin\OrderMetaBox::class, 'inject_cvs_shipping_address' ], 10, 3 );
 		add_filter( 'woocommerce_get_order_address', [ Admin\OrderMetaBox::class, 'inject_cvs_address_fields' ], 10, 3 );
 		if ( is_admin() ) {
@@ -65,10 +64,6 @@ final class Module extends AbstractModule {
 		Emails\EmailTrackingProvider::init();
 	}
 
-	/**
-	 * @param array<string,array<string,mixed>> $providers Registered providers.
-	 * @return array<string,array<string,mixed>>
-	 */
 	public static function register_cvs_store_editor( array $providers ): array {
 		$methods = [];
 		foreach ( self::method_map() as $id => $class ) {
@@ -88,7 +83,6 @@ final class Module extends AbstractModule {
 				'address' => \Moksafowo\Order\Meta\Keys::SHIPPING_CVS_STORE_ADDRESS,
 			],
 			'open_map'         => [ Frontend\StoreSelector::class, 'admin_map_payload' ],
-			// 結帳時擋「選了超商卻沒選門市」用（CvsStoreRequired）
 			'session_store_id' => [ Frontend\StoreSelector::class, 'session_store_id' ],
 		];
 		return $providers;
@@ -114,9 +108,8 @@ final class Module extends AbstractModule {
 				$home[ $id ] = $title;
 			}
 		}
-		$counter = static fn( \WC_Order $o ): int => count( Operations\CreateOrder::get_records( $o ) );
-		// AI / MCP 用：列出與刪除物流單記錄（走 ShipmentRecords 門面）
-		$lister  = static function ( \WC_Order $o ): array {
+		$counter   = static fn( \WC_Order $o ): int => count( Operations\CreateOrder::get_records( $o ) );
+		$lister    = static function ( \WC_Order $o ): array {
 			$out = [];
 			foreach ( Operations\CreateOrder::get_records( $o ) as $r ) {
 				$out[] = [
@@ -129,8 +122,7 @@ final class Module extends AbstractModule {
 			}
 			return $out;
 		};
-		$deleter = static fn( \WC_Order $o, string $id ): bool => Operations\CreateOrder::delete_record( $o, $id );
-		// A6 僅 UNIMARTC2C / UNIMART / UNIMARTFREEZE / POST 支援
+		$deleter   = static fn( \WC_Order $o, string $id ): bool => Operations\CreateOrder::delete_record( $o, $id );
 		$row_modes = static function ( \WC_Order $o ): array {
 			$records = Operations\CreateOrder::get_records( $o );
 			if ( empty( $records ) ) {
@@ -140,8 +132,7 @@ final class Module extends AbstractModule {
 			$subtype = (string) ( $latest['subtype'] ?? '' );
 			return in_array( $subtype, Operations\PrintProxy::A6_SUBTYPES, true ) ? [ '1', '2' ] : [ '1' ];
 		};
-		// 舊 records 未記 temp 時 subtype fallback：UNIMARTFREEZE=3，其餘=1
-		$temps = static function ( \WC_Order $o ): array {
+		$temps     = static function ( \WC_Order $o ): array {
 			$out = [];
 			foreach ( Operations\CreateOrder::get_records( $o ) as $r ) {
 				$t = (int) ( $r['temp'] ?? 0 );
@@ -184,7 +175,7 @@ final class Module extends AbstractModule {
 	}
 
 	public static function method_map(): array {
-		// ECAN（嘉里大榮）2022/06/30 被 ECPay 終止合作，永不註冊
+		// 綠界已不提供嘉里大榮（ECAN），不註冊。
 		return [
 			'moksafowo_ecpay_shipping_cvs_711'            => Methods\Cvs711::class,
 			'moksafowo_ecpay_shipping_cvs_711_b2c_freeze' => Methods\Cvs711B2CFreeze::class,
@@ -203,13 +194,7 @@ final class Module extends AbstractModule {
 		return $methods;
 	}
 
-	/**
-	 * 中華郵政不能代收，選了綠界郵局就不提供貨到付款。只拿掉 cod 這一個，
-	 * 商家另有安排時可用 moksafowo_ecpay_post_hide_cod 關掉。
-	 *
-	 * @param array<string,\WC_Payment_Gateway> $gateways 可用付款方式。
-	 * @return array<string,\WC_Payment_Gateway>
-	 */
+	/** 中華郵政不能代收，選綠界郵局時拿掉 cod；可用 moksafowo_ecpay_post_hide_cod 關掉。 */
 	public static function hide_cod_for_post( $gateways ) {
 		if ( ! is_array( $gateways ) || ! isset( $gateways['cod'] ) || ( is_admin() && ! wp_doing_ajax() ) || ! WC()->session ) {
 			return $gateways;
@@ -217,7 +202,7 @@ final class Module extends AbstractModule {
 		if ( function_exists( 'is_add_payment_method_page' ) && is_add_payment_method_page() ) {
 			return $gateways;
 		}
-		// 「訂單付款」頁看那張訂單的運送方式，不看工作階段：工作階段裡可能是顧客之前結帳選過的。
+		// 訂單付款頁看訂單本身的運送方式，工作階段裡可能是舊的選擇。
 		if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-pay' ) ) {
 			$order  = wc_get_order( absint( get_query_var( 'order-pay' ) ) );
 			$method = '';

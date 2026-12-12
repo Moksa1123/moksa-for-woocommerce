@@ -6,12 +6,8 @@ namespace Moksafowo\Modules\Shipping\Frontend;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * 取貨付款有金額範圍（門市／司機實收），超出範圍物流商會拒絕建單，訂單卻已成立。
- * 結帳時金額不在所選物流的範圍內，就不提供「貨到付款」；只拿掉 cod 這一個付款方式。
- *
- * 範圍依各家規格：綠界超商 1–20,000、黑貓代收 30–20,000；藍新超商 20,000（2103）；
- * 速買配 C2C 13–19,999；PAYUNi 30–20,000（SHIP02025／HOME01035）。
- * 商家可用 moksafowo_cod_amount_limits 調整。
+ * 取貨付款有金額範圍，超出物流商會拒絕建單，所以結帳時不在範圍內就拿掉 cod。
+ * 可用 moksafowo_cod_amount_limits 調整。
  */
 final class CodAmountLimit {
 
@@ -33,15 +29,11 @@ final class CodAmountLimit {
 		);
 	}
 
-	/**
-	 * @param array<string,\WC_Payment_Gateway> $gateways 可用付款方式。
-	 * @return array<string,\WC_Payment_Gateway>
-	 */
 	public static function filter( $gateways ) {
 		if ( ! is_array( $gateways ) || ! isset( $gateways['cod'] ) || ( is_admin() && ! wp_doing_ajax() ) ) {
 			return $gateways;
 		}
-		// 付款頁（失敗後重付）用那張訂單的運送方式與金額，購物車是空的。
+		// 重付頁的購物車是空的，改用那張訂單的運送方式與金額。
 		$pay_order = is_wc_endpoint_url( 'order-pay' ) ? wc_get_order( absint( get_query_var( 'order-pay' ) ) ) : null;
 		if ( $pay_order instanceof \WC_Order ) {
 			$method = '';

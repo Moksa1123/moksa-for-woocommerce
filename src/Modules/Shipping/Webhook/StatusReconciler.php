@@ -8,16 +8,8 @@ use Moksafowo\Logging\Logger;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * 貨態補查排程。
- *
- * 為什麼需要：整個外掛的訂單狀態轉換都靠物流商主動打 IPN。IPN 只要掉一次
- * （網路瞬斷、回呼網址設錯、站台擋外部 POST、對方重送次數用盡），那筆訂單就
- * 永遠停在舊狀態 —— 沒有重試、沒有補查，商家只能手動改。
- *
- * 做法：每小時撈出「卡在轉運中狀態、且超過閾值沒更新」的訂單，向物流商查
- * 權威貨態，再走跟 IPN 同一條 StatusMapper。補查只是備援，IPN 仍是主要路徑。
- *
- * 安全性：只讀取物流商的查詢 API，不送出任何會改變對方狀態的指令。
+ * 貨態補查排程：IPN 掉一次訂單就永遠卡在舊狀態，所以每小時查卡住的訂單，
+ * 走跟 IPN 同一條 StatusMapper。只讀物流商查詢 API。
  */
 final class StatusReconciler {
 
@@ -25,10 +17,9 @@ final class StatusReconciler {
 	public const OPT_ON    = 'moksafowo_shipping_reconcile_enabled';
 	public const OPT_HOURS = 'moksafowo_shipping_reconcile_min_hours';
 
-	/** 一次最多查幾筆 —— 避免單次排程打爆物流商 API 或跑到逾時。 */
+	/** 一次最多查幾筆，避免打爆物流商 API 或逾時。 */
 	private const BATCH = 30;
 
-	/** 只有停在這些狀態的訂單才需要補查；已完成 / 已取消的不再動。 */
 	private const STUCK_STATUSES = [ 'processing', 'moksa-shipped', 'moksa-cvs-arrived' ];
 
 	public static function init(): void {
@@ -40,10 +31,7 @@ final class StatusReconciler {
 		return 'yes' === get_option( self::OPT_ON, 'yes' );
 	}
 
-	/**
-	 * 訂單至少幾小時沒更新才值得補查。設太短會在 IPN 正常送達前就搶著查，
-	 * 白白消耗物流商 API 配額；預設 6 小時。
-	 */
+	/** 太短會在 IPN 送達前就搶著查，白耗物流商配額。 */
 	public static function min_hours(): int {
 		return max( 1, (int) get_option( self::OPT_HOURS, 6 ) );
 	}
@@ -54,8 +42,7 @@ final class StatusReconciler {
 			return;
 		}
 		if ( function_exists( 'as_get_scheduled_actions' ) ) {
-			// 兩個請求同時發現「還沒排」會各排一筆，之後每筆循環都會自己續排，變成每小時跑兩次；
-			// 多出來的就全部取消、重排一筆。
+			// 併發時可能排出兩筆循環，多的全取消、重排一筆。
 			$pending = as_get_scheduled_actions(
 				[
 					'hook'     => self::HOOK,
@@ -90,12 +77,8 @@ final class StatusReconciler {
 	}
 
 	/**
-	 * 各物流模組把自己的補查器掛進來：
-	 *   add_filter( 'moksafowo_shipping_reconcilers', fn( $r ) => $r + [ 'ecpay' => [ Foo::class, 'reconcile' ] ] );
-	 *
-	 * callable 簽章：( \WC_Order $order ): bool —— 有送出查詢就回 true。
-	 * 同時要把「有這個 meta 就代表建過物流單」的 key 掛進 moksafowo_shipping_reconcile_meta_keys，
-	 * 候選池只撈有這些 key 的訂單。
+	 * 各物流用 moksafowo_shipping_reconcilers 掛 ( \WC_Order ): bool 補查器，
+	 * 並把建過物流單的 meta key 掛進 moksafowo_shipping_reconcile_meta_keys。
 	 *
 	 * @return array<string,callable>
 	 */
@@ -109,12 +92,10 @@ final class StatusReconciler {
 		return $out;
 	}
 
-	/**
-	 * 每輪挑單的候選池上限。一輪只「查」BATCH 筆，但要多撈一些才能跳過剛查過的。
-	 */
+	/** 候選池上限：一輪只查 BATCH 筆，多撈才能跳過剛查過的。 */
 	private const POOL = 300;
 
-	/** 只追建立 30 天內的訂單 —— 再舊的多半是沒出貨的單，查了也是白耗物流商配額。 */
+	/** 再舊的多半是沒出貨的單，查了白耗配額。 */
 	private const MAX_AGE_DAYS = 30;
 
 	private const THROTTLE_PREFIX = 'moksafowo_ship_rc_';
@@ -135,14 +116,12 @@ final class StatusReconciler {
 			'status'        => self::STUCK_STATUSES,
 			'orderby'       => 'modified',
 			'order'         => 'ASC',
-			// 一定要傳 Unix timestamp：傳 'Y-m-d H:i:s' 字串時 WC 會用網站時區解讀，
-			// 而這裡算的是 UTC，台灣站等於門檻被往前推 8 小時（6 小時變 14 小時）。
+			// 要傳 timestamp：字串會被 WC 用網站時區解讀，門檻就偏掉了。
 			'date_modified' => '<' . $cutoff,
 			'date_created'  => '>' . ( time() - self::MAX_AGE_DAYS * DAY_IN_SECONDS ),
 			'return'        => 'ids',
 		];
-		// 只撈有物流單的訂單。沒出貨、或用其他物流的處理中訂單修改時間最舊，不排除的話
-		// 會長期佔滿候選池，真正卡住的已出貨單永遠輪不到。
+		// 沒建物流單的訂單會長期佔滿候選池，真正卡住的輪不到。
 		$meta_keys = array_values( array_filter( (array) apply_filters( 'moksafowo_shipping_reconcile_meta_keys', [] ), 'is_string' ) );
 		if ( ! empty( $meta_keys ) ) {
 			$meta_query = [ 'relation' => 'OR' ];
@@ -159,10 +138,7 @@ final class StatusReconciler {
 			return;
 		}
 
-		// 「剛查過」記在暫存，不寫進訂單。寫訂單會觸發 woocommerce_update_order，
-		// 接了 webhook / n8n 的站每小時每筆卡住的單都被叫醒一次。
-		// 也因為不再碰訂單，date_modified 不會前進 —— 挑單若只取最舊 30 筆，
-		// 每輪都會是同一批，第 31 筆以後永遠輪不到；所以多撈、跳過節流中的，湊滿為止。
+		// 節流記在暫存不寫訂單（寫訂單會觸發 webhook），所以 date_modified 不動，要多撈並跳過節流中的。
 		$throttle = self::min_hours() * HOUR_IN_SECONDS;
 		$checked  = 0;
 		foreach ( $ids as $id ) {
@@ -186,7 +162,7 @@ final class StatusReconciler {
 						break;
 					}
 				} catch ( \Throwable $e ) {
-					// 一筆訂單查失敗不能讓整批停擺；也記節流，免得每輪重撞同一筆壞單。
+					// 一筆失敗不能讓整批停擺；也記節流，免得每輪重撞同一筆。
 					set_transient( self::THROTTLE_PREFIX . $id, time(), $throttle );
 					Logger::info(
 						'shipping-reconcile',

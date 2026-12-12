@@ -210,7 +210,7 @@ CSS;
 			}
 		}
 
-		// 憑證一律 server 端注入，永不經過瀏覽器。
+		// 憑證只在伺服器端注入。
 		$body['Dcvc']       = Helper::dcvc();
 		$body['Verify_key'] = Helper::verify_key();
 		if ( 'tcat' === $key ) {
@@ -250,10 +250,7 @@ CSS;
 		}
 
 		header( 'Content-Type: text/html; charset=utf-8' );
-		// 速買配 print server 回應有兩種:① 直接標籤 HTML ② 自動轉址中繼頁(隱藏表單 + submit
-		// script)。wp_kses 會剔除 active content,故額外保留 form/input 讓轉址表單存活,被剔除的
-		// 自動 submit 由我們補回:有轉址表單就送出(→ 真標籤頁自行列印),沒有就直接列印。
-		// (與 EcpayShipping PrintProxy 一致 — 避免卡在中繼頁印不出標籤。)
+		// 回應可能是中繼轉址頁：wp_kses 會拿掉自動送出，所以保留表單、由我們補送出，沒有表單就直接列印。
 		$allow          = Interstitial::label_allowlist();
 		$allow['form']  = [
 			'method'         => true,

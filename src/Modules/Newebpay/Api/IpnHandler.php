@@ -10,11 +10,80 @@ defined( 'ABSPATH' ) || exit;
 
 final class IpnHandler {
 
+	/** 回 false 或 WP_Error 就不處理這則通知；其他值（含 null）都算接受。 */
+	public const ACCEPT_FILTER = 'moksafowo_newebpay_accept_notification';
+
+	public static function merchant_matches( array $result, string $configured ): bool {
+		$sent = strtoupper( trim( (string) ( $result['MerchantID'] ?? '' ) ) );
+		if ( '' === $sent ) {
+			return true;
+		}
+		$configured = strtoupper( trim( $configured ) );
+		return '' !== $configured && hash_equals( $configured, $sent );
+	}
+
+	public static function paid_order_action( bool $paid, string $status, string $pay_time, string $stored_trade, string $trade_no, bool $amount_matches, string $recorded_pay_time = '', bool $on_hold = false ): string {
+		if ( ! $paid ) {
+			$recorded = 'SUCCESS' === $status && '' !== $pay_time && $pay_time === $recorded_pay_time
+				&& '' !== $trade_no && $trade_no === $stored_trade;
+			if ( $recorded ) {
+				return 'recorded';
+			}
+			// 已取號等繳費的單，別筆交易失敗不影響這筆。
+			if ( $on_hold && 'SUCCESS' !== $status && '' !== $stored_trade && $trade_no !== $stored_trade ) {
+				return 'stale_failure';
+			}
+			return 'process';
+		}
+		if ( 'SUCCESS' !== $status ) {
+			return 'not_success';
+		}
+		$other_trade = '' !== $stored_trade && '' !== $trade_no && $stored_trade !== $trade_no;
+		if ( '' !== $pay_time && $other_trade ) {
+			return 'duplicate';
+		}
+		if ( '' === $pay_time || $other_trade ) {
+			return 'ignore';
+		}
+		if ( ! $amount_matches ) {
+			return 'amount_mismatch';
+		}
+		return 'process';
+	}
+
+	private static function first_time_noted( \WC_Order $order, string $notice ): bool {
+		$key  = substr( md5( $notice ), 0, 12 );
+		$seen = array_filter( explode( ',', (string) $order->get_meta( Keys::NEWEBPAY_NOTICE_NOTED ) ) );
+		if ( in_array( $key, $seen, true ) ) {
+			return false;
+		}
+		if ( count( $seen ) >= 20 ) {
+			Helper::warn( 'too many unchanged-order notices for one order — not noted', [ 'order_id' => $order->get_id() ] );
+			return false;
+		}
+		$seen[] = $key;
+		$order->update_meta_data( Keys::NEWEBPAY_NOTICE_NOTED, implode( ',', $seen ) );
+		return true;
+	}
+
+	private static function rejected_by_filter( array $decoded, \WC_Order $order, string $source ): bool {
+		$accept = apply_filters( 'moksafowo_newebpay_accept_notification', true, $decoded, $order, $source );
+		if ( false !== $accept && ! is_wp_error( $accept ) ) {
+			return false;
+		}
+		Helper::warn(
+			'notification declined by filter',
+			[
+				'order_id' => $order->get_id(),
+				'source'   => $source,
+				'reason'   => is_wp_error( $accept ) ? $accept->get_error_code() : '',
+			]
+		);
+		return true;
+	}
+
 	public static function handle(): void {
-		// Gateway IPN: no WP nonce possible (external server cannot send one).
-		// Source authenticity verified via TradeSha (SHA256 + hash_equals, Helper::verify_trade_sha) on line ~28
-		// before any decryption or state change. TradeInfo is AES-encrypted hex; sanitize_text_field is idempotent on hex.
-		// Decoded payload is deep-sanitized via map_deep on line ~43 after decryption succeeds.
+		// Gateway callback, no nonce possible: TradeSha is verified before decryption or any state change.
 		$trade_info = sanitize_text_field( Input::post( 'TradeInfo' ) );
 		$trade_sha  = sanitize_text_field( Input::post( 'TradeSha' ) );
 
@@ -49,6 +118,13 @@ final class IpnHandler {
 		$result  = isset( $decoded['Result'] ) ? (array) $decoded['Result'] : [];
 		$mtn     = (string) ( $result['MerchantOrderNo'] ?? '' );
 
+		if ( ! self::merchant_matches( $result, Helper::merchant_id() ) ) {
+			Helper::warn( 'IPN MerchantID does not match this store — rejected', [ 'mtn' => $mtn ] );
+			status_header( 400 );
+			echo 'Merchant mismatch';
+			exit;
+		}
+
 		$order_id = Helper::resolve_order_id( $mtn );
 		if ( ! $order_id ) {
 			Helper::log( 'IPN order not found', [ 'mtn' => $mtn ] );
@@ -77,7 +153,6 @@ final class IpnHandler {
 		$amt          = (int) ( $result['Amt'] ?? 0 );
 		$check_code   = (string) ( $result['CheckCode'] ?? '' );
 
-		// CheckCode 雙重驗證 (per NDNF 1.2.2 4.1.5) — 只有 SUCCESS + Result 帶 CheckCode 才驗
 		if ( 'SUCCESS' === $status && '' !== $check_code && '' !== $trade_no ) {
 			$expected_cc = Helper::generate_notify_check_code(
 				[
@@ -101,40 +176,62 @@ final class IpnHandler {
 			}
 		}
 
-		// 已付款的單只接受成功通知；晚到的失敗或取號通知若照常處理，會覆蓋交易編號
-		// （之後退款拿錯編號）並把訂單打回失敗或保留。
-		if ( $order->is_paid() && 'SUCCESS' !== $status ) {
-			$order->add_order_note(
-				sprintf(
-					/* translators: 1: status, 2: message */
-					__( 'NewebPay sent a %1$s notice (%2$s) for this already paid order. The order was not changed.', 'moksa-for-woocommerce' ),
-					$status,
-					$message
-				)
-			);
-			$order->save();
-			echo '1|OK';
+		if ( self::rejected_by_filter( $decoded, $order, 'notify' ) ) {
+			status_header( 400 );
+			echo 'Declined';
 			exit;
 		}
 
-		// 已付款的單收到取號封包（沒有 PayTime，顧客瀏覽器拿得到可重送）或另一筆交易的成功通知：
-		// 照常處理會把訂單打回保留、覆寫交易編號（退款會用錯那筆）。只留備註。
-		$stored_trade = (string) $order->get_transaction_id();
-		if ( $order->is_paid() && 'SUCCESS' === $status && '' !== $pay_time && '' !== $stored_trade && '' !== $trade_no && $stored_trade !== $trade_no ) {
+		// 只有 process 會改訂單，其餘只留備註或 log。
+		$action = self::paid_order_action(
+			$order->is_paid(),
+			$status,
+			$pay_time,
+			(string) $order->get_transaction_id(),
+			$trade_no,
+			self::amount_matches( $order, $amt ),
+			(string) $order->get_meta( Keys::NEWEBPAY_PAY_TIME ),
+			$order->has_status( 'on-hold' )
+		);
+		if ( 'recorded' === $action ) {
+			Helper::log(
+				'IPN payment already recorded on this order — not processed again',
+				[
+					'order_id' => $order->get_id(),
+					'status'   => $order->get_status(),
+				]
+			);
+			echo '1|OK';
+			exit;
+		}
+		if ( 'duplicate' === $action ) {
 			\Moksafowo\Modules\Shared\Gateways\PaidOrder::duplicate_payment( $order, 'NewebPay', $trade_no, Helper::is_sandbox() );
 			echo '1|OK';
 			exit;
 		}
-		if ( $order->is_paid() && ( '' === $pay_time || ( '' !== $stored_trade && '' !== $trade_no && $stored_trade !== $trade_no ) ) ) {
-			$order->add_order_note(
-				sprintf(
-					/* translators: 1: status, 2: message */
-					__( 'NewebPay sent a %1$s notice (%2$s) for this already paid order. The order was not changed.', 'moksa-for-woocommerce' ),
-					$status,
-					'' !== $trade_no ? $trade_no : $message
-				)
-			);
-			$order->save();
+		if ( 'amount_mismatch' === $action ) {
+			\Moksafowo\Modules\Shared\Gateways\PaidOrder::amount_mismatch( $order, 'NewebPay', $trade_no, $amt, Helper::is_sandbox() );
+			echo '1|OK';
+			exit;
+		}
+		if ( 'not_success' === $action || 'ignore' === $action || 'stale_failure' === $action ) {
+			if ( self::first_time_noted( $order, implode( '|', [ $status, $trade_no, $pay_time, $message ] ) ) ) {
+				$note = 'stale_failure' === $action
+					? sprintf(
+						/* translators: 1: status, 2: transaction ID or message */
+						__( 'NewebPay sent a %1$s notice (%2$s) for another transaction. The payment details already issued for this order are still valid, so the order was not changed.', 'moksa-for-woocommerce' ),
+						$status,
+						'' !== $trade_no ? $trade_no : $message
+					)
+					: sprintf(
+						/* translators: 1: status, 2: message */
+						__( 'NewebPay sent a %1$s notice (%2$s) for this already paid order. The order was not changed.', 'moksa-for-woocommerce' ),
+						$status,
+						( 'ignore' === $action && '' !== $trade_no ) ? $trade_no : $message
+					);
+				$order->add_order_note( $note );
+				$order->save();
+			}
 			echo '1|OK';
 			exit;
 		}
@@ -171,19 +268,17 @@ final class IpnHandler {
 				)
 			);
 		} elseif ( 'SUCCESS' === $status && '' === $pay_time && 'CVSCOM' === $payment_type ) {
-			// 超商取貨付款：通知只代表訂單成立、門市已選，錢是顧客取貨時才付（PayTime 規格上就是空的）。
+			// 超商取貨付款：顧客取貨時才付款。
 			if ( $order->has_status( 'pending' ) ) {
 				$order->update_status( 'processing', __( 'NewebPay store pickup order confirmed. The customer pays when collecting the parcel.', 'moksa-for-woocommerce' ) );
 			}
 		} elseif ( 'SUCCESS' === $status && '' === $pay_time ) {
-			// 取號完成（4.2.3）也是 Status=SUCCESS，但沒有 PayTime；付款完成（4.2.2）才有。
-			// 所以沒有 PayTime 的一律不當成已付款（同 RY 以 PayTime 判斷）。
+			// 取號完成也是 SUCCESS，沒有 PayTime 就不算已付款。
 			if ( 'on-hold' !== $order->get_status() ) {
 				$order->update_status( 'on-hold', self::issued_note( $order, $payment_type ) );
 			}
 		} elseif ( 'SUCCESS' === $status && isset( $result['TradeStatus'] ) && '1' !== (string) $result['TradeStatus'] && ! $order->is_paid() ) {
-			// 先買後付（AFTEE、OPPAY）：官方 NDNF-1.2.6 p.52「請務必以 TradeStatus 判斷」，
-			// Status=SUCCESS 不代表已付款（0=未付款、1=付款成功、2=付款失敗）。
+			// 先買後付以 TradeStatus 為準：0 未付款、1 成功、2 失敗。
 			if ( '2' === (string) $result['TradeStatus'] ) {
 				$order->update_status(
 					'failed',
@@ -198,7 +293,6 @@ final class IpnHandler {
 				);
 			}
 		} elseif ( 'SUCCESS' === $status ) {
-			// 重送的成功通知不再重複寫備註（已付款的單也不能掉進下面的失敗分支）。
 			if ( ! $order->is_paid() && \Moksafowo\Modules\Shared\Gateways\PaidOrder::complete( $order, (string) $trade_no ) ) {
 				$order->add_order_note(
 					sprintf(
@@ -231,14 +325,9 @@ final class IpnHandler {
 		exit;
 	}
 
-	/**
-	 * CustomerURL：ATM／超商代碼／條碼／超商取貨付款取號後，藍新把顧客的瀏覽器 form post 回來（NDNF 4.2.3）。
-	 * 取號結果只會送到這裡，NotifyURL 只通知付款結果。這裡的 SUCCESS 是「取號成功」不是付款成功，
-	 * 所以只存繳費資訊並轉保留中，絕不標記已付款。
-	 */
+	/** 取號結果（顧客瀏覽器送回）：只存繳費資訊並轉保留，不標記已付款。 */
 	public static function handle_customer(): void {
-		// Browser form post from NewebPay: no WP nonce possible. Authenticity verified via TradeSha (hash_equals)
-		// before decryption; the decoded payload is deep-sanitized right after.
+		// Browser form post from NewebPay, no nonce possible: TradeSha is verified before decryption.
 		$trade_info = sanitize_text_field( Input::post( 'TradeInfo' ) );
 		$trade_sha  = sanitize_text_field( Input::post( 'TradeSha' ) );
 
@@ -255,11 +344,21 @@ final class IpnHandler {
 		$result = isset( $decoded['Result'] ) ? (array) $decoded['Result'] : [];
 		$mtn    = (string) ( $result['MerchantOrderNo'] ?? '' );
 
+		if ( ! self::merchant_matches( $result, Helper::merchant_id() ) ) {
+			Helper::warn( 'CustomerURL MerchantID does not match this store — rejected', [ 'mtn' => $mtn ] );
+			wp_safe_redirect( wc_get_page_permalink( 'myaccount' ) );
+			exit;
+		}
+
 		$order_id = Helper::resolve_order_id( $mtn );
 		$order    = $order_id ? wc_get_order( $order_id ) : null;
 		if ( ! $order instanceof \WC_Order || ! str_starts_with( (string) $order->get_payment_method(), 'moksafowo_newebpay' ) ) {
 			Helper::log( 'CustomerURL order not found', [ 'mtn' => $mtn ] );
 			wp_safe_redirect( wc_get_page_permalink( 'myaccount' ) );
+			exit;
+		}
+		if ( self::rejected_by_filter( $decoded, $order, 'customer' ) ) {
+			wp_safe_redirect( $order->get_checkout_order_received_url() );
 			exit;
 		}
 
@@ -290,8 +389,7 @@ final class IpnHandler {
 			self::write_extra_meta( $order, $payment_type, $result );
 			self::maybe_write_shipping_store_meta( $order, $result );
 
-			// 留在待付款會被 WC「保留庫存逾時」自動取消，顧客照代碼繳的卻是已取消的單。
-			// 已是保留中（顧客重新整理或按上一頁重送）就不再重複寫備註。
+			// 留在待付款會被庫存逾時自動取消。
 			if ( 'on-hold' !== $order->get_status() ) {
 				$order->update_status( 'on-hold', self::issued_note( $order, $payment_type ) );
 			}
@@ -308,7 +406,7 @@ final class IpnHandler {
 		return $amt === (int) ceil( $total ) || $amt === (int) floor( $total );
 	}
 
-	/** 取號備註：列出跟顧客看到的同一份繳費資訊（帳號、代碼、期限），不寫內部狀態碼。 */
+	/** 取號備註：跟顧客看到的繳費資訊相同。 */
 	private static function issued_note( \WC_Order $order, string $payment_type ): string {
 		$details = [];
 		foreach ( \Moksafowo\Modules\Shared\Frontend\PaymentInfoBox::rows( $order ) as $row ) {
@@ -324,7 +422,7 @@ final class IpnHandler {
 		);
 	}
 
-	/** ExpireDate 加上 ExpireTime（有給才加），顧客才知道當天幾點截止。 */
+	/** ExpireDate 加上 ExpireTime。 */
 	private static function expire_value( array $result ): string {
 		$date = (string) ( $result['ExpireDate'] ?? '' );
 		$time = (string) ( $result['ExpireTime'] ?? '' );

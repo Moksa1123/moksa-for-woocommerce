@@ -11,14 +11,13 @@ final class Crypto {
 
 	public static function encode( string $plain, string $password ): string {
 		$key = '1234567890' . $password . '123456';
-		// 24-byte key 為 3DES 需要長度；不足或超過會被 openssl 拒
+		// 3DES 要 24-byte key。
 		if ( 24 !== strlen( $key ) ) {
 			throw new \RuntimeException(
 				esc_html( sprintf( 'PayNow TripleDES key 長度需 24 bytes，目前 %d（mem_password 長度需 8 位）', strlen( $key ) ) )
 			);
 		}
 
-		// Zero-pad 至 8-byte 邊界
 		$pad_len = 8 - ( strlen( $plain ) % 8 );
 		$pad_len = 8 === $pad_len ? 0 : $pad_len;
 		$padded  = $plain . str_repeat( "\0", $pad_len );
@@ -45,7 +44,6 @@ final class Crypto {
 		if ( false === $plain ) {
 			throw new \RuntimeException( 'PayNow TripleDES 解密失敗' );
 		}
-		// 去掉尾端 zero padding
 		return rtrim( $plain, "\0" );
 	}
 }

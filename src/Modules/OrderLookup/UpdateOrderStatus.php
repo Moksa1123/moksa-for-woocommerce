@@ -6,23 +6,10 @@ namespace Moksafowo\Modules\OrderLookup;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 破壞性操作:更改訂單狀態。
- *
- * prepare() 只「驗證 + 描述」(不變更),給 AI 提議 / 確認關卡用;
- * apply() 才真正變更(由使用者按「確認執行」後經 ai-confirm REST 呼叫)。
- * 兩者都要 manage_woocommerce。
- */
 final class UpdateOrderStatus {
 
 	const CAP = 'manage_woocommerce';
 
-	/**
-	 * 驗證並描述要做的變更(不執行)。
-	 *
-	 * @param mixed $args { order: string|int, status: string }。
-	 * @return array<string,mixed>|\WP_Error
-	 */
 	public static function prepare( $args ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
@@ -60,12 +47,6 @@ final class UpdateOrderStatus {
 		);
 	}
 
-	/**
-	 * 真正執行變更(使用者確認後)。
-	 *
-	 * @param array<string,mixed> $params prepare() 的回傳值。
-	 * @return string|\WP_Error 成功訊息或錯誤。
-	 */
 	public static function apply( array $params ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );

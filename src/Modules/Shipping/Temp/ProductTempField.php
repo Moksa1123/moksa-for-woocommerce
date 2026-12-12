@@ -20,14 +20,13 @@ final class ProductTempField {
 		add_action( 'admin_enqueue_scripts', [ __CLASS__, 'list_column_styles' ] );
 		add_action( 'restrict_manage_posts', [ __CLASS__, 'render_list_filter' ] );
 		add_filter( 'parse_query', [ __CLASS__, 'apply_list_filter' ] );
-		// Quick/Bulk Edit 走 WC hook（WP core quick_edit_custom_box 在 WC product 會落在 column-right 末尾跑版）
+		// WP core 的 quick_edit_custom_box 在商品列表會跑版，改走 WC hook。
 		add_action( 'woocommerce_product_quick_edit_end', [ __CLASS__, 'render_wc_quick_edit_field' ] );
 		add_action( 'woocommerce_product_bulk_edit_end', [ __CLASS__, 'render_wc_bulk_edit_field' ] );
 		add_action( 'woocommerce_product_quick_edit_save', [ __CLASS__, 'save_wc_quick_edit' ] );
 		add_action( 'woocommerce_product_bulk_edit_save', [ __CLASS__, 'save_wc_bulk_edit' ] );
-		// WC core 不自動 prefill custom field；JS 把 row 上的 temp data-attr 灌進 quick edit
+		// WC 不會預填自訂欄位，由 JS 從列上的 data 屬性帶入。
 		add_action( 'admin_enqueue_scripts', [ __CLASS__, 'inline_quick_edit_js' ] );
-		// CSV hooks 由 init_csv_hooks() 在 is_admin() guard 外呼叫
 	}
 
 
@@ -77,7 +76,6 @@ final class ProductTempField {
 			echo '—';
 			return;
 		}
-		// explicit: 實心 pill；unset: dashed outline（hover 提示預設常溫）
 		$raw      = (int) $product->get_meta( Keys::PRODUCT_TEMP, true );
 		$explicit = in_array( $raw, [ ProductTemp::NORMAL, ProductTemp::REFRIGERATED, ProductTemp::FROZEN ], true );
 		$temp     = $explicit ? $raw : ProductTemp::NORMAL;
@@ -199,7 +197,7 @@ final class ProductTempField {
 	}
 
 	public static function save_wc_quick_edit( \WC_Product $product ): void {
-		// 與 WC core 的 bulk_and_quick_edit_save_post() 驗同一顆 nonce，同一種寫法。
+		// 跟 WC core 驗同一顆 nonce。
 		if ( ! isset( $_REQUEST['woocommerce_quick_edit_nonce'] )
 			|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( (string) $_REQUEST['woocommerce_quick_edit_nonce'] ) ), 'woocommerce_quick_edit_nonce' ) ) {
 			return;
@@ -212,7 +210,7 @@ final class ProductTempField {
 	}
 
 	public static function save_wc_bulk_edit( \WC_Product $product ): void {
-		// 與 WC core 的 bulk_and_quick_edit_save_post() 驗同一顆 nonce，同一種寫法。
+		// 跟 WC core 驗同一顆 nonce。
 		if ( ! isset( $_REQUEST['woocommerce_quick_edit_nonce'] )
 			|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( (string) $_REQUEST['woocommerce_quick_edit_nonce'] ) ), 'woocommerce_quick_edit_nonce' ) ) {
 			return;
@@ -226,14 +224,14 @@ final class ProductTempField {
 
 	private static function apply_temp_to_product( \WC_Product $product, $raw ): void {
 		if ( null === $raw || '' === $raw ) {
-			return; // 「— 不變更 —」
+			return;
 		}
 		$value = (int) wp_unslash( (string) $raw );
 		if ( ! in_array( $value, [ ProductTemp::NORMAL, ProductTemp::REFRIGERATED, ProductTemp::FROZEN ], true ) ) {
 			return;
 		}
 		$product->update_meta_data( Keys::PRODUCT_TEMP, (string) $value );
-		// WC core 在此 action 前已 save；此處再 save 才能把 meta 寫入 DB
+		// WC core 在此之前已存檔，要再存一次 meta 才會寫入。
 		$product->save();
 	}
 
@@ -265,7 +263,6 @@ final class ProductTempField {
 		wp_add_inline_script( 'moksafowo-product-temp-quick', $js );
 	}
 
-	/* ============== CSV import / export ============== */
 
 	public static function csv_add_column( array $columns ): array {
 		$columns['moksafowo_product_temp'] = __( 'Shipping temperature zone', 'moksa-for-woocommerce' );
@@ -279,7 +276,7 @@ final class ProductTempField {
 		}
 		$raw = (int) $product->get_meta( Keys::PRODUCT_TEMP, true );
 		if ( ! in_array( $raw, [ ProductTemp::NORMAL, ProductTemp::REFRIGERATED, ProductTemp::FROZEN ], true ) ) {
-			return ''; // 未明確設定 = 留空
+			return '';
 		}
 		return (string) $raw;
 	}
@@ -290,7 +287,7 @@ final class ProductTempField {
 	}
 
 	public static function csv_import_mapping_defaults( array $columns ): array {
-		// WC auto-mapper 走 exact string match，枚舉常見大小寫變體
+		// WC 自動對應是精確比對，列出常見大小寫變體。
 		$bases = [ 'moksafowo_product_temp', 'moksafowo product temp' ];
 		foreach ( $bases as $base ) {
 			$variants = [ $base, strtolower( $base ), strtoupper( $base ), ucwords( $base, ' _-' ) ];
@@ -321,9 +318,9 @@ final class ProductTempField {
 		}
 		$value = $data['moksafowo_product_temp'];
 		if ( '' === $value || null === $value ) {
-			return; // 空 = 不動（無此 column 的 CSV 不會清設定）
+			return; // 沒有這欄的 CSV 不清設定。
 		}
-		if ( '__clear__' === $value ) { // `-` / `unset` / `預設` 等 → 刪 meta
+		if ( '__clear__' === $value ) {
 			$product->delete_meta_data( Keys::PRODUCT_TEMP );
 			$product->save();
 			return;
@@ -378,7 +375,7 @@ final class ProductTempField {
 	}
 
 	public static function save_simple_field( \WC_Product $product ): void {
-		// 與 WC core 的 WC_Admin_Meta_Boxes::save_meta_boxes() 驗同一顆 nonce，同一種寫法。
+		// 跟 WC core 驗同一顆 nonce。
 		if ( ! isset( $_POST['woocommerce_meta_nonce'] )
 			|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( (string) $_POST['woocommerce_meta_nonce'] ) ), 'woocommerce_save_data' ) ) {
 			return;
@@ -390,7 +387,7 @@ final class ProductTempField {
 		if ( in_array( $value, [ ProductTemp::NORMAL, ProductTemp::REFRIGERATED, ProductTemp::FROZEN ], true ) ) {
 			$product->update_meta_data( Keys::PRODUCT_TEMP, (string) $value );
 		} else {
-			$product->delete_meta_data( Keys::PRODUCT_TEMP ); // 0/空/異常 → 刪 meta 走預設常溫
+			$product->delete_meta_data( Keys::PRODUCT_TEMP );
 		}
 	}
 
@@ -412,14 +409,14 @@ final class ProductTempField {
 	}
 
 	public static function save_variation_field( int $variation_id, int $loop ): void {
-		// 兩條合法進入路徑各驗各的 nonce（與 WC core 相同的顆），逐一判定，都沒過就拒。
+		// 兩條進入路徑各驗各的 nonce，都沒過就拒。
 		$verified = false;
 		if ( isset( $_POST['security'] )
 			&& wp_verify_nonce( sanitize_text_field( wp_unslash( (string) $_POST['security'] ) ), 'save-variations' ) ) {
-			$verified = true; // variations AJAX — WC core WC_AJAX::save_variations() 同一顆。
+			$verified = true;
 		} elseif ( isset( $_POST['woocommerce_meta_nonce'] )
 			&& wp_verify_nonce( sanitize_text_field( wp_unslash( (string) $_POST['woocommerce_meta_nonce'] ) ), 'woocommerce_save_data' ) ) {
-			$verified = true; // 產品編輯頁整頁儲存 — WC core save_meta_boxes() 同一顆。
+			$verified = true;
 		}
 		if ( ! $verified ) {
 			return;

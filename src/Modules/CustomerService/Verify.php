@@ -8,16 +8,7 @@ use Moksafowo\Modules\Shared\Lock;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 顧客身分驗證 —— 訂單編號 + 帳單電話末三碼 + 帳單 email。
- * 末三碼只有 1000 組，單靠它不夠，所以再加上 email。
- *
- * 敵意環境(未登入訪客)安全核心:
- * - 末三碼僅 1000 組 → 以「IP + 訂單號」雙鍵節流,達上限即鎖定;另有只看訂單的總上限,換 IP 也繞不過。
- * - 同一張訂單的嘗試以資料庫鎖逐一處理,並發請求不會讀到同一個計數。
- * - 不論「訂單不存在 / 末三碼錯 / 已鎖定」一律回統一失敗(防 enumeration / oracle)。
- * - 驗證通過發短時效 token(transient,綁該訂單),後續查詢帶 token 免重驗。
- */
+/** 末三碼只有 1000 組，所以再加 email，並以 IP 與訂單雙重節流；任何失敗都回同一個結果，防止枚舉訂單。 */
 final class Verify {
 
 	const TOKEN_TTL_MINUTES = 30;
@@ -30,36 +21,22 @@ final class Verify {
 		return max( 60, (int) get_option( 'moksafowo_customer_service_lockout_minutes', 60 ) * MINUTE_IN_SECONDS );
 	}
 
-	/**
-	 * 全局每 IP 每小時失敗上限，不分訂單號（補「IP+訂單號」桶）。
-	 */
 	public static function max_ip_attempts(): int {
 		return max( self::max_attempts() * 4, 30 );
 	}
 
-	/**
-	 * 單一訂單 24 小時內的失敗總上限（不分 IP，換 IP 也不會重置），以天為單位計算。
-	 */
+	/** 不分 IP，換 IP 也不會重置。 */
 	public static function max_order_attempts(): int {
 		return max( self::max_attempts() * 2, 10 );
 	}
 
-	/**
-	 * 嘗試驗證。回傳成功時 ['ok'=>true,'token'=>..,'order_id'=>..]；
-	 * 失敗(任何原因)一律 ['ok'=>false]。
-	 *
-	 * @param string $order_ref 顧客輸入的訂單編號。
-	 * @param string $phone3    電話末三碼。
-	 * @param string $email     帳單 email。
-	 * @param string $ip        來源 IP。
-	 * @return array{ok:bool, token?:string, order_id?:int}
-	 */
+	/** @return array{ok:bool, token?:string, order_id?:int} */
 	public static function attempt( string $order_ref, string $phone3, string $email, string $ip ): array {
 		$fail      = array( 'ok' => false );
 		$bucket    = self::bucket_key( $ip, $order_ref );
 		$ip_bucket = self::ip_bucket_key( $ip );
 
-		// 先佔名額、成功再退回：並發請求不能一起讀到同一個還沒滿的計數。
+		// 先佔名額、成功再退回，並發請求才不會讀到同一個計數。
 		if ( ! RateLimit::take( $ip_bucket, self::max_ip_attempts(), HOUR_IN_SECONDS ) ) {
 			return $fail;
 		}
@@ -74,8 +51,7 @@ final class Verify {
 		if ( $order_id > 0 && self::lock( $order_id ) ) {
 			$order_bucket = self::order_bucket_key( $order_id );
 			$order_count  = (int) get_transient( $order_bucket );
-			// 訂單總上限擋的是換 IP 猜；但只要有人故意打錯就會鎖住真顧客。沒在這張單上錯過的 IP
-			// 仍給一次機會，猜的人每換一個 IP 也只多一次。
+			// 故意打錯會鎖住真顧客，所以沒在這張單上錯過的 IP 仍給一次機會。
 			$blocked = $order_count >= self::max_order_attempts() && $count > 0;
 			$order   = $blocked ? null : wc_get_order( $order_id );
 			if ( $order instanceof \WC_Order && 'shop_order' === $order->get_type() ) {
@@ -111,9 +87,7 @@ final class Verify {
 		);
 	}
 
-	/**
-	 * 用 token 取回已驗證的訂單 id（0 = 無效 / 過期）。
-	 */
+	/** 0 代表無效或過期。 */
 	public static function order_for_token( string $token ): int {
 		if ( '' === $token ) {
 			return 0;
@@ -128,13 +102,11 @@ final class Verify {
 			return 0;
 		}
 		$order = wc_get_order( $id );
-		// 區塊結帳填到一半的草稿單不算訂單，不能拿來查或留言。
+		// 區塊結帳的草稿單不算訂單。
 		return ( $order instanceof \WC_Order && 'shop_order' === $order->get_type() && ! $order->has_status( 'checkout-draft' ) ) ? $id : 0;
 	}
 
-	/**
-	 * 以訂單為單位的互斥鎖（核心的原子鎖，見 Shared\Lock）。超過 30 秒的鎖視為殘留，清掉後重搶。
-	 */
+	/** 超過 30 秒的鎖視為殘留，清掉後重搶。 */
 	private static function lock( int $order_id ): bool {
 		return Lock::acquire( self::lock_name( $order_id ), 30 );
 	}
@@ -152,7 +124,7 @@ final class Verify {
 	}
 
 	private static function bucket_key( string $ip, string $ref ): string {
-		// 用解析後的訂單編號：0123、00123 跟 123 是同一張訂單，不能各自一個桶。
+		// 0123 跟 123 是同一張訂單，不能各自一個桶。
 		return 'moksafowo_cs_try_' . md5( self::ip_network( $ip ) . '|' . absint( preg_replace( '/\D/', '', $ref ) ) );
 	}
 
@@ -160,7 +132,7 @@ final class Verify {
 		return 'moksafowo_cs_ipthr_' . md5( self::ip_network( $ip ) );
 	}
 
-	/** IPv6 一個用戶通常拿到整段 /64：節流以 /64 為單位計算，換段內位址不會重置。 */
+	/** IPv6 用戶通常拿到整段 /64，以 /64 為單位節流。 */
 	private static function ip_network( string $ip ): string {
 		if ( false === filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ) {
 			return $ip;

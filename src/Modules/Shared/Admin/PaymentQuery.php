@@ -5,21 +5,7 @@ namespace Moksafowo\Modules\Shared\Admin;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 金流「主動查詢」共用層。
- *
- * 每家金流各自實作一支查詢 API，但按鈕、權限、nonce、備註格式只有一份，
- * 各模組查完的行為才會一致。
- *
- * 模組接上去的方式：
- *   add_filter( 'moksafowo_payment_query_handlers', fn( $h ) => $h + [
- *       'moksafowo_newebpay_' => [ Foo::class, 'query' ],   // key 是 payment_method 前綴
- *   ] );
- *
- * callable 簽章：( \WC_Order $order ): array
- *   回傳 [ 'ok' => bool, 'message' => string, 'lines' => array<string,string> ]
- *   lines 是要顯示給商家看的「欄位 => 值」，同時也會寫進訂單備註。
- */
+// 模組用 moksafowo_payment_query_handlers 接上：payment_method 前綴 => callable( \WC_Order ): array{ok, message, lines}，lines 會顯示並寫進訂單備註。
 final class PaymentQuery {
 
 	public const ACTION     = 'moksafowo_payment_query';
@@ -52,7 +38,6 @@ final class PaymentQuery {
 		return null;
 	}
 
-	/** 沒有對應的查詢器就不畫按鈕 —— 按了也沒用的按鈕比沒有更糟。 */
 	public static function render_button( \WC_Order $order ): string {
 		if ( null === self::handler_for( $order ) ) {
 			return '';

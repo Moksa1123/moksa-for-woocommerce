@@ -42,10 +42,7 @@ abstract class AbstractAdminMetaBox {
 		return null;
 	}
 
-	/**
-	 * 向服務商查這張發票目前的狀態。回傳 null 代表該服務商沒有查詢 API，
-	 * 按鈕就不會出現 —— 按了沒用的按鈕比沒有更糟。
-	 */
+	// 回 null 代表沒有查詢 API，就不畫按鈕。
 	protected static function query_callable(): ?callable {
 		return null;
 	}
@@ -63,7 +60,6 @@ abstract class AbstractAdminMetaBox {
 		return [];
 	}
 
-	/** 該 provider 發票設定的 option key 前綴，AdminIssueForm 用來讀「允許捐贈 / 統編 / 預設載具」等設定。 */
 	protected static function option_prefix(): string {
 		return 'moksafowo_' . static::provider_key() . '_invoice';
 	}
@@ -71,7 +67,7 @@ abstract class AbstractAdminMetaBox {
 	public static function init(): void {
 		OrderInfoLayout::boot();
 		add_filter( 'moksafowo_order_info_cards', [ static::class, 'add_card' ], 30, 2 );
-		// WC Blocks 把 location='order' additional fields 自動 merge 進 admin shipping section，會跟我們 invoice 區重複，移除
+		// WC Blocks 會把 location=order 欄位併進後台 shipping 區，跟發票區重複。
 		add_filter( 'woocommerce_admin_shipping_fields', [ static::class, 'hide_invoice_in_admin_shipping' ], 11 );
 
 		$prefix = static::ajax_action_prefix();
@@ -147,7 +143,6 @@ abstract class AbstractAdminMetaBox {
 				echo '</p>';
 			}
 
-			// 子類額外 meta（barcode / qrcode / random number 等）
 			foreach ( static::extra_card_meta( $order ) as $label => $value ) {
 				if ( '' === $value ) {
 					continue;
@@ -171,14 +166,12 @@ abstract class AbstractAdminMetaBox {
 					echo '<button type="button" class="button moksafowo-invoice-query">' . esc_html__( 'Look up', 'moksa-for-woocommerce' ) . '</button>';
 				}
 				echo '</p>';
-				// 作廢原因 — 內聯輸入（取代 JS prompt），按「作廢發票」展開
 				echo '<div class="moksafowo-inv-invalid-form" style="display:none;margin-top:.5em;">';
 				echo '<input type="text" class="moksafowo-inv-invalid-reason" maxlength="20" style="display:block;width:100%;margin-bottom:.4em;" placeholder="' . esc_attr__( 'Reason for voiding (up to 20 characters)', 'moksa-for-woocommerce' ) . '">';
 				echo '<button type="button" class="button button-primary moksafowo-invoice-invalid-confirm">' . esc_html__( 'Confirm void', 'moksa-for-woocommerce' ) . '</button> ';
 				echo '<button type="button" class="button moksafowo-inv-invalid-cancel">' . esc_html__( 'Cancel', 'moksa-for-woocommerce' ) . '</button>';
 				echo '</div>';
 				if ( static::supports_allowance() ) {
-					// 折讓金額 — 內聯輸入（取代 JS prompt），按「開立折讓單」展開
 					echo '<div class="moksafowo-inv-allowance-form" style="display:none;margin-top:.5em;">';
 					echo '<input type="number" class="moksafowo-inv-allowance-amount" min="1" step="1" style="display:block;width:100%;margin-bottom:.4em;" placeholder="' . esc_attr__( 'Allowance amount (whole numbers only)', 'moksa-for-woocommerce' ) . '">';
 					echo '<button type="button" class="button button-primary moksafowo-invoice-allowance-confirm">' . esc_html__( 'Confirm allowance', 'moksa-for-woocommerce' ) . '</button> ';
@@ -199,7 +192,6 @@ abstract class AbstractAdminMetaBox {
 		} elseif ( 'zero' === $inv || 'negative' === $inv ) {
 			echo '<p style="color:#646970;">' . esc_html__( 'The order total is zero or negative, so no invoice was issued.', 'moksa-for-woocommerce' ) . '</p>';
 		} else {
-			// 後台手動開立 — 可編輯欄位（選項受發票設定限制），預填顧客結帳值或設定預設
 			static::render_issue_controls( $order );
 		}
 
@@ -215,7 +207,6 @@ abstract class AbstractAdminMetaBox {
 		return $cards;
 	}
 
-	/** 手動開立 / 重新開立的可編輯表單 + 更新 / 開立按鈕（編輯態與作廢後重開共用）。 */
 	protected static function render_issue_controls( \WC_Order $order ): void {
 		if ( \Moksafowo\Modules\Shared\Compat\LegacyOrderData::render_issue_blocked( $order ) ) {
 			return;
@@ -296,7 +287,7 @@ abstract class AbstractAdminMetaBox {
 		wp_enqueue_script( $handle );
 	}
 
-	/** 「更新」按鈕 — 只把後台手動挑的欄位存回 meta（不開立），前端隨後重整確認。 */
+	// 只存回 meta，不開立。
 	public static function ajax_save(): void {
 		[ $order, $fields ] = self::ajax_authenticate();
 		$err                = AdminIssueForm::validate( $fields );
@@ -313,14 +304,13 @@ abstract class AbstractAdminMetaBox {
 		if ( null !== $err ) {
 			wp_send_json_error( [ 'message' => $err ] );
 		}
-		// 作廢後重開 — 清掉舊發票 meta（號碼 / 開立時間 / 作廢時間），讓 provider Issue 重新開立。
+		// 作廢後重開：先清掉舊發票 meta，provider Issue 才會重新開立。
 		if ( '' !== (string) $order->get_meta( static::invalid_at_meta_key() ) ) {
 			$order->delete_meta_data( static::invoice_number_meta_key() );
 			$order->delete_meta_data( static::issued_at_meta_key() );
 			$order->delete_meta_data( static::invalid_at_meta_key() );
 			$order->save();
 		}
-		// 後台手動挑的發票欄位 → 存回訂單 meta（受設定限制），再交給各 provider 的 Issue 開立。
 		AdminIssueForm::save( $order, static::option_prefix(), $fields );
 		$legacy = \Moksafowo\Modules\Shared\Compat\LegacyOrderData::invoice( $order );
 		if ( null !== $legacy ) {

@@ -1,16 +1,6 @@
 /**
- * TapPay 行動支付 — Classic checkout bridge（Apple Pay / Google Pay / Samsung Pay）。
- *
- * 跟電子錢包那支（moksafowo-tappay-wallet.js）差在兩點：
- *
- *   1. **可用性偵測**：裝置 / 瀏覽器不支援時，這個付款方式不該留在結帳頁 ——
- *      顧客選了才發現按不下去是最糟的。偵測結果回寫 WC session，
- *      PHP 端 is_available() 據此隱藏，然後觸發一次 update_checkout 讓列表刷新。
- *
- *   2. **各家 SDK 介面不同**：錢包都是 `getPrime(cb)` 一招；行動支付要先
- *      setup、再 setupPaymentRequest、有的還要自己渲染官方按鈕。
- *
- * 拿到 prime 後就跟信用卡一樣直接 pay-by-prime 成交，不導轉。
+ * TapPay 行動支付（傳統結帳）。裝置不支援時回報給伺服器，is_available() 據此隱藏這個付款方式。
+ * 各家 SDK 介面不同，拿到 prime 後跟信用卡一樣直接成交。
  */
 
 ( function ( $ ) {
@@ -40,7 +30,6 @@
 		return sdkReady;
 	}
 
-	/** 把偵測結果送回 server 存進 session，然後刷新結帳頁的付款方式列表。 */
 	function report( gatewayId, supported ) {
 		if ( reported[ gatewayId ] ) {
 			return;
@@ -53,7 +42,7 @@
 			supported: supported ? 1 : 0
 		} ).always( function () {
 			if ( ! supported ) {
-				// 只有「不支援」需要刷新（要把這個方式藏掉）。
+				// 只有不支援時要刷新（把這個方式藏掉）。
 				$( document.body ).trigger( 'update_checkout' );
 			}
 		} );
@@ -63,7 +52,6 @@
 		$box.find( '.moksafowo-tappay-error' ).text( msg ).show();
 	}
 
-	// ---- 各家的 setup + getPrime ----------------------------------------
 
 	function prepareApplePay( $box, gatewayId, onPrime ) {
 		var api = window.TPDirect.paymentRequestApi;
@@ -76,7 +64,7 @@
 			countryCode: 'TW'
 		} );
 		api.setupPaymentRequest( buildPaymentRequest(), function ( result ) {
-			// 瀏覽器支援但沒有可用的卡，一樣不該顯示。
+			// 瀏覽器支援但沒有可用的卡，一樣不顯示。
 			var ok = !! ( result && result.browserSupportPaymentRequest && result.canMakePaymentWithActiveCard );
 			report( gatewayId, ok );
 			if ( ! ok ) {
@@ -115,7 +103,7 @@
 			if ( ! ok ) {
 				return;
 			}
-			// Google 要求用官方按鈕，不能自己畫。
+			// Google 要求用官方按鈕。
 			api.setupGooglePayButton( {
 				el: $box.find( '.moksafowo-tappay-devicewallet-button' ).get( 0 ),
 				color: 'black',
@@ -144,8 +132,7 @@
 			report( gatewayId, false );
 			return;
 		}
-		// Samsung Pay 的 web SDK 沒有 checkAvailability，官方做法是直接
-		// 渲染按鈕；渲染不出來就當作不支援。
+		// Samsung Pay 沒有 checkAvailability：渲染不出按鈕就當作不支援。
 		var el = $box.find( '.moksafowo-tappay-devicewallet-button' ).get( 0 );
 		try {
 			api.setupSamsungPayButton( el, 'buy' );
@@ -183,7 +170,6 @@
 		};
 	}
 
-	/** Apple / Samsung 用我們自己的按鈕；Google 由 SDK 自己畫。 */
 	function renderButton( $box, kind, onClick ) {
 		var $slot = $box.find( '.moksafowo-tappay-devicewallet-button' );
 		if ( $slot.children().length ) {
@@ -198,7 +184,6 @@
 		$slot.append( $btn );
 	}
 
-	// ---- 掛載 -----------------------------------------------------------
 
 	function mountAll() {
 		if ( ! setupSdk() ) {
@@ -228,11 +213,7 @@
 		} );
 	}
 
-	/**
-	 * 顧客沒按 Apple / Google / Samsung Pay 的按鈕、直接按 WC 的「下單購買」時，
-	 * prime 是空的，送出去只會在伺服器端失敗。這裡擋下來並提示。
-	 * 綁在 form.checkout 本身 —— WC 用 triggerHandler 觸發，不冒泡，掛 body 沒用。
-	 */
+	/** 顧客直接按「下單購買」時 prime 是空的，在這裡擋下。要綁在 form.checkout（triggerHandler 不冒泡）。 */
 	function onPlaceOrder() {
 		var selected = $( 'input[name="payment_method"]:checked' ).val();
 		var $box = $( '.moksafowo-tappay-devicewallet[data-moksafowo-tappay-gateway="' + selected + '"]' );
@@ -253,7 +234,7 @@
 	}
 
 	$( document.body ).on( 'updated_checkout payment_method_selected', function () {
-		// 付款方式重畫後容器是新的，要重掛。
+		// 付款方式重畫後容器是新的。
 		prepared = {};
 		bindPlaceOrder();
 		mountAll();

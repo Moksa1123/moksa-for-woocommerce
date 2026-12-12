@@ -9,13 +9,7 @@ use Moksafowo\Modules\Shipping\Methods\AbstractShippingMethod;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 運費公式算不出來的運送方式：後台列出來請商家修正。
- *
- * 算不出來時結帳照舊當 0 元（不把運送方式拿掉，避免只有一個運送方式的店整站結不了帳），
- * 所以一定要讓商家看到。來源有兩個：每個版本第一次進後台時掃一次所有運送方式，
- * 以及結帳時真的算失敗（report）。重新存檔成功（validate_cost_field）就移出清單。
- */
+/** 公式算不出來時結帳照舊當 0 元（避免整站結不了帳），所以要在後台列出請商家修正。 */
 final class BrokenCostNotice {
 
 	private const OPTION       = 'moksafowo_shipping_broken_costs';
@@ -26,7 +20,7 @@ final class BrokenCostNotice {
 		add_action( 'admin_notices', [ self::class, 'render' ] );
 	}
 
-	/** 結帳時公式算不出來。清單有變才寫資料庫；log 每個運送方式一天一次。 */
+	/** 清單有變才寫資料庫；log 每個運送方式一天一次。 */
 	public static function report( int $instance_id, string $formula ): void {
 		if ( $instance_id <= 0 ) {
 			return;
@@ -63,7 +57,7 @@ final class BrokenCostNotice {
 		update_option( self::OPTION, $list, true );
 	}
 
-	/** 每個版本掃一次：升級前就寫錯的公式，升級後馬上看得到。 */
+	/** 每版掃一次，升級前就寫錯的公式也看得到。 */
 	public static function maybe_scan(): void {
 		if ( ! current_user_can( 'manage_woocommerce' ) || MOKSAFOWO_VERSION === get_option( self::SCAN_VERSION ) ) {
 			return;

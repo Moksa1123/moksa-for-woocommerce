@@ -19,7 +19,6 @@ final class Unified extends AbstractEcpayGateway {
 	}
 
 	protected function build_method_title(): string {
-		// 簡短版 — 跟 WC 自動 note「透過 [title] 付款」連讀比較順。
 		return __( 'ECPay', 'moksa-for-woocommerce' );
 	}
 
@@ -31,10 +30,7 @@ final class Unified extends AbstractEcpayGateway {
 		return true;
 	}
 
-	/**
-	 * 合併模式也套用 ATM 繳費期限。超商代碼與條碼共用 StoreExpireDate，
-	 * 單位卻不同（代碼是分鐘、條碼是天），ALL 模式下無法同時正確，不帶，交給綠界預設。
-	 */
+	/** StoreExpireDate 代碼是分鐘、條碼是天，ALL 模式無法同時正確，所以不帶。 */
 	protected function extra_aio_params( \WC_Order $order ): array {
 		return [
 			'ExpireDate' => max( 1, min( 60, (int) get_option( 'moksafowo_ecpay_atm_expire_days', 3 ) ) ),

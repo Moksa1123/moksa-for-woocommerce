@@ -6,19 +6,7 @@ namespace Moksafowo\Modules\CustomerService;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 客服對話 / 訊息：WordPress 資料型別實作（取代自有表）。
- *
- * - 一個對話 = 一篇私有 CPT moksafowo_cs_thread：post_parent = 訂單 ID、post_excerpt = customer_ref、
- *   post_status = moksafowo-open／-answered／-closed、menu_order = 店家未讀（0／1）、
- *   post_date／post_modified = 建立／更新時間。
- * - 一則訊息 = 一則留言：comment_type = moksafowo_cs、comment_author = 寄件方、
- *   comment_approved = moksafowo_cs（自訂值：不進留言列表、小工具、RSS，也不計入留言數）。
- *   用 wp_insert_comment()：不會觸發留言通知信、Akismet。
- *
- * 對外回傳的陣列：對話是 id、order_id、customer_ref、status、unread_staff、created_at、updated_at；
- * 訊息是 id、sender、body、created_at。
- */
+/** 一個對話＝一篇私有 CPT（post_parent 是訂單）；一則訊息＝一則自訂 comment_approved 的留言，不進留言列表也不觸發通知。 */
 final class ThreadPosts {
 
 	public const POST_TYPE      = 'moksafowo_cs_thread';
@@ -26,14 +14,13 @@ final class ThreadPosts {
 	public const COMMENT_STATUS = 'moksafowo_cs';
 	public const LEGACY_PREFIX  = 'cs-legacy-';
 
-	/** 對外狀態 => post_status。 */
 	private const STATUSES = [
 		'open'     => 'moksafowo-open',
 		'answered' => 'moksafowo-answered',
 		'closed'   => 'moksafowo-closed',
 	];
 
-	/** 客服模組與 AI 助手（收件匣）都會呼叫；註冊只做一次。未註冊的自訂狀態 WP_Query 會直接丟掉。 */
+	/** 註冊只做一次；未註冊的自訂狀態 WP_Query 會直接丟掉。 */
 	public static function boot(): void {
 		if ( did_action( 'init' ) ) {
 			self::register();
@@ -63,8 +50,7 @@ final class ThreadPosts {
 				'rewrite'             => false,
 				'query_var'           => false,
 				'can_export'          => false,
-				// 用 WC 訂單的權限：留言（訊息）的讀改刪會對應到「能不能編輯這張訂單」，Editor 等沒有訂單權限的角色
-				// 碰不到顧客對話（WP 留言 REST、後台 comment.php 都走 edit_comment → edit_post 的對應）。
+				// 用訂單權限，沒有訂單權限的角色碰不到顧客對話。
 				'capability_type'     => [ 'shop_order', 'shop_orders' ],
 				'map_meta_cap'        => true,
 				'supports'            => [ 'title' ],
@@ -92,16 +78,14 @@ final class ThreadPosts {
 		return self::insert_thread( $order_id, $customer_ref, 'open', 0, current_time( 'mysql' ), '' );
 	}
 
-	/**
-	 * 建一篇對話文章（搬遷時也用：帶入舊的時間與 post_name）。
-	 */
+	/** 搬遷時也用，帶入舊的時間與 post_name。 */
 	public static function insert_thread( int $order_id, string $customer_ref, string $status, int $unread, string $created, string $post_name ): int {
 		$args = [
 			'post_type'    => self::POST_TYPE,
-			// 不掛在任何後台帳號名下（搬遷或背景工作的觸發者不該變成對話作者）。
+			// 搬遷或背景工作的觸發者不該變成對話作者。
 			'post_author'  => 0,
 			'post_status'  => self::STATUSES[ $status ] ?? self::STATUSES['open'],
-			// 內部紀錄標題，不會顯示給顧客，所以不翻譯。
+			// 內部紀錄，不顯示給顧客，所以不翻譯。
 			'post_title'   => 'Order #' . $order_id,
 			'post_excerpt' => $customer_ref,
 			'post_parent'  => $order_id,
@@ -121,7 +105,7 @@ final class ThreadPosts {
 			return 0;
 		}
 		$mid = self::insert_message( $thread_id, $sender, $body, current_time( 'mysql' ) );
-		// 最後一則是顧客寫的就待回覆；店員或 AI 回了就是已回覆（結案的對話顧客再寫也會重新打開）。
+		// 結案的對話顧客再寫也會重新打開。
 		$update = [
 			'ID'          => $thread_id,
 			'post_status' => 'customer' === $sender ? self::STATUSES['open'] : self::STATUSES['answered'],
@@ -149,14 +133,7 @@ final class ThreadPosts {
 		return $mid ? (int) $mid : 0;
 	}
 
-	/**
-	 * 搬遷用：設定狀態、未讀，並把「最後更新時間」設成指定時間（wp_update_post 預設會改成現在）。
-	 *
-	 * @param int         $thread_id 對話（本 CPT 的文章 ID）。
-	 * @param string      $status    open／answered／closed。
-	 * @param int|null    $unread    店家未讀 0／1；null 表示不動。
-	 * @param string      $modified  最後更新時間（站台時區 Y-m-d H:i:s）。
-	 */
+	/** wp_update_post 會把更新時間改成現在，搬遷時要設回指定時間。 */
 	public static function sync_state( int $thread_id, string $status, ?int $unread, string $modified ): void {
 		$thread_id = self::resolve_id( $thread_id );
 		if ( $thread_id <= 0 ) {
@@ -193,9 +170,7 @@ final class ThreadPosts {
 		}
 	}
 
-	/**
-	 * @return array<int, array<string,mixed>>
-	 */
+	/** @return array<int, array<string,mixed>> */
 	public static function get_messages( int $thread_id ): array {
 		$thread_id = self::resolve_id( $thread_id );
 		$out       = [];
@@ -210,23 +185,18 @@ final class ThreadPosts {
 		return $out;
 	}
 
-	/** 這個對話目前有幾則訊息（搬遷補漏用）。 */
 	public static function count_messages( int $thread_id ): int {
 		return count( self::comments( self::resolve_id( $thread_id ) ) );
 	}
 
-	/**
-	 * 把傳進來的 id 解析成本 CPT 的文章 ID（舊對話 id 也會對應過去）；不是對話就回 0。
-	 * 每個寫入都要先過這裡：舊網址 ?thread=舊id 的數字可能剛好是一篇商品或頁面的 ID，
-	 * 直接拿去 wp_update_post／加留言會改到不相干的文章。
-	 */
+	/** 每個寫入都要先過這裡：舊網址的 id 可能剛好是別的文章，直接寫會改到不相干的文章。 */
 	public static function resolve_id( int $id ): int {
 		$row = self::get_thread( $id );
 		return null === $row ? 0 : (int) $row['id'];
 	}
 
 	/**
-	 * 依 ID 取對話；ID 不是本 CPT 的文章時，當成搬遷前的舊對話 id 再找一次（後台舊網址還能開）。
+	 * ID 不是本 CPT 時當成舊對話 id 再找一次，舊網址才開得了。
 	 *
 	 * @return array<string,mixed>|null
 	 */
@@ -238,7 +208,6 @@ final class ThreadPosts {
 		return $post ? self::to_row( $post ) : null;
 	}
 
-	/** 舊對話 id 對應到的文章（搬遷時寫入的 post_name = cs-legacy-{舊id}）。 */
 	public static function find_legacy( int $legacy_id ): ?\WP_Post {
 		if ( $legacy_id <= 0 ) {
 			return null;
@@ -274,9 +243,7 @@ final class ThreadPosts {
 		return isset( $ids[0] ) ? (int) $ids[0] : 0;
 	}
 
-	/**
-	 * @return array<int, array<string,mixed>>
-	 */
+	/** @return array<int, array<string,mixed>> */
 	public static function list_threads( int $limit = 50 ): array {
 		$posts = get_posts(
 			[
@@ -316,9 +283,7 @@ final class ThreadPosts {
 		}
 	}
 
-	/**
-	 * @return \WP_Comment[]
-	 */
+	/** @return \WP_Comment[] */
 	private static function comments( int $thread_id ): array {
 		if ( $thread_id <= 0 ) {
 			return [];
@@ -335,9 +300,7 @@ final class ThreadPosts {
 		return is_array( $list ) ? $list : [];
 	}
 
-	/**
-	 * @return array<string,mixed>
-	 */
+	/** @return array<string,mixed> */
 	private static function to_row( \WP_Post $post ): array {
 		$status = (string) array_search( $post->post_status, self::STATUSES, true );
 		return [

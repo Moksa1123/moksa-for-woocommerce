@@ -9,16 +9,7 @@ use Moksafowo\Plugin;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 記下本外掛寫過的 option 名稱，解除安裝時照表 delete_option()。
- *
- * WordPress 沒有「依前綴列出 option」的 API，所以改用登記表：
- * 核心每新增一個 option 都會觸發 added_option，名稱屬於本外掛就記進登記表。
- * 已經在用的站升級時補登一次：自動載入的從 wp_load_alloptions() 取，不自動載入的照下面
- * known_unautoloaded() 逐一確認存不存在。
- *
- * 不記：transient（會自己過期）、鎖（用完就刪）、登記表本身。
- */
+/** WordPress 沒有依前綴列出 option 的 API，所以登記本外掛寫過的 option，解除安裝時照表刪除。 */
 final class OptionRegistry {
 
 	public const OPTION       = 'moksafowo_option_registry';
@@ -31,7 +22,6 @@ final class OptionRegistry {
 		add_action( 'init', [ self::class, 'maybe_backfill' ], 20 );
 	}
 
-	/** @param mixed $name 新增的 option 名稱。 */
 	public static function track( $name ): void {
 		if ( is_string( $name ) && self::ours( $name ) ) {
 			self::add( [ $name ] );
@@ -75,12 +65,7 @@ final class OptionRegistry {
 		update_option( self::BACKFILLED, 'yes', false );
 	}
 
-	/**
-	 * 本外掛以 autoload=false 寫入、wp_load_alloptions() 看不到的 option。
-	 * 新增這種 option 不用改這裡：之後寫入都會被 track() 記下；這份只給升級前就存在的站補登用。
-	 *
-	 * @return string[]
-	 */
+	/** 只給升級前就存在的站補登用；之後寫入都會被 track() 記下。 */
 	private static function known_unautoloaded(): array {
 		$names = [
 			Backfill::PROGRESS_OPTION,
@@ -94,7 +79,6 @@ final class OptionRegistry {
 			'moksafowo_tw_address_postcode_autofill',
 			'moksafowo_ai_assistant_enabled',
 			'moksafowo_customer_service_enabled',
-			// 資料庫裡可能還有、程式已不再讀寫的。
 			'moksafowo_payuni_credentials_migrated_at',
 		];
 		foreach ( [ 'shipped', 'cvs_arrived', 'store_closed' ] as $status ) {
@@ -107,7 +91,6 @@ final class OptionRegistry {
 		return $names;
 	}
 
-	/** @param string[] $names */
 	private static function add( array $names ): void {
 		$current = self::names();
 		$merged  = array_values( array_unique( array_merge( $current, $names ) ) );

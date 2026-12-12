@@ -29,7 +29,6 @@ final class HomePost extends AbstractHomeShippingMethod {
 	}
 
 	public function supported_temperatures(): array {
-		// ECPay spec：中華郵政只支援 Temperature=0001 常溫
 		return [ '1' => __( 'Ambient', 'moksa-for-woocommerce' ) ];
 	}
 

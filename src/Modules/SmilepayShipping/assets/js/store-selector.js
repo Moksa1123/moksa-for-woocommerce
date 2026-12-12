@@ -24,13 +24,12 @@
 			return;
 		}
 
-		// 速買配每方式對應一家超商,故只一顆選店鈕(不像藍新要先選超商)。
 		const picked    = cfg.selected_store || {};
 		// 7-11 選的門市不能顯示在全家底下（反之亦然）。
 		const store     = picked.id && ( ! picked.method || picked.method === methodId ) ? picked : null;
 		const host      = M.ensureHost( HOST_ID );
 		host.classList.add( 'moksafowo-smilepay-shipping-store' );
-		// 內容沒變就不重畫：重畫會觸發下面的 MutationObserver，形成每 200ms 重建按鈕的迴圈。
+		// 內容沒變就不重畫，否則會跟 MutationObserver 形成迴圈。
 		const sig = methodId + '|' + ( store ? store.id : '' );
 		if ( host.getAttribute( 'data-sig' ) === sig && host.querySelector( '.moksafowo-cvs-store__btn' ) ) {
 			return;
@@ -48,7 +47,7 @@
 			btn.addEventListener( 'click', function ( e ) {
 				e.preventDefault();
 				e.stopPropagation();
-				// 先保住顧客已填的欄位再離開（共用層，跟其他物流商同一份）。
+				// 先保住顧客已填的欄位再離開。
 				const go = function () {
 					window.location.href = emapUrl;
 				};
@@ -61,8 +60,7 @@
 		}
 	}
 
-	// Classic：jQuery checkout 事件；Block：原生 change 不一定冒泡到 document，
-	// 故另掛 MutationObserver 監看 Block 結帳容器 React 重繪後補注入。
+	// 區塊結帳的 change 不一定冒泡到 document，另用 MutationObserver 補注入。
 	$( document ).on( 'updated_checkout updated_shipping_method updated_cart_totals change', injectButton );
 	$( injectButton );
 

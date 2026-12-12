@@ -1,6 +1,6 @@
 <?php
 /**
- * 存在 option 裡的金鑰清單：設定頁用它決定哪些欄位不印明文（SecretFields）。
+ * 存在 option 裡的金鑰清單。
  *
  * @package Moksafowo
  */
@@ -11,10 +11,7 @@ namespace Moksafowo\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 只列真的是秘密的值（HashKey/IV、密碼、簽章與 API 金鑰）。商店代號等識別碼不是秘密，留在 option。
- * 新增金流／物流／發票的金鑰時一定要加進來，單元測試會掃 src 比對有沒有漏。
- */
+/** 新增金鑰時一定要加進來，單元測試會掃 src 比對有沒有漏。 */
 final class SecretMap {
 
 	public const OPTIONS = array(
@@ -96,7 +93,6 @@ final class SecretMap {
 
 	public const NAMESPACE_SLUG = 'moksa-for-woocommerce';
 
-	/** Option 名稱 → secret 名稱（moksa-for-woocommerce/ecpay_hash_key）。 */
 	public static function secret_name( string $option ): string {
 		$key = 0 === strpos( $option, 'moksafowo_' ) ? substr( $option, strlen( 'moksafowo_' ) ) : $option;
 		return self::NAMESPACE_SLUG . '/' . $key;

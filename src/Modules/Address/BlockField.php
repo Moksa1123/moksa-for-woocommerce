@@ -26,36 +26,25 @@ final class BlockField {
 		add_filter( 'woocommerce_get_country_locale', [ __CLASS__, 'make_tw_city_optional' ], 20 );
 		add_action( 'woocommerce_store_api_checkout_update_order_from_request', [ __CLASS__, 'fill_city_from_district' ], 10, 2 );
 
-		// 條件式必填：宅配（HOME）才要鄉鎮市區，CVS 取貨送門市不需。
-		// Classic 走 after_checkout_validation；Block(Store API) 該 hook 不擋，改在
-		// update_order_from_request（priority 20，跑在 fill_city_from_district 之後）丟 RouteException。
+		// 區塊結帳不走 after_checkout_validation，改在 update_order_from_request（20，在 fill_city_from_district 之後）擋。
 		add_action( 'woocommerce_after_checkout_validation', [ __CLASS__, 'validate_district_for_home' ], 10, 2 );
 		add_action( 'woocommerce_store_api_checkout_update_order_from_request', [ __CLASS__, 'enforce_district_block' ], 20, 2 );
 
-		// 鄉鎮市區已同步進 city（地址行顯示用），WC 又會把 address-location 額外欄位
-		// 渲染成獨立一行「鄉鎮市區：信義區」造成重複。訂單建立後清掉額外欄位儲存值
-		// （city 保留），WC 顯示時跳過空值 → 消除重複行。客戶儲存地址不受影響。
+		// 鄉鎮已同步進 city，清掉額外欄位的值，免得訂單地址多一行重複的鄉鎮市區。
 		add_action( 'woocommerce_store_api_checkout_order_processed', [ __CLASS__, 'strip_district_additional_meta' ] );
-		// 清值之前的舊訂單：訂單頁地址區只跳過自己的鄉鎮區欄位，別的外掛登記的地址欄位照常顯示。
+		// 清值之前的舊訂單：只跳過自己的鄉鎮欄位。
 		add_filter( 'woocommerce_filter_fields_for_order_confirmation', [ __CLASS__, 'hide_district_in_order_address' ], 10, 4 );
 
-		// Lazy register — 只在 Store API request 或 frontend cart/checkout/edit-address 頁攤平 370 鄉鎮。
+		// 只在需要時才攤平 370 個鄉鎮。
 		add_action( 'rest_api_init', [ __CLASS__, 'maybe_register_field' ] );
 		add_action( 'wp', [ __CLASS__, 'maybe_register_field' ] );
 		add_action( 'template_redirect', [ __CLASS__, 'drop_invalid_saved_district' ], 20 );
 
-		// 我的帳號的編輯地址是傳統表單，鄉鎮市區就是 city 下拉；區塊用的鄉鎮欄位（全台攤平、不分縣市）
-		// 不放進表單，改在 WooCommerce 存檔（template_redirect 10）之前照送出的縣市與 city 補上它的值，
-		// 存進去的就跟 city 是同一個鄉鎮，也不會因為欄位空白被判成沒填。
+		// 我的帳號是傳統表單，city 就是鄉鎮下拉；區塊鄉鎮欄位不放進表單，改在存檔前照 city 補值，才不會被判成沒填。
 		add_filter( 'woocommerce_address_to_edit', [ __CLASS__, 'remove_from_account_form' ], 20, 2 );
 		add_action( 'template_redirect', [ __CLASS__, 'fill_account_district' ], 9 );
 	}
 
-	/**
-	 * @param mixed $address      表單欄位。
-	 * @param mixed $address_type billing 或 shipping。
-	 * @return mixed
-	 */
 	public static function remove_from_account_form( $address, $address_type ) {
 		if ( is_array( $address ) && is_string( $address_type ) ) {
 			unset( $address[ '_wc_' . $address_type . '/' . self::FIELD_ID ] );
@@ -63,10 +52,7 @@ final class BlockField {
 		return $address;
 	}
 
-	/**
-	 * 編輯地址送出時，把區塊鄉鎮欄位的值照送出的縣市與 city 補進請求（WooCommerce 從 $_POST 讀額外欄位）。
-	 * 跟 WooCommerce 驗同一顆 nonce；city 不屬於該縣市時補空值，由 DistrictCheck 擋下並說明。
-	 */
+	/** WooCommerce 從 $_POST 讀額外欄位；city 不屬於該縣市時補空值，由 DistrictCheck 擋下。 */
 	public static function fill_account_district(): void {
 		if ( ! isset( $_POST['action'], $_POST['woocommerce-edit-address-nonce'] ) || 'edit_address' !== $_POST['action'] ) {
 			return;
@@ -85,12 +71,7 @@ final class BlockField {
 		$_POST[ '_wc_' . $type . '/' . self::FIELD_ID ] = self::option_value( $state, $city );
 	}
 
-	/**
-	 * 某縣市的鄉鎮在區塊鄉鎮欄位裡的選項值（同名鄉鎮第二次出現起帶 |縣市）；對不上回空字串。
-	 *
-	 * @param string $state 縣市代碼。
-	 * @param string $city  鄉鎮市區名稱。
-	 */
+	/** 同名鄉鎮第二次出現起帶 |縣市；對不上回空字串。 */
 	private static function option_value( string $state, string $city ): string {
 		$cities = TwAddress::get_cities( 'TW' );
 		if ( '' === $city || ! is_array( $cities ) || ! isset( $cities[ $state ] ) ) {
@@ -125,14 +106,7 @@ final class BlockField {
 		$registered = true;
 	}
 
-	/**
-	 * 只在區塊結帳把核心 city 藏起來 —— 那裡由 moksafowo/district 額外欄位取代它。
-	 *
-	 * 傳統結帳沒有額外欄位這回事，city 就是鄉鎮市區的下拉本體；若在這裡也標
-	 * hidden，WooCommerce 的 country-select.js 會照 locale 把 #billing_city_field
-	 * 藏掉，而 validate_district_for_home() 又要求宅配必填 → 顧客看不到欄位、
-	 * 卻被擋在「請選擇鄉鎮市區」，整頁結不了帳。「我的帳號 → 地址」也是傳統表單。
-	 */
+	/** 只在區塊結帳藏 city；傳統表單也藏的話，country-select.js 會把欄位藏掉，宅配必填又擋下，整頁結不了帳。 */
 	public static function make_tw_city_optional( array $locale ): array {
 		if ( ! self::is_block_checkout_context() ) {
 			return $locale;
@@ -148,7 +122,6 @@ final class BlockField {
 		return $locale;
 	}
 
-	/** Store API 請求一律是區塊；前台則看結帳頁本身是不是區塊，且只限結帳頁。 */
 	private static function is_block_checkout_context(): bool {
 		if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
 			return \Moksafowo\Http\StoreApi::is_request();
@@ -187,13 +160,6 @@ final class BlockField {
 		}
 	}
 
-
-	/**
-	 * @param bool                $show    是否顯示。
-	 * @param array<string,mixed> $field   欄位定義。
-	 * @param array<string,mixed> $fields  所有欄位。
-	 * @param array<string,mixed> $context 呼叫情境。
-	 */
 	public static function hide_district_in_order_address( $show, $field, $fields, $context ): bool {
 		if ( self::FIELD_ID === ( $field['id'] ?? '' ) && 'CheckoutFieldsFrontend::render_order_address_fields' === ( $context['caller'] ?? '' ) ) {
 			return false;
@@ -214,16 +180,13 @@ final class BlockField {
 		}
 	}
 
-
 	public static function validate_district_for_home( $data, $errors ): void {
 		if ( ! $errors instanceof \WP_Error ) {
 			return;
 		}
-		// CVS 取貨 → 不需鄉鎮市區。
 		if ( self::chosen_shipping_is_cvs() ) {
 			return;
 		}
-		// 不需運送或寄到國外 → 沒有台灣鄉鎮可選。
 		if ( function_exists( 'WC' ) && WC()->cart && ! WC()->cart->needs_shipping() ) {
 			return;
 		}
@@ -238,9 +201,8 @@ final class BlockField {
 		}
 	}
 
-
 	public static function enforce_district_block( \WC_Order $order, $request ): void {
-		// 不需運送（虛擬、下載商品）或寄到國外的訂單沒有台灣鄉鎮可選，不檢查。
+		// 虛擬商品或寄到國外的訂單沒有台灣鄉鎮可選。
 		if ( empty( $order->get_shipping_methods() ) ) {
 			return;
 		}
@@ -249,7 +211,7 @@ final class BlockField {
 			return;
 		}
 		if ( self::order_ships_to_cvs( $order ) ) {
-			return; // CVS 取貨 → 免填
+			return;
 		}
 		if ( '' === $order->get_shipping_city() && '' === $order->get_billing_city() ) {
 			throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException(
@@ -260,13 +222,7 @@ final class BlockField {
 		}
 	}
 
-	/**
-	 * 超商取貨的運送方式：繼承共用超商類別的，加上各物流模組自己登記的
-	 * （PAYUNi 依溫層分開的 7-11 方式沒有繼承共用類別）。
-	 *
-	 * @param string              $id      運送方式 ID（不含 instance 編號）。
-	 * @param array<string,mixed> $methods WC 已註冊的運送方式。
-	 */
+	/** PAYUNi 依溫層分開的 7-11 方式沒有繼承共用超商類別，要另外登記。 */
 	private static function is_cvs_method( string $id, array $methods ): bool {
 		if ( ( $methods[ $id ] ?? null ) instanceof \Moksafowo\Modules\Shipping\Methods\AbstractCvsShippingMethod ) {
 			return true;
@@ -274,11 +230,6 @@ final class BlockField {
 		return in_array( $id, (array) apply_filters( 'moksafowo_cvs_shipping_method_ids', [] ), true );
 	}
 
-	/**
-	 * 訂單選的是超商取貨。
-	 *
-	 * @param \WC_Order $order 訂單。
-	 */
 	private static function order_ships_to_cvs( \WC_Order $order ): bool {
 		$methods = ( function_exists( 'WC' ) && WC()->shipping() ) ? WC()->shipping()->get_shipping_methods() : [];
 		foreach ( $order->get_shipping_methods() as $sm ) {
@@ -310,13 +261,11 @@ final class BlockField {
 				return (string) $data[ $k ];
 			}
 		}
-		// Block Store API：additional_fields[moksafowo/district]
 		$fields = CheckoutInput::post_array( 'additional_fields' );
 		$v      = isset( $fields[ self::FIELD_ID ] ) && is_string( $fields[ self::FIELD_ID ] ) ? $fields[ self::FIELD_ID ] : '';
 		if ( '' !== $v ) {
 			return explode( '|', $v, 2 )[0];
 		}
-		// Block 下單時 fill_city_from_district 已把值寫進 customer/order city — 再撈一次 session customer。
 		if ( function_exists( 'WC' ) && WC()->customer ) {
 			$c = (string) WC()->customer->get_shipping_city();
 			if ( '' !== $c ) {
@@ -331,7 +280,7 @@ final class BlockField {
 	}
 
 	/**
-	 * 鄉鎮下拉的選項：API 不支援動態 options，攤平全 370 鄉鎮一次列入；同名（如「東區」）加 |state 後綴。
+	 * API 不支援動態 options，攤平全部鄉鎮一次列入；同名的加 |state 後綴。
 	 *
 	 * @return array<int,array{value:string,label:string}>
 	 */
@@ -364,11 +313,7 @@ final class BlockField {
 		return $options;
 	}
 
-	/**
-	 * 會員資料裡存的鄉鎮值不在選單裡（其他格式、手動匯入、其他外掛寫的）時清掉。
-	 * 區塊結帳會把它帶進表單，送出時 WC 回「提供的 moksafowo/district 無效」整筆擋下，
-	 * 即使選超商、欄位標「選填」也一樣。清掉後顧客重選即可。
-	 */
+	/** 存的鄉鎮值不在選單裡時，區塊結帳送出會整筆被擋（即使選超商），所以先清掉讓顧客重選。 */
 	public static function drop_invalid_saved_district(): void {
 		if ( ! is_user_logged_in() || ! function_exists( 'WC' ) || ! ( is_checkout() || is_cart() ) ) {
 			return;
@@ -377,8 +322,7 @@ final class BlockField {
 		if ( ! $valid ) {
 			return;
 		}
-		$keys = [ '_wc_shipping/' . self::FIELD_ID, '_wc_billing/' . self::FIELD_ID ];
-		// 工作階段裡的顧客（結帳頁讀這份）跟資料庫裡的會員資料各清一次。
+		$keys    = [ '_wc_shipping/' . self::FIELD_ID, '_wc_billing/' . self::FIELD_ID ];
 		$targets = [];
 		if ( WC()->customer instanceof \WC_Customer ) {
 			$targets[] = WC()->customer;
@@ -411,21 +355,15 @@ final class BlockField {
 				'label'       => __( 'District', 'moksa-for-woocommerce' ),
 				'location'    => 'address',
 				'type'        => 'select',
-				// 宅配才必填：超商取貨送門市不需要鄉鎮。寫成條件式，標籤會跟著運送方式即時切換
-				// （固定 false 時宅配也標「選填」）；伺服器另由 enforce_district_block() 守門。
+				// 寫成條件式，標籤才會跟著運送方式切換；伺服器另由 enforce_district_block() 守門。
 				'required'    => self::required_for_home_delivery(),
 				'placeholder' => __( 'Select…', 'moksa-for-woocommerce' ),
 				'options'     => $options,
-			// additional checkout fields 沒有 priority option，順序與寬度走 CSS order property。
+			// additional checkout fields 沒有 priority，順序與寬度走 CSS order。
 			]
 		);
 	}
 
-	/**
-	 * 台灣地址、需要寄送、而且選的不是超商時才必填。
-	 *
-	 * @return array<string,mixed>
-	 */
 	private static function required_for_home_delivery(): array {
 		$cart = [ 'needs_shipping' => [ 'const' => true ] ];
 

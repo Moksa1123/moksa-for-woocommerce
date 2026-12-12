@@ -6,22 +6,12 @@ namespace Moksafowo\Modules\OrderLookup;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * WooCommerce 運送區域(Shipping Zones)的個別運送方式查詢與啟用切換。
- *
- * 物流的「子方式」(7-11 取貨 / 黑貓常溫冷凍…)不是 plugin option,而是 WC 運送區域內的
- * 方式實例(instance)。啟用狀態存在 wp_woocommerce_shipping_zone_methods.is_enabled，WC 沒有
- * 提供改它的 API，所以這裡全部唯讀：查詢，以及給商家運送區域頁的連結自己切換。
- */
+// 啟用狀態存在 shipping_zone_methods 表，WC 沒提供修改 API，所以全部唯讀，只給運送區域頁連結。
 final class ShippingZoneOps {
 
 	const CAP = 'manage_woocommerce';
 
-	/**
-	 * 全部運送方式實例。instance_id => [ title, method_id, zone_id, zone, enabled ]。
-	 *
-	 * @return array<int, array{title:string, method_id:string, zone_id:int, zone:string, enabled:bool}>
-	 */
+	/** @return array<int, array{title:string, method_id:string, zone_id:int, zone:string, enabled:bool}> */
 	private static function all_methods(): array {
 		$out = array();
 		if ( ! class_exists( 'WC_Shipping_Zones' ) ) {
@@ -52,12 +42,6 @@ final class ShippingZoneOps {
 		return str_replace( array( ' ', '　', '（', '）', '(', ')', '-', '—', '/' ), '', $s );
 	}
 
-	/**
-	 * 由名稱(模糊)解析出符合的 instance_id。
-	 *
-	 * @param string $name 運送方式名稱。
-	 * @return int[] 命中的 instance_id。
-	 */
 	private static function resolve( string $name ): array {
 		$n = self::norm( $name );
 		if ( '' === $n ) {
@@ -73,10 +57,6 @@ final class ShippingZoneOps {
 		return $hits;
 	}
 
-	/**
-	 * @param mixed $input 未使用。
-	 * @return array<string,mixed>
-	 */
 	public static function list_zones( $input ): array {
 		if ( ! current_user_can( self::CAP ) ) {
 			return array( 'zones' => array() );
@@ -108,15 +88,6 @@ final class ShippingZoneOps {
 		return ! in_array( $s, array( '0', 'false', 'no', 'off', 'disable', 'disabled', '停用', '關', '關閉' ), true );
 	}
 
-	/**
-	 * 找出運送方式，回傳 WC 運送區域頁的連結，請商家自己按啟用／停用。
-	 *
-	 * WooCommerce 沒有提供改「啟用狀態」的 API（核心自己是直接寫 woocommerce_shipping_zone_methods
-	 * 表），本外掛不直接改那張表，所以 AI 這裡只負責找到、給連結。
-	 *
-	 * @param mixed $args { method: string, enable?: bool }。
-	 * @return array<string,mixed>|\WP_Error
-	 */
 	public static function find_method( $args ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );

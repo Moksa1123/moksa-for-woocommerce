@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Helper extends AbstractCredentialHelper {
 
-	// PayNow 沒公開測試帳號 — 商家須自行向立即富申請測試 / 正式商店。
+	// 沒有公開測試帳號，商家要自己申請。
 	public const ENDPOINT_SANDBOX = 'https://test.paynow.com.tw/service/etopm.aspx';
 	public const ENDPOINT_PROD    = 'https://www.paynow.com.tw/service/etopm.aspx';
 

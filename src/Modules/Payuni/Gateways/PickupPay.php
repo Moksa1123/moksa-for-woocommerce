@@ -1,6 +1,6 @@
 <?php
 /**
- * 統一金流「取貨付款」：分開顯示時的獨立按鈕，付款頁只顯示取貨付款。
+ * 統一金流取貨付款獨立按鈕。
  *
  * @package Moksafowo
  */
@@ -15,10 +15,8 @@ use Moksafowo\Modules\PayuniShipping\Utils\MethodIdPredicates;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * 只在統一物流「幕前」模式、而且運送方式是統一物流 7-ELEVEN 時出現。
- * 付款請求帶 Ship=1、不帶 ShipTag 與任何付款工具 → 統一金流付款頁只剩取貨付款
- * （官方文件 UPP 物流參數備註 2）。物流欄位由 PayuniShipping\Frontstage::add_shipping_args 帶。
- * 錢在取貨時由門市收，網站沒有可退的刷卡交易，所以不宣告 refunds。
+ * 只在統一物流幕前模式、7-ELEVEN 運送時出現。帶 Ship=1、不帶付款工具，付款頁就只剩取貨付款。
+ * 錢由門市收，網站沒有可退的交易，所以不宣告 refunds。
  */
 final class PickupPay extends GatewayBase {
 
@@ -68,16 +66,14 @@ final class PickupPay extends GatewayBase {
 			return false;
 		}
 		$method_id = self::current_shipping_method_id();
-		// 後台（付款設定列表等）沒有購物車，照設定顯示。
+		// 後台沒有購物車，照設定顯示。
 		if ( null === $method_id ) {
 			return true;
 		}
 		return '' !== $method_id && MethodIdPredicates::is_payuni_shipping( $method_id ) && MethodIdPredicates::needs_cvs( $method_id );
 	}
 
-	/**
-	 * 目前要付款的運送方式 ID：訂單付款頁看訂單，結帳頁看工作階段；都不是（例如後台）回 null。
-	 */
+	/** 不在結帳或訂單付款頁時回 null。 */
 	private static function current_shipping_method_id(): ?string {
 		if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-pay' ) ) {
 			$order = wc_get_order( absint( get_query_var( 'order-pay' ) ) );

@@ -6,13 +6,7 @@ namespace Moksafowo\Http;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 這個請求是不是 WooCommerce Store API（區塊結帳、區塊購物車）。
- *
- * 不在 REQUEST_URI 裡找 "/wc/store/"（WC 的 is_store_api_request() 也是這樣）：查詢字串裡塞這段
- * 就能騙過。這裡讀 WP 解析後真正要派送的 REST 路由（rest_api_loaded 用的就是這個 query var），
- * 判斷結果跟實際執行的路由一致。
- */
+/** 讀 WP 實際派送的 REST 路由，不看 REQUEST_URI（查詢字串可偽造）。 */
 final class StoreApi {
 
 	public static function is_request(): bool {

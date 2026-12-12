@@ -34,7 +34,7 @@
 			'&moksafowo_refund_token=' + encodeURIComponent( token );
 		var done = options.complete;
 		options.complete = function () {
-			// token 只能用一次：不論成功失敗都換新的，失敗後可以直接再按。
+			// token 只能用一次：不論成功失敗都換新的。
 			$.post( window.ajaxurl, { action: 'moksafowo_refund_token', nonce: cfg.nonce, order_id: cfg.orderId }, function ( r ) {
 				if ( r && r.success ) {
 					token = r.data.token;

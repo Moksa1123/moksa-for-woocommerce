@@ -10,7 +10,6 @@ final class BatchPrint {
 	public static function render( array $order_ids, array $options = [] ): array {
 		$mode = isset( $options['mode'] ) && '2' === (string) $options['mode'] ? '2' : '1';
 
-		// 依 SubType 分桶，每桶累加 LogisticsID
 		$buckets = [];  // subtype => string[]
 		foreach ( $order_ids as $oid ) {
 			$order = wc_get_order( $oid );

@@ -90,16 +90,6 @@ final class CustomerPaymentInfo {
 		return [];
 	}
 
-	/**
-	 * 補上繳費期限。
-	 *
-	 * SmilePay 的 Pay_End_Date 一直有存進訂單，但這支 resolver 從來沒把它輸出，
-	 * 顧客因此看不到期限 —— 其餘四家金流都有給。
-	 *
-	 * @param \WC_Order                                  $order 訂單。
-	 * @param array<int,array<string,string>>            $rows  既有的列。
-	 * @return array<int,array<string,string>>
-	 */
 	private static function with_deadline( \WC_Order $order, array $rows ): array {
 		$end = (string) $order->get_meta( Keys::SMILEPAY_PAY_END_DATE );
 		if ( '' !== $end ) {

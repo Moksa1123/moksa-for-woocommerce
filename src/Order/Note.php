@@ -6,18 +6,9 @@ namespace Moksafowo\Order;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 訂單備註格式：第一行一句話說發生什麼事，下面列出查問題用得到的欄位，沒有值的不印。
- *
- * 除錯 log 預設沒開，備註常是商家唯一看得到的線索，所以欄位要留，只是要好讀；
- * 不要把 API 回傳整包倒進來。
- */
+/** 訂單備註：第一行是事件，下面列查問題用的欄位（log 預設沒開，備註常是唯一線索）。 */
 final class Note {
 
-	/**
-	 * @param string               $headline 一句話的事件描述。
-	 * @param array<string, mixed> $details  標籤 => 值（已翻譯的標籤）。
-	 */
 	public static function build( string $headline, array $details = [] ): string {
 		$out = esc_html( $headline );
 		foreach ( $details as $label => $value ) {

@@ -9,14 +9,7 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 顧客端訂單頁的藍新物流卡片。
- *
- * 綠界／速買配／統一金流都有，只有藍新沒有 —— 顧客登入看訂單時查不到門市與物流
- * 編號。版面沿用共用的 .moksafowo-shipping-card，跟其他三家一致。
- *
- * 藍新沒有溫層、也沒有多筆物流單（資料平鋪在 order meta），所以不需要拆單那段。
- */
+/** 顧客端訂單頁的藍新物流卡片（沒有溫層與多筆物流單）。 */
 final class CustomerOrderView {
 
 	public static function init(): void {
@@ -32,9 +25,7 @@ final class CustomerOrderView {
 		wp_enqueue_script( 'moksafowo-tracking-copy' );
 	}
 
-	/**
-	 * @param mixed $order 由 WooCommerce 傳入，不保證是 WC_Order。
-	 */
+	/** @param mixed $order 不保證是 WC_Order。 */
 	public static function render( $order ): void {
 		if ( ! $order instanceof \WC_Order ) {
 			return;

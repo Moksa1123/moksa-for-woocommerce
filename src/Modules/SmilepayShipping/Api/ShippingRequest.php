@@ -70,7 +70,6 @@ final class ShippingRequest {
 
 
 	public static function confirm_cvs( string $smseid, string $pay_subzg, string $cvs_service_type, bool $is_cod ): array {
-		// C2C 走 C2CPayment.asp（取貨付款）或 C2CPaymentU.asp（純取貨），B2C 走 B2CPayment.asp
 		$endpoint = Helper::ENDPOINT_C2C_API; // 預設 C2C cod
 		$post     = [
 			'Dcvc'       => Helper::dcvc(),
@@ -129,7 +128,6 @@ final class ShippingRequest {
 			];
 		}
 
-		// C2C / B2C 欄位名不同 — 兼容
 		if ( 'B2C' === $cvs_service_type ) {
 			return [
 				'ok'             => true,
@@ -152,7 +150,7 @@ final class ShippingRequest {
 
 
 	public static function confirm_tcat( string $smseid, string $temperature, string $package_size = '0001' ): array {
-		// 預定配達日不送會被拒（-1005 缺少資料）。同官方外掛：隔天，遇週日延到週一；時段不指定。
+		// 預定配達日不送會被拒（-1005）：隔天，遇週日延到週一。
 		$delivery = ( new \DateTimeImmutable( 'tomorrow', new \DateTimeZone( 'Asia/Taipei' ) ) );
 		if ( '7' === $delivery->format( 'N' ) ) {
 			$delivery = $delivery->modify( '+1 day' );

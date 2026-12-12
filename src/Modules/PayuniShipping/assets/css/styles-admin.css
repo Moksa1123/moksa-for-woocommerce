@@ -1,7 +1,3 @@
-/**
- * All of the CSS for your admin-specific functionality should be
- * included in this file.
- */
  #order_data .order_data_column .form-field._shipping_moksafowo_payuni_storename_field {
 	float: right;
 	clear: right;
@@ -42,7 +38,6 @@
 	margin: 3px 2px;
 }
 
-/* Package spec dropdown styling */
 #package-spec-select {
 	max-width: 100px;
 	padding: 2px 5px;
@@ -57,7 +52,6 @@
 	cursor: not-allowed;
 }
 
-/* Package spec loading indicator */
 .package-spec-loading {
 	display: inline-block;
 	vertical-align: middle;

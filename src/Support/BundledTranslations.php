@@ -6,10 +6,7 @@ namespace Moksafowo\Support;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 外掛自帶的翻譯（languages/）：官方語言包（wp-content/languages/plugins/）優先，自帶的補官方沒翻到的字串；
- * 沒有官方語言包時整份用自帶的。PHP 字串和 JS 字串（.json）都一樣。
- */
+/** 自帶翻譯：官方語言包優先，自帶補官方沒翻到的字串（PHP 與 JS 都是）。 */
 final class BundledTranslations {
 
 	public const DOMAIN = 'moksa-for-woocommerce';
@@ -23,15 +20,7 @@ final class BundledTranslations {
 		add_filter( 'load_script_translations', [ self::class, 'script_with_fallback' ], 10, 4 );
 	}
 
-	/**
-	 * WordPress 要載入官方語言包時，先照常載入官方的，再載入自帶的。同一個網域有多個檔案時，
-	 * 先載入的優先，所以官方有的字串用官方譯文，官方還沒翻的字串由自帶的補上。
-	 *
-	 * @param bool        $override 其他程式是否已經接手。
-	 * @param string      $domain   文字網域。
-	 * @param string      $mofile   要載入的檔案。
-	 * @param string|null $locale   語系。
-	 */
+	/** 同網域先載入的優先，所以先載官方、再載自帶。 */
 	public static function load_with_fallback( $override, $domain, $mofile, $locale = null ): bool {
 		if ( $override || self::$loading || self::DOMAIN !== $domain || ! is_string( $mofile ) ) {
 			return (bool) $override;
@@ -44,8 +33,7 @@ final class BundledTranslations {
 		global $wp_textdomain_registry;
 		self::$loading = true;
 		$official      = load_textdomain( $domain, $mofile, $locale );
-		// 每次 load_textdomain 都會把實際載入的檔案所在資料夾記成這個網域的語言資料夾，而 JS 翻譯沒指定路徑時
-		// 會先去那裡找 .json。先記下官方那次的資料夾，載完自帶後再改回去，JS 字串才會先用官方的。
+		// load_textdomain 會改掉網域的語言資料夾，載完自帶要改回官方的，JS 才會先找官方 .json。
 		$official_dir  = $official ? $wp_textdomain_registry->get( $domain, $locale ) : false;
 		$own           = load_textdomain( $domain, $bundled, $locale );
 		self::$loading = false;
@@ -55,15 +43,6 @@ final class BundledTranslations {
 		return $official || $own;
 	}
 
-	/**
-	 * JS 翻譯讀到官方的 .json 時，用自帶的同名 .json 補官方沒有的字串；官方有的照官方。
-	 *
-	 * @param string|false $translations WordPress 讀到的 JSON 內容。
-	 * @param string|false $file         讀取的檔案。
-	 * @param string       $handle       腳本 handle。
-	 * @param string       $domain       文字網域。
-	 * @return string|false
-	 */
 	public static function script_with_fallback( $translations, $file, $handle, $domain ) {
 		unset( $handle );
 		if ( self::DOMAIN !== $domain || ! is_string( $translations ) || ! is_string( $file ) ) {
@@ -76,7 +55,7 @@ final class BundledTranslations {
 		$official = json_decode( $translations, true );
 		$bundled  = wp_json_file_decode( $bundled_file, [ 'associative' => true ] );
 		if ( ! is_array( $official ) ) {
-			// 官方檔讀得到但內容是空的或壞的（例如語言包沒下載完整）：改用自帶的，不讓字串變英文。
+			// 官方檔空的或壞的就整份用自帶的。
 			$raw = is_array( $bundled ) ? wp_json_encode( $bundled, JSON_UNESCAPED_UNICODE ) : false;
 			return is_string( $raw ) ? $raw : $translations;
 		}
@@ -91,7 +70,6 @@ final class BundledTranslations {
 		return is_string( $merged ) ? $merged : $translations;
 	}
 
-	/** 自帶的 .mo 路徑；這個語系沒有自帶翻譯時回傳 null。 */
 	private static function bundled_file( string $locale ): ?string {
 		if ( 1 !== preg_match( '/^[A-Za-z0-9_-]+$/', $locale ) ) {
 			return null;
@@ -104,14 +82,7 @@ final class BundledTranslations {
 		return trailingslashit( MOKSAFOWO_PLUGIN_DIR . 'languages' );
 	}
 
-	/**
-	 * WordPress 找不到官方語言包時（$path 是 false）才指到外掛的 languages/。
-	 *
-	 * @param string|false $path   WordPress 找到的語言檔資料夾。
-	 * @param string       $domain 文字網域。
-	 * @param string       $locale 語系。
-	 * @return string|false
-	 */
+	/** 找不到官方語言包時才指到外掛的 languages/。 */
 	public static function lang_dir( $path, $domain, $locale ) {
 		if ( self::DOMAIN !== $domain || false !== $path || ! is_string( $locale ) ) {
 			return $path;
@@ -119,14 +90,6 @@ final class BundledTranslations {
 		return null !== self::bundled_file( $locale ) ? self::dir() : $path;
 	}
 
-	/**
-	 * JS 翻譯：官方的 .json 讀不到時，改讀外掛 languages/ 裡同名的檔案。
-	 *
-	 * @param string|false $file   WordPress 要讀的 .json 路徑。
-	 * @param string       $handle 腳本 handle。
-	 * @param string       $domain 文字網域。
-	 * @return string|false
-	 */
 	public static function script_file( $file, $handle, $domain ) {
 		unset( $handle );
 		if ( self::DOMAIN !== $domain || ! is_string( $file ) || '' === $file || is_readable( $file ) ) {

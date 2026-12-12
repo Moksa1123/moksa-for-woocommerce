@@ -13,7 +13,6 @@ final class CreditInstallment extends AbstractNewebpayGateway {
 	}
 
 	protected function payment_type_flags(): array {
-		// CREDIT=1 (open credit) + InstFlag=逗號分隔期數
 		return [
 			'CREDIT'   => 1,
 			'InstFlag' => $this->build_inst_flag(),

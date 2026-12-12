@@ -19,7 +19,7 @@ final class Invalid {
 				'message' => __( 'This order has no ezPay invoice to void.', 'moksa-for-woocommerce' ),
 			];
 		}
-		// zero / negative 是本外掛自己 mark 的 marker，不打 ezPay API，直接清掉 meta
+		// zero／negative 是自己記的標記，不打 API，直接清掉。
 		if ( in_array( $invoice_no, [ 'zero', 'negative' ], true ) ) {
 			$order->delete_meta_data( Keys::EZPAY_INVOICE_NUMBER );
 			$order->save();
@@ -46,7 +46,7 @@ final class Invalid {
 			'Version'       => '1.0',
 			'TimeStamp'     => (string) $now->getTimestamp(),
 			'InvoiceNumber' => $invoice_no,
-			// 上限 20 bytes（中文 6 字），依位元組切才不會被拒。
+			// 上限 20 bytes，要依位元組切。
 			'InvalidReason' => mb_strcut( $reason, 0, 20, 'UTF-8' ),
 		];
 

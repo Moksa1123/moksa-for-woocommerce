@@ -1,9 +1,4 @@
-/**
- * Shared CSS for顧客訂單頁的物流資訊卡片（ECPay / PAYUNi / 速買配 / NewebPay）。
- *
- * 從 src/Modules/<Provider>/Frontend/CustomerOrderView.php 抽出來的 inline <style>。
- * 由 Modules\Shipping\Module::boot() 註冊，是否 enqueue 由 CustomerOrderView::init() 控制。
- */
+/* 顧客訂單頁的物流資訊卡片（各物流商共用）。 */
 .moksafowo-shipping-card { margin: 0 0 28px; padding: 0; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.04); overflow: hidden; font-size: 14px; line-height: 1.5; color: #1f2937; }
 .moksafowo-shipping-card__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%); border-bottom: 1px solid #e5e7eb; line-height: 1.4; }
 .moksafowo-shipping-card .moksafowo-shipping-card__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin: 0; padding: 0; line-height: 1.4; }

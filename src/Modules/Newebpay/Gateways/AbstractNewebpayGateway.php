@@ -39,16 +39,13 @@ abstract class AbstractNewebpayGateway extends AbstractMowcGateway {
 			return new \WP_Error( 'moksafowo_newebpay_invalid_amount', __( 'The refund amount must be greater than 0.', 'moksa-for-woocommerce' ) );
 		}
 
-		// 路由：依 PaymentType 走對應 API
 		$wallet_types = [ 'ESUNWALLET', 'TAIWANPAY', 'TWQR', 'EZPALIPAY', 'EZPWECHAT' ];
-		// LINE Pay 也走 wallet_refund
 		if ( 'LINEPAY' === $payment_type || in_array( $payment_type, $wallet_types, true ) ) {
 			return self::do_wallet_refund( $order, $payment_type, $mtn, $amt_int, (string) $reason );
 		}
 		if ( 'AFTEE' === $payment_type ) {
 			return self::do_bnpl_refund( $order, $mtn, $amt_int, (string) $reason );
 		}
-		// ATM/CVS/Barcode/WebATM 不走 API，提示登後台
 		$offline_types = [ 'VACC', 'CVS', 'BARCODE', 'WEBATM', 'CVSCOM' ];
 		if ( in_array( $payment_type, $offline_types, true ) ) {
 			return new \WP_Error(
@@ -61,13 +58,10 @@ abstract class AbstractNewebpayGateway extends AbstractMowcGateway {
 			);
 		}
 
-		// 預設走信用卡類 (CREDIT / 分期 / ApplePay / GooglePay / SamsungPay / 紅利 / 銀聯 / Amex)
 		return self::do_card_refund( $order, $mtn, $amt_int, (string) $reason );
 	}
 
 	private static function do_card_refund( \WC_Order $order, string $mtn, int $amt, string $reason ) {
-		// 用 B02 query 看 CloseStatus（信用卡：0=未請款 1=等待提送請款 2=請款處理中 3=請款完成）。
-		// 未請款只能整筆取消授權（金額需與授權金額相同）；請款完成才能退款（同藍新官方外掛）。
 		$query = \Moksafowo\Modules\Newebpay\Api\PaymentRequest::query( $mtn, \Moksafowo\Modules\Newebpay\Api\Helper::paid_amount( $order ) );
 		if ( ! $query['ok'] ) {
 			return new \WP_Error( 'moksafowo_newebpay_query_fail', __( 'Could not confirm the transaction status with NewebPay. Please try the refund again later.', 'moksa-for-woocommerce' ) );
@@ -82,12 +76,11 @@ abstract class AbstractNewebpayGateway extends AbstractMowcGateway {
 			'IndexType'       => 1,
 		];
 
-		// 官方「請退款/取消請退款」（B031–B033）：0 未請款、1 等待提送請款（先取消請款）→ 全額取消授權、
-		// 部分只請款剩下的金額（分期只能整筆）；3 請款完成 → 退款；2 請款處理中銀行在處理，不能動。
+		// CloseStatus 0/1 未請款：全額取消授權或只請款剩下的；3 已請款才能退款；2 銀行處理中不能動。
 		$is_authorized_only = in_array( $close_status, [ '0', '1' ], true );
 		if ( $is_authorized_only ) {
 			$remaining = $base - $amt;
-			// 以 WC 的帳為準（這筆退款已存檔）：對不上就停下，不能照藍新的數字請款而多扣顧客。
+			// 以 WC 的帳為準，對不上就停，免得照藍新的數字多扣顧客。
 			$expected = (int) round( (float) $order->get_total() - (float) $order->get_total_refunded() );
 			if ( $remaining >= 0 && $remaining !== $expected ) {
 				/* translators: 1: amount NewebPay would still capture, 2: amount WooCommerce expects */
@@ -228,7 +221,6 @@ abstract class AbstractNewebpayGateway extends AbstractMowcGateway {
 				'ItemOrderNo' => mb_substr( (string) $order->get_id() . '-' . (string) $item->get_id(), 0, 20 ),
 			];
 		}
-		// 運費
 		$shipping_total = (int) round( (float) $order->get_shipping_total() );
 		if ( $shipping_total > 0 ) {
 			$items[]        = [
@@ -239,7 +231,7 @@ abstract class AbstractNewebpayGateway extends AbstractMowcGateway {
 			];
 			$running_total += $shipping_total;
 		}
-		// 對帳：若 running_total 跟 Amt 不同（稅費 / 手續費 / 折價券）→ 加調整 line
+		// 稅、手續費、折價券造成的差額補一行調整。
 		$expected = (int) ceil( (float) $order->get_total() );
 		if ( $running_total !== $expected ) {
 			$items[] = [
@@ -301,9 +293,8 @@ abstract class AbstractNewebpayGateway extends AbstractMowcGateway {
 				'Email'           => $order->get_billing_email(),
 				'EmailModify'     => 0,
 				'LoginType'       => 0,
-				// OrderDetail（per NDNF 1.2.2 — AFTEE 必填，其他選填提升結帳頁體驗）
+				// AFTEE 必填。
 				'OrderDetail'     => self::build_order_detail( $order ),
-				// 預設全部 payment type flag 關閉，子類 payment_type_flags() 開對應的
 				'CREDIT'          => 0,
 				'WEBATM'          => 0,
 				'VACC'            => 0,

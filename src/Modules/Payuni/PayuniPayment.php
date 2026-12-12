@@ -192,7 +192,6 @@ class PayuniPayment {
 
 
 	public function moksafowo_payuni_admin_scripts( $hook = '' ) {
-		// 只用在訂單編輯頁的 metabox 與外掛自己的設定分頁（金鑰欄位切換）。
 		$hook = (string) $hook;
 		if ( ! \Moksafowo\Modules\Shared\Admin\AdminScreen::is_order_edit( $hook ) && ! \Moksafowo\Modules\Shared\Admin\AdminScreen::is_moksa_settings( $hook ) ) {
 			return;
@@ -262,7 +261,7 @@ class PayuniPayment {
 
 		$hashkey = Credentials::hashkey();
 		$hashiv  = Credentials::hashiv();
-		// 金鑰沒填或解不開：回空字串，PAYUNi 會拒收這個請求，由呼叫端照 API 失敗處理。
+		// 回空字串讓 PAYUNi 拒收，呼叫端照 API 失敗處理。
 		if ( '' === $hashkey || '' === $hashiv ) {
 			return '';
 		}
@@ -272,8 +271,6 @@ class PayuniPayment {
 		if ( false === $encrypted ) {
 			throw new \RuntimeException( 'PAYUNi AES-256-GCM encrypt failed' );
 		}
-		// Wire format: bin2hex(ciphertext . ':::' . base64(tag)) — PAYUNi spec; strrpos avoids
-		// misparse when raw ciphertext bytes happen to contain ':::'.
 		return trim( bin2hex( $encrypted . ':::' . base64_encode( $tag ) ) );
 	}
 
@@ -290,6 +287,7 @@ class PayuniPayment {
 		if ( false === $blob ) {
 			return [];
 		}
+		// 密文本身可能含 ':::'，從後面找。
 		$sep_pos = strrpos( $blob, ':::' );
 		if ( false === $sep_pos ) {
 			return [];
@@ -309,7 +307,7 @@ class PayuniPayment {
 
 
 	public static function hash_info( string $encrypt_str = '' ) {
-		// 金鑰沒填時 HashInfo 只是公開密文的雜湊，任何人都算得出來：回傳不可能相符的值。
+		// 沒金鑰時雜湊人人算得出來，回傳不可能相符的值。
 		if ( '' === Credentials::hashkey() || '' === Credentials::hashiv() ) {
 			return 'NO-CREDENTIALS-' . wp_generate_password( 32, false );
 		}
@@ -334,7 +332,7 @@ class PayuniPayment {
 		}
 
 		$order->update_meta_data( OrderMeta::ORDER_SERIAL_NO, $order_serial_no );
-		// 送出當下就記下完整 MerTradeNo：通知沒送到的訂單最需要查詢，查詢時要用它。
+		// 通知沒送到時查單要用它。
 		$order->update_meta_data( OrderMeta::PAYUNI_ORDER_NO, $payuni_order_no );
 		$order->update_meta_data( OrderMeta::PLUGIN_VERSION, MOKSAFOWO_VERSION );
 		$order->save();
@@ -343,11 +341,7 @@ class PayuniPayment {
 	}
 
 
-	/**
-	 * 通知帶來的 MerTradeNo 對應哪張訂單：只採用用 PAYUNi 付款、而且真的送出過這個編號的訂單
-	 * （編號是「訂單編號-第幾次送出」，序號不能超過這張訂單已送出的次數）。
-	 * 不然同一組 PAYUNi 帳號給兩個站用時，A 站的通知會套到 B 站同號的訂單上。
-	 */
+	/** 只採用真的送出過這個編號的訂單，免得兩站共用帳號時通知套到別站同號訂單。 */
 	public static function order_for_trade_no( string $payuni_order_no ): ?\WC_Order {
 		$order = wc_get_order( (int) self::parse_payuni_order_no_to_woo_order_id( $payuni_order_no ) );
 		if ( ! $order instanceof \WC_Order || 0 !== strpos( (string) $order->get_payment_method(), 'moksafowo_payuni_' ) ) {
@@ -431,11 +425,7 @@ class PayuniPayment {
 	}
 
 
-	/**
-	 * 驗章失敗、商店代號不符這類「可能有人偽造」的事件：不受除錯開關影響，一律以 warning 記錄並附來源 IP。
-	 *
-	 * @param string $message 訊息（不含通知內容）。
-	 */
+	/** 可疑事件不受除錯開關影響，一律記錄並附來源 IP。 */
 	public static function warn( string $message ): void {
 		$context = [];
 		$ip      = isset( $_SERVER['REMOTE_ADDR'] ) ? filter_var( wp_unslash( $_SERVER['REMOTE_ADDR'] ), FILTER_VALIDATE_IP ) : false;

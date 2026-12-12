@@ -11,8 +11,7 @@ defined( 'ABSPATH' ) || exit;
 final class IpnHandler {
 
 	public static function handle(): void {
-		// 綠界幕後通知帶不了 WP nonce：先用 CheckMacValue（hash_equals）驗過才讀任何欄位、才動訂單。
-		// 讀原始請求（未加反斜線），簽章才會跟綠界算的一致；驗過後下面逐欄清理。
+		// 先驗 CheckMacValue 才讀欄位、動訂單；要讀原始請求簽章才一致，驗過再逐欄清理。
 		$raw = Input::all_post();
 
 		if ( empty( $raw ) ) {
@@ -51,8 +50,7 @@ final class IpnHandler {
 			echo 'Order not loadable';
 			exit;
 		}
-		// 只處理用綠界付款的訂單。沙箱模式驗章用的是公開測試金鑰，不擋的話任何人都能把
-		// 站上其他付款方式（轉帳、貨到付款…）的訂單標成已付款。
+		// 只處理綠界付款的訂單：沙箱金鑰公開，不擋就能把其他付款方式的單標成已付款。
 		if ( ! str_starts_with( (string) $order->get_payment_method(), 'moksafowo_ecpay' ) || ! Helper::order_sent_mtn( $order, $merchant_trade_no ) ) {
 			Helper::warn( 'IPN rejected — order not paid via ECPay', [ 'order_id' => $order_id ] );
 			status_header( 400 );
@@ -64,7 +62,7 @@ final class IpnHandler {
 		$payment_type = (string) ( $posted['PaymentType'] ?? '' );
 		$trade_no     = (string) ( $posted['TradeNo'] ?? '' );
 
-		// 已付款的單只接受付款成功通知；其他通知會先覆蓋交易編號，之後退款、查詢就拿錯那一筆。
+		// 已付款的單只接受付款成功通知，免得交易編號被覆蓋。
 		if ( $order->is_paid() && 1 !== $rtn_code ) {
 			$order->add_order_note(
 				sprintf(
@@ -79,8 +77,7 @@ final class IpnHandler {
 			exit;
 		}
 
-		// 綠界後台「模擬付款」也會送 RtnCode=1，但 SimulatePaid=1 代表沒有真的收到款，不可出貨。
-		// 正式環境只留備註（同綠界官方外掛）；沙箱讓流程照跑，但測試模式的付款一律轉保留（PaidOrder::complete），備註也寫在那裡。
+		// SimulatePaid=1 是模擬付款、沒真的收款：正式環境只留備註，測試模式由 PaidOrder::complete 轉保留。
 		if ( 1 === $rtn_code && '1' === (string) ( $posted['SimulatePaid'] ?? '0' ) && ! Helper::is_sandbox() ) {
 			$order->add_order_note( __( 'ECPay sent a simulated payment notice from its merchant dashboard. No money was received, so the order was not marked as paid.', 'moksa-for-woocommerce' ) );
 			$order->save();
@@ -88,7 +85,7 @@ final class IpnHandler {
 			exit;
 		}
 
-		// 已付款的單又收到另一筆交易的付款成功：顧客可能被扣兩次。不覆寫交易編號（退款要用原本那筆），通知站長。
+		// 已付款又收到另一筆交易付款成功：可能扣兩次，不覆寫交易編號，通知站長。
 		$stored_trade = (string) $order->get_meta( Keys::ECPAY_TRADE_NO );
 		if ( $order->is_paid() && 1 === $rtn_code && '' !== $stored_trade && '' !== $trade_no && $stored_trade !== $trade_no ) {
 			\Moksafowo\Modules\Shared\Gateways\PaidOrder::duplicate_payment( $order, 'ECPay', $trade_no, Helper::is_sandbox() );
@@ -113,7 +110,7 @@ final class IpnHandler {
 				$paid_amt = (int) ( $posted['TradeAmt'] ?? 0 );
 				$total    = (float) $order->get_total();
 				if ( ! $order->is_paid() && $paid_amt !== (int) round( $total ) && $paid_amt !== (int) ceil( $total ) ) {
-					// 待付款訂單被重新結帳改了金額，顧客卻在舊分頁用舊金額付款。
+					// 重新結帳改了金額，顧客卻在舊分頁用舊金額付款。
 					$order->update_status(
 						'on-hold',
 						sprintf(
@@ -140,8 +137,7 @@ final class IpnHandler {
 					self::payment_type_label( (string) $payment_type ),
 					(string) $rtn_code
 				);
-				// 取號成功 → on-hold 等待顧客付款（與 SmilePay/Newebpay 一致）。
-				// 留在 pending 會被 WC 「保留庫存逾時」自動取消，顧客付的卻是已取消單。
+				// 取號成功轉 on-hold；留在 pending 會被保留庫存逾時自動取消。
 				if ( ! $order->is_paid() && 'on-hold' !== $order->get_status() ) {
 					$order->update_status( 'on-hold', $note );
 				} else {
@@ -149,8 +145,7 @@ final class IpnHandler {
 				}
 			}
 		} elseif ( 10300066 === $rtn_code ) {
-			// 官方：10300066＝付款結果待確認，不可出貨也不是失敗（標失敗會釋放庫存、顧客以為要重付）。
-			// 之後綠界會再送 RtnCode=1 或失敗通知。
+			// 10300066＝付款結果待確認：不可出貨也不標失敗，之後綠界會再通知。
 			$note = __( 'ECPay is still confirming this payment (status code 10300066). Do not ship yet; the order will update when ECPay sends the final result.', 'moksa-for-woocommerce' );
 			if ( ! $order->is_paid() && 'on-hold' !== $order->get_status() ) {
 				$order->update_status( 'on-hold', $note );

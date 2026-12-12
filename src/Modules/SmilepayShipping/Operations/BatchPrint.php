@@ -13,8 +13,7 @@ final class BatchPrint {
 	public static function cvs( array $order_ids, array $options = [] ): array {
 		$cvs_service_type = Helper::cvs_service_type();
 
-		// B2C：可以多單一次列印 → 收集所有 smseid 用逗號分隔
-		// C2C：每單一支 form（API 限一單）
+		// B2C 可多單一次列印；C2C 每單一支。
 		if ( 'B2C' === $cvs_service_type ) {
 			$smseids = [];
 			foreach ( $order_ids as $oid ) {
@@ -43,7 +42,6 @@ final class BatchPrint {
 			];
 		}
 
-		// C2C — 每單一支
 		$forms = [];
 		foreach ( $order_ids as $oid ) {
 			$o = wc_get_order( $oid );
@@ -79,7 +77,6 @@ final class BatchPrint {
 			if ( ! $o instanceof \WC_Order ) {
 				continue;
 			}
-			// Unified TCat：records list 內每筆都是獨立物流單，每包獨立列印
 			$records = CreateOrder::get_records( $o );
 			if ( ! empty( $records ) ) {
 				foreach ( $records as $r ) {
@@ -90,7 +87,6 @@ final class BatchPrint {
 				}
 				continue;
 			}
-			// 既有單溫層 method（tcat_normal/refrige/freeze）走 single key
 			$smseid = (string) $o->get_meta( Keys::SMILEPAY_SHIPPING_NO );
 			if ( '' !== $smseid ) {
 				$smseids[] = $smseid;

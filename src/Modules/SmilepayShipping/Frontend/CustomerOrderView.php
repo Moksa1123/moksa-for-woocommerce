@@ -55,7 +55,6 @@ final class CustomerOrderView {
 		$status_text = wc_get_order_status_name( $status );
 		$status_tone = self::status_tone( $status );
 
-		// Legacy 單筆：合成 1 個 record 用同一個 render path
 		if ( empty( $records ) ) {
 			$records = [
 				[

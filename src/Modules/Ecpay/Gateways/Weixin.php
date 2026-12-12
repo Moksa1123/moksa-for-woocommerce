@@ -24,7 +24,6 @@ final class Weixin extends AbstractEcpayGateway {
 		return __( 'Pay with the WeChat wallet.', 'moksa-for-woocommerce' );
 	}
 
-	// /56448
 	protected function min_amount(): int {
 		return 6;
 	}

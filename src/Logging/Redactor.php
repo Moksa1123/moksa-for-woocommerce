@@ -96,7 +96,7 @@ final class Redactor {
 		'store_address',
 	];
 
-	/** 太短、用子字串比對會誤中其他欄位（zip、shipping 都含 ip）的鍵，整個鍵名相同才遮。 */
+	/** 這些鍵太短（zip、shipping 都含 ip），要整個鍵名相同才遮。 */
 	private const EXACT_PII_KEYS = [
 		'auth',
 		'ip',
@@ -123,7 +123,7 @@ final class Redactor {
 				continue;
 			}
 
-			// 欄位名稱沒問題，但值可能是整段 API 回應（例如 k=v|k=v 或 JSON），裡面的個資也要遮。
+			// 值可能是整段 API 回應，裡面的個資也要遮。
 			$out[ $key ] = is_string( $value ) ? self::redact_string( $value ) : $value;
 		}
 		return $out;

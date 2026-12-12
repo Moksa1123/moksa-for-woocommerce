@@ -2,15 +2,8 @@ jQuery(function ($) {
 	'use strict';
 
 	const { __, _x, _n, _nx } = wp.i18n;
-	/**
-	 * Object to handle PAYUNi admin functions.
-	 */
 	var moksafowo_payuni_admin = {
-		/**
-		 * Initialize.
-		 */
 		init: function () {
-			// 測試／正式欄位的顯示由設定頁的 CSS 依開關決定（Settings\EnvBanner），這裡不處理。
 			$( document ).on( 'click', '#moksafowo-payuni-query-btn', function( event ){
 				event.preventDefault();
 				var $btn = $(this);
@@ -48,11 +41,11 @@ jQuery(function ($) {
 							$('#moksafowo-payuni-order-meta-boxes').unblock();
 						}
 					}
-				});//ajax
+				});
 
 			});
 
-        }//init
+        }
     };
 
 	moksafowo_payuni_admin.init();

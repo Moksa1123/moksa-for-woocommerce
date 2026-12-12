@@ -135,16 +135,13 @@ class PayuniShipping {
 		self::$order_status_pickuped           = get_option( 'moksafowo_payuni_shipping_order_status_pickuped' );
 
 		self::$tcat_delivery_time = get_option( 'moksafowo_payuni_shipping_tcat_delivery_time', '04' );
-		// fallback 必須跟 Settings\SettingsTab 宣告的 'default' 一致 —— 不一致時，
-		// 沒存過設定的站台會出現「設定頁顯示單欄、實際畫成雙欄」。
+		// 必須跟 SettingsTab 的 'default' 一致，否則沒存過設定的站台顯示與實際欄數不同。
 		self::$cvs_selector_layout = get_option( 'moksafowo_payuni_shipping_cvs_selector_layout', 'single_column' );
 
 		add_filter( 'woocommerce_shipping_methods', array( self::get_instance(), 'moksafowo_payuni_add_shipping_methods' ) );
 		add_filter( 'woocommerce_checkout_fields', array( self::get_instance(), 'moksafowo_payuni_shpping_cvs_field' ), 9999 );
 		add_filter( 'woocommerce_update_order_review_fragments', array( self::get_instance(), 'shipping_choose_cvs_info' ) );
 		add_action( 'woocommerce_checkout_process', array( self::get_instance(), 'moksafowo_payuni_shipping_fields_validation' ) );
-
-		// 未選門市的擋單改由共用的 Shipping\Frontend\CvsStoreRequired 處理（Classic + Block，四家一致）
 
 		add_action( 'woocommerce_checkout_create_order', array( self::get_instance(), 'moksafowo_payuni_save_order_hd_shipping_meta' ), 20, 2 );
 		add_action( 'woocommerce_store_api_checkout_update_order_from_request', array( Frontend\StoreValidation::class, 'validate_block_phone' ), 20 );
@@ -178,22 +175,18 @@ class PayuniShipping {
 		Returns\CustomerView::init();
 
 		add_filter( 'moksafowo_shipping_batch_print_providers', [ __CLASS__, 'register_batch_print' ] );
-		// 依溫層分開的 7-11 方式沒有繼承共用超商類別，登記給地址模組判斷「超商不需要鄉鎮」。
+		// 分溫層的 7-11 方式沒繼承共用超商類別，要另外登記「超商不需要鄉鎮」。
 		add_filter(
 			'moksafowo_cvs_shipping_method_ids',
 			static fn ( array $ids ): array => array_merge( $ids, array_keys( self::$cvs_methods ) )
 		);
-		// 幕前模式門市在統一金流付款頁選，結帳頁不用選店、也不用驗門市。
+		// 幕前模式在付款頁選門市，結帳頁不選店也不驗門市。
 		if ( ! CreateMode::is_frontend() ) {
 			add_filter( \Moksafowo\Modules\Shipping\Admin\CvsStoreEditor::PROVIDERS_FILTER, [ __CLASS__, 'register_cvs_store_editor' ] );
 		}
 		Emails\EmailTrackingProvider::init();
 	}
 
-	/**
-	 * @param array<string,array<string,mixed>> $providers Registered providers.
-	 * @return array<string,array<string,mixed>>
-	 */
 	public static function register_cvs_store_editor( array $providers ): array {
 		$methods = [];
 		foreach ( array_keys( (array) self::$cvs_methods ) as $mid ) {
@@ -212,7 +205,7 @@ class PayuniShipping {
 			],
 			'open_map'         => [ Frontend\StoreSelector::class, 'admin_map_payload' ],
 			'session_store_id' => [ Frontend\StoreSelector::class, 'session_store_id' ],
-			// 建單讀共用鍵，但顯示層讀 STORE_DATA_JSON / 舊三鍵，全部一起寫才不會兩邊對不上
+			// 顯示層讀 STORE_DATA_JSON／舊三鍵，要全部一起寫才對得上。
 			'sync'             => static function ( \WC_Order $order, array $store ): void {
 				$order->update_meta_data( Utils\OrderMeta::STORE_DATA_JSON, wp_json_encode( $store ) );
 				$order->update_meta_data( Utils\OrderMeta::StoreId, $store['id'] );
@@ -241,7 +234,7 @@ class PayuniShipping {
 		$cvs        = array_intersect_key( $cvs_titles, self::$cvs_methods );
 		$hd         = array_intersect_key( $hd_titles, self::$hd_methods );
 
-		// unified TCat：多溫層拆單走 records list；legacy 走 single ShipTradeNo
+		// 多溫層拆單有多筆紀錄；舊單只有單一 ShipTradeNo。
 		$counter  = static function ( \WC_Order $o ): int {
 			$records = Operations\CreateOrderUnified::get_records( $o );
 			if ( ! empty( $records ) ) {
@@ -260,7 +253,6 @@ class PayuniShipping {
 			return array_keys( $out );
 		};
 
-		// AI / MCP 用：列出與刪除物流單記錄（走 ShipmentRecords 門面）
 		$lister  = static function ( \WC_Order $o ): array {
 			$out = [];
 			foreach ( Operations\CreateOrderUnified::get_records( $o ) as $r ) {
@@ -286,7 +278,7 @@ class PayuniShipping {
 				'record_temps'    => $temps_fn,
 				'record_lister'   => $lister,
 				'record_deleter'  => $deleter,
-				// LabelMode: 1=A4 / 2=直立式 A6（僅 B2C 適用）；C2C 只能 A4
+				// C2C 只能 A4。
 				'paper_modes'     => [ '1', '2' ],
 				'row_paper_modes' => static function ( \WC_Order $o ): array {
 					$lgs_type = (string) $o->get_meta( '_moksafowo_payuni_shipping_lgs_type' );
@@ -346,7 +338,6 @@ class PayuniShipping {
 
 			if ( $cart_total > 20000 ) {
 				if ( isset( $available_gateways[ $default_pro_gateway ] ) ) {
-					// Set the chosen payment method to the default gateway
 					WC()->session->set( 'chosen_payment_method', $default_pro_gateway );
 				} elseif ( isset( $available_gateways[ $default_upp_gateway ] ) ) {
 					WC()->session->set( 'chosen_payment_method', $default_upp_gateway );
@@ -644,7 +635,6 @@ class PayuniShipping {
 		}
 		$msg_str = is_string( $message ) ? $message : (string) wp_json_encode( $message );
 		$method  = in_array( $level, [ 'info', 'warning', 'error', 'debug' ], true ) ? $level : 'info';
-		// Logger 已處理 WC log 目錄不可寫的情況（退回 error_log），這裡不再另寫一份。
 		\Moksafowo\Logging\Logger::{$method}( 'payuni-shipping', $msg_str );
 	}
 

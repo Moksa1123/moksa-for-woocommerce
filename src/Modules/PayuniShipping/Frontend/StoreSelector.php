@@ -28,20 +28,19 @@ class StoreSelector {
 
 		self::get_instance();
 
-		// 幕前模式門市在統一金流付款頁選，結帳頁不顯示選店（傳統與區塊結帳）。
+		// 幕前模式在統一金流付款頁選門市，結帳頁不顯示選店。
 		$pick_on_checkout = ! \Moksafowo\Modules\PayuniShipping\CreateMode::is_frontend();
 		if ( $pick_on_checkout ) {
 			add_action( 'woocommerce_review_order_after_shipping', array( self::get_instance(), 'display_store_selector_after_shipping' ) );
 		}
 
-		// nopriv 必要：guest checkout 也要能開地圖；各 handler 以 nonce + session 綁定驗源
+		// 訪客也要能開地圖；handler 以 nonce + session 驗源。
 		add_action( 'wp_ajax_moksafowo_payuni_open_store_map', array( __CLASS__, 'ajax_open_store_map' ) );
 		add_action( 'wp_ajax_nopriv_moksafowo_payuni_open_store_map', array( __CLASS__, 'ajax_open_store_map' ) );
 
 		add_action( 'woocommerce_checkout_create_order', array( __CLASS__, 'save_store_selection' ), 10, 2 );
 
-		// Block Store API 不 fire woocommerce_checkout_create_order；
-		// __experimental_calc_totals=true 的試算 call 不能清 session（否則真下單找不到 store）
+		// Store API 不觸發 checkout_create_order；試算請求不能清 session，否則真下單找不到門市。
 		add_action(
 			'woocommerce_store_api_checkout_update_order_from_request',
 			static function ( $order, $request ) {
@@ -57,8 +56,7 @@ class StoreSelector {
 		add_action( 'wp_ajax_moksafowo_payuni_get_store_data', array( __CLASS__, 'ajax_get_store_data' ) );
 		add_action( 'wp_ajax_nopriv_moksafowo_payuni_get_store_data', array( __CLASS__, 'ajax_get_store_data' ) );
 
-		// PAYUNi cross-site POST 在 SameSite=Lax 下會丟 session cookie，
-		// 以 30min transient + token 讓 Block JS 在返回後 resolve 門市資料
+		// PAYUNi 跨站 POST 在 SameSite=Lax 下會丟 session cookie，改用 transient + token 取回門市。
 		add_action( 'wp_ajax_moksafowo_payuni_resolve_store_token', array( __CLASS__, 'ajax_resolve_store_token' ) );
 		add_action( 'wp_ajax_nopriv_moksafowo_payuni_resolve_store_token', array( __CLASS__, 'ajax_resolve_store_token' ) );
 
@@ -71,31 +69,26 @@ class StoreSelector {
 
 		add_action( 'woocommerce_checkout_update_order_review', array( __CLASS__, 'update_session_shipping_method' ) );
 
-		// 門市 token 在渲染結帳頁的那個請求就兌換掉，不要等頁面載入後再發 AJAX。
-		// 走 AJAX 會跟 WooCommerce 的 update_order_review 併發，對方會把門市蓋掉 ——
-		// 顧客明明選了卻顯示沒選，再撞上「未選門市不准下單」就結不了帳。
-		// Classic 結帳也走這裡，不靠 callback 那份 best-effort session（跨站 POST 可能換 session）。
+		// 渲染結帳頁時就兌換 token：改走 AJAX 會和 update_order_review 併發而把門市蓋掉。
 		add_action( 'template_redirect', array( __CLASS__, 'consume_token_early' ), 5 );
 		if ( $pick_on_checkout ) {
 			add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_scripts' ) );
 		} else {
-			// 幕前模式沒有 store-selector.js，「超商取貨隱藏帳單地址欄」要另外載入。
+			// 幕前模式沒有 store-selector.js，隱藏地址欄的腳本要另外載入。
 			add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_billing_toggle' ) );
 		}
 
 		add_filter( 'woocommerce_checkout_fields', array( __CLASS__, 'modify_billing_fields_for_cvs' ), 110 );
 		add_filter( 'woocommerce_get_country_locale', array( __CLASS__, 'relax_tw_locale_for_cvs' ), 200 );
 		add_filter( 'woocommerce_checkout_posted_data', array( __CLASS__, 'set_default_billing_address_for_cvs' ), 10 );
-		// Block 不走 woocommerce_checkout_posted_data；pri 100 確保 WC core 處理完才清地址
 		add_filter( 'woocommerce_checkout_get_value', array( __CLASS__, 'strip_na_placeholder_for_home_delivery' ), 10, 2 );
-		// 舊 PAYUNi 物流外掛在會員資料存過 'N/A' 佔位；區塊結帳直接讀 customer，不經上面那條。
+		// 會員資料可能存有 'N/A' 佔位；區塊結帳直接讀 customer，不經上面那條。
 		foreach ( array( 'billing', 'shipping' ) as $type ) {
 			foreach ( array( 'address_1', 'address_2', 'company', 'postcode', 'city', 'state' ) as $prop ) {
 				add_filter( "woocommerce_customer_get_{$type}_{$prop}", array( __CLASS__, 'strip_na_customer_prop' ) );
 			}
 		}
 		add_action( 'woocommerce_checkout_create_order', array( __CLASS__, 'clear_addresses_for_cvs_order' ), 100, 2 );
-		// 區塊結帳選超商時地址欄一律藏起來，裡面只剩網站預設縣市之類的預填值，不是顧客填的。
 		add_action( 'woocommerce_store_api_checkout_update_order_from_request', array( __CLASS__, 'clear_addresses_for_cvs_block_order' ), 100 );
 	}
 
@@ -113,10 +106,7 @@ class StoreSelector {
 		self::clear_cvs_order_addresses( $order );
 	}
 
-	/**
-	 * 「超商取貨隱藏帳單地址欄」：本模組的選項要勾，
-	 * 物流進階設定的「超商取貨隱藏地址欄」也要開（關掉代表超商取貨一律要填地址）。
-	 */
+	/** 本模組選項和物流進階設定的「超商取貨隱藏地址欄」都要開。 */
 	private static function hide_billing_enabled(): bool {
 		return CvsAddressFields::enabled()
 			&& 'yes' === get_option( 'moksafowo_payuni_shipping_hide_billing_address_fields', 'no' );
@@ -156,10 +146,9 @@ class StoreSelector {
 			return $value;
 		}
 
-		// country 不洗：它決定運送區域，洗掉會讓所有運送方式消失（見 modify_billing_fields_for_cvs）。
+		// country 不清：它決定運送區域，清掉會讓運送方式全部消失。
 		$is_address_field = (bool) preg_match( '/^billing_(address_|postcode|city|state|company)/', (string) $input );
 		if ( ! $is_address_field ) {
-			// Shipping fields & non-address billing fields untouched.
 			if ( 'N/A' === $value && (bool) preg_match( '/^shipping_(address_|postcode|city|state|country|company)/', (string) $input ) ) {
 				return '';
 			}
@@ -172,7 +161,7 @@ class StoreSelector {
 		$is_cvs          = $method_id !== '' && PayuniShipping::needs_cvs( $method_id );
 		$hide_billing    = self::hide_billing_enabled();
 
-		// CVS + 隱藏設定：拒 autofill（避免 returning customer saved profile 灌進隱藏欄位）
+		// 擋自動帶入，避免會員舊地址灌進隱藏欄位。
 		if ( $is_cvs && $hide_billing ) {
 			return '';
 		}
@@ -184,11 +173,7 @@ class StoreSelector {
 		return $value;
 	}
 
-	/**
-	 * 門市地圖的溫層：冷凍方式要列出收冷凍的門市（ship_map GoodsType 2），
-	 * 用常溫地圖可能選到不收冷凍的店，之後建冷凍物流單才被拒。
-	 * 混溫方式（id 不帶溫層後綴）只要有冷凍商品就會拆出冷凍包裹，同樣要選收冷凍的門市。
-	 */
+	/** 有冷凍包裹就要用冷凍地圖，否則選到不收冷凍的店，建單才被拒。 */
 	private static function map_goods_type( string $method_id, ?\WC_Order $order = null ): string {
 		if ( str_contains( $method_id, '_frozen' ) ) {
 			return '2';
@@ -206,12 +191,7 @@ class StoreSelector {
 		return 'N/A' === $value ? '' : $value;
 	}
 
-	/**
-	 * 幕前模式結帳頁不選門市、不載 store-selector.js，但選超商取貨時地址欄一樣要藏：
-	 * - 區塊結帳：跟幕後一樣一律藏（送單時伺服器本來就清空地址），共用 block-checkout-store.js 但關掉選店。
-	 * - 傳統結帳：照「超商取貨隱藏帳單地址欄」設定，有勾才載入。
-	 * 物流進階設定的「超商取貨隱藏地址欄」關掉時兩種都不藏。
-	 */
+	/** 幕前模式選超商時仍要藏地址欄：區塊結帳一律藏，傳統結帳看設定。 */
 	public static function enqueue_billing_toggle(): void {
 		$post = get_post();
 		if ( ! WC()->cart || ! WC()->cart->needs_shipping() || ! CvsAddressFields::enabled() ) {
@@ -232,7 +212,7 @@ class StoreSelector {
 				'moksafowo_payuni_block',
 				array(
 					'cvs_method_prefix' => 'moksafowo_payuni_shipping_711',
-					'pick_store'        => 'no', // wp_localize_script 會把 false 轉成空字串，用字串。
+					'pick_store'        => 'no', // wp_localize_script 會把 false 轉成空字串。
 				)
 			);
 			return;
@@ -255,7 +235,7 @@ class StoreSelector {
 	}
 
 	public static function enqueue_scripts() {
-		// is_checkout() 只對 WC 設定的結帳頁返回 true；shortcode / Block 頁需另判
+		// is_checkout() 不認其他放了結帳短代碼或區塊的頁面。
 		$post         = get_post();
 		$has_checkout = false;
 		if ( $post instanceof \WP_Post ) {
@@ -308,15 +288,13 @@ class StoreSelector {
 			);
 		}
 
-		// Classic 換金流需重算運費（CVS 選項可能 COD-only）；Block 自行處理
+		// 傳統結帳換金流要重算運費（超商選項可能限貨到付款）。
 		wp_add_inline_script(
 			'moksafowo-payuni-store-selector',
 			<<<'JS'
 jQuery(function($){$('form.checkout').on('change','input[name="payment_method"]',function(){$(document.body).trigger('update_checkout');});});
 JS
 		);
-
-		// 欄位保存已移到共用層（CvsStoreAssets::FIELDS），這裡不再各自載一份。
 
 		$stored_store_data = null;
 		if ( WC()->session ) {
@@ -354,7 +332,7 @@ JS
 
 		$method_id = strpos( $shipping_method, ':' ) !== false ? explode( ':', $shipping_method )[0] : $shipping_method;
 
-		// 送來的運送方式必須是 session 裡已選的，否則拒絕
+		// 只替 session 已選的運送方式產生地圖請求。
 		if ( ! function_exists( 'WC' ) || ! WC()->session || ! WC()->cart || WC()->cart->is_empty() ) {
 			wp_send_json_error( array( 'message' => __( 'The cart is empty or the session has expired.', 'moksa-for-woocommerce' ) ), 400 );
 		}
@@ -368,7 +346,7 @@ JS
 			wp_send_json_error( array( 'message' => __( 'Please choose a convenience store pickup method', 'moksa-for-woocommerce' ) ) );
 		}
 
-		// 一次性 token：callback 憑此區分合法發起與隨機 ?moksafowo_token= 注入；30min TTL
+		// 一次性 token：callback 用它確認地圖是我們開出去的。
 		$token = wp_generate_password( 24, false, false );
 		set_transient(
 			'moksafowo_payuni_store_' . $token,
@@ -414,12 +392,8 @@ JS
 	}
 
 	/**
-	 * 後台改門市用的地圖 payload。跟 ajax_open_store_map() 同一份加密請求，差別在
-	 * 後台沒有購物車 / session 可綁，改用「訂單上的 CVS 運送方式」當授權來源，
-	 * 且 token transient 標了 context=admin，callback 才知道要 postMessage 回訂單頁。
+	 * 後台改門市：沒有 session 可綁，以訂單運送方式授權；token 標 context=admin 讓 callback 回到訂單頁。
 	 *
-	 * @param \WC_Order $order     Order.
-	 * @param string    $method_id Shipping method id.
 	 * @return array{api_url:string,form_data:array<string,string>}|\WP_Error
 	 */
 	public static function admin_map_payload( \WC_Order $order, string $method_id ) {
@@ -465,11 +439,9 @@ JS
 	}
 
 	public static function handle_store_map_return() {
-		// PAYUNi store-map callback: cross-site POST from PAYUNi; no WP nonce possible.
-		// Source authenticity verified via HashInfo hash_equals (PayuniShipping::hash_info) before decryption.
-		// All fields sanitized via wc_clean + wp_unslash at capture; MapJson content deep-sanitized via map_deep after json_decode.
+		// PAYUNi 跨站 POST 無法帶 nonce，解密前先驗 HashInfo。
 		$posted = wc_clean( Input::all_post() );
-		// 驗章前只記欄位名稱：內容尚未驗證，不寫進 log。
+		// 驗章前只記欄位名稱。
 		PayuniShipping::log( 'PAYUNi store map return, fields: ' . implode( ',', array_map( 'sanitize_key', array_keys( (array) $posted ) ) ) );
 
 		$store_data = array();
@@ -477,7 +449,6 @@ JS
 		$encrypt_info = $posted['EncryptInfo'] ?? '';
 		$posted_hash  = $posted['HashInfo'] ?? '';
 
-		// SECURITY: 處理門市資料前先驗 HashInfo 簽章（與 711/TCat 通知一致）
 		if ( '' === $encrypt_info || '' === $posted_hash
 			|| ! hash_equals( PayuniShipping::hash_info( (string) $encrypt_info ), strtoupper( (string) $posted_hash ) ) ) {
 			PayuniShipping::log( 'PAYUNi store callback HashInfo mismatch — rejected.' );
@@ -508,18 +479,17 @@ JS
 			exit;
 		}
 
-		// PRIMARY: transient by token — PAYUNi cross-site POST 可能在新 session 跑，session key 不可靠
+		// 跨站 POST 可能在新 session 執行，以 token 為準。
 		$incoming_token = sanitize_key( Input::get( 'moksafowo_token' ) );
 		$state          = strlen( $incoming_token ) >= 16 ? get_transient( 'moksafowo_payuni_store_' . $incoming_token ) : false;
 
-		// 後台改門市：不碰 session、不碰訂單，直接把門市 postMessage 回訂單編輯頁讓商家確認後再存
+		// 後台改門市：不碰 session 和訂單，回傳給訂單頁讓商家確認後再存。
 		if ( is_array( $state ) && 'admin' === ( $state['context'] ?? '' ) ) {
 			delete_transient( 'moksafowo_payuni_store_' . $incoming_token );
 			CvsStoreEditor::render_return( $store_data );
 		}
 
-		// 只接受從我們開出去的地圖回來的請求（有效的 pending token），且門市只存在 token 裡，
-		// 等顧客回到結帳頁、確認是開地圖的同一個瀏覽器才寫入 session。
+		// 門市先存在 token，回到結帳頁確認是同一瀏覽器才寫進 session。
 		if ( ! is_array( $state ) ) {
 			PayuniShipping::log( 'Store callback missing/invalid moksafowo_token — rejected' );
 			wp_safe_redirect( wc_get_checkout_url() );
@@ -548,7 +518,6 @@ JS
 		exit;
 	}
 
-	/** 結帳驗證用：顧客這次 session 選了哪個門市（沒有就空字串）。 */
 	public static function session_store_id(): string {
 		if ( ! function_exists( 'WC' ) || ! WC()->session ) {
 			return '';
@@ -572,11 +541,7 @@ JS
 		}
 	}
 
-	/**
-	 * 一次性 token 在 template_redirect 當場兌換進 session，避開 update_order_review 競態。
-	 * 兌換後不刪 transient —— Block 結帳的 JS 仍會走 ajax_resolve_store_token 再讀一次，
-	 * 那邊才是 one-shot 刪除點。transient 本身 30 分鐘後自然過期。
-	 */
+	/** 不刪 transient：區塊結帳 JS 還會經 ajax_resolve_store_token 讀一次，由那邊刪。 */
 	public static function consume_token_early() {
 		if ( is_admin() || wp_doing_ajax() ) {
 			return;
@@ -588,9 +553,9 @@ JS
 
 		$store_data = get_transient( 'moksafowo_payuni_store_' . $token );
 		if ( ! is_array( $store_data ) || empty( $store_data['id'] ) ) {
-			return; // 尚未寫入、已過期，或是還沒選店的 pending 佔位。
+			return; // 已過期或還沒選店。
 		}
-		// 只兌換給開地圖的那個瀏覽器；別人拿到連結不能改掉他的門市。
+		// 只兌換給開地圖的那個瀏覽器。
 		if ( ! \Moksafowo\Modules\Shared\Frontend\StoreSessionOwner::matches( $store_data['owner'] ?? '' ) ) {
 			return;
 		}
@@ -621,7 +586,7 @@ JS
 		}
 		unset( $store_data['owner'] );
 
-		// mirror 進 session 供 order-create flow 使用，並刪除（one-shot）
+		// 寫進 session 供建單用，token 用完即刪。
 		if ( WC()->session ) {
 			WC()->session->set( 'moksafowo_payuni_selected_store_data', $store_data );
 		}
@@ -641,9 +606,7 @@ JS
 	}
 
 	public static function save_store_selection( $order, $data ) {
-		// Bound to woocommerce_checkout_create_order / woocommerce_store_api_checkout_update_order_from_request.
-		// WC core has already verified the 'woocommerce-process-checkout-nonce' nonce in WC_Checkout::process_checkout()
-		// before this hook fires. $_POST fields used here are sanitized at point of use; JSON decoded then deep-sanitized.
+		// WC 在此 hook 之前已驗過結帳 nonce。
 		PayuniShipping::log( 'save_store_selection called with HPOS-compatible hook' );
 
 		$shipping_methods   = $order->get_shipping_methods();
@@ -697,7 +660,7 @@ JS
 			}
 		}
 
-		// 門市只採用伺服器 session 裡、經 PAYUNi 簽章驗證後寫入的那一筆；表單送來的門市欄位不採信。
+		// 門市只採用 session 裡驗過簽章的那筆，不信表單欄位。
 		$selected_store_id   = '';
 		$selected_store_data = '';
 
@@ -732,7 +695,7 @@ JS
 			return;
 		}
 
-		// json_decode 不等於消毒：逐欄 sanitize 後才寫入 order meta。
+		// json_decode 後逐欄消毒。
 		$store_data = map_deep( $store_data, static fn( $v ) => is_string( $v ) ? sanitize_text_field( $v ) : $v );
 
 		PayuniShipping::log( sprintf( 'Saving store data - Store ID: %s, Name: %s', $store_data['id'], $store_data['name'] ) );
@@ -744,17 +707,15 @@ JS
 		);
 
 		$order->update_meta_data( OrderMeta::STORE_DATA_JSON, wp_json_encode( $unified_store_data ) );
-		// 舊格式向下相容
 		$order->update_meta_data( OrderMeta::StoreId, $store_data['id'] );
 		$order->update_meta_data( OrderMeta::StoreName, $store_data['name'] );
 		$order->update_meta_data( OrderMeta::StoreAddr, $store_data['address'] );
-		// 跨 provider 共用 canonical CVS meta key
+		// 各物流商共用的門市 meta。
 		$order->update_meta_data( Keys::SHIPPING_CVS_STORE_ID, (string) $store_data['id'] );
 		$order->update_meta_data( Keys::SHIPPING_CVS_STORE_NAME, (string) $store_data['name'] );
 		$order->update_meta_data( Keys::SHIPPING_CVS_STORE_ADDRESS, (string) $store_data['address'] );
 		$order->update_meta_data( Keys::SHIPPING_CVS_STORE_PROVIDER, 'payuni' );
 
-		// HPOS 下 create_order hook 由 WC 統一 save，不需手動
 		PayuniShipping::log( 'Store data saved in JSON format: ' . wc_print_r( $unified_store_data, true ) );
 
 		if ( WC()->session ) {
@@ -858,7 +819,6 @@ JS
 
 		$clean = array();
 		foreach ( $data['shipping_method'] as $package_idx => $method ) {
-			// shipping method ids are word chars + colon (e.g. "moksafowo_payuni_shipping_711_b2c_normal:3").
 			$method = (string) $method;
 			if ( '' === $method || ! preg_match( '/^[A-Za-z0-9_:\\-]+$/', $method ) ) {
 				continue;
@@ -945,16 +905,7 @@ JS
 	}
 
 
-	/**
-	 * 區塊結帳選了超商時，地址欄只用 CSS 藏起來，驗證照跑。第一次購買的顧客郵遞區號是空的，
-	 * 就卡在看不見的欄位上下不了單。
-	 *
-	 * 只放寬 Store API 請求（伺服器依當下運送方式驗證）。結帳頁本身不放寬：頁面上的 locale
-	 * 載入後就固定，若在頁面放寬，顧客從超商改選宅配時欄位仍標「選填」、縣市還會換成
-	 * WC 的「州/郡 (選填)」。頁面上被藏起來的欄位，前端驗證由共用的 cvs-address-fields.js 清掉。
-	 *
-	 * 每個包裹都是統一金流超商才放寬：有包裹走宅配時地址照常必填。
-	 */
+	/** 區塊結帳地址欄只是 CSS 藏起來、驗證照跑；只放寬 Store API，結帳頁 locale 載入後就固定不能放寬。 */
 	public static function relax_tw_locale_for_cvs( $locale ) {
 		if ( ! is_array( $locale ) || ! WC()->session || ! self::is_block_checkout_context() || ! CvsAddressFields::enabled() ) {
 			return $locale;
@@ -976,7 +927,7 @@ JS
 		return $locale;
 	}
 
-	/** 傳統結帳的必填已由 modify_billing_fields_for_cvs + 前端腳本處理，這裡只管區塊結帳的 Store API。 */
+	/** 傳統結帳由 modify_billing_fields_for_cvs 處理。 */
 	private static function is_block_checkout_context(): bool {
 		return \Moksafowo\Http\StoreApi::is_request();
 	}
@@ -998,11 +949,7 @@ JS
 			return $fields;
 		}
 
-		// billing_country 刻意不在這裡：運送區域比對靠的就是國家，把它改選填、預設空，
-		// WC 載入後自動的 update_order_review 就會送 country="" 回去 → 對不到任何區域
-		// → 所有運送方式消失（連觸發這段的超商取貨自己也消失），接著 chosen method 被清、
-		// 國家又回來、方式又出現 —— 頁面來回翻轉。送單端 set_default_billing_address_for_cvs()
-		// 本來就保留國家，渲染端要跟它一致。
+		// 不含 billing_country：國家清空會對不到運送區域，運送方式消失、頁面來回翻轉。
 		$address_fields = array(
 			'billing_postcode',
 			'billing_state',
@@ -1014,13 +961,13 @@ JS
 
 		foreach ( $address_fields as $field ) {
 			if ( isset( $fields['billing'][ $field ] ) ) {
-				// 標記原本必填，前端切回宅配時才知道要把必填加回去。
+				// 標記原本必填，切回宅配時加回。
 				if ( ! empty( $fields['billing'][ $field ]['required'] ) ) {
 					$fields['billing'][ $field ]['class']   = (array) ( $fields['billing'][ $field ]['class'] ?? array() );
 					$fields['billing'][ $field ]['class'][] = 'moksafowo-payuni-required-for-home';
 				}
 				$fields['billing'][ $field ]['required'] = false;
-				// 不用 'N/A' 佔位：returning customer 切回宅配時舊值會重浮
+				// 不用 'N/A' 佔位：切回宅配時舊值會跑出來。
 				if ( ! isset( $fields['billing'][ $field ]['default'] ) ) {
 					$fields['billing'][ $field ]['default'] = '';
 				} elseif ( 'N/A' === $fields['billing'][ $field ]['default'] ) {
@@ -1050,7 +997,7 @@ JS
 			return $data;
 		}
 
-		// CVS 送門市 — home address 無需進訂單（含 returning customer autofill 情境）
+		// 超商取貨不留住址（含自動帶入的舊地址）。
 		$fields_to_clear = array(
 			'billing_address_1',
 			'billing_address_2',
@@ -1058,7 +1005,7 @@ JS
 			'billing_state',
 			'billing_postcode',
 			'billing_company',
-			// shipping：保留 first_name / last_name / phone（門市取件需受件人）
+			// 保留收件人姓名、電話（取件要用）。
 			'shipping_address_1',
 			'shipping_address_2',
 			'shipping_city',

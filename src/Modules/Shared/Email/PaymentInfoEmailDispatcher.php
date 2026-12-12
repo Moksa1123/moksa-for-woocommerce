@@ -8,7 +8,6 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-// 取號繳費通知 email guard — 4 個 rows-based IPN handler 共用（Ecpay 走 rtn_code-based 不走這）
 final class PaymentInfoEmailDispatcher {
 
 	public static function maybe_dispatch( \WC_Order $order ): void {

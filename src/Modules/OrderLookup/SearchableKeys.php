@@ -8,21 +8,11 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 可搜尋號碼 meta 的權威定義 —— 按「號碼類型(field)+ 產出模組(slug)」分組。
- *
- * 每個號碼類型是獨立開關 moksafowo_order_lookup_field_<field>(進階設定逐項勾選)。
- * 解耦:某組要被搜,需「該號碼類型有勾」且「產出模組已啟用」兩者皆成立。
- */
+// 某組要被搜，需「該號碼類型有勾」且「產出模組已啟用」。
 final class SearchableKeys {
 
 	const FIELD_OPTION_PREFIX = 'moksafowo_order_lookup_field_';
 
-	/**
-	 * 各號碼類型的預設開關。常用三類預設開,其餘預設關。
-	 *
-	 * @return array<string, string>
-	 */
 	public static function field_defaults(): array {
 		return [
 			'invoice'  => 'yes',
@@ -36,9 +26,7 @@ final class SearchableKeys {
 		];
 	}
 
-	/**
-	 * @return array<int, array{field:string, label:string, slug:string, keys:string[]}>
-	 */
+	/** @return array<int, array{field:string, label:string, slug:string, keys:string[]}> */
 	private static function groups(): array {
 		return [
 			[
@@ -224,13 +212,6 @@ final class SearchableKeys {
 		return 'yes' === get_option( self::FIELD_OPTION_PREFIX . $field, $default );
 	}
 
-	/**
-	 * 索引查詢路徑的命中標籤 —— 掃訂單號碼，找出 exact / prefix 命中且該類型開著的欄位。
-	 *
-	 * @param \WC_Order $order 訂單。
-	 * @param string    $term  搜尋字串。
-	 * @return string 命中號碼類型的中文標籤，找不到回空字串。
-	 */
 	public static function index_matched_label( \WC_Order $order, string $term ): string {
 		$term = mb_strtolower( trim( $term ) );
 		$on   = self::query_fields();
@@ -246,11 +227,7 @@ final class SearchableKeys {
 		return '';
 	}
 
-	/**
-	 * 號碼類型 → 中文標籤（索引查詢路徑用，索引只存 field 不存 slug）。
-	 *
-	 * @return array<string, string>
-	 */
+	// 索引只存 field 不存 slug，所以另給 field 的標籤。
 	public static function field_labels(): array {
 		return [
 			'invoice'  => __( 'Invoice number', 'moksa-for-woocommerce' ),
@@ -268,12 +245,7 @@ final class SearchableKeys {
 		return self::field_labels()[ $field ] ?? '';
 	}
 
-	/**
-	 * 目前「開著」的號碼類型（索引查詢時用來 gate；不含模組啟用判斷 ——
-	 * 索引以號碼類型為準，停用某金流模組後仍可查到舊單的號碼）。
-	 *
-	 * @return string[]
-	 */
+	// 不看模組啟用：停用某金流模組後仍可查到舊單的號碼。
 	public static function query_fields(): array {
 		$out = [];
 		foreach ( array_keys( self::field_defaults() ) as $field ) {
@@ -284,14 +256,7 @@ final class SearchableKeys {
 		return $out;
 	}
 
-	/**
-	 * 抽出一張訂單所有可搜尋號碼（field + 值），給索引表寫入用。
-	 * 索引「全部號碼類型」（不受 field 開關 / 模組啟用 gate）—— gate 在查詢時做，
-	 * 之後開啟某類型不必重建索引。同一 (field, 值) 去重。
-	 *
-	 * @param \WC_Order $order 訂單。
-	 * @return array<int, array{field:string, num:string}>
-	 */
+	// 索引全部號碼類型，開關在查詢時才看，之後開啟某類型不必重建索引。
 	public static function index_pairs( \WC_Order $order ): array {
 		$seen = [];
 		$out  = [];
@@ -322,9 +287,6 @@ final class SearchableKeys {
 			&& 'yes' === get_option( sprintf( 'moksafowo_%s_enabled', $group['slug'] ), 'no' );
 	}
 
-	/**
-	 * @return string[] 目前啟用的可搜尋 meta key（已去重）。
-	 */
 	public static function enabled_keys(): array {
 		$keys = [];
 		foreach ( self::groups() as $group ) {
@@ -335,24 +297,11 @@ final class SearchableKeys {
 		return array_values( array_unique( $keys ) );
 	}
 
-	/**
-	 * WC 訂單搜尋 meta-key filter 回呼（HPOS 與 CPT 共用）。
-	 *
-	 * @param mixed $keys WC 既有搜尋 meta key。
-	 * @return string[]
-	 */
 	public static function add( $keys ): array {
 		$keys = is_array( $keys ) ? $keys : [];
 		return array_merge( $keys, self::enabled_keys() );
 	}
 
-	/**
-	 * 判斷某訂單是哪個欄位命中搜尋字串（給結果標示用）。
-	 *
-	 * @param \WC_Order $order 訂單。
-	 * @param string    $term  搜尋字串。
-	 * @return string 命中欄位的中文標籤,找不到回空字串。
-	 */
 	public static function matched_label( \WC_Order $order, string $term ): string {
 		$term = mb_strtolower( $term );
 		foreach ( self::groups() as $group ) {
@@ -369,13 +318,7 @@ final class SearchableKeys {
 		return '';
 	}
 
-	/**
-	 * 取某「號碼類型」在訂單上的第一個非空值（明細顯示用，不受搜尋開關 gate）。
-	 *
-	 * @param \WC_Order $order 訂單。
-	 * @param string    $field 號碼類型（invoice / shipping / payment ...）。
-	 * @return string 找到的號碼，沒有回空字串。
-	 */
+	// 明細顯示用，不受搜尋開關影響。
 	public static function field_value( \WC_Order $order, string $field ): string {
 		foreach ( self::groups() as $group ) {
 			if ( $group['field'] !== $field ) {

@@ -10,7 +10,6 @@ defined( 'ABSPATH' ) || exit;
 final class MethodIdPredicates {
 
 	public static function needs_cvs( $method_id ): bool {
-		// 常數是 moksafowo_payuni_shipping_711（22 字），用 prefix-match
 		return 0 === strpos( (string) $method_id, 'moksafowo_payuni_shipping_711' );
 	}
 

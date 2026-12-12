@@ -21,12 +21,10 @@ final class PaymentInfoEmail extends \WC_Email {
 
 		$this->template_html  = '';
 		$this->template_plain = '';
-		// WC 的區塊信件編輯器預設是拿 template_plain 把 'plain' 換成 'block' 推導出
-		// 區塊範本名；這封信沒有純文字範本，推導不出來，所以明確指定。
+		// 這封沒有純文字範本，WC 推導不出區塊範本名，所以明確指定。
 		$this->template_block = 'emails/block/moksafowo-payment-info.php';
 		$this->template_base  = MOKSAFOWO_PLUGIN_DIR . 'templates/';
 
-		// 取號資訊擷取完成時觸發。
 		add_action( 'moksafowo_payment_info_email', [ $this, 'trigger' ], 10, 1 );
 
 		parent::__construct();
@@ -48,7 +46,7 @@ final class PaymentInfoEmail extends \WC_Email {
 		if ( $order instanceof \WC_Order ) {
 			$this->object    = $order;
 			$this->recipient = $order->get_billing_email();
-			// 沒有取號資訊就不寄（避免對信用卡 / COD 訂單誤發）。
+			// 沒有取號資訊就不寄（信用卡、COD 訂單）。
 			if ( empty( PaymentInfoBox::rows( $order ) ) ) {
 				$this->restore_locale();
 				return;
@@ -99,10 +97,8 @@ final class PaymentInfoEmail extends \WC_Email {
 				$lines[] = ( $row['label'] ?? '' ) . '：' . $row['value'];
 			}
 		}
-		// 跟 HTML 版一樣附上訂單明細（訂單編號、應付金額、商品），顧客才對得上是哪一張。
 		if ( $this->object instanceof \WC_Order ) {
 			ob_start();
-			// 跟 HTML 版一樣直接套 WC 的訂單明細範本（純文字版）。
 			wc_get_template(
 				'emails/plain/email-order-details.php',
 				[
@@ -123,9 +119,7 @@ final class PaymentInfoEmail extends \WC_Email {
 		return implode( "\n", $lines ) . "\n";
 	}
 
-	/**
-	 * 商家在信件設定頁填的「額外內容」。核心每封信都印這一段，這封也要印。
-	 */
+	// 核心每封信都印商家設定的「額外內容」，這封也要。
 	private function render_additional_content_html(): void {
 		$extra = (string) $this->get_additional_content();
 		if ( '' === trim( $extra ) ) {
@@ -134,12 +128,7 @@ final class PaymentInfoEmail extends \WC_Email {
 		echo wp_kses_post( wpautop( wptexturize( $extra ) ) );
 	}
 
-	/**
-	 * 區塊信件編輯器 email-content 佔位符要填的內容。
-	 *
-	 * 預設實作渲染的是 WooCommerce 的 emails/block/general-block-email.php，
-	 * 那份只處理訂單明細；這封信的主體是取號表格，所以自己組。
-	 */
+	// 預設範本只處理訂單明細，這封主體是取號表格，所以自己組。
 	public function get_block_editor_email_template_content() {
 		$rows = $this->object instanceof \WC_Order ? PaymentInfoBox::rows( $this->object ) : [];
 		ob_start();

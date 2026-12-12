@@ -45,8 +45,7 @@ final class Keys {
 	public const REFUND_ALLOWANCE_SUM   = '_moksafowo_refund_allowance_sum';  // 因退款開的折讓累計（ezPay 只記最後一筆時用）.
 	public const PCHOMEPAY_REFUND_RETRY = '_moksafowo_pchomepay_refund_retry_'; // 前綴＋「已退_金額」：明確失敗次數（換新退款編號用）.
 
-	// 取號類付款（ATM/CVS/Barcode）「付款資訊 email 已寄出」旗標 — 共用於 5 家金流的 IpnHandler
-	// 避免顧客 IPN 短時間多次（webhook retry / dual-IPN）觸發重發 email。
+	// 取號類付款資訊信已寄出（防 IPN 重送重寄）.
 	public const PAYMENT_INFO_EMAIL_SENT = '_moksafowo_payment_info_email_sent';
 
 	public const ECPAY_TRADE_NO          = '_moksafowo_ecpay_trade_no';
@@ -65,7 +64,7 @@ final class Keys {
 	public const ECPAY_CHANGE_MTNS   = '_moksafowo_ecpay_change_mtns';    // 換卡送出過的 MerchantTradeNo.
 	public const ECPAY_CHANGE_DONE   = '_moksafowo_ecpay_change_done';    // 已處理完的換卡 MerchantTradeNo（冪等）.
 	public const ECPAY_CHANGE_FORMS  = '_moksafowo_ecpay_change_forms';   // 這次換卡期限內開過幾次卡號表單（上限，防重新整理一直產生交易編號）.
-	// 取號類付款資訊（ATM 虛擬帳號 / CVS 繳費代碼 / 條碼）— 顧客需這些才能完成付款。
+	// 取號類付款資訊（ATM／超商代碼／條碼）.
 	public const ECPAY_ATM_BANK_CODE              = '_moksafowo_ecpay_atm_bank_code';
 	public const ECPAY_ATM_V_ACCOUNT              = '_moksafowo_ecpay_atm_v_account';
 	public const ECPAY_ATM_EXPIRE_DATE            = '_moksafowo_ecpay_atm_expire_date';
@@ -103,6 +102,7 @@ final class Keys {
 	public const NEWEBPAY_MERCHANT_ORDER_NO = '_moksafowo_newebpay_merchant_order_no';
 	public const NEWEBPAY_MTN_HISTORY       = '_moksafowo_newebpay_mtn_history'; // 每次送出的 MerchantOrderNo（舊代碼的通知也查得到）.
 	public const NEWEBPAY_PAID_AMT          = '_moksafowo_newebpay_paid_amt';    // 藍新回報的實付金額.
+	public const NEWEBPAY_NOTICE_NOTED      = '_moksafowo_newebpay_notice_noted'; // 已寫過備註的藍新通知.
 	public const NEWEBPAY_PAYMENT_TYPE      = '_moksafowo_newebpay_payment_type';
 	public const NEWEBPAY_PAY_TIME          = '_moksafowo_newebpay_pay_time';
 	public const NEWEBPAY_CARD_LAST4        = '_moksafowo_newebpay_card_last4';
@@ -188,8 +188,7 @@ final class Keys {
 	public const LINEPAY_REFUND_TRANSACTION_ID = '_moksafowo_linepay_refund_transaction_id';
 	public const LINEPAY_LAST_ERROR_CODE       = '_moksafowo_linepay_last_error_code';
 
-	// PAYUNi: values match PaymentResponse::save_payuni_order_data() — changing
-	// any string here orphans existing orders.
+	// PAYUNi: must match PaymentResponse::save_payuni_order_data().
 	public const PAYUNI_ORDER_NO        = '_moksafowo_payuni_order_no';        // MerTradeNo we send to PAYUNi
 	public const PAYUNI_TRADE_NO        = '_moksafowo_payuni_trade_no';        // UNi internal trade no
 	public const PAYUNI_STATUS          = '_moksafowo_payuni_status';          // SUCESS|OK
@@ -408,13 +407,13 @@ final class Keys {
 	// 測試模式收到付款成功通知而轉保留的訂單（測試環境沒有實際收款，不自動入帳）.
 	public const SANDBOX_PAYMENT_HELD = '_moksafowo_sandbox_payment_held';
 
-	// 已付款的訂單又收到另一筆成功付款、已寄信通知站長的交易編號（逗號分隔；同一筆重送不再寄）.
+	// 已寄信通知站長的重複付款交易編號（逗號分隔）.
 	public const DUPLICATE_PAYMENT_ALERTED = '_moksafowo_duplicate_payment_alerted';
 
-	/**
-	 * 可以拿來再次扣款的卡片憑證。解除安裝時只清這些（交易紀錄保留、憑證清掉），
-	 * 外掛移除後它們已沒有用途，留著只是風險。新增會記住卡片的金流時要加進來。
-	 */
+	// 已通知站長的金額不符「交易編號:金額」.
+	public const AMOUNT_MISMATCH_ALERTED = '_moksafowo_amount_mismatch_alerted';
+
+	/** 可再次扣款的卡片憑證，解除安裝時清掉。新增記卡的金流要加進來。 */
 	public const PAYMENT_CREDENTIALS = [
 		self::ECPAY_BIND_CARD_ID,
 		self::ECPAY_BIND_MEMBER_ID,

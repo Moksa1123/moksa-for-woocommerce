@@ -42,7 +42,7 @@ final class OrderInfoLayout {
 
 		$cards = (array) apply_filters( 'moksafowo_order_info_cards', [], $order );
 
-		// 依 slot 分配（同 slot 多個 callback 後者覆蓋，allow override pattern）
+		// 同 slot 後註冊的覆蓋前面的。
 		$by_slot = [];
 		foreach ( $cards as $card ) {
 			if ( ! is_array( $card ) || empty( $card['slot'] ) ) {
@@ -77,12 +77,6 @@ final class OrderInfoLayout {
 		echo '</div>';
 	}
 
-	/**
-	 * 卡片 HTML 的 kses allowlist — provider module 組裝的 admin 卡片
-	 * （表單欄位 / 按鈕 / 表格 / 追蹤連結）允許的標籤與屬性。
-	 *
-	 * @return array<string, array<string, bool>>
-	 */
 	public static function card_allowlist(): array {
 		$common = [
 			'id'    => true,
@@ -224,7 +218,6 @@ final class OrderInfoLayout {
 		$method_title = (string) $order->get_payment_method_title();
 
 		if ( 'payment' === $slot ) {
-			// 貨到付款 — 走通用 COD 卡片
 			if ( 'cod' === $method ) {
 				$amount   = (int) round( (float) $order->get_total() );
 				$shipping = $order->get_shipping_methods();
@@ -237,8 +230,6 @@ final class OrderInfoLayout {
 						break;
 					}
 				}
-				// CVS 取貨：顧客自己到門市付款
-				// 宅配：宅配員送到家時當場付款
 				$where = $is_cvs
 					? __( 'The customer pays at the counter when collecting the parcel from the convenience store.', 'moksa-for-woocommerce' )
 					: __( 'The customer pays the courier on delivery.', 'moksa-for-woocommerce' );
@@ -251,7 +242,6 @@ final class OrderInfoLayout {
 					esc_html( $where )
 				);
 			}
-			// 其他 gateway — 區分「本外掛模組但 card 未實作」vs「完全外掛 gateway」
 			if ( '' !== $method_title ) {
 				$is_ours = str_starts_with( $method, 'moksafowo_' ) || 'moksafowo-linepay' === $method;
 				$note    = $is_ours
@@ -264,7 +254,6 @@ final class OrderInfoLayout {
 					esc_html( $note )
 				);
 			}
-			// 完全未付款
 			return '<p style="color:#646970;font-size:12px;">' . esc_html__( 'Not paid yet.', 'moksa-for-woocommerce' ) . '</p>';
 		}
 
@@ -273,7 +262,6 @@ final class OrderInfoLayout {
 			if ( empty( $methods ) ) {
 				return '<p style="color:#646970;font-size:12px;">' . esc_html__( 'This order does not need shipping (virtual products or local pickup).', 'moksa-for-woocommerce' ) . '</p>';
 			}
-			// 區分「本外掛物流模組但 card 未實作」vs「完全外掛 method」
 			$is_ours = false;
 			$titles  = [];
 			foreach ( $methods as $m ) {

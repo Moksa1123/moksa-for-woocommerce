@@ -1,26 +1,13 @@
-/**
- * All of the CSS for your public-facing functionality should be
- * included in this file.
- */
 
-/* Hide address fields when PAYUNi CVS shipping is selected */
 .moksafowo-payuni-cvs-hide {
     display: none !important;
 }
 
-/* Ensure name and phone fields are visible for CVS shipping */
 #shipping_first_name_field.moksafowo-payuni-cvs-hide,
 #shipping_last_name_field.moksafowo-payuni-cvs-hide,
 #shipping_phone_field.moksafowo-payuni-cvs-hide {
     display: block !important;
 }
-
-
-/* Store selector styling */
-/* .moksafowo-payuni-store-selector {
-    margin: 20px 0;
-    padding: 15px;
-} */
 
 .moksafowo-payuni-no-store,
 .moksafowo-payuni-selected-store {

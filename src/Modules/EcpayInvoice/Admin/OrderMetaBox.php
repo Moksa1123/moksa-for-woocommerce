@@ -23,8 +23,7 @@ final class OrderMetaBox {
 		OrderInfoLayout::boot();
 		add_filter( 'moksafowo_order_info_cards', [ __CLASS__, 'add_card' ], 30, 2 );
 
-		// WC Blocks merges location='order' fields into woocommerce_admin_shipping_fields,
-		// which would duplicate our invoice section; remove them.
+		// WC Blocks merges order-location fields into the shipping fields, duplicating our invoice section.
 		add_filter( 'woocommerce_admin_shipping_fields', [ __CLASS__, 'hide_invoice_in_admin_shipping' ], 11 );
 
 		add_action( 'wp_ajax_moksafowo_ecpay_invoice_save', [ __CLASS__, 'ajax_save' ] );
@@ -110,7 +109,6 @@ final class OrderMetaBox {
 				echo '<button type="button" class="button button-primary moksafowo-ecpay-invoice-invalid-confirm">' . esc_html__( 'Confirm void', 'moksa-for-woocommerce' ) . '</button> ';
 				echo '<button type="button" class="button moksafowo-inv-invalid-cancel">' . esc_html__( 'Cancel', 'moksa-for-woocommerce' ) . '</button>';
 				echo '</div>';
-				// 折讓金額 — 內聯輸入（取代 JS prompt），按「開立折讓單」展開
 				echo '<div class="moksafowo-inv-allowance-form" style="display:none;margin-top:.5em;">';
 				echo '<input type="number" class="moksafowo-inv-allowance-amount" min="1" step="1" style="display:block;width:100%;margin-bottom:.4em;" placeholder="' . esc_attr__( 'Allowance amount (whole numbers only)', 'moksa-for-woocommerce' ) . '">';
 				echo '<button type="button" class="button button-primary moksafowo-ecpay-invoice-allowance-confirm">' . esc_html__( 'Confirm allowance', 'moksa-for-woocommerce' ) . '</button> ';
@@ -123,7 +121,7 @@ final class OrderMetaBox {
 			}
 			echo '<p class="moksafowo-inv-msg" style="margin:.4em 0 0;"></p>';
 		} else {
-			// 延後開立排程中：讓商家知道哪天會自動開，不然只看到空白的手動開立表單。
+			// 延後開立排程中：讓商家知道哪天會自動開。
 			$next = function_exists( 'as_next_scheduled_action' )
 				? as_next_scheduled_action( 'moksafowo_ecpay_invoice_deferred_issue', [ $order->get_id() ], 'moksa-for-woocommerce' )
 				: wp_next_scheduled( 'moksafowo_ecpay_invoice_deferred_issue', [ $order->get_id() ] );
@@ -136,7 +134,6 @@ final class OrderMetaBox {
 					)
 				) . '</p>';
 			}
-			// 後台手動開立 — 可編輯欄位（選項受發票設定限制），預填顧客結帳值或設定預設
 			self::render_issue_controls( $order );
 			echo '<p class="moksafowo-inv-msg" style="margin:.4em 0 0;"></p>';
 		}
@@ -152,7 +149,6 @@ final class OrderMetaBox {
 		return $cards;
 	}
 
-	/** 手動開立 / 重新開立的可編輯表單 + 更新 / 開立按鈕（編輯態與作廢後重開共用）。 */
 	private static function render_issue_controls( \WC_Order $order ): void {
 		if ( \Moksafowo\Modules\Shared\Compat\LegacyOrderData::render_issue_blocked( $order ) ) {
 			return;
@@ -227,7 +223,7 @@ final class OrderMetaBox {
 		wp_enqueue_script( $handle );
 	}
 
-	/** 「更新」按鈕 — 只把後台手動挑的欄位存回 meta（不開立），前端隨後重整確認。 */
+	/** 只存欄位、不開立。 */
 	public static function ajax_save(): void {
 		check_ajax_referer( self::NONCE_ACTION, 'nonce' );
 		if ( ! current_user_can( self::CAPABILITY ) ) {
@@ -263,7 +259,7 @@ final class OrderMetaBox {
 		if ( null !== $err ) {
 			wp_send_json_error( [ 'message' => $err ] );
 		}
-		// 開立前再存一次（與「更新」一致），確保用的是畫面上的值。
+		// 開立前再存一次，確保用的是畫面上的值。
 		AdminIssueForm::save( $order, 'moksafowo_ecpay_invoice', $fields );
 
 		$legacy = \Moksafowo\Modules\Shared\Compat\LegacyOrderData::invoice( $order );
@@ -307,10 +303,7 @@ final class OrderMetaBox {
 		$result['ok'] ? wp_send_json_success( $result ) : wp_send_json_error( $result );
 	}
 
-	/**
-	 * 向綠界查這張發票目前的狀態，結果寫進訂單備註。
-	 * 只讀不覆蓋本地欄位 —— 避免一次查詢把商家手動修正過的資料蓋掉。
-	 */
+	/** 結果只寫進備註，不覆蓋本地欄位（免得蓋掉商家手動修正的資料）。 */
 	public static function ajax_query(): void {
 		check_ajax_referer( self::NONCE_ACTION, 'nonce' );
 		if ( ! current_user_can( self::CAPABILITY ) ) {

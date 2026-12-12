@@ -150,7 +150,7 @@ final class Helper extends AbstractCredentialHelper {
 			'invoice POST response',
 			[
 				'path' => $path,
-				// GetIssueList 回明文，一次最多 200 張發票的買受人資料（含統編），不寫進 log。
+				// 回應含最多 200 張發票的買受人資料，不寫進 log。
 				'raw'  => '/B2CInvoice/GetIssueList' === $path ? '(' . strlen( $raw ) . ' bytes, not logged)' : $raw,
 			]
 		);
@@ -164,8 +164,7 @@ final class Helper extends AbstractCredentialHelper {
 			];
 		}
 
-		// GetIssueList 的 Data 直接回 JSON 物件、沒有加密（文件寫加密字串，實際回應不是）。
-		// 仍要外層 TransCode=1，才不會把任意格式的回應當成功。
+		// 這支的 Data 實際回明文 JSON（文件寫加密）；仍要求外層 TransCode=1。
 		if ( '/B2CInvoice/GetIssueList' === $path && is_array( $json['Data'] ) ) {
 			$decoded = 1 === (int) ( $json['TransCode'] ?? 0 ) ? map_deep( $json['Data'], 'sanitize_text_field' ) : null;
 			return [
@@ -229,7 +228,7 @@ final class Helper extends AbstractCredentialHelper {
 			]
 		);
 
-		// RtnCode=9000001 means MoF API under maintenance — pass through to avoid blocking orders.
+		// 9000001: MoF API under maintenance; pass through so orders are not blocked.
 		$inner_code = (int) ( $result['data']['RtnCode'] ?? 0 );
 		if ( 9000001 === $inner_code ) {
 			self::log( 'CheckBarcode MoF under maintenance — skipping validation', [ 'barcode' => $barcode ] );

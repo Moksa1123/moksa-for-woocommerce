@@ -66,7 +66,6 @@ final class Module extends AbstractGatewayModule {
 	}
 
 	protected function boot_extras(): void {
-		// 顧客端取號繳費資訊（ATM 虛擬帳號 / 超商條碼 / ibon・FamiPort・iCash 代碼）。
 		Frontend\CustomerPaymentInfo::init();
 	}
 }

@@ -53,5 +53,5 @@ final class OrderMetaBox extends AbstractAdminMetaBox {
 		return [ Invalid::class, 'run' ];
 	}
 
-	// PayNow EInvoice v1.5 spec 沒有公開折讓 endpoint，supports_allowance() 保留 false
+	// PayNow 沒有折讓 API。
 }

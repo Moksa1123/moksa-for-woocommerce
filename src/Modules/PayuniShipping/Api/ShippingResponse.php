@@ -19,9 +19,7 @@ class ShippingResponse {
 
 		add_action( 'woocommerce_api_moksafowo_payuni_shipping_711_notify', array( self::get_instance(), 'moksafowo_payuni_711_receive_update' ) );
 		add_action( 'woocommerce_api_moksafowo_payuni_shipping_tcat_notify', array( self::get_instance(), 'moksafowo_payuni_tcat_receive_update' ) );
-		// 從 wpbr-payuni-shipping 換過來的商店，PAYUNi 後台的貨態通知網址多半還填著舊的端點；
-		// 那個外掛停用後就沒人接，新訂單一則貨態都收不到。舊外掛沒啟用時由這裡接手（同樣先驗 HashInfo，
-		// 只會找到本外掛建立的物流單）。
+		// PAYUNi 後台的通知網址可能還是舊端點；沒人接時由這裡接手，同樣先驗 HashInfo。
 		if ( ! has_action( 'woocommerce_api_payuni_shipping_711_notify' ) ) {
 			add_action( 'woocommerce_api_payuni_shipping_711_notify', array( self::get_instance(), 'moksafowo_payuni_711_receive_update' ) );
 		}
@@ -31,15 +29,12 @@ class ShippingResponse {
 	}
 
 	public static function moksafowo_payuni_711_receive_update() {
-		// PAYUNi shipping 7-11 webhook: no WP nonce possible (external server cannot send one).
-		// Source authenticity verified via HashInfo (hash_equals, PayuniShipping::hash_info) before decryption.
-		// $_POST sanitized via wc_clean + wp_unslash before use; decrypted payload deep-sanitized via map_deep below.
+		// 外部通知無法帶 nonce，解密前先驗 HashInfo。
 		$posted = wc_clean( Input::all_post() );
 
 		$encrypt_info = array_key_exists( 'EncryptInfo', $posted ) ? $posted['EncryptInfo'] : '';
 		$posted_hash  = array_key_exists( 'HashInfo', $posted ) ? $posted['HashInfo'] : '';
 
-		// SECURITY: HashInfo 必須在解密前驗章，防止偽造貨態通知
 		if ( '' === $encrypt_info || '' === $posted_hash || ! hash_equals( PayuniShipping::hash_info( $encrypt_info ), strtoupper( $posted_hash ) ) ) {
 			PayuniShipping::log( '7-11 notify HashInfo mismatch — rejected.' );
 			status_header( 403 );
@@ -58,15 +53,12 @@ class ShippingResponse {
 	}
 
 	public static function moksafowo_payuni_tcat_receive_update() {
-		// PAYUNi shipping TCat webhook: no WP nonce possible (external server cannot send one).
-		// Source authenticity verified via HashInfo (hash_equals, PayuniShipping::hash_info) before decryption.
-		// $_POST sanitized via wc_clean + wp_unslash before use; decrypted payload deep-sanitized via map_deep below.
+		// 外部通知無法帶 nonce，解密前先驗 HashInfo。
 		$posted = wc_clean( Input::all_post() );
 
 		$encrypt_info = array_key_exists( 'EncryptInfo', $posted ) ? $posted['EncryptInfo'] : '';
 		$posted_hash  = array_key_exists( 'HashInfo', $posted ) ? $posted['HashInfo'] : '';
 
-		// SECURITY: HashInfo 必須在解密前驗章，防止偽造貨態通知
 		if ( '' === $encrypt_info || '' === $posted_hash || ! hash_equals( PayuniShipping::hash_info( $encrypt_info ), strtoupper( $posted_hash ) ) ) {
 			PayuniShipping::log( 'TCat notify HashInfo mismatch — rejected.' );
 			status_header( 403 );
@@ -85,17 +77,12 @@ class ShippingResponse {
 		exit;
 	}
 
-	/**
-	 * 7-11 貨態／列印通知（已驗章、已解密）。付款頁一起建的物流單，貨態可能送到付款的通知網址，也走這裡。
-	 *
-	 * @param array<string, mixed> $decrypted_info 解密後的通知。
-	 */
+	/** 已驗章解密的通知；付款頁一起建的物流單，貨態可能從付款通知網址進來，也走這裡。 */
 	public static function handle_711( array $decrypted_info ): void {
 		if ( 'SUCCESS' === (string) ( $decrypted_info['Status'] ?? '' ) ) {
 
 			if ( ! array_key_exists( 'ApiType', $decrypted_info ) ) {
-				// 建單成功後 PAYUNi 會先送一則不帶 ApiType 的建單確認，建單當下已處理過。
-				// 不印整包內容：裡面有收件人姓名、電話、地址。
+				// 建單確認，建單時已處理；不記整包（含收件人個資）。
 				PayuniShipping::log( 'PAYUNi shipment creation notice received: ShipTradeNo=' . ( $decrypted_info['ShipTradeNo'] ?? '?' ) );
 				return;
 			}
@@ -133,14 +120,13 @@ class ShippingResponse {
 					}
 				}
 			} elseif ( 'Print' === (string) ( $decrypted_info['ApiType'] ?? '' ) ) {
-				// 拆單時單一欄位只鏡射最後一包，其他包要從拆單紀錄找。
 				$order = self::find_order_by_ship_trade_no( (string) ( $decrypted_info['ShipTradeNo'] ?? '' ) );
 
 				if ( $order instanceof \WC_Order ) {
 
 					if ( array_key_exists( 'Odno', $decrypted_info ) ) {
 						$validation_no = array_key_exists( 'ValidationNo', $decrypted_info ) ? $decrypted_info['ValidationNo'] : '';
-						// 單一欄位只鏡射最新一包；拆單時其他包的號碼記在各自的紀錄裡。
+						// 單一欄位只存最新一包，其他包記在拆單紀錄。
 						if ( $order->get_meta( OrderMeta::ShipTradeNo ) === $decrypted_info['ShipTradeNo'] ) {
 							$order->update_meta_data( OrderMeta::PartnerId, (string) ( $decrypted_info['PartnerId'] ?? '' ) );
 							$order->update_meta_data( OrderMeta::ShipNo, self::build_ship_no( (string) ( $decrypted_info['LgsType'] ?? '' ), (string) ( $decrypted_info['PartnerId'] ?? '' ), (string) $decrypted_info['Odno'], (string) $validation_no ) );
@@ -172,27 +158,17 @@ class ShippingResponse {
 		}
 	}
 
-	/**
-	 * 失敗通知只記交易序號、狀態、訊息。整包內容有收件人姓名、電話、地址，不寫進 log。
-	 *
-	 * @param array<string, mixed> $info 解密後的通知或列印結果。
-	 */
+	/** 只記序號、狀態、訊息；整包含收件人個資不進 log。 */
 	private static function log_summary( array $info ): string {
 		$pick = static fn( string $k ): string => is_scalar( $info[ $k ] ?? null ) ? (string) $info[ $k ] : '';
 		return sprintf( 'ShipTradeNo=%s Status=%s Message=%s', $pick( 'ShipTradeNo' ), $pick( 'Status' ), $pick( 'Message' ) );
 	}
 
-	/**
-	 * 黑貓貨態／列印通知（已驗章、已解密）。
-	 *
-	 * @param array<string, mixed> $decrypted_info 解密後的通知。
-	 */
 	public static function handle_tcat( array $decrypted_info ): void {
 		if ( 'SUCCESS' === (string) ( $decrypted_info['Status'] ?? '' ) ) {
 
 			if ( ! array_key_exists( 'ApiType', $decrypted_info ) ) {
-				// 建單成功後 PAYUNi 會先送一則不帶 ApiType 的建單確認，建單當下已處理過。
-				// 不印整包內容：裡面有收件人姓名、電話、地址。
+				// 建單確認，建單時已處理；不記整包（含收件人個資）。
 				PayuniShipping::log( 'PAYUNi shipment creation notice received: ShipTradeNo=' . ( $decrypted_info['ShipTradeNo'] ?? '?' ) );
 				return;
 			}
@@ -237,7 +213,6 @@ class ShippingResponse {
 					PayuniShipping::log( 'PAYUNi NotifyURL tcat print: JsonData parse failed' );
 					return;
 				}
-				// json_decode does not sanitize — deep-sanitize before any use.
 				$json_data    = map_deep( $json_data, static fn( $v ) => is_string( $v ) ? sanitize_text_field( $v ) : $v );
 				$print_result = $json_data[0];
 				if ( 'SUCCESS' === (string) ( $print_result['Status'] ?? '' ) ) {
@@ -265,23 +240,14 @@ class ShippingResponse {
 		}
 	}
 
-	/**
-	 * 退貨的貨態通知：7-11 退貨便（帶 RefundODNO）或黑貓逆物流（TradeType=2）。
-	 *
-	 * @param array<string, mixed> $info 解密後的通知。
-	 */
+	/** 7-11 退貨便帶 RefundODNO，黑貓逆物流 TradeType=2。 */
 	public static function is_return_notice( array $info ): bool {
 		return '' !== (string) ( $info['RefundODNO'] ?? '' )
 			|| 'C2B' === (string) ( $info['LgsType'] ?? '' )
 			|| '2' === (string) ( $info['TradeType'] ?? '' );
 	}
 
-	/**
-	 * 退貨貨態只更新退貨紀錄並寫備註：不更新出貨貨態，也不觸發出貨的訂單狀態對應，
-	 * 否則退貨送達會被當成出貨送達，把訂單改成已取貨或完成。
-	 *
-	 * @param array<string, mixed> $info 解密後的通知。
-	 */
+	/** 退貨貨態不碰出貨狀態，否則退貨送達會被當成出貨送達。 */
 	private static function handle_return_notice( array $info ): void {
 		\Moksafowo\Modules\PayuniShipping\Returns\Notice::handle(
 			$info,
@@ -289,16 +255,11 @@ class ShippingResponse {
 		);
 	}
 
-	/**
-	 * 貨態通知備註：「PAYUNi 貨態：門市已收件」＋交易編號、狀態碼、時間。
-	 *
-	 * @param array<string, mixed> $info 解密後的通知。
-	 */
 	private static function status_note( array $info ): string {
 		$desc  = (string) ( $info['ShipStatusDesc'] ?? '' );
 		$code  = (string) ( $info['ShipStatus'] ?? '' );
 		$label = '' !== $desc ? $desc : $code;
-		// 92 的說明是 GET-GETNO、AOL-AOL 這類代碼，商家看不懂；只有含 AOL 才是門市已收件。
+		// 92 的說明是商家看不懂的代碼；含 AOL 才是門市已收件。
 		if ( '92' === $code ) {
 			$label = str_contains( $desc, 'AOL' )
 				? __( 'Received at the drop-off store', 'moksa-for-woocommerce' )
@@ -315,11 +276,6 @@ class ShippingResponse {
 		);
 	}
 
-	/**
-	 * 列印通知備註。
-	 *
-	 * @param array<string, mixed> $info 解密後的通知。
-	 */
 	private static function print_note( array $info ): string {
 		return \Moksafowo\Order\Note::build(
 			/* translators: %s: PAYUNi message */
@@ -331,9 +287,7 @@ class ShippingResponse {
 		);
 	}
 
-	/**
-	 * 依物流交易序號找訂單。拆單時單一欄位只存最後一包，其他包要從拆單紀錄找。
-	 */
+	/** 拆單時單一欄位只存最後一包，其他包要從拆單紀錄找。 */
 	private static function find_order_by_ship_trade_no( string $no ): ?\WC_Order {
 		if ( '' === $no ) {
 			return null;
@@ -343,7 +297,7 @@ class ShippingResponse {
 				'limit'                            => 1,
 				'return'                           => 'ids',
 				'type'                             => 'shop_order',
-				// 關掉自訂狀態區塊後，停在 moksa-* 的訂單不在預設 status 範圍內，通知會找不到單。
+				// 停在 moksa-* 狀態的訂單不在預設 status 範圍內。
 				'status'                           => 'all',
 				\Moksafowo\Order\Lookup::QUERY_VAR => [
 					'key'   => OrderMeta::ShipTradeNo,
@@ -384,7 +338,6 @@ class ShippingResponse {
 		return null;
 	}
 
-	/** 把通知內容記進對應那一包的紀錄（沒有拆單紀錄的舊訂單略過）。 */
 	private static function update_record( \WC_Order $order, string $no, array $fields ): void {
 		$records = \Moksafowo\Modules\PayuniShipping\Operations\CreateOrderUnified::get_records( $order );
 		if ( empty( $records ) ) {
@@ -409,14 +362,7 @@ class ShippingResponse {
 		return '';
 	}
 
-	/**
-	 * 把物流單查詢回來的配送編號存進訂單。列印通知沒送到時，補查和「查詢」鈕靠這裡補回編號。
-	 * 7-11 要湊齊才寫：店到店缺驗證碼、大宗缺母代碼都查不到件。
-	 *
-	 * @param \WC_Order            $order 訂單。
-	 * @param array<string, mixed> $info  解密後的查詢結果。
-	 * @return bool 是否有寫入新的編號（呼叫端負責 save）。
-	 */
+	/** 列印通知沒到時由查詢補回編號，7-11 要湊齊才寫；回傳是否有寫入，呼叫端負責 save。 */
 	public static function store_numbers( \WC_Order $order, array $info ): bool {
 		$no   = (string) ( $info['ShipTradeNo'] ?? '' );
 		$odno = (string) ( $info['Odno'] ?? '' );

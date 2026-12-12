@@ -22,7 +22,7 @@ final class B2CUnified extends AbstractCvsShippingMethod {
 		parent::__construct( $instance_id );
 	}
 
-	/** 統一金流金鑰沒填或解不開時不顯示：選門市、建物流單都要用金鑰加密。 */
+	/** 選門市、建物流單都要用金鑰加密，金鑰不能用時不顯示。 */
 	public function is_available( $package ): bool {
 		return \Moksafowo\Modules\Payuni\Credentials::complete() && parent::is_available( $package );
 	}

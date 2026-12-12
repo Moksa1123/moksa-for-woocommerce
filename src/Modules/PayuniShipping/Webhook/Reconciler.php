@@ -10,12 +10,7 @@ use Moksafowo\Modules\PayuniShipping\Utils\OrderMeta;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * PAYUNi 貨態補查 —— IPN 沒送達時的備援。
- *
- * 復用既有的 ShippingRequest::query_order()（後台「查詢」鈕也是打這支），
- * 再把查回來的 ShipStatus 丟進 StatusMapper 轉訂單狀態。
- */
+/** PAYUNi 貨態補查：通知沒送達時的備援。 */
 final class Reconciler {
 
 	public static function init(): void {
@@ -40,7 +35,7 @@ final class Reconciler {
 			return false;
 		}
 
-		// 節流由 StatusReconciler 統一記在暫存；這裡沒變化就完全不碰訂單。
+		// 節流記在 StatusReconciler；沒變化就不碰訂單。
 		$response = ShippingRequest::query_order( $order );
 
 		if ( is_wp_error( $response ) ) {
@@ -68,8 +63,7 @@ final class Reconciler {
 			return true;
 		}
 
-		// 碼跟說明一起比：PAYUNi 會沿用同一個碼、只換說明（例：92 從「等待寄貨」
-		// 變「門市已收件」），只比碼會整段漏掉。
+		// 碼和說明一起比：PAYUNi 會沿用同一個碼只換說明。
 		$desc = (string) ( $info['ShipStatusDesc'] ?? '' );
 		if ( $code === (string) $order->get_meta( OrderMeta::ShipStatus )
 			&& $desc === (string) $order->get_meta( OrderMeta::ShipStatusDesc ) ) {
@@ -82,7 +76,7 @@ final class Reconciler {
 		}
 		$order->save();
 
-		// 走跟 IPN 完全相同的對應與轉換路徑；狀態有變時由 mapper 寫唯一一則備註。
+		// 走跟通知相同的路徑；狀態有變時由 mapper 寫備註。
 		do_action( 'moksafowo_payuni_update_shipping_order_status', $order, $code, $desc );
 		if ( ! \Moksafowo\Modules\Shipping\Webhook\AbstractStatusMapper::wrote_note( $order ) ) {
 			$order->add_order_note(

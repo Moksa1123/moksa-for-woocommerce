@@ -30,8 +30,7 @@
 			} );
 	}
 
-	// 欄位放在訂單編輯表單裡，不用 name（避免跟著訂單一起送出），改用 data-field。
-	// 建立退貨：統一金流沒有取消 API，送出前再確認一次。
+	// 用 data-field 不用 name，避免跟著訂單表單送出；PAYUNi 沒有取消 API，送出前再確認。
 	$( document ).on( 'click', '.moksafowo-payuni-return-submit', function ( event ) {
 		event.preventDefault();
 		var $button = $( this );

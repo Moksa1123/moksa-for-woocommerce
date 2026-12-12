@@ -13,23 +13,12 @@ use Moksafowo\Modules\Payuni\Utils\TradeStatus;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 免跳轉的授權：用 session 裡綁好卡號的 SDK token 打 merchant_trade。
- *
- * 前端送來的 getTradeResult 只證明「卡號已綁到 token」；付款成功與否只認 merchant_trade
- * 的回應與背景通知（都先驗 HashInfo），並核對訂單編號與金額。
- */
+/** 前端的 getTradeResult 只證明卡號已綁到 token；付款成敗只認 merchant_trade 回應與背景通知。 */
 final class Trade {
 
-	/**
-	 * @param \WC_Order $order   訂單。
-	 * @param Credit    $gateway 統一金流信用卡（通知網址、返回網址）。
-	 * @param string    $enc     getTradeResult 的 EncryptInfo。
-	 * @param string    $hash    getTradeResult 的 HashInfo。
-	 * @return array{result:string,redirect:string}
-	 */
+	/** @return array{result:string,redirect:string} */
 	public static function process( \WC_Order $order, Credit $gateway, string $enc, string $hash ): array {
-		// 同一張訂單同時只送一筆授權（兩個分頁同時下單會拿到同一張待付款訂單）。
+		// 兩個分頁可能同時付同一張訂單。
 		$lock = 'moksafowo_pyembed_order_' . $order->get_id();
 		if ( ! \Moksafowo\Modules\Shared\Lock::acquire( $lock, 150 ) ) {
 			return self::fail( __( 'This order is already being paid. Please wait a moment and check your order before trying again.', 'moksa-for-woocommerce' ) );
@@ -41,13 +30,7 @@ final class Trade {
 		}
 	}
 
-	/**
-	 * @param \WC_Order $order   訂單。
-	 * @param Credit    $gateway 統一金流信用卡。
-	 * @param string    $enc     getTradeResult 的 EncryptInfo。
-	 * @param string    $hash    getTradeResult 的 HashInfo。
-	 * @return array{result:string,redirect:string}
-	 */
+	/** @return array{result:string,redirect:string} */
 	private static function run( \WC_Order $order, Credit $gateway, string $enc, string $hash ): array {
 		$order = wc_get_order( $order->get_id() );
 		if ( ! $order instanceof \WC_Order ) {
@@ -67,7 +50,7 @@ final class Trade {
 			return self::fail( __( 'The card details could not be sent to PAYUNi. Please check them and try again.', 'moksa-for-woocommerce' ) );
 		}
 		if ( Credit::renews_subscription( $order ) !== $entry['agree'] ) {
-			// 拿 token 之後購物車才加入或拿掉訂閱：約定與否對不上，要換一組 token 重填卡號。
+			// 拿 token 後購物車的訂閱變了，約定與否對不上要重拿 token。
 			Embed::forget();
 			return self::fail( __( 'Your cart changed. Please enter your card details again.', 'moksa-for-woocommerce' ) );
 		}
@@ -96,7 +79,7 @@ final class Trade {
 			$info['UserIP'] = $ip;
 		}
 		if ( PayuniPayment::$einvoice_enabled ) {
-			// 跳轉流程由顧客在統一金流付款頁填發票；免跳轉沒有那一頁，改用結帳頁的發票欄位。
+			// 免跳轉沒有付款頁可填發票。
 			$info = array_merge( $info, PaymentRequest::renewal_invoice_args( $order ) );
 		}
 		if ( '' !== $entry['credit_token'] ) {
@@ -105,9 +88,8 @@ final class Trade {
 		$order->update_meta_data( OrderMeta::EMBED, 'yes' );
 		$order->save();
 
-		// 送出就作廢：不管結果如何，同一個 token 統一金流都不收第二次。
 		Embed::forget();
-		// 先排好查單：等授權時 PHP 被主機中止，結果還是會被補判，顧客也不會被當成沒付款再刷一次。
+		// 先排查單：等授權時 PHP 被中止也能補判。
 		self::schedule_check( $order->get_id(), 1 );
 		if ( function_exists( 'wc_set_time_limit' ) ) {
 			wc_set_time_limit( 120 );
@@ -117,7 +99,7 @@ final class Trade {
 		$status = (string) ( $data['Status'] ?? '' );
 
 		if ( ! $result['verified'] ) {
-			// 統一金流明確拒絕（錯誤代碼、沒有加密內容）不會扣款，直接判失敗；連不上或看不懂才是結果不明。
+			// 明確拒絕不會扣款；連不上或看不懂才算結果不明。
 			if ( $result['transport'] && '' !== $result['status'] && ! in_array( $result['status'], [ 'SUCCESS', 'UNKNOWN', 'UNAPPROVED' ], true ) ) {
 				return self::declined( $order, $result['status'], '' );
 			}
@@ -128,7 +110,7 @@ final class Trade {
 			return self::unknown( $order, __( 'PAYUNi returned a different order number.', 'moksa-for-woocommerce' ) );
 		}
 
-		// 3D：統一金流回驗證頁網址，驗完由通知網址與返回網址處理結果。
+		// 3D：結果由通知與返回網址處理。
 		$url = (string) ( $data['URL'] ?? '' );
 		if ( 'SUCCESS' === $status && '' !== $url && self::is_payuni_url( $url ) ) {
 			$order->add_order_note( __( 'Waiting for the customer to finish the 3-D Secure check (PAYUNi embedded card form).', 'moksa-for-woocommerce' ) );
@@ -168,11 +150,7 @@ final class Trade {
 		return self::declined( $order, $status, (string) ( $data['Message'] ?? '' ), (string) ( $data['ResCodeMsg'] ?? '' ) );
 	}
 
-	/**
-	 * 確定沒扣款：留備註、請顧客換卡或重填。訂單維持待付款，可以再付一次。
-	 *
-	 * @return array{result:string,redirect:string}
-	 */
+	/** @return array{result:string,redirect:string} */
 	private static function declined( \WC_Order $order, string $status, string $message, string $res_msg = '' ): array {
 		if ( '' === $message && '' === $res_msg ) {
 			$message = __( 'PAYUNi rejected the request', 'moksa-for-woocommerce' );
@@ -196,7 +174,6 @@ final class Trade {
 		);
 	}
 
-	/** getTradeResult：HashInfo 驗得過、解得開、狀態成功、而且綁的是這個 session 的 token。 */
 	private static function bind_ok( string $enc, string $hash, string $token ): bool {
 		if ( '' === $enc || '' === $hash || ! hash_equals( PayuniPayment::hash_info( $enc ), strtoupper( $hash ) ) ) {
 			return false;
@@ -205,7 +182,7 @@ final class Trade {
 		return 'SUCCESS' === (string) ( $data['Status'] ?? '' ) && hash_equals( $token, (string) ( $data['Token'] ?? '' ) );
 	}
 
-	/** 3D 驗證頁網址來自驗過章的回應，只再要求是 https（驗證頁可能在發卡行的網域）。 */
+	/** 網址已驗過章；驗證頁可能在發卡行網域，所以只要求 https。 */
 	private static function is_payuni_url( string $url ): bool {
 		return 'https' === wp_parse_url( $url, PHP_URL_SCHEME ) && '' !== (string) wp_parse_url( $url, PHP_URL_HOST );
 	}
@@ -220,12 +197,12 @@ final class Trade {
 	}
 
 	/**
-	 * 結果不明（逾時、驗章失敗、UNKNOWN）：統一金流可能已扣款，不判失敗，保留並排程查單。
+	 * 可能已扣款，不判失敗，保留並排程查單。
 	 *
 	 * @return array{result:string,redirect:string}
 	 */
 	private static function unknown( \WC_Order $order, string $reason ): array {
-		// 等授權時通知可能已經把訂單入帳，不能把已付款的改回保留中。
+		// 通知可能已先入帳，不能改回保留。
 		$fresh = wc_get_order( $order->get_id() );
 		if ( $fresh instanceof \WC_Order && $fresh->is_paid() ) {
 			if ( function_exists( 'WC' ) && WC()->cart ) {
@@ -266,13 +243,12 @@ final class Trade {
 		as_schedule_single_action( time() + ( 1 === $attempt ? 15 : 60 ) * MINUTE_IN_SECONDS, Embed::CHECK_HOOK, $args, 'moksa-for-woocommerce' );
 	}
 
-	/** 結果不明或還在 3D 的訂單：以交易查詢補判，約定信用卡另外查回 CreditHash。 */
 	public static function check( $order_id, $attempt = 1 ): void {
 		$order = wc_get_order( (int) $order_id );
 		if ( ! $order instanceof \WC_Order || Credit::GATEWAY_ID !== $order->get_payment_method() ) {
 			return;
 		}
-		// 3D 後由通知入帳的訂閱：通知沒帶 CreditHash 時在這裡補，否則之後續扣全部失敗。
+		// 通知沒帶 CreditHash 時在這裡補，否則續扣全失敗。
 		if ( $order->is_paid() ) {
 			self::recover_card( $order, (string) $order->get_meta( OrderMeta::CREDIT_CARD_4NO ) );
 			return;
@@ -308,7 +284,6 @@ final class Trade {
 		}
 	}
 
-	/** 已付款、要續扣、卻還沒有 CreditHash：查回約定的卡，寫進訂單與訂閱。 */
 	private static function recover_card( \WC_Order $order, string $card4 ): void {
 		if ( '' !== (string) $order->get_meta( OrderMeta::CREDIT_TOKEN_ID ) || ! Credit::renews_subscription( $order ) ) {
 			return;
@@ -336,7 +311,7 @@ final class Trade {
 	}
 
 	/**
-	 * 交易查詢不帶 CreditHash：要續扣的訂單用約定時的付款人識別碼查回（/api/credit_bind/query）。
+	 * 交易查詢不帶 CreditHash，要用約定時的付款人識別碼查回。
 	 *
 	 * @return array<string,string>
 	 */

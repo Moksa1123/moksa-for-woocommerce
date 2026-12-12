@@ -61,12 +61,7 @@ final class Module extends AbstractGatewayModule {
 		add_action( 'woocommerce_api_moksafowo_pchomepay_payment', [ Api\IpnHandler::class, 'handle' ] );
 	}
 
-	/**
-	 * 向支付連查這筆訂單的權威付款狀態。webhook 本來就用同一支 API 做二次確認，
-	 * 這裡只是讓商家能自己按一下。
-	 *
-	 * @return array{ok:bool,message:string,lines:array<string,string>}
-	 */
+	/** @return array{ok:bool,message:string,lines:array<string,string>} */
 	public static function query_payment_status( \WC_Order $order ): array {
 		$oid = (string) $order->get_meta( \Moksafowo\Order\Meta\Keys::PCHOMEPAY_ORDER_ID );
 		if ( '' === $oid ) {
@@ -118,7 +113,6 @@ final class Module extends AbstractGatewayModule {
 			}
 		);
 
-		// 顧客端取號繳費資訊（ATM 虛擬帳號 / 超商代碼 / 條碼）。
 		Frontend\CustomerPaymentInfo::init();
 	}
 }

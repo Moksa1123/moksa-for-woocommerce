@@ -72,7 +72,7 @@ final class PaymentRequest {
 			);
 
 			$capture = (bool) apply_filters( 'moksafowo_linepay_payment_capture', true );
-			// 訂閱訂單改走自動付款：顧客授權後 confirm 會回 regKey，之後續扣不用顧客在場。
+			// 訂閱改走自動付款：confirm 會回 regKey，續扣不用顧客在場。
 			$pay_type = $this->gateway->supports( 'subscriptions' ) && Subscriptions::order_has_subscription( $order )
 				? Constants::PAYMENT_TYPE_PREAPPROVED
 				: strtoupper( $this->gateway->payment_type );
@@ -153,7 +153,7 @@ final class PaymentRequest {
 
 			$currency = $order->get_currency();
 
-			// 付款頁建立後訂單金額被改過，就不能拿新金額去 confirm 舊的預約交易。
+			// 訂單金額被改過就不能拿新金額 confirm 舊的預約交易。
 			$std_amount          = Currency::get_standardized( $order->get_total(), $currency );
 			$reserved_std_amount = (string) $order->get_meta( '_moksafowo_linepay_reserved_amount' );
 			if ( '' === $reserved_std_amount ) {
@@ -205,7 +205,7 @@ final class PaymentRequest {
 				Subscriptions::store_payment_meta( $order, array( Keys::LINEPAY_REGKEY => (string) $result->info->regKey ) );
 			}
 
-			// 先授權後請款：confirm 只完成授權，要等商家按「確認請款」呼叫 capture 才算入帳。
+			// 先授權後請款：confirm 只授權，商家按確認請款才入帳。
 			if ( 'no' === $order->get_meta( '_moksafowo_linepay_capture' ) ) {
 				$order->update_meta_data( '_moksafowo_linepay_payment_status', Constants::PAYMENT_STATUS_AUTHED );
 				$order->save();
@@ -350,14 +350,14 @@ final class PaymentRequest {
 			);
 		}
 
-		// 先授權後請款、還沒請款：LINE Pay 不能退款，要取消授權或只請款剩下的金額。
+		// 已授權未請款不能退款，要取消授權或只請款剩下的金額。
 		if ( self::is_authorized_not_captured( $order ) ) {
 			return $this->refund_before_capture( $order, $std_refund_amount );
 		}
 
 		$transaction_id = $order->get_transaction_id();
 		if ( '' === (string) $transaction_id ) {
-			// 顧客授權了但還沒 confirm（或付款沒完成）：LINE Pay 那邊沒有已付款的交易可以退。
+			// 還沒 confirm：LINE Pay 那邊沒有可退的交易。
 			return new WP_Error( 'moksafowo_linepay_refund_failed', __( 'This LINE Pay payment has not been completed, so there is nothing to refund through LINE Pay.', 'moksa-for-woocommerce' ) );
 		}
 
@@ -368,22 +368,13 @@ final class PaymentRequest {
 		return $this->do_refund( $order, $transaction_id, $std_refund_amount, $is_partial_refund );
 	}
 
-	/** 先授權後請款、confirm 已完成授權、還沒請款。 */
 	public static function is_authorized_not_captured( \WC_Order $order ): bool {
 		return 'no' === $order->get_meta( '_moksafowo_linepay_capture' )
 			&& Constants::PAYMENT_STATUS_AUTHED === $order->get_meta( '_moksafowo_linepay_payment_status' )
 			&& wc_string_to_bool( $order->get_meta( Keys::LINEPAY_CONFIRMED ) );
 	}
 
-	/**
-	 * 還沒請款的退款（官方 online-api：已授權未請款只能 void 或 capture，不能 refund）。
-	 * WC 呼叫這裡時這筆退款已存檔，訂單總額−已退就是退完後該請款的金額：
-	 * 0 → 取消授權（void）；大於 0 → 只請款剩下的金額（capture 金額可以跟授權金額不同）。
-	 *
-	 * @param \WC_Order $order             訂單。
-	 * @param mixed     $std_refund_amount 這次退款金額（記備註用）。
-	 * @return true|WP_Error
-	 */
+	/** 已授權未請款只能 void 或 capture：剩餘金額 0 就取消授權，否則只請款剩下的。 */
 	private function refund_before_capture( \WC_Order $order, $std_refund_amount ) {
 		$currency = $order->get_currency();
 		$left     = Currency::get_standardized( (float) $order->get_total() - (float) $order->get_total_refunded(), $currency );
@@ -396,7 +387,7 @@ final class PaymentRequest {
 			try {
 				$resp = $this->execute( $url, $this->build_execute_request_args( $url, null ) );
 			} catch ( Exception $e ) {
-				// 斷線或 HTTP 不是 200：LINE Pay 可能已經取消授權，結果未知。
+				// 斷線或非 200：可能已取消授權，結果未知。
 				return $this->refund_before_capture_unknown( $order, $std_refund_amount, $e->getMessage() );
 			}
 			if ( '0000' !== (string) ( $resp->returnCode ?? '' ) ) {
@@ -414,10 +405,9 @@ final class PaymentRequest {
 		try {
 			$this->capture( $order, (string) $left );
 		} catch ( Exception $e ) {
-			// 官方：capture 回 1199、1280–1298 時這筆付款會被 LINE Pay 自動取消，跟 WC 的帳就對不上了。
+			// 1199、1280–1298：LINE Pay 會自動取消這筆付款。
 			$code = (int) $e->getCode();
 			if ( 1199 === $code || ( $code >= 1280 && $code <= 1298 ) ) {
-				// 整筆付款都取消了：狀態跟著改（請款按鈕不再出現），待處理清單記整筆金額。
 				$order->update_meta_data( '_moksafowo_linepay_payment_status', Constants::PAYMENT_STATUS_CANCELLED );
 				$order->save();
 				$note = __( 'LINE Pay cancelled the whole payment after the capture failed, so the customer has not been charged anything for this order. Check the order and collect payment again if needed.', 'moksa-for-woocommerce' );
@@ -425,7 +415,7 @@ final class PaymentRequest {
 				return $this->refund_before_capture_failed( $order, $e->getMessage() . ' ' . $note );
 			}
 			if ( 0 === $code ) {
-				// 沒有 LINE Pay 的回應碼（斷線、HTTP 不是 200）：可能已經請款，結果未知。
+				// 沒有回應碼：可能已請款，結果未知。
 				return $this->refund_before_capture_unknown( $order, $std_refund_amount, $e->getMessage() );
 			}
 			return $this->refund_before_capture_failed( $order, $e->getMessage() );
@@ -441,7 +431,7 @@ final class PaymentRequest {
 		return true;
 	}
 
-	/** 取消授權／請款送出後不知道結果：擋後續退款與請款、列進待處理。 */
+	/** 結果未知：擋後續退款與請款、列進待處理。 */
 	private function refund_before_capture_unknown( \WC_Order $order, $std_refund_amount, string $detail ): WP_Error {
 		$note = __( 'Could not confirm the result with LINE Pay. LINE Pay may have already cancelled or captured this payment, so check it in the LINE Pay merchant center before trying again.', 'moksa-for-woocommerce' );
 		\Moksafowo\Refund\Guard::flag( $order, (string) $std_refund_amount, $note );
@@ -456,8 +446,7 @@ final class PaymentRequest {
 	}
 
 	/**
-	 * 先授權後請款的請款（/v3/payments/authorizations/{transactionId}/capture）。
-	 * 金額預設是訂單總額−已退（請款前在 WC 退過的部分不能再向顧客收）。
+	 * 金額預設是訂單總額−已退（請款前退過的不能再收）。
 	 *
 	 * @throws Exception When the capture request fails（code 是 LINE Pay 的 returnCode）.
 	 */
@@ -488,11 +477,7 @@ final class PaymentRequest {
 		return true;
 	}
 
-	/**
-	 * 自動付款扣款（/v3/payments/preapprovedPay/{regKey}/payment），用於訂閱續扣。
-	 *
-	 * @throws Exception 連線失敗或 LINE Pay 回應非 200 時.
-	 */
+	/** @throws Exception 連線失敗或 LINE Pay 回應非 200 時. */
 	public function preapproved_pay( \WC_Order $order, string $reg_key, string $order_ref ) {
 		$currency   = $order->get_currency();
 		$std_amount = Currency::get_standardized( $order->get_total(), $currency );
@@ -516,7 +501,6 @@ final class PaymentRequest {
 		return $this->execute( $url, $request_args, 40 );
 	}
 
-	/** 註銷自動付款金鑰（/v3/payments/preapprovedPay/{regKey}/expire）。 */
 	public function expire_regkey( string $reg_key ): bool {
 		$url          = Url::request_url( Constants::REQUEST_TYPE_PREAPPROVED_EXPIRE, array( 'reg_key' => rawurlencode( $reg_key ) ) );
 		$request_args = $this->build_execute_request_args( $url, null );
@@ -529,9 +513,7 @@ final class PaymentRequest {
 	}
 
 	/**
-	 * 以 orderId 查付款明細（/v3/payments?orderId=，retrieve-payment-details）。
-	 *
-	 * @return object|null 找到已付款交易時回傳該筆 info；查不到回 null。
+	 * @return object|null 已付款交易的 info；查不到回 null。
 	 * @throws Exception 連線失敗時.
 	 */
 	public function find_payment_by_order_ref( string $order_ref ) {
@@ -638,7 +620,7 @@ final class PaymentRequest {
 		}
 
 		$refund_ids = $order->get_meta( \Moksafowo\Order\Meta\Keys::LINEPAY_REFUND_TRANSACTION_ID );
-		// 舊資料可能是字串：對字串用 [] 會直接 Fatal，先轉成陣列。
+		// 舊資料可能是字串。
 		if ( empty( $refund_ids ) ) {
 			$refund_ids = array();
 		} elseif ( ! is_array( $refund_ids ) ) {
@@ -680,7 +662,7 @@ final class PaymentRequest {
 		$response_body = Signature::json_custom_decode( wp_remote_retrieve_body( $response ) );
 		$return_code   = $response_body->returnCode;
 
-		// confirm 回應帶 regKey（自動付款金鑰），不寫進 log。
+		// confirm 回應帶 regKey，不寫進 log。
 		$logged = is_object( $response_body ) ? json_decode( (string) wp_json_encode( $response_body ) ) : $response_body;
 		if ( is_object( $logged ) && isset( $logged->info ) && is_object( $logged->info ) && isset( $logged->info->regKey ) ) {
 			$logged->info->regKey = '[REDACTED]';
@@ -688,7 +670,7 @@ final class PaymentRequest {
 		LinePay::log( '[execute] http response code: ' . $http_status . ', response body: ' . wc_print_r( $logged, true ) );
 
 		if ( 200 !== $http_status ) {
-			// 網址裡可能有 regKey（自動付款），錯誤訊息會寫進訂單備註，先遮掉。
+			// 網址裡的 regKey 先遮掉（錯誤訊息會進備註）。
 			$safe_url = (string) preg_replace( '#/preapprovedPay/[^/]+/#', '/preapprovedPay/***/', (string) $url );
 			throw new Exception( esc_html( sprintf( 'Execute API http response not success. http response code: %1$s. url: %2$s', $http_status, $safe_url ) ) );
 		}
@@ -776,7 +758,6 @@ final class PaymentRequest {
 		}
 	}
 
-	/** 交給 LINE Pay 閘道（WC_Payment_Gateway::get_return_url）組網址，WC 的 woocommerce_get_return_url filter 由它套用。 */
 	public function get_return_url( \WC_Order $order ): string {
 		$gateway = wc_get_payment_gateway_by_order( $order );
 		if ( $gateway instanceof \WC_Payment_Gateway ) {

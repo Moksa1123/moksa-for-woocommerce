@@ -35,7 +35,7 @@ final class CreditInstallment extends AbstractSmilepayGateway {
 	}
 
 	protected function mtmk_extra_params( \WC_Order $order ): array {
-		// 跟設定欄位同一個預設；取清單裡第一個大於 0 的期數，都不合法時用 3 期。
+		// 取第一個大於 0 的期數，都不合法時用 3 期。
 		$raw = (string) get_option( 'moksafowo_smilepay_installment', '3' );
 		$raw = preg_replace( '/[^0-9,]/', '', $raw ) ?? '';
 		foreach ( explode( ',', $raw ) as $stage ) {

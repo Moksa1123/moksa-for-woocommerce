@@ -8,30 +8,22 @@ use Moksafowo\Logging\Logger;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 金鑰 option 的加密存放（AES-256-GCM）。主金鑰取 MOKSAFOWO_VAULT_KEY，沒有就用 wp-config 的 AUTH_KEY、SECURE_AUTH_KEY。
- *
- * 主金鑰變了（換主機、重產 salt）存著的密文就解不開：讀取回空字串，讓各金流「金鑰沒填就拒絕」的檢查擋下，
- * 並把 option 名稱記進 UNREADABLE，後台通知只讀這份清單，不必每次載入頁面都把欄位解一遍。
- */
+/** 金鑰 option 以 AES-256-GCM 加密。主金鑰變了就解不開：讀取回空字串，並記進 UNREADABLE 給後台通知用。 */
 final class Vault {
 
 	private const PREFIX  = 'MOWPv1:';
 	private const IV_LEN  = 12;
 	private const TAG_LEN = 16;
 
-	/** 解不開的金鑰 option 名稱清單。 */
 	public const UNREADABLE = 'moksafowo_vault_unreadable';
 
 	private static array $wrapped = [];
 
-	// 同一請求重複讀同一個金鑰（PAYUNi 結帳到感謝頁會讀幾十次），解一次就好。
+	// 一次請求會讀同一金鑰幾十次，解一次就好。
 	private static array $decrypted_cache = [];
 
-	/** @var array<string,true> 這個請求已經確定解不開的密文。 */
 	private static array $failed_cache = [];
 
-	/** @var array<string,true> 這個請求已經記過 log 的 option。 */
 	private static array $logged = [];
 
 	public static function wrap_option( string $option_name ): void {
@@ -44,18 +36,11 @@ final class Vault {
 		add_filter( "option_{$option_name}", [ self::class, 'on_read' ], 10, 2 );
 	}
 
-	/**
-	 * 存檔時加密。主金鑰不存在（wp-config 沒有任何 salt）時存明文並記 log：金鑰還是能用，只是沒加密。
-	 *
-	 * @param mixed  $value     新值。
-	 * @param mixed  $old_value 舊值。
-	 * @param string $option    option 名稱。
-	 * @return mixed
-	 */
+	/** 沒有主金鑰時存明文並記 log。 */
 	public static function on_update( $value, $old_value = null, $option = '' ) {
 		$option = (string) $option;
 		if ( ! is_string( $value ) || '' === $value ) {
-			// 解不開時讀到的舊值也是空字串，核心會當成「沒變」不寫入：清除要自己刪，密文才不會留著。
+			// 解不開時舊值也是空字串，核心會當成沒變不寫入，所以清除要自己刪。
 			if ( '' !== $option && in_array( $option, self::listed(), true ) ) {
 				delete_option( $option );
 			}
@@ -74,13 +59,7 @@ final class Vault {
 		}
 	}
 
-	/**
-	 * 讀取時解密。解不開回空字串（不回密文：密文會被當成金鑰拿去驗簽），記一次 log，並記進 UNREADABLE。
-	 *
-	 * @param mixed  $value  存著的值。
-	 * @param string $option option 名稱。
-	 * @return mixed
-	 */
+	/** 解不開回空字串（不回密文，免得被拿去驗簽）。 */
 	public static function on_read( $value, $option = '' ) {
 		if ( ! is_string( $value ) || '' === $value ) {
 			return $value;
@@ -112,22 +91,17 @@ final class Vault {
 		}
 	}
 
-	/**
-	 * 目前登記為解不開、而且這個請求有啟用（有 wrap）的金鑰 option。
-	 *
-	 * @return list<string>
-	 */
+	/** @return list<string> 解不開且這個請求有 wrap 的 option。 */
 	public static function unreadable(): array {
 		return array_values( array_filter( self::listed(), static fn( string $o ): bool => isset( self::$wrapped[ $o ] ) ) );
 	}
 
-	/** @return list<string> 清單原樣。 */
 	private static function listed(): array {
 		$list = get_option( self::UNREADABLE, [] );
 		return is_array( $list ) ? array_values( array_map( 'strval', $list ) ) : [];
 	}
 
-	/** 剛記進清單時記 log；之後同一個 option 一天最多記一次，付款通知、每個頁面都會讀金鑰，不能每次都記。 */
+	/** 同一 option 一天最多記一次 log。 */
 	private static function should_log( string $option, bool $added ): bool {
 		$key = 'moksafowo_vault_log_' . md5( $option );
 		if ( ! $added && false !== get_transient( $key ) ) {
@@ -137,11 +111,7 @@ final class Vault {
 		return true;
 	}
 
-	/**
-	 * 只重讀清單上的 option：主金鑰改回來（例如補上 MOKSAFOWO_VAULT_KEY）時，清單自己會清掉。
-	 *
-	 * @return list<string> 重讀後還是解不開的 option。
-	 */
+	/** 只重讀清單上的 option，主金鑰改回來時清單自己清掉。 */
 	public static function recheck(): array {
 		foreach ( self::unreadable() as $option ) {
 			get_option( $option );
@@ -196,11 +166,7 @@ final class Vault {
 		return str_starts_with( $value, self::PREFIX );
 	}
 
-	/**
-	 * 清單有變才寫入，平常讀取不會寫資料庫。
-	 *
-	 * @return bool 清單這次有沒有變。
-	 */
+	/** 清單有變才寫入；回傳有沒有變。 */
 	private static function set_unreadable( string $option, bool $unreadable ): bool {
 		if ( '' === $option || self::UNREADABLE === $option ) {
 			return false;
@@ -218,11 +184,7 @@ final class Vault {
 		return true;
 	}
 
-	/**
-	 * 清掉這個請求內的快取與 log 紀錄（單元測試用）。
-	 *
-	 * @internal
-	 */
+	/** @internal 單元測試用。 */
 	public static function reset_request_state(): void {
 		self::$decrypted_cache = [];
 		self::$failed_cache    = [];

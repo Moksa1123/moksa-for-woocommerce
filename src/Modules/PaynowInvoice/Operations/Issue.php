@@ -90,8 +90,7 @@ final class Issue {
 			];
 		}
 
-		// returnStr 範例：S_1,20170630001_AA12345678
-		// items 內每筆 "orderno_invoiceNo"
+		// 範例：S_1,20170630001_AA12345678
 		$invoice_no = '';
 		foreach ( $resp['items'] as $item ) {
 			$pair = explode( '_', $item, 2 );
@@ -100,7 +99,6 @@ final class Issue {
 				break;
 			}
 		}
-		// 後備：取第一筆 _ 後的字串
 		if ( '' === $invoice_no && ! empty( $resp['items'] ) ) {
 			$first      = explode( '_', $resp['items'][0], 2 );
 			$invoice_no = $first[1] ?? '';
@@ -188,7 +186,7 @@ final class Issue {
 		$buyer_name  = trim( $order->get_billing_last_name() . $order->get_billing_first_name() );
 		$buyer_email = (string) $order->get_billing_email();
 		$buyer_phone = preg_replace( '/[^0-9]/', '', (string) $order->get_billing_phone() ) ?? '';
-		// buyer_add 有值 PayNow 就會寄紙本；只有紙本（沒有載具）與統編發票要寄。其餘不送地址（選填欄位，送了也沒用途）。
+		// buyer_add 有值就會寄紙本：只有紙本與統編發票才送。
 		$buyer_add = ( 'b2b' === $type || ( 'b2c_carrier' === $type && '' === $carrier_t ) )
 			? $order->get_billing_address_1() . $order->get_billing_address_2()
 			: '';
@@ -198,7 +196,7 @@ final class Issue {
 			$buyer_name = '' !== $company ? $company : $buyer_name;
 		}
 
-		// 明細要等於實際應開金額：各項扣掉已退的部分、加上費用項目，沒對應到項目的退款列成一筆負數。
+		// 明細要等於實際應開金額：扣掉已退的、加上費用項目，沒對到項目的退款列一筆負數。
 		$total_refunded = (float) $order->get_total_refunded();
 
 		$rows = [];
@@ -234,7 +232,6 @@ final class Issue {
 			);
 		}
 
-		// 運費、費用項目、未對應到項目的退款 — 各列一筆數量 1
 		$extra           = [];
 		$shipping        = (float) $order->get_shipping_total() - (float) $order->get_total_shipping_refunded();
 		$total_refunded -= (float) $order->get_total_shipping_refunded();
@@ -282,7 +279,7 @@ final class Issue {
 
 
 	private static function format_csv_row( array $fields ): string {
-		// PayNow 依逗號切欄位、每欄以單引號開頭：值裡的逗號、換行、單引號一律換成空白。
+		// 依逗號切欄位、每欄以單引號開頭，值裡的這些字元換成空白。
 		$escaped = array_map( static fn( string $f ): string => "'" . str_replace( [ ',', "\r", "\n", "'" ], ' ', $f ), $fields );
 		return implode( ',', $escaped );
 	}

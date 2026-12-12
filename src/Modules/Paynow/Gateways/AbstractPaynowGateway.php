@@ -91,7 +91,6 @@ abstract class AbstractPaynowGateway extends AbstractMowcGateway {
 			]
 		);
 
-		// render_form 內部已 esc_*，輸出端仍過 wp_kses 白名單；auto-submit 走官方 inline script API。
 		echo wp_kses(
 			PaymentRequest::render_form( $params ),
 			[

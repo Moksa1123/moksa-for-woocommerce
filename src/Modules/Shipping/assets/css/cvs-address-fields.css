@@ -1,4 +1,4 @@
-/* 超商取貨：地址欄藏起來，姓名、電話照常顯示。body class 由 cvs-address-fields.js 依選的運送方式切換。 */
+/* body class 由 cvs-address-fields.js 切換。 */
 
 /* 傳統結帳 */
 body.moksafowo-cvs-address-hidden .moksafowo-cvs-address-field {

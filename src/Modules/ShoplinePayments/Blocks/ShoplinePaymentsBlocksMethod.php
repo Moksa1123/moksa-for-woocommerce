@@ -12,7 +12,6 @@ defined( 'ABSPATH' ) || exit;
 final class ShoplinePaymentsBlocksMethod extends AbstractMowcBlocksMethod {
 
 	protected function provider_slug(): string {
-		// 內嵌式信用卡要掛 SDK 收銀台，是另一支手寫的區塊元件。
 		return CardGateway::GATEWAY_ID === $this->name ? 'shopline-card' : 'shopline-payments';
 	}
 
@@ -37,7 +36,7 @@ final class ShoplinePaymentsBlocksMethod extends AbstractMowcBlocksMethod {
 		if ( CardGateway::GATEWAY_ID !== $this->name ) {
 			return $base;
 		}
-		// 沒填說明時不要退回後台用的 method_description（那是寫給商家看的）。
+		// 不退回 method_description（那是寫給商家看的）。
 		$base['description'] = (string) ( $this->settings['description'] ?? '' );
 		$base['clientKey']   = Helper::client_key();
 		$base['merchantId']  = Helper::merchant_id();

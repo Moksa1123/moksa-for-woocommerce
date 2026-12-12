@@ -8,20 +8,12 @@ use Moksafowo\Modules\Shipping\Admin\BatchPrintAdminUI;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 列印物流單(單筆 / 批次)。走人工確認關卡：prepare 只描述，apply 才建立列印表單並
- * 回傳列印輸出頁 URL(前端開新分頁列印)。列印既有標籤本身無破壞性副作用，但牽涉
- * 與物流商互動，故比照確認關卡(使用者按「確認執行」即等於人工審核)。
- */
+// 列印本身無破壞性，但牽涉物流商互動，所以也走確認關卡。
 final class PrintShippingLabel {
 
 	const CAP = 'edit_shop_orders';
 	const MAX = 50;
 
-	/**
-	 * @param mixed $args { orders: array|string, paper?: string }。
-	 * @return array<string,mixed>|\WP_Error
-	 */
 	public static function prepare( $args ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires permission to edit orders.', 'moksa-for-woocommerce' ) );
@@ -74,10 +66,6 @@ final class PrintShippingLabel {
 		);
 	}
 
-	/**
-	 * @param array<string,mixed> $params prepare() 的回傳。
-	 * @return array{print_url:string, message:string}|\WP_Error
-	 */
 	public static function apply( array $params ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires permission to edit orders.', 'moksa-for-woocommerce' ) );
@@ -109,10 +97,6 @@ final class PrintShippingLabel {
 		);
 	}
 
-	/**
-	 * @param mixed $raw array 或逗號 / 空白分隔字串。
-	 * @return string[]
-	 */
 	private static function normalize_refs( $raw ): array {
 		if ( is_string( $raw ) ) {
 			$raw = preg_split( '/[\s,，、]+/u', $raw ) ?: array();

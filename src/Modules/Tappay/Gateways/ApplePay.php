@@ -43,7 +43,6 @@ final class ApplePay extends AbstractDeviceWalletGateway {
 		return trim( (string) $this->get_option( 'merchant_identifier', '' ) );
 	}
 
-	/** 沒填 Apple Merchant ID 就不顯示 —— 顯示了也必然失敗。 */
 	protected function prerequisites_met(): bool {
 		return '' !== $this->merchant_identifier();
 	}

@@ -41,7 +41,7 @@ final class Registrar {
 	];
 
 	public static function init(): void {
-		// 自訂狀態與狀態顏色是進階設定裡兩個獨立的區塊，各自可以關掉，所以分開註冊。
+		// 自訂狀態與狀態顏色可各自關掉，所以分開註冊。
 		if ( \Moksafowo\Settings\AdvancedSections::is_on( \Moksafowo\Settings\AdvancedSections::ORDER_STATUSES ) ) {
 			add_action( 'init', [ __CLASS__, 'register_post_statuses' ] );
 			add_filter( 'wc_order_statuses', [ __CLASS__, 'add_to_wc_order_statuses' ] );
@@ -49,7 +49,7 @@ final class Registrar {
 			add_filter( 'woocommerce_order_is_paid_statuses', [ __CLASS__, 'mark_post_payment_statuses_as_paid' ] );
 			add_filter( 'wc_order_is_editable', [ __CLASS__, 'lock_order_editing_after_shipping' ], 10, 2 );
 
-			// 自訂狀態需兩個 filter（legacy + HPOS DataViews）
+			// legacy 與 HPOS 各一個 filter。
 			add_filter( 'bulk_actions-edit-shop_order', [ __CLASS__, 'add_bulk_actions' ] );
 			add_filter( 'bulk_actions-woocommerce_page_wc-orders', [ __CLASS__, 'add_bulk_actions' ] );
 		}
@@ -58,7 +58,7 @@ final class Registrar {
 			add_action( 'admin_enqueue_scripts', [ __CLASS__, 'inject_admin_badge_css' ] );
 		}
 
-		// 顏色設定欄位本身一定要註冊，否則關掉顏色後那一區就畫不出來、也存不回去
+		// 顏色欄位一定要註冊，否則關掉後那一區畫不出來也存不回去。
 		add_action( 'woocommerce_admin_field_moksafowo_status_color_grid', [ __CLASS__, 'render_color_grid_field' ] );
 		add_action( 'admin_enqueue_scripts', [ __CLASS__, 'enqueue_color_grid_assets' ] );
 	}
@@ -180,10 +180,7 @@ JS;
 		echo '</td></tr>';
 	}
 
-	/**
-	 * 物流通知要把訂單改到這個狀態之前先問這裡。WC 遇到沒註冊的狀態會改成「等待付款中」，
-	 * 自訂狀態被商家關掉時，已付款的訂單會因此被打回未付款。
-	 */
+	/** WC 遇到沒註冊的狀態會改成等待付款，自訂狀態被關掉時已付款訂單會被打回未付款。 */
 	public static function is_usable( string $slug ): bool {
 		$slug = str_starts_with( $slug, 'wc-' ) ? substr( $slug, 3 ) : $slug;
 		return '' !== $slug && array_key_exists( 'wc-' . $slug, wc_get_order_statuses() );
@@ -193,9 +190,7 @@ JS;
 		return 'yes' === get_option( 'moksafowo_shipping_status_' . str_replace( '-', '_', $slug ) . '_enabled', 'yes' );
 	}
 
-	/**
-	 * Translated status label as a literal string so the i18n parser can extract it.
-	 */
+	/** 用字面字串讓 i18n 解析器抽得到。 */
 	private static function status_label( string $slug ): string {
 		switch ( $slug ) {
 			case 'moksa-shipped':
@@ -210,11 +205,7 @@ JS;
 		return $slug;
 	}
 
-	/**
-	 * Translated label_count noop with literal msgids so the i18n parser can extract them.
-	 *
-	 * @return array{0:string,1:string,singular:string,plural:string,context:?string,domain:?string}
-	 */
+	/** @return array{0:string,1:string,singular:string,plural:string,context:?string,domain:?string} */
 	private static function status_label_count( string $slug ): array {
 		switch ( $slug ) {
 			case 'moksa-cvs-arrived':
@@ -369,8 +360,7 @@ JS;
 			return self::$palette_cache;
 		}
 
-		// failed 共用 cancelled；pending 共用 on-hold 的 option key。
-		// moksa-* 的 key 是 slug 直接 str_replace('-','_')，必須跟 render/save 那邊同一個算法。
+		// failed 共用 cancelled、pending 共用 on-hold 的 key；moksa-* 的 key 算法要跟 render/save 一致。
 		$defaults    = [
 			'processing'         => [ '#dbeafe', '#1e40af' ],
 			'completed'          => [ '#d1fae5', '#065f46' ],

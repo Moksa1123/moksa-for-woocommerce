@@ -1,10 +1,4 @@
-/**
- * 傳統結帳（幕前模式）：選統一物流超商取貨時藏起帳單地址欄，切回宅配再叫回來。
- *
- * 幕後模式由 store-selector.js 處理；幕前模式結帳頁不選門市、不載入那支，
- * 這支只負責「隱藏帳單地址欄」這個設定。必填在 PHP 端
- * （StoreSelector::modify_billing_fields_for_cvs）已經拿掉，這裡只管畫面與必填標記。
- */
+/** 幕前模式傳統結帳：選超商時藏帳單地址欄（幕後模式由 store-selector.js 處理）。 */
 ( function ( $ ) {
 	'use strict';
 

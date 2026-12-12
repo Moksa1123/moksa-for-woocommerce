@@ -11,24 +11,17 @@ use Moksafowo\Order\Meta\Keys;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * 有開辦費的 WPSubscription 訂單：首張訂單先用一般信用卡刷全額（開辦費＋首期），付款完成後
- * 再到藍新定期定額頁建委託。委託用十元驗證（PeriodStartType=1，驗完立即取消、不扣款），
- * 扣款日照訂單建立日排，所以第 1 次扣款在下一期，之後每期扣固定金額。
- *
- * 顧客沒建好委託（關掉頁面、驗證失敗）時，訂單照樣已付款、訂閱照樣啟用，訂單頁會出現
- * 「設定自動扣款」按鈕讓顧客補做；沒補做的話，下一期由 WPSubscription 建待付款的續訂單。
- *
- * 同一張訂單只能有一張委託：建委託的單號在一段時間內重用，藍新對已建過委託的單號回
- * PER10032，不會建出第二張。
+ * 有開辦費的訂單：首期先用一般刷卡收全額，付款後再用十元驗證建委託，第 1 次扣款在下一期。
+ * 委託單號在一段時間內重用，藍新對已建過的單號會拒絕，不會建出第二張。
  */
 final class SignupMandate {
 
 	private const ENDPOINT = 'moksafowo_newebpay_period_setup';
 
-	/** 委託單號重用多久：涵蓋上一頁、重新整理、開兩個分頁的情況。 */
+	/** 涵蓋上一頁、重新整理、開兩個分頁。 */
 	private const SETUP_REUSE = 30 * MINUTE_IN_SECONDS;
 
-	/** 藍新：該訂單編號已重覆（這個單號已經建過委託）。 */
+	/** 藍新：這個單號已經建過委託。 */
 	public const DUPLICATE_STATUS = 'PER10032';
 
 	public static function boot(): void {
@@ -46,7 +39,6 @@ final class SignupMandate {
 		);
 	}
 
-	/** 這張訂單是先用一般刷卡收開辦費＋首期的定期定額訂單。 */
 	public static function upfront_order( \WC_Order $order ): bool {
 		if ( CreditPeriod::GATEWAY_ID !== $order->get_payment_method() ) {
 			return false;
@@ -55,16 +47,11 @@ final class SignupMandate {
 		return null !== $schedule && $schedule['upfront'] > 0;
 	}
 
-	/** 這張訂單要先收開辦費＋首期，而且委託還沒建好。 */
 	public static function pending( \WC_Order $order ): bool {
 		return '' === (string) $order->get_meta( Keys::NEWEBPAY_PERIOD_NO ) && self::upfront_order( $order );
 	}
 
-	/**
-	 * 還可以補建委託：訂閱還在（待付款或啟用中）、還沒有任何續訂單、離下一期至少一天
-	 * （委託從下一個扣款日起扣，當天才建的話那一期會改由 WPSubscription 的續訂單收）。
-	 * 已經付過續訂單或下一期已過，委託期數與起扣日就對不上，只能讓顧客照 WPSubscription 的續訂單付款。
-	 */
+	/** 已有續訂單或離下一期不到一天時，委託的期數與起扣日會對不上，不能再補建。 */
 	public static function can_set_up( \WC_Order $order ): bool {
 		if ( ! self::pending( $order ) ) {
 			return false;
@@ -82,15 +69,11 @@ final class SignupMandate {
 		return true;
 	}
 
-	/** 這張訂單的委託是先收首期後建的（第 1 次委託扣款就是第 2 期）。 */
+	/** 先收首期後建的委託，第 1 次扣款就是第 2 期。 */
 	public static function is_upfront( \WC_Order $order ): bool {
 		return '' !== (string) $order->get_meta( Keys::NEWEBPAY_PERIOD_UPFRONT );
 	}
 
-	/**
-	 * 一般刷卡完成後藍新導回這裡（ReturnURL），或顧客從訂單頁按「設定自動扣款」進來：
-	 * 確認首張訂單已付款，再自動送出建立委託的表單。
-	 */
 	public static function handle_setup(): void {
 		$order_id = absint( Input::get( 'order_id' ) );
 		$key      = sanitize_text_field( Input::get( 'key' ) );
@@ -181,14 +164,10 @@ final class SignupMandate {
 		exit;
 	}
 
-	/**
-	 * 建委託用的單號：一段時間內沿用同一個，重新整理、上一頁、開兩個分頁都送同一個單號，
-	 * 藍新只會建一張委託。新單號只記進單號清單，退款仍用付款那筆。
-	 */
+	/** 一段時間內沿用同一個單號，藍新只會建一張委託；退款仍用付款那筆單號。 */
 	private static function setup_order_no( \WC_Order $order ): string {
 		$saved = explode( '|', (string) $order->get_meta( Keys::NEWEBPAY_PERIOD_SETUP ) );
 		if ( 2 === count( $saved ) && '' !== $saved[0] && time() - (int) $saved[1] < self::SETUP_REUSE ) {
-			// 從最後一次打開起算，顧客一直在試就一直用同一個單號。
 			$order->update_meta_data( Keys::NEWEBPAY_PERIOD_SETUP, $saved[0] . '|' . time() );
 			$order->save();
 			return $saved[0];
@@ -202,9 +181,9 @@ final class SignupMandate {
 	}
 
 	/**
-	 * 藍新導回時幕後通知可能還沒到：向藍新查這筆一般刷卡交易（只讀）。訂單狀態仍只由幕後通知改。
+	 * 導回時幕後通知可能還沒到，先查單（只讀，不改訂單）。
 	 *
-	 * @return string paid（已付款且金額相符）、failed（明確失敗或取消）、unknown（查不到或還沒結果）。
+	 * @return string paid、failed 或 unknown。
 	 */
 	private static function payment_state( \WC_Order $order ): string {
 		$mtn = (string) $order->get_meta( Keys::NEWEBPAY_MERCHANT_ORDER_NO );
@@ -223,18 +202,7 @@ final class SignupMandate {
 		return in_array( $status, [ '2', '3' ], true ) ? 'failed' : 'unknown';
 	}
 
-	/**
-	 * 委託建立結果（4.3.2）：十元驗證成功、委託成立。首張訂單已由一般刷卡入帳，這裡不改訂單金額與狀態，
-	 * 只記下委託，讓之後每期通知建立續訂單。
-	 *
-	 * 向藍新查委託：明確不成立（驗證失敗、已終止）就不記；查詢本身失敗時委託可能已在藍新扣款，
-	 * 仍先記下並請商家確認，避免同一張訂單再建第二張委託。每期續訂單仍要查詢確認才建。
-	 *
-	 * @param \WC_Order           $order        首張訂單。
-	 * @param array<string,mixed> $result       解密後的 Result。
-	 * @param string              $period_no    委託單號。
-	 * @param string              $mer_order_no 建立委託的單號。
-	 */
+	/** 查詢失敗時委託可能已在扣款，仍先記下並請商家確認，避免再建第二張。 */
 	public static function apply_creation( \WC_Order $order, array $result, string $period_no, string $mer_order_no ): void {
 		$query = Period::query( $mer_order_no, $period_no );
 		if ( $query['ok'] && in_array( (int) ( $query['data']['Status'] ?? -1 ), [ 2, 3 ], true ) ) {
@@ -272,7 +240,7 @@ final class SignupMandate {
 				)
 			);
 		}
-		// 首期已在這張訂單付清，委託的第一個扣款日必須在今天之後，否則同一期會扣兩次。
+		// 首期已付清，第一個扣款日不在今天之後就會重複扣款。
 		if ( isset( $dates[0] ) && $dates[0] <= wp_date( 'Y-m-d' ) ) {
 			self::alert(
 				$order,
@@ -286,15 +254,7 @@ final class SignupMandate {
 		}
 	}
 
-	/**
-	 * 委託建立通知沒收到、第 1 次扣款通知卻來了：向藍新確認委託確實在扣款，才補記下委託，
-	 * 之後照一般續訂流程建續訂單。確認不了就只留紀錄並通知商家。
-	 *
-	 * @param \WC_Order           $order     首張訂單。
-	 * @param array<string,mixed> $result    解密後的 Result。
-	 * @param string              $period_no 委託單號。
-	 * @param int                 $times     這筆是委託的第幾次扣款。
-	 */
+	/** 沒收到建立通知、扣款通知卻來了：查單確認後才補記委託。 */
 	public static function adopt_from_charge( \WC_Order $order, array $result, string $period_no, int $times ): bool {
 		$mer_order_no = (string) ( $result['MerchantOrderNo'] ?? '' );
 		$query        = '' !== $mer_order_no && '' !== $period_no ? Period::query( $mer_order_no, $period_no ) : [ 'ok' => false ];
@@ -320,7 +280,6 @@ final class SignupMandate {
 		return true;
 	}
 
-	/** 記下委託：訂單與訂閱都標成先收首期，下一期日期取委託的第一個扣款日。 */
 	private static function record( \WC_Order $order, string $period_no, string $mer_order_no, string $date_array ): void {
 		$order->update_meta_data( Keys::NEWEBPAY_PERIOD_NO, $period_no );
 		$order->update_meta_data( Keys::NEWEBPAY_PERIOD_ORDER_NO, $mer_order_no );
@@ -334,10 +293,7 @@ final class SignupMandate {
 		}
 	}
 
-	/**
-	 * 委託沒建成：首張訂單已付款，不改狀態，只留紀錄。PER10032 表示這個單號已經建過委託
-	 * （重新整理或開兩個分頁又送一次），不算失敗，也不換單號。
-	 */
+	/** 首張訂單已付款，不改狀態；重複單號表示已建過委託，不算失敗。 */
 	public static function creation_failed( \WC_Order $order, string $status, string $message ): void {
 		if ( self::DUPLICATE_STATUS === $status || ! self::pending( $order ) ) {
 			return;
@@ -354,7 +310,6 @@ final class SignupMandate {
 		);
 	}
 
-	/** 留備註並寄信給網站管理員。 */
 	private static function alert( \WC_Order $order, string $note ): void {
 		$order->add_order_note( $note );
 		wp_mail(
@@ -368,11 +323,6 @@ final class SignupMandate {
 		);
 	}
 
-	/**
-	 * 訂單完成頁與「我的帳號」訂單頁：已付款但還沒建委託時，提醒顧客設定自動扣款。
-	 *
-	 * @param \WC_Order $order 訂單。
-	 */
 	public static function render_setup_button( $order ): void {
 		if ( ! $order instanceof \WC_Order || ! $order->is_paid() || ! self::can_set_up( $order ) ) {
 			return;

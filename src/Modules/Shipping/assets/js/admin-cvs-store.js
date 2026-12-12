@@ -52,7 +52,7 @@
 		status( cfg.i18n ? cfg.i18n.chosen : '' );
 	}
 
-	// 地圖開在新視窗，訂單頁沒存的編輯才不會被沖掉；回程由 render_return() postMessage 回來。
+	// 開新視窗，未存的編輯才不會被沖掉。
 	function openMap() {
 		status( cfg.i18n ? cfg.i18n.opening : '' );
 		mapWindow = window.open( '', 'moksafowo_cvs_store_map', 'width=1000,height=760' );
@@ -100,8 +100,7 @@
 			} );
 	}
 
-	// 超商取貨的收件地址就是門市，街道欄位填了也不會送出去，藏起來免得商家誤以為要填。
-	// 換回非超商的運送方式時要還原，所以走 toggle 不是單向 hide。
+	// 超商取貨的街道欄不會送出，藏起來；換回非超商要還原。
 	var STREET_FIELDS = [
 		'_shipping_company_field',
 		'_shipping_address_1_field',
@@ -123,9 +122,7 @@
 		return $( '#order_data .order_data_column' ).eq( 2 );
 	}
 
-	// 訂單資料面板是伺服器端畫的，品項面板改了運送方式不會連帶重畫。
-	// 這裡在品項存檔後跟伺服器要一次「現在該有的門市欄位」就地換掉，
-	// 商家不必先存訂單再重新整理才看得到欄位。
+	// 訂單資料面板不會跟著品項面板重畫，存檔後向伺服器要門市欄位就地替換。
 	function refreshFields() {
 		var id = orderId();
 		if ( ! id ) {
@@ -152,7 +149,6 @@
 				$edit.append( res.data.fields );
 				$edit.after( res.data.picker );
 			}
-			// 換回非超商時要把街道欄位放回來，所以兩條路徑都得跑
 			syncStreetFields();
 		} );
 	}

@@ -9,11 +9,10 @@ defined( 'ABSPATH' ) || exit;
 
 final class CartTempLabel {
 
-	// rate 試算每輪都 fire get_shipping_method，30+ rate × N pkg 不 cache 重複 DB hit
+	// 試算每輪都會呼叫，不快取會重複查資料庫。
 	private static array $zone_method_cache = [];
 
 	public static function init(): void {
-		// Classic 讀 get_label()，Block Store API 序列化 $rate->name = get_label()，同源
 		add_filter( 'woocommerce_package_rates', [ __CLASS__, 'filter_unsupported_temp_methods' ], 100, 2 );
 		add_filter( 'woocommerce_package_rates', [ __CLASS__, 'append_breakdown_to_rates' ], 110, 2 );
 	}
@@ -39,7 +38,7 @@ final class CartTempLabel {
 			if ( $method && method_exists( $method, 'supported_temperatures' ) ) {
 				$supported = array_map( 'intval', array_keys( $method->supported_temperatures() ) );
 			} else {
-				// legacy method（如 PAYUNi ShippingBase）不繼承本外掛 Abstract，從 id 推溫層
+				// 沒繼承本外掛抽象類別的方式從 id 推溫層。
 				$supported = self::infer_supported_from_id( $method_id );
 			}
 			$missing = array_diff( $cart_temps, $supported );
@@ -49,7 +48,7 @@ final class CartTempLabel {
 			}
 		}
 
-		// 全部過濾後無 rate → 還原，避免 checkout 鎖死
+		// 全部被過濾就還原，避免結帳鎖死。
 		if ( empty( $kept ) ) {
 			return $rates;
 		}
@@ -93,7 +92,7 @@ final class CartTempLabel {
 			return null;
 		}
 
-		// instance_id 還原 active instance（含 zone 設定值；get_shipping_methods() 不夠用）
+		// get_shipping_methods() 拿不到區域設定值，要用 instance_id 還原。
 		$instance_id = (int) $rate->get_instance_id();
 		if ( $instance_id <= 0 ) {
 			return null;
@@ -144,7 +143,7 @@ final class CartTempLabel {
 		$separator = method_exists( $method, 'breakdown_separator' ) ? $method->breakdown_separator() : '　';
 		$format    = method_exists( $method, 'breakdown_format' ) ? $method->breakdown_format() : 'full';
 
-		$nbsp = "\u{00A0}"; // U+00A0 防 wrap 把「冷藏 ×5」斷行
+		$nbsp = "\u{00A0}"; // 防止斷行。
 
 		if ( 'summary' === $format ) {
 			$markers_str = '';
@@ -175,9 +174,9 @@ final class CartTempLabel {
 			$temp_int = (int) $temp;
 			$marker   = method_exists( $method, 'breakdown_marker' ) ? $method->breakdown_marker( $temp_int ) : '·';
 			if ( 'compact' === $format ) {
-				$line = $marker . '×' . $qty; // `🟫×3`
+				$line = $marker . '×' . $qty;
 			} else {
-				$line = $marker . $nbsp . ProductTemp::label( $temp_int ) . $nbsp . '×' . $qty; // `🟫 常溫 ×3`
+				$line = $marker . $nbsp . ProductTemp::label( $temp_int ) . $nbsp . '×' . $qty;
 			}
 			if ( $split_mode && method_exists( $method, 'evaluate_cost_for_temp' ) ) {
 				$fee = (int) round( $method->evaluate_cost_for_temp( $temp_int, $qty, $weights[ $temp ] ?? 0.0 ) );

@@ -9,16 +9,9 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 訂單的貨態追蹤連結(唯讀)。聚合 ECPay / PAYUNi / SmilePay 三家的物流 records,
- * 各自丟給 Shipping\Tracking\TrackingLink::for_*_record 解析出 { carrier, tracking_no, url, mode }。
- */
 final class TrackingLookup {
 
-	/**
-	 * @param \WC_Order $order 訂單。
-	 * @return array<int, array{carrier:string, tracking_no:string, url:string, mode:string}>
-	 */
+	/** @return array<int, array{carrier:string, tracking_no:string, url:string, mode:string}> */
 	public static function for_order( \WC_Order $order ): array {
 		$links = array();
 
@@ -50,10 +43,6 @@ final class TrackingLookup {
 		return $links;
 	}
 
-	/**
-	 * @param mixed $input { order: string }。
-	 * @return array<string,mixed>
-	 */
 	public static function execute( $input ): array {
 		if ( ! current_user_can( 'edit_shop_orders' ) ) {
 			return array( 'links' => array() );

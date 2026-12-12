@@ -12,9 +12,6 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * WooCommerce Subscriptions 續扣：WCS 排程到期時，用首期記住的卡片向 TapPay 扣款。
- */
 final class SubscriptionRenewal {
 
 	private const CARD_META = [ Keys::TAPPAY_CARD_KEY, Keys::TAPPAY_CARD_TOKEN, Keys::TAPPAY_CARD_LAST4 ];
@@ -34,14 +31,13 @@ final class SubscriptionRenewal {
 		add_filter( 'moksafowo_subscription_delayed_change_gateways', [ self::class, 'delayed_change_gateway' ] );
 	}
 
-	/** 顧客換卡：綁卡成功才切換付款方式（Subscriptions::delay_payment_method_change）。 */
 	public static function delayed_change_gateway( $ids ): array {
 		$ids   = (array) $ids;
 		$ids[] = Credit::GATEWAY_ID;
 		return $ids;
 	}
 
-	/** 3D 驗證通過、訂單付款確認後，才把暫存的卡片憑證寫進訂閱。 */
+	/** 付款確認後才把 3D 前暫存的卡寫進訂閱。 */
 	public static function promote_pending_card( \WC_Order $order ): void {
 		$key   = (string) $order->get_meta( Keys::TAPPAY_PENDING_CARD_KEY );
 		$token = (string) $order->get_meta( Keys::TAPPAY_PENDING_CARD_TOKEN );
@@ -59,7 +55,6 @@ final class SubscriptionRenewal {
 		);
 	}
 
-	/** 訂閱結束後，卡片沒有其他訂閱在用就向 TapPay 刪除（Remove Card）。 */
 	public static function revoke_on_end( $subscription ): void {
 		if ( ! $subscription instanceof \WC_Order || Credit::GATEWAY_ID !== $subscription->get_payment_method() ) {
 			return;
@@ -142,9 +137,7 @@ final class SubscriptionRenewal {
 		$renewal->update_meta_data( Keys::TAPPAY_TRANSACTION_STATUS, (string) $resp['status'] );
 		$renewal->save();
 
-		// 結果不明（連線失敗或回應讀不到），TapPay 可能已經扣款：用這次的 order_number 查交易紀錄。
-		// 查到成功就當成功；確定失敗才判失敗；其餘一律保留並排程再查，
-		// 不能判失敗，否則 WCS 重試會換新 order_number 再扣一次。
+		// 結果不明不能判失敗，否則 WCS 重試會換新編號再扣一次。
 		if ( ! empty( $resp['unknown'] ) ) {
 			$resolved = Api\IpnHandler::resolve_unknown_charge( $order_number, $amt );
 			if ( 'paid' === $resolved['state'] ) {
@@ -207,9 +200,6 @@ final class SubscriptionRenewal {
 		);
 	}
 
-	/**
-	 * 後台訂閱編輯頁可以看到、改寫記住的卡片憑證。
-	 */
 	public static function payment_meta( $meta, $subscription ) {
 		$meta[ Credit::GATEWAY_ID ] = [
 			'post_meta' => [
@@ -226,9 +216,6 @@ final class SubscriptionRenewal {
 		return $meta;
 	}
 
-	/**
-	 * @throws \Exception 缺少卡片憑證時擋下儲存.
-	 */
 	public static function validate_payment_meta( $meta, $subscription ): void {
 		$post_meta = (array) ( $meta['post_meta'] ?? [] );
 		foreach ( [ Keys::TAPPAY_CARD_KEY, Keys::TAPPAY_CARD_TOKEN ] as $key ) {
@@ -238,7 +225,6 @@ final class SubscriptionRenewal {
 		}
 	}
 
-	/** 顧客用新卡付了失敗的續訂單後，之後的續扣改用這張卡。 */
 	public static function update_failing_payment_method( $subscription, $renewal ): void {
 		if ( ! $subscription instanceof \WC_Order || ! $renewal instanceof \WC_Order ) {
 			return;

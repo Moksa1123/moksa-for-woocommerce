@@ -9,26 +9,11 @@ use Moksafowo\Modules\Shipping\Admin\CvsStoreEditor;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 破壞性操作：更換超商取貨門市。
- *
- * prepare() 只驗證 + 描述（不變更），apply() 才真的寫入，兩者都要 manage_woocommerce。
- * 寫入走 CvsStoreEditor::write_store()，跟後台改門市同一組 meta 與同一個 sync callback。
- *
- * 刻意不做的事：
- * - 不自動重建物流單。已建單的訂單改門市後，舊標籤仍寄往舊門市，只提醒不代勞。
- * - 沒給店名／地址時一律清空，不留舊值 —— 「新編號配舊店名」會讓客服與顧客誤判。
- */
+// 刻意不自動重建物流單（只提醒）；沒給店名／地址就清空，免得新編號配舊店名。
 final class ChangePickupStore {
 
 	const CAP = 'manage_woocommerce';
 
-	/**
-	 * 驗證並描述要做的變更（不執行）。
-	 *
-	 * @param mixed $args { order: string|int, store_id: string, store_name?: string, store_address?: string }.
-	 * @return array<string,mixed>|\WP_Error
-	 */
 	public static function prepare( $args ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
@@ -123,12 +108,6 @@ final class ChangePickupStore {
 		];
 	}
 
-	/**
-	 * 真正執行變更（使用者確認後）。
-	 *
-	 * @param array<string,mixed> $params prepare() 的回傳值。
-	 * @return string|\WP_Error
-	 */
 	public static function apply( array $params ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
@@ -139,7 +118,7 @@ final class ChangePickupStore {
 			return new \WP_Error( 'moksafowo_ai_no_order', __( 'The order could not be found.', 'moksa-for-woocommerce' ) );
 		}
 
-		// 從提議到按下確認之間，運送方式可能被改掉 —— 重驗一次，不能只信 prepare 的結果
+		// 提議到確認之間運送方式可能被改，要重驗。
 		$match = CvsStoreEditor::match( $order );
 		if ( null === $match ) {
 			return new \WP_Error( 'moksafowo_ai_not_cvs', __( 'This order is no longer a convenience store pickup order, so the store was not changed.', 'moksa-for-woocommerce' ) );
@@ -206,9 +185,6 @@ final class ChangePickupStore {
 		return $message;
 	}
 
-	/**
-	 * @return \WC_Order|\WP_Error
-	 */
 	private static function resolve_order( string $ref ) {
 		$id    = absint( preg_replace( '/[^0-9]/', '', $ref ) );
 		$order = $id ? wc_get_order( $id ) : false;
@@ -219,12 +195,7 @@ final class ChangePickupStore {
 		return $order;
 	}
 
-	/**
-	 * 門市編號各家格式不同（綠界 / PAYUNi 數字、速買配可能帶英數），所以只擋明顯不合理的：
-	 * 去掉空白後必須是英數、長度 1–20。不做更嚴格的假設，免得擋掉合法門市。
-	 *
-	 * @return string|\WP_Error
-	 */
+	// 門市編號各家格式不同，只擋明顯不合理的，免得擋掉合法門市。
 	private static function clean_store_id( string $raw ) {
 		$id = preg_replace( '/\s+/u', '', $raw ) ?? '';
 		if ( '' === $id ) {
@@ -243,9 +214,6 @@ final class ChangePickupStore {
 		return $id;
 	}
 
-	/**
-	 * 這張訂單已經建了幾張物流單 —— 走批次列印註冊表的 record_counter，各家都已經註冊過。
-	 */
 	private static function count_shipments( \WC_Order $order, string $method_id ): int {
 		$count = 0;
 		foreach ( BatchPrintRegistry::all() as $entry ) {

@@ -6,20 +6,12 @@ namespace Moksafowo\Modules\OrderLookup;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 外掛設定彙整(唯讀)。回傳商家常問的非敏感設定:哪些金流/物流/發票管道開著、
- * 各模組測試/正式模式、發票開立時機、訂單查號可搜尋欄位、AI 助手是否啟用。
- *
- * 安全:**絕不回傳任何憑證**(merchant_id / hash_key / hash_iv / secret / api_key 等)。
- */
+// 絕不回傳任何憑證。
 final class PluginSettings {
 
 	const CAP = 'manage_woocommerce';
 
-	/**
-	 * 各模組實際用來判斷測試模式的函式。option 名稱與預設值各家不同
-	 * （PAYUNi、LINE Pay 名稱不一樣，綠界與 TapPay 沒存過設定時預設是測試模式），不能自己拼。
-	 */
+	// 各模組的測試模式 option 名稱與預設值不同（綠界、TapPay 未存設定時預設測試），不能自己拼。
 	private static function is_sandbox( string $slug ): bool {
 		$map = array(
 			'ecpay'             => \Moksafowo\Modules\Ecpay\Api\Helper::class,
@@ -51,10 +43,6 @@ final class PluginSettings {
 		return 'yes' === get_option( 'moksafowo_' . $slug . '_sandbox_enabled', 'no' );
 	}
 
-	/**
-	 * @param mixed $input 未使用。
-	 * @return array<string,mixed>
-	 */
 	public static function execute( $input ): array {
 		if ( ! current_user_can( self::CAP ) ) {
 			return array();

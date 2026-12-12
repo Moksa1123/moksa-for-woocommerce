@@ -24,12 +24,12 @@ final class BatchPrintRegistry {
 			if ( empty( $entry['method_ids'] ) || ! is_callable( $entry['handler'] ?? null ) ) {
 				continue;
 			}
-			// method_ids: list<string> → title fallback 為 method_id；array<string,string> → 顯示中文
+			// 清單形式時標題用 method_id。
 			$raw_methods   = (array) $entry['method_ids'];
 			$method_titles = [];
 			foreach ( $raw_methods as $k => $v ) {
 				if ( is_int( $k ) ) {
-					$method_titles[ (string) $v ] = (string) $v;  // legacy list, fallback raw
+					$method_titles[ (string) $v ] = (string) $v;
 				} else {
 					$method_titles[ (string) $k ] = (string) $v;
 				}
@@ -42,15 +42,15 @@ final class BatchPrintRegistry {
 				'method_titles'   => $method_titles,
 				'handler'         => $entry['handler'],
 				'record_counter'  => is_callable( $entry['record_counter'] ?? null ) ? $entry['record_counter'] : null,
-				// '1'=A4, '2'=A6；provider 可限定（PAYUNi 只 ['1']）
+				// '1'=A4、'2'=A6，provider 可限定。
 				'paper_modes'     => array_values( array_intersect( [ '1', '2' ], (array) ( $entry['paper_modes'] ?? [ '1', '2' ] ) ) ),
-				// fn( WC_Order ): string[] — 行級紙張（ECPay: FAMI/OK 只 A4，UNIMART 可 A4+A6）
+				// fn( WC_Order ): string[]，逐列可用紙張。
 				'row_paper_modes' => is_callable( $entry['row_paper_modes'] ?? null ) ? $entry['row_paper_modes'] : null,
-				// fn( WC_Order ): int[] — 多溫層溫層集合（溫層 pill 用）
+				// fn( WC_Order ): int[]，溫層集合。
 				'record_temps'    => is_callable( $entry['record_temps'] ?? null ) ? $entry['record_temps'] : null,
-				// fn( WC_Order ): array[] — 列出物流單記錄（ShipmentRecords 用；各家形狀不同各自實作）
+				// fn( WC_Order ): array[]，列出物流單記錄。
 				'record_lister'   => is_callable( $entry['record_lister'] ?? null ) ? $entry['record_lister'] : null,
-				// fn( WC_Order, string $id ): bool — 刪掉一筆記錄；沒掛就是不支援
+				// fn( WC_Order, string $id ): bool，沒掛就是不支援刪除。
 				'record_deleter'  => is_callable( $entry['record_deleter'] ?? null ) ? $entry['record_deleter'] : null,
 			];
 		}

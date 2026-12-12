@@ -25,7 +25,7 @@ final class Issue {
 				'message' => __( 'This order already has an invoice.', 'moksa-for-woocommerce' ),
 			];
 		}
-		// 最後一道：舊外掛或外部系統（ERP）已開票的訂單，不管從哪個入口進來都不開。
+		// 舊外掛或外部系統已開票的訂單，從哪個入口進來都不開。
 		$legacy = \Moksafowo\Modules\Shared\Compat\LegacyOrderData::invoice( $order );
 		if ( null !== $legacy ) {
 			return [
@@ -35,7 +35,7 @@ final class Issue {
 			];
 		}
 
-		// Re-issue after void: clear old meta and generate a new RelateNumber (old number cannot be reused per ECPay spec).
+		// Re-issue after void needs a new RelateNumber; the old one cannot be reused.
 		if ( '' !== $existing && '' !== $voided ) {
 			$order->delete_meta_data( Keys::ECPAY_INVOICE_NUMBER );
 			$order->delete_meta_data( Keys::ECPAY_INVOICE_RANDOM );
@@ -49,7 +49,7 @@ final class Issue {
 		if ( '' === $relate_no ) {
 			$relate_no = Helper::generate_relate_number( $order->get_id() );
 			$order->update_meta_data( Keys::ECPAY_INVOICE_RELATE_NUMBER, $relate_no );
-			// 送出前就存：逾時但綠界其實已開立時，重試沿用同一個自訂編號，不會重複開票。
+			// 送出前就存：逾時但其實已開立時，重試沿用同一編號，不會重複開票。
 			$order->save();
 		}
 
@@ -61,7 +61,7 @@ final class Issue {
 		$love_code    = (string) $order->get_meta( Keys::INVOICE_LOVE_CODE );
 		$is_b2b       = 'b2b' === $invoice_type && '' !== $buyer_ubn;
 		$is_donate    = 'b2c_donate' === $invoice_type && '' !== $love_code;
-		// 紙本是載具類型的一個選項；不分開處理會落到預設的會員載具，顧客拿不到紙本。
+		// 紙本是載具類型的一個選項，不分開處理會落到會員載具。
 		$is_paper = ! $is_b2b && ! $is_donate && 'paper' === $carrier_type;
 		$print    = $is_b2b || $is_paper;
 
@@ -81,13 +81,12 @@ final class Issue {
 				]
 			)
 		);
-		// 超商單可能隱藏了帳單地址，但列印發票時綠界要求買受人地址必填。
-		// 區塊結帳會把鄉鎮同步進 city，只看整串是否為空會送出只有「中正區」的地址。
+		// 列印時綠界要求買受人地址；區塊結帳會把鄉鎮同步進 city，不能只看整串是否為空。
 		$store_addr = \Moksafowo\Modules\Shipping\Frontend\CvsAddressFields::store_address( $order );
 		if ( $print && '' === trim( $order->get_billing_address_1() ) && '' !== $store_addr ) {
 			$customer_addr = $store_addr;
 		}
-		// 帳單、門市都沒有地址（例如虛擬商品）時退回運送地址；都沒有就不送出，免得綠界拒絕。
+		// 都沒有地址就不送出列印，免得綠界拒絕。
 		if ( $print && '' === trim( $order->get_billing_address_1() ) && '' === $store_addr ) {
 			$customer_addr = trim(
 				implode(
@@ -108,7 +107,7 @@ final class Issue {
 			}
 		}
 
-		// 延後開立或作廢後重開時，已退的部分不再開進發票。
+		// 已退的部分不再開進發票。
 		$amount = (int) round( (float) $order->get_total() - (float) $order->get_total_refunded() );
 		$items  = self::build_items( $order, $amount );
 
@@ -118,7 +117,7 @@ final class Issue {
 			'CustomerID'         => '',
 			'CustomerIdentifier' => $is_b2b ? $buyer_ubn : '',
 			'CustomerName'       => mb_substr( $customer_name, 0, 60 ),
-			// 地址只有列印紙本時才需要；不印就不送，避免把買家地址交給加值中心。
+			// 不印紙本就不送地址，不把買家地址交給加值中心。
 			'CustomerAddr'       => $print ? mb_substr( $customer_addr, 0, 100 ) : '',
 			'CustomerPhone'      => \Moksafowo\Modules\Shared\Invoice\BuyerPhone::digits( (string) $order->get_billing_phone() ),
 			'CustomerEmail'      => $order->get_billing_email(),
@@ -156,7 +155,7 @@ final class Issue {
 
 		$order->update_meta_data( Keys::ECPAY_INVOICE_NUMBER, $inv );
 		$order->update_meta_data( Keys::ECPAY_INVOICE_RANDOM, $rand );
-		// 作廢、折讓、查詢都要帶開立日期；用綠界回傳的，站台時區不是台灣時跨日會帶錯天。
+		// 用綠界回傳的開立日期：站台時區不是台灣時會差一天。
 		$order->update_meta_data( Keys::ECPAY_INVOICE_ISSUED_AT, (string) ( $resp['InvoiceDate'] ?? '' ) ?: current_time( 'mysql' ) );
 		$order->update_meta_data( Keys::ECPAY_INVOICE_TAX_TYPE, '1' );
 		$order->update_meta_data( Keys::INVOICE_PROVIDER, 'ecpay' );

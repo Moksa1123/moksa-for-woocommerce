@@ -12,11 +12,7 @@ defined( 'ABSPATH' ) || exit;
 
 class PaymentRequest {
 
-	/**
-	 * 非信用卡的退款 API（trade/ 之後的路徑），依查單的 PaymentType。
-	 * 官方 docs.payuni.com.tw/web/#/7/<頁>：愛金卡 page 72（只能全額）、AFTEE page 84、
-	 * LINE Pay page 300、街口 page 377（全額或部分）；欄位都是 MerID、TradeNo、TradeAmt、Timestamp，Version 1.0。
-	 */
+	/** 非信用卡的退款 API，依查單的 PaymentType；愛金卡只能全額。 */
 	private const WALLET_REFUND_PATHS = [
 		PayType::ICASH   => 'common/refund/icash',
 		PayType::AFTEE   => 'common/refund/aftee',
@@ -24,18 +20,10 @@ class PaymentRequest {
 		PayType::JKOPAY  => 'common/refund/jkopay',
 	];
 
-	/**
-	 * 這次退款金額（結果未知時記進待處理清單用）。
-	 *
-	 * @var string
-	 */
+	// 結果未知時記進待處理清單用。
 	private static string $refund_amount = '';
 
-	/**
-	 * 這次退款已經列進待處理（refund_failed 不再重複記）。
-	 *
-	 * @var bool
-	 */
+	// 已列進待處理，refund_failed 不再重複記。
 	private static bool $refund_flagged = false;
 
 	protected $gateway;
@@ -89,14 +77,13 @@ class PaymentRequest {
 			array(
 				'MerID'      => $this->gateway->get_merchant_id(),
 				'MerTradeNo' => PayuniPayment::build_payuni_order_no( $order->get_id() ),
-				// 與其他金流一致無條件進位；回呼比對（PaymentResponse）接受 round 或 ceil。
 				'TradeAmt'   => (int) ceil( (float) $order->get_total() ),
-				// 官方 ProdDesc 上限 550 字，購物車品項多時會被整筆退回。
+				// 官方上限 550 字，超過會整筆退回。
 				'ProdDesc'   => mb_substr( implode( ';', $prod_desc ), 0, 500 ),
-				'ReturnURL'  => $this->gateway->return_url, // 前景通知網址付款完成返回指定網址 (感謝頁面).
-				'NotifyURL'  => $this->gateway->notify_url, // 幕後.
-				'UsrMail'    => $order->get_billing_email(), // 付款頁帶入 email.
-				'UsrMailFix' => '1', // 不可修改 email.
+				'ReturnURL'  => $this->gateway->return_url,
+				'NotifyURL'  => $this->gateway->notify_url,
+				'UsrMail'    => $order->get_billing_email(),
+				'UsrMailFix' => '1',
 				'Timestamp'  => time(),
 				'Lang'       => get_option( 'moksafowo_payuni_payment_language', 'zh-tw' ),
 			),
@@ -115,7 +102,7 @@ class PaymentRequest {
 
 		$args = array(
 			'MerID'       => $this->gateway->get_merchant_id(),
-			// 信用卡 Token 參數是 UPP 2.0 的規格；其餘維持原本的 1.0。
+			// Token 參數只有 2.0 支援。
 			'Version'     => isset( $encrypt_info['UseTokenType'] ) ? '2.0' : '1.0',
 			'EncryptInfo' => $encrypted_info,
 			'HashInfo'    => PayuniPayment::hash_info( $encrypted_info ),
@@ -169,7 +156,7 @@ class PaymentRequest {
 		$payment_method           = $order->get_payment_method();
 		$allowed_install_payments = PayuniPayment::get_allowed_install_payments( $order );
 		if ( array_key_exists( $payment_method, $allowed_install_payments ) ) {
-			// get_total() 與退款金額可能是不同小數格式的字串（REST、其他外掛），以數值比較。
+			// 兩邊可能是不同小數格式的字串，以數值比較。
 			if ( abs( (float) $order->get_total() - (float) $amount ) >= 0.01 ) {
 				return new \WP_Error(
 					'process_refund_request',
@@ -225,8 +212,7 @@ class PaymentRequest {
 
 		$close_status = (string) ( $query_result['CloseStatus'] ?? '' );
 		if ( '' === $close_status ) {
-			// 只有信用卡類才有請款狀態。愛金卡、AFTEE、LINE Pay、街口走各自的退款 API；
-			// 其他（ATM、超商代碼、取貨付款等）沒有退款 API，請店長到統一金流後台處理。
+			// 只有信用卡有請款狀態；電子支付走各自的退款 API，其他沒有退款 API。
 			$wallet = self::WALLET_REFUND_PATHS[ (int) ( $query_result['PaymentType'] ?? 0 ) ] ?? '';
 			if ( '' !== $wallet ) {
 				return self::refund_wallet( $order, $wallet, $mer_id, (string) $transaction_id, $amount, $query_result );
@@ -242,9 +228,7 @@ class PaymentRequest {
 			'TradeNo' => $transaction_id,
 		);
 
-		// 官方「交易請退款」決策（page 38、39、153、164、172）：
-		// 9 未請款、3 請款取消、1 請款申請中（先 CloseType=-1 取消請款）→ 全額取消授權，部分就只請款剩下的金額；
-		// 7 請款處理中、2 請款成功 → CloseType=2 退款（7 會先記成預計退款，請款完成後自動轉退款）。
+		// 還沒請款：全額取消授權、部分只請款剩下的（請款申請中要先取消請款）；已請款或處理中：退款。
 		switch ( $close_status ) {
 			case CloseStatus::CAPTURE_UNAPPLY:
 			case CloseStatus::CAPTURE_CANCELLED:
@@ -252,9 +236,7 @@ class PaymentRequest {
 				$close_amt = (float) ( $query_result['CloseAmt'] ?? 0 );
 				$base      = $close_amt > 0 ? $close_amt : (float) ( $query_result['TradeAmt'] ?? 0 );
 				$remaining = (int) round( $base - (float) $amount );
-				// 以 WC 的帳為準：WC 呼叫這裡時這筆退款已存檔，訂單總額−已退就是退完後該請款的金額。
-				// 兩邊對不上（例如之前部分退款後請款被取消、CloseAmt 歸零，再退會照原交易金額算）就停下，
-				// 不能用統一金流那邊的數字去請款，否則會多扣顧客。
+				// 以 WC 的帳為準（這筆退款已存檔）；兩邊對不上就停，免得多扣顧客。
 				$expected = (int) round( (float) $order->get_total() - (float) $order->get_total_refunded() );
 				if ( $base > 0 && $remaining >= 0 && $remaining !== $expected ) {
 					return new \WP_Error(
@@ -302,7 +284,7 @@ class PaymentRequest {
 				if ( ! $result['ok'] ) {
 					$restore_note = '';
 					if ( CloseStatus::CAPTURE_APPLING === $close_status && $result['unknown'] ) {
-						// 結果未知時不重送（可能已經取消授權），只提醒店長確認。
+						// 結果未知不重送，可能已經取消授權。
 						$restore_note = __( 'The capture request had already been cancelled. If PAYUNi still shows this payment as not captured, capture or cancel it in the PAYUNi merchant dashboard within 3 days of payment.', 'moksa-for-woocommerce' );
 					} elseif ( CloseStatus::CAPTURE_APPLING === $close_status ) {
 						// 取消請款成功、下一步失敗：把原本的請款送回去，避免這筆授權沒人請款。
@@ -318,7 +300,7 @@ class PaymentRequest {
 							: __( 'The capture request was cancelled and could not be sent again. This payment is now not captured: capture or cancel it in the PAYUNi merchant dashboard within 3 days of payment.', 'moksa-for-woocommerce' );
 					}
 					if ( CloseStatus::CAPTURE_APPLING === $close_status && ( $result['unknown'] || empty( $restore['ok'] ) ) ) {
-						// 這筆現在可能沒有請款：列進待處理、擋後續退款、寄信，不能只留一則備註。
+						// 可能沒人請款，不能只留備註。
 						\Moksafowo\Refund\Guard::flag( $order, (string) $amount, $restore_note );
 						self::$refund_flagged = true;
 					}
@@ -357,7 +339,7 @@ class PaymentRequest {
 				);
 		}
 
-		// 官方要求處理完再查一次，不要只看 API 回 SUCCESS。
+		// 官方要求處理完再查一次，不能只看 SUCCESS。
 		$after = self::query( $order_id, false );
 		$order->add_order_note(
 			\Moksafowo\Order\Note::build(
@@ -373,17 +355,7 @@ class PaymentRequest {
 		return true;
 	}
 
-	/**
-	 * 愛金卡、AFTEE、LINE Pay、街口退款（各自的 trade/common/refund/* API）。
-	 *
-	 * @param \WC_Order           $order          訂單。
-	 * @param string              $path           WALLET_REFUND_PATHS 的路徑。
-	 * @param string              $mer_id         商店代號。
-	 * @param string              $transaction_id UNi 序號。
-	 * @param mixed               $amount         這次退款金額。
-	 * @param array<string,mixed> $query_result   退款前查單結果。
-	 * @return true|\WP_Error
-	 */
+	/** @return true|\WP_Error */
 	private static function refund_wallet( \WC_Order $order, string $path, string $mer_id, string $transaction_id, $amount, array $query_result ) {
 		$amt = (int) round( (float) $amount );
 		if ( $amt <= 0 || abs( (float) $amount - $amt ) >= 0.01 ) {
@@ -393,7 +365,7 @@ class PaymentRequest {
 		if ( $trade_amt > 0 && $amt > $trade_amt ) {
 			return new \WP_Error( 'process_refund_request', __( 'The refund amount is more than the payment amount.', 'moksa-for-woocommerce' ) );
 		}
-		// 愛金卡只能全額（page 72）：WC 呼叫這裡時這筆退款已存檔，退完要剛好是 0，而且之前沒退過。
+		// 愛金卡只能一次全額退（這筆退款已存檔，剩餘要剛好是 0）。
 		if ( 'common/refund/icash' === $path ) {
 			$left = (int) round( (float) $order->get_total() - (float) $order->get_total_refunded() );
 			if ( 0 !== $left || ( $trade_amt > 0 && $amt !== $trade_amt ) ) {
@@ -427,13 +399,7 @@ class PaymentRequest {
 		return true;
 	}
 
-	/**
-	 * 呼叫統一金流 trade/ 底下的 API（Version 1.0）：close、cancel、common/refund/*。
-	 *
-	 * @param string              $path   trade/ 之後的路徑。
-	 * @param array<string,mixed> $fields MerID、TradeNo 與該 API 的欄位（Timestamp 會自動加）。
-	 * @return array{ok:bool,unknown:bool,status:string,message:string,data:array<string,string>}
-	 */
+	/** @return array{ok:bool,unknown:bool,status:string,message:string,data:array<string,string>} */
 	private static function call_trade_api( string $path, array $fields ): array {
 		$fields['Timestamp'] = time();
 		$url                 = ( Credentials::test_mode_enabled() ? 'https://sandbox-api.payuni.com.tw/api/trade/' : 'https://api.payuni.com.tw/api/trade/' ) . $path;
@@ -454,7 +420,7 @@ class PaymentRequest {
 			)
 		);
 		if ( is_wp_error( $response ) ) {
-			// 連線中斷時統一金流那邊可能已經處理了，結果未知。
+			// 斷線時對方可能已處理，結果未知。
 			PayuniPayment::log( 'refund error:' . $response->get_error_message() );
 			return [
 				'ok'      => false,
@@ -467,7 +433,7 @@ class PaymentRequest {
 
 		$body = wp_remote_retrieve_body( $response );
 		PayuniPayment::log( 'refund response body:' . wc_print_r( $body, true ) );
-		// 502、HTML 錯誤頁或只帶 Status／Message 的錯誤回應都沒有 EncryptInfo，不能直接解密。
+		// 錯誤回應可能沒有 EncryptInfo。
 		$result    = json_decode( $body, true );
 		$result    = is_array( $result ) ? $result : [];
 		$decrypted = is_string( $result['EncryptInfo'] ?? null ) ? (array) PayuniPayment::decrypt( $result['EncryptInfo'] ) : [];
@@ -483,14 +449,7 @@ class PaymentRequest {
 		];
 	}
 
-	/**
-	 * 退款失敗：留備註並讓 WC 撤銷這筆退款紀錄。結果未知時提醒先查再重試，避免退兩次。
-	 *
-	 * @param \WC_Order                                                $order  訂單。
-	 * @param array{ok:bool,unknown:bool,status:string,message:string} $result 失敗那一步的結果。
-	 * @param string                                                   $extra  接在訊息後面的說明。
-	 * @return \WP_Error
-	 */
+	/** 結果未知時提醒先查再重試，避免退兩次。 */
 	private static function refund_failed( \WC_Order $order, array $result, string $extra = '' ): \WP_Error {
 		if ( $result['unknown'] ) {
 			$message = __( 'Could not reach PAYUNi to refund this order. PAYUNi may still have processed it, so please check the transaction in the PAYUNi merchant dashboard before trying again.', 'moksa-for-woocommerce' );
@@ -502,19 +461,14 @@ class PaymentRequest {
 			$message .= ' ' . $extra;
 		}
 		$order->add_order_note( $message );
-		// 結果未知（斷線、空白或看不懂的回應）：統一金流可能已經處理，擋後續退款、列進待處理。
-		// Guard 只認得斷線和 5xx，200 空白回應或不經過後台按鈕（REST、MCP）的退款要在這裡記。
+		// Guard 只認得斷線和 5xx，空白回應或 REST／MCP 發起的退款要在這裡記。
 		if ( $result['unknown'] && ! self::$refund_flagged ) {
 			\Moksafowo\Refund\Guard::flag( $order, self::$refund_amount, $message );
 		}
 		return new \WP_Error( 'process_refund_request', $message, array( 'order_id' => $order->get_id() ) );
 	}
 
-	/**
-	 * 信用卡幕後 Token 交易（/api/credit v1.3）：用首期取得的 CreditHash 扣款，顧客不在場。
-	 *
-	 * @return array{status:string,info:array<string,mixed>,message:string}
-	 */
+	/** @return array{status:string,info:array<string,mixed>,message:string} */
 	public static function charge_token( \WC_Order $order, string $credit_hash, string $notify_url ): array {
 		$prod_desc = array();
 		foreach ( $order->get_items() as $item ) {
@@ -541,7 +495,7 @@ class PaymentRequest {
 			$url,
 			array(
 				'httpversion' => '1.1',
-				'timeout'     => 70, // 官方：60 秒等不到銀行回應才回 UNKNOWN。
+				'timeout'     => 70, // 對方等銀行 60 秒才回 UNKNOWN。
 				'headers'     => array( 'User-Agent' => 'payuni' ),
 				'body'        => array(
 					'MerID'       => Credentials::merchant_id(),
@@ -576,15 +530,13 @@ class PaymentRequest {
 		return array(
 			'status'   => (string) ( $result['Status'] ?? '' ),
 			'info'     => $info,
-			// 回應有驗章、解得開，內容才可信；否則（502、HTML 錯誤頁、驗章失敗）結果不明。
 			'verified' => $verified,
 			'message'  => (string) ( $info['Message'] ?? ( $result['Message'] ?? '' ) ),
 		);
 	}
 
 	/**
-	 * 續扣與免跳轉授權也要開 PAYUNi 發票（CarrierType／CarrierInfo／InvBuyerName）。跳轉流程在 UPP 頁由顧客填，
-	 * 這兩種沒有那一頁：有本外掛結帳發票欄位的資料就照用，否則開到 PAYUNi 會員載具（amego，以 UsrMail 為載具）。
+	 * 續扣與免跳轉授權沒有 UPP 頁可填發票：有結帳發票欄位就照用，否則開到會員載具。
 	 *
 	 * @return array<string,string>
 	 */
@@ -618,7 +570,6 @@ class PaymentRequest {
 		return $args;
 	}
 
-	/** 信用卡 Token 取消（p41 /api/credit_bind/cancel，UseTokenType=1 綁定、BindVal=CreditHash）。 */
 	public static function cancel_token( string $credit_hash ): bool {
 		$encrypt_info = array(
 			'MerID'           => Credentials::merchant_id(),
@@ -663,7 +614,7 @@ class PaymentRequest {
 		$payuni_order_no_key = PayuniPayment::get_order_meta_key( $order, OrderMeta::PAYUNI_ORDER_NO );
 		$payuni_order_no     = $order->get_meta( $payuni_order_no_key );
 		if ( '' === (string) $payuni_order_no ) {
-			// 沒存 MerTradeNo 的訂單用序號還原（格式見 build_payuni_order_no）。
+			// 沒存 MerTradeNo 的訂單用序號還原。
 			$serial          = (int) $order->get_meta( OrderMeta::ORDER_SERIAL_NO );
 			$payuni_order_no = $order->get_id() . '-' . max( 1, $serial );
 		}

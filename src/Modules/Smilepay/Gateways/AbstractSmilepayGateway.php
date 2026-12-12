@@ -86,7 +86,7 @@ abstract class AbstractSmilepayGateway extends AbstractMowcGateway {
 		$order->update_status( 'pending', __( 'Waiting for the customer to complete the card authorization at SmilePay.', 'moksa-for-woocommerce' ) );
 		$order->save();
 
-		// 不手動 empty_cart — WC（含 Block checkout）在 process_payment 成功後自行清空。
+		// WC 在 process_payment 成功後會自己清購物車。
 
 		return [
 			'result'   => 'success',
@@ -155,7 +155,7 @@ abstract class AbstractSmilepayGateway extends AbstractMowcGateway {
 		$order->update_status( 'on-hold', __( 'SmilePay issued the payment details and is waiting for the customer to pay.', 'moksa-for-woocommerce' ) );
 		$order->save();
 
-		// 不手動 empty_cart — WC（含 Block checkout）在 process_payment 成功後自行清空。
+		// WC 在 process_payment 成功後會自己清購物車。
 
 		return [
 			'result'   => 'success',
@@ -182,7 +182,7 @@ abstract class AbstractSmilepayGateway extends AbstractMowcGateway {
 				$acct = (string) ( $data['AtmNo'] ?? '' );
 				$order->update_meta_data( Keys::SMILEPAY_PAY_ATM_BANK_NO, $bank );
 				$order->update_meta_data( Keys::SMILEPAY_PAY_ATM_NO, $acct );
-				// SmilePay 沙箱不回 AtmBankNo（正式環境才帶）— 空值不顯示空行。
+				// 沙箱不回 AtmBankNo。
 				if ( '' !== $bank ) {
 					$lines[] = sprintf( /* translators: %s: bank code */ __( 'Bank code: %s', 'moksa-for-woocommerce' ), $bank );
 				}
@@ -226,8 +226,7 @@ abstract class AbstractSmilepayGateway extends AbstractMowcGateway {
 
 		$order->update_meta_data( Keys::SMILEPAY_PAY_INFO_HTML, $html );
 		$order->save();
-		// 速買配的繳費代碼在送單當下就拿到，跟其他四家一樣在這時寄「繳費資訊」信（付款完成後就寄不出去了）。
-		// 商家關掉那封信時才退回用顧客備註通知，避免同一份代碼寄兩次。
+		// 繳費代碼送單當下就拿到，現在寄繳費資訊信；商家關掉那封信時才改用顧客備註。
 		\Moksafowo\Modules\Shared\Email\PaymentInfoEmailDispatcher::maybe_dispatch( $order );
 		$emails   = function_exists( 'WC' ) ? WC()->mailer()->get_emails() : [];
 		$email_on = isset( $emails['MO_Payment_Info'] ) && $emails['MO_Payment_Info']->is_enabled();

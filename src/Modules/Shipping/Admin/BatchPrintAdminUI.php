@@ -149,7 +149,7 @@ final class BatchPrintAdminUI {
 	}
 
 	public static function find_label_no( \WC_Order $order ): string {
-		// 先用各家物流登記的追蹤資料（跟物流通知信同一份），四家都有，而且是拿得去查的號碼。
+		// 先用各家登記的追蹤資料（跟物流通知信同一份）。
 		foreach ( $order->get_shipping_methods() as $method ) {
 			$entries = (array) apply_filters( 'moksafowo_shipping_tracking_entries', [], $order, (string) $method->get_method_id() );
 			if ( '' !== (string) ( $entries[0]['tracking_no'] ?? '' ) ) {
@@ -172,14 +172,11 @@ final class BatchPrintAdminUI {
 		if ( '' !== $payuni_ship_no ) {
 			return $payuni_ship_no;
 		}
-		// PAYUNi 的物流交易序號（S00…）是 PAYUNi 內部編號，不是物流編號；還沒取得物流編號就留空。
+		// PAYUNi 的物流交易序號是內部編號，不是物流編號；還沒取得就留空。
 		return \Moksafowo\Modules\Shared\Compat\LegacyOrderData::tracking_no( $order );
 	}
 
-	/**
-	 * 只限訂單「列表」頁。HPOS 的列表與單一訂單編輯頁共用 woocommerce_page_wc-orders，
-	 * 要再看 action，否則批次列印按鈕會跑到單一訂單頁。
-	 */
+	/** HPOS 的列表與單筆編輯頁共用同一個 hook，要再看 action，否則按鈕會跑到單筆頁。 */
 	private static function is_orders_screen( string $hook = '' ): bool {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 		$id     = '' !== $hook ? $hook : ( $screen ? $screen->id : '' );
@@ -303,13 +300,13 @@ final class BatchPrintAdminUI {
 			wp_send_json_error( [ 'message' => __( 'That shipping module could not be found.', 'moksa-for-woocommerce' ) ], 404 );
 		}
 
-		// 只列「處理中/保留中」— 已出貨/抵店/取件的訂單應已印過，不納入（filter 可覆寫）
+		// 只列處理中／保留中（filter 可覆寫）。
 		$statuses = apply_filters(
 			'moksafowo_shipping_batch_print_statuses',
 			[
 				'processing',
 				'on-hold',
-				// 已出貨也列入：標籤遺失或要補印時，不必先把訂單改回處理中。
+				// 已出貨也列入，方便補印標籤。
 				'moksa-shipped',
 			]
 		);
@@ -320,8 +317,7 @@ final class BatchPrintAdminUI {
 		$row_modes_fn   = $provider['row_paper_modes'] ?? null;
 		$temps_fn       = $provider['record_temps'] ?? null;
 		$rows           = [];
-		// 物流方式沒辦法在查詢裡篩，只看最新 50 張的話，其他物流與未付款的保留中訂單會把
-		// 這家的較舊待出貨單擠掉。分頁往下掃，湊滿 200 筆或掃完 1000 張為止。
+		// 物流方式無法在查詢裡篩，分頁往下掃，湊滿 200 筆或掃完 1000 張為止。
 		$page = 1;
 		do {
 			$orders  = wc_get_orders(
@@ -349,7 +345,7 @@ final class BatchPrintAdminUI {
 				$row_modes = $provider_modes;
 				if ( is_callable( $row_modes_fn ) ) {
 					$dynamic = (array) call_user_func( $row_modes_fn, $order );
-					// 取交集 — provider 未開的模式不會因 row fn 偷開
+					// 取交集：provider 沒開的模式不會被 row fn 打開。
 					$row_modes = array_values( array_intersect( $provider_modes, $dynamic ) );
 					if ( empty( $row_modes ) ) {
 						$row_modes = $provider_modes;
@@ -408,11 +404,7 @@ final class BatchPrintAdminUI {
 		wp_send_json_success( [ 'forms' => $forms ] );
 	}
 
-	/**
-	 * Invoke a provider's print handler (1-arg or 2-arg signature) and normalise to a forms list.
-	 *
-	 * @return array<int,array{api_url:string,form_data:array}>
-	 */
+	/** @return array<int,array{api_url:string,form_data:array}> */
 	private static function run_provider( array $provider, array $ids, string $mode ): array {
 		$options = [ 'mode' => '2' === $mode ? '2' : '1' ];
 		try {
@@ -427,11 +419,8 @@ final class BatchPrintAdminUI {
 	}
 
 	/**
-	 * 給程式化呼叫（如 AI ability）：傳訂單 ID，自動分組各物流商、建列印表單、存一次性
-	 * transient token，回傳列印輸出頁 URL（同 bulk action 的目標）。不直接列印，回 URL 供開啟。
+	 * 給 AI ability 用：分組建列印表單、存一次性 token，回傳列印頁 URL。
 	 *
-	 * @param int[]  $order_ids 訂單 ID。
-	 * @param string $mode      紙張 '1'=A4 / '2'=A6。
 	 * @return array{ok:bool, url?:string, count?:int, skipped?:int, message?:string}
 	 */
 	public static function build_print_url( array $order_ids, string $mode = '1' ): array {
@@ -491,7 +480,6 @@ final class BatchPrintAdminUI {
 		];
 	}
 
-	// ── 基本模式：WooCommerce 內建批次操作下拉 ──────────────────────────────
 
 	public static function register_bulk_actions( array $actions ): array {
 		if ( ! empty( BatchPrintRegistry::all() ) ) {
@@ -521,7 +509,7 @@ final class BatchPrintAdminUI {
 		}
 
 		if ( empty( $forms ) ) {
-			// transient 而非 URL 參數，避免重整訂單列表時一直跳
+			// 用 transient 而非 URL 參數，避免重整時一直跳通知。
 			set_transient( 'moksafowo_bp_skipped_' . get_current_user_id(), max( 1, $skipped + $unshipped ), MINUTE_IN_SECONDS );
 			return $redirect_to;
 		}
@@ -543,7 +531,7 @@ final class BatchPrintAdminUI {
 	}
 
 	public static function bulk_notices(): void {
-		// 只在訂單列表顯示，且讀完即刪（避免重整時重複跳通知）
+		// 讀完即刪，避免重整時重複跳通知。
 		if ( ! self::is_orders_screen() ) {
 			return;
 		}
@@ -651,7 +639,7 @@ final class BatchPrintAdminUI {
 	}
 
 	/**
-	 * 依物流商分組；還沒建物流單的訂單不送去列印（handler 也印不出來），另外計數。
+	 * 還沒建物流單的訂單印不出來，不送去列印、另外計數。
 	 *
 	 * @return array{0: array<string,int[]>, 1: int, 2: int} 分組、其他物流筆數、未建單筆數。
 	 */

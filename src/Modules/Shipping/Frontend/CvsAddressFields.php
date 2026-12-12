@@ -9,19 +9,8 @@ use Moksafowo\Modules\Shipping\Methods\AbstractCvsShippingMethod;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * 選了超商取貨就不用填地址：傳統與區塊結帳都把地址欄藏起來、改成選填，
- * 訂單上的運送地址清空，收件處由各家的門市資料顯示。
- *
- * 帳單地址也藏起來，但會員帳號裡存的帳單地址會帶進訂單，紙本與統編發票要寄送時才有地址可用。
- *
- * 四家物流共用：超商方式的清單來自後台改門市的登記、moksafowo_cvs_shipping_method_ids，
- * 以及繼承共用超商類別的運送方式。
- *
- * - 傳統結帳：欄位在伺服器端依當下選的運送方式改選填，前端腳本依勾選切換顯示。
- * - 區塊結帳：結帳頁的 locale 載入後就固定，所以只在 Store API 請求放寬必填；
- *   頁面上藏起來的欄位，前端驗證錯誤由腳本清掉。
- * - 會員存的地址不動：只清訂單上的運送地址。WC 下單時會把送出的地址（傳統）或訂單地址（區塊）
- *   寫回會員資料，這兩個時間點都把地址欄還原成資料庫裡原本的值。
+ * 超商取貨時藏起地址欄、改選填並清空訂單運送地址；會員存的地址保留。
+ * 區塊結帳的 locale 載入後就固定，所以只在 Store API 請求放寬必填。
  */
 final class CvsAddressFields {
 
@@ -39,11 +28,7 @@ final class CvsAddressFields {
 	/** 超商取貨時改成選填的地址欄；運送地址的這幾欄在訂單上清空。 */
 	private const CLEARED_KEYS = [ 'postcode', 'state', 'city', 'address_1', 'address_2', 'company' ];
 
-	/**
-	 * 這次請求裡下了超商單的會員 ID：寫回會員資料時要保留原本的地址。
-	 *
-	 * @var int
-	 */
+	/** @var int 這次請求下了超商單的會員 ID，寫回會員資料時要保留原地址。 */
 	private static int $keep_customer_id = 0;
 
 	public static function init(): void {
@@ -59,20 +44,12 @@ final class CvsAddressFields {
 		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'enqueue' ] );
 	}
 
-	/**
-	 * 後台設定（物流進階設定「超商取貨結帳」）決定預設值，
-	 * 再經 moksafowo_cvs_hide_address_fields 讓程式可以覆寫。
-	 */
+	/** 預設看後台設定，可用 moksafowo_cvs_hide_address_fields 覆寫。 */
 	public static function enabled(): bool {
 		$on = wc_string_to_bool( (string) get_option( self::OPTION, 'yes' ) );
 		return (bool) apply_filters( 'moksafowo_cvs_hide_address_fields', $on );
 	}
 
-	/**
-	 * 所有超商取貨的運送方式 ID（不含 instance 編號）。
-	 *
-	 * @return string[]
-	 */
 	public static function cvs_method_ids(): array {
 		$ids = [];
 		foreach ( CvsStoreEditor::providers() as $provider ) {
@@ -93,9 +70,6 @@ final class CvsAddressFields {
 		return array_values( array_unique( array_filter( $ids ) ) );
 	}
 
-	/**
-	 * 超商單的取貨門市地址（各家存在自己登記的 meta）；不是超商單或沒有地址回空字串。
-	 */
 	public static function store_address( \WC_Order $order ): string {
 		$match = CvsStoreEditor::match( $order );
 		$key   = null !== $match ? (string) ( $match['provider']['meta']['address'] ?? '' ) : '';
@@ -105,11 +79,7 @@ final class CvsAddressFields {
 		return trim( (string) $order->get_meta( $key ) );
 	}
 
-	/**
-	 * 選的運送方式全都是超商取貨才算（多個包裹裡有一個宅配，地址就還是要填）。
-	 *
-	 * @param string[] $chosen 運送方式，可帶 :instance 編號。
-	 */
+	/** 多包裹裡有一個宅配，地址就還是要填。 */
 	private static function all_cvs( array $chosen ): bool {
 		$chosen = array_filter( array_map( 'strval', $chosen ) );
 		if ( empty( $chosen ) ) {
@@ -133,19 +103,12 @@ final class CvsAddressFields {
 		return self::all_cvs( (array) WC()->session->get( 'chosen_shipping_methods', [] ) );
 	}
 
-	/**
-	 * 傳統結帳送單時，以送出的運送方式為準（跟 WC 核心驗同一顆 nonce）；其餘情況看 session。
-	 */
+	/** 送單時以送出的運送方式為準，否則看 session。 */
 	public static function classic_is_cvs(): bool {
 		$posted = self::posted_methods();
 		return null !== $posted ? self::all_cvs( $posted ) : self::session_is_cvs();
 	}
 
-	/**
-	 * 傳統結帳送單時送出的運送方式；不是送單請求回 null。
-	 *
-	 * @return string[]|null
-	 */
 	private static function posted_methods(): ?array {
 		if ( ! isset( $_POST['woocommerce-process-checkout-nonce'], $_POST['shipping_method'] ) || ! is_string( $_POST['woocommerce-process-checkout-nonce'] ) ) {
 			return null;
@@ -156,14 +119,7 @@ final class CvsAddressFields {
 		return array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['shipping_method'] ) );
 	}
 
-	/**
-	 * 欄位依「送出的」運送方式放寬，但訂單用的是重算後 session 裡的運送方式。
-	 * 兩邊不一致（例如送出的超商費率已失效被換成宅配）就擋下，請顧客重新確認，
-	 * 免得建出一張沒有地址的宅配單。
-	 *
-	 * @param array<string,mixed> $data   送出的結帳資料。
-	 * @param \WP_Error|mixed     $errors 錯誤。
-	 */
+	/** 送出的與重算後的運送方式不一致就擋下，免得建出沒有地址的宅配單。 */
 	public static function validate_classic_method( $data, $errors ): void {
 		if ( ! $errors instanceof \WP_Error || ! self::enabled() ) {
 			return;
@@ -175,14 +131,11 @@ final class CvsAddressFields {
 		$errors->add( 'shipping', __( 'The shipping options have changed. Please check your shipping method and address, then place the order again.', 'moksa-for-woocommerce' ) );
 	}
 
-	/**
-	 * 區塊結帳寫回會員資料之後才觸發，之後同一請求裡的會員存檔照常。
-	 */
+	/** 在區塊結帳寫回會員資料之後才觸發。 */
 	public static function stop_keeping_customer_address(): void {
 		self::$keep_customer_id = 0;
 	}
 
-	/** 訂單的運送方式全都是超商取貨。 */
 	public static function order_is_cvs( \WC_Order $order ): bool {
 		$chosen = [];
 		foreach ( $order->get_shipping_methods() as $item ) {
@@ -191,12 +144,6 @@ final class CvsAddressFields {
 		return self::all_cvs( $chosen );
 	}
 
-	/**
-	 * 傳統結帳：地址欄加上標記讓前端切換；目前選超商就改成選填。
-	 *
-	 * @param array<string,array<string,array<string,mixed>>>|mixed $fields 結帳欄位。
-	 * @return array<string,array<string,array<string,mixed>>>|mixed
-	 */
 	public static function classic_fields( $fields ) {
 		if ( ! is_array( $fields ) || ! self::enabled() || empty( self::cvs_method_ids() ) ) {
 			return $fields;
@@ -228,13 +175,7 @@ final class CvsAddressFields {
 		return $fields;
 	}
 
-	/**
-	 * 傳統結帳送單時 WC 會用送出的地址覆蓋會員資料；超商取貨時地址欄是藏起來的，
-	 * 送出的可能是空值，所以把會員原本存的地址放回去。
-	 *
-	 * @param \WC_Customer|mixed  $customer 會員。
-	 * @param array<string,mixed> $data     送出的結帳資料。
-	 */
+	/** 超商取貨時送出的地址可能是空的，把會員原本的地址放回去。 */
 	public static function keep_customer_address( $customer, $data = [] ): void {
 		if ( ! $customer instanceof \WC_Customer || ! $customer->get_id() || ! self::enabled() ) {
 			return;
@@ -245,12 +186,7 @@ final class CvsAddressFields {
 		self::restore_saved_address( $customer );
 	}
 
-	/**
-	 * 區塊結帳下單後，WC 會把訂單上的地址複製回會員資料；超商單的訂單地址已清空，
-	 * 所以只在這次請求下了超商單的那位會員存檔時，把地址欄放回原本的值。
-	 *
-	 * @param \WC_Customer|mixed $customer 會員。
-	 */
+	/** 區塊結帳會把已清空的訂單地址複製回會員，只對這次下超商單的會員還原。 */
 	public static function keep_block_customer_address( $customer ): void {
 		if ( 0 === self::$keep_customer_id || ! $customer instanceof \WC_Customer || $customer->get_id() !== self::$keep_customer_id ) {
 			return;
@@ -275,19 +211,12 @@ final class CvsAddressFields {
 		}
 	}
 
-	/**
-	 * @param \WC_Order|mixed     $order 訂單。
-	 * @param array<string,mixed> $data  送出的結帳資料。
-	 */
 	public static function clear_classic_order_address( $order, $data = [] ): void {
 		if ( $order instanceof \WC_Order && self::enabled() && self::order_is_cvs( $order ) ) {
 			self::clear_order_address( $order );
 		}
 	}
 
-	/**
-	 * @param \WC_Order|mixed $order 訂單。
-	 */
 	public static function clear_block_order_address( $order ): void {
 		if ( $order instanceof \WC_Order && self::enabled() && self::order_is_cvs( $order ) ) {
 			self::clear_order_address( $order );
@@ -295,10 +224,7 @@ final class CvsAddressFields {
 		}
 	}
 
-	/**
-	 * 藏起來的欄位裡只剩預填值（會員存的宅配地址、網站預設縣市），送出的值也可能不完整，
-	 * 所以不採用：運送地址清空；帳單地址會員用帳號裡存的那一份，訪客清空。
-	 */
+	/** 藏起來的欄位只剩預填值，不採用：運送地址清空，帳單地址會員用帳號存的、訪客清空。 */
 	private static function clear_order_address( \WC_Order $order ): void {
 		$saved = null;
 		if ( $order->get_customer_id() ) {
@@ -321,12 +247,6 @@ final class CvsAddressFields {
 		}
 	}
 
-	/**
-	 * 區塊結帳：Store API 依當下選的運送方式驗證地址，選超商時地址改選填。
-	 *
-	 * @param array<string,array<string,array<string,mixed>>>|mixed $locale 各國欄位設定。
-	 * @return array<string,array<string,array<string,mixed>>>|mixed
-	 */
 	public static function relax_locale( $locale ) {
 		if ( ! is_array( $locale ) || ! self::block_relax_applies() ) {
 			return $locale;
@@ -341,10 +261,6 @@ final class CvsAddressFields {
 		return $locale;
 	}
 
-	/**
-	 * @param array<string,array<string,mixed>>|mixed $fields 預設欄位設定。
-	 * @return array<string,array<string,mixed>>|mixed
-	 */
 	public static function relax_locale_default( $fields ) {
 		if ( ! is_array( $fields ) || ! self::block_relax_applies() ) {
 			return $fields;
@@ -352,10 +268,6 @@ final class CvsAddressFields {
 		return self::relax_fields( $fields );
 	}
 
-	/**
-	 * @param array<string,mixed> $fields 單一國家的欄位設定。
-	 * @return array<string,mixed>
-	 */
 	private static function relax_fields( array $fields ): array {
 		foreach ( self::CLEARED_KEYS as $key ) {
 			$fields[ $key ]             = (array) ( $fields[ $key ] ?? [] );
@@ -364,9 +276,7 @@ final class CvsAddressFields {
 		return $fields;
 	}
 
-	/**
-	 * 只放寬 Store API 請求：結帳頁本身若放寬，顧客改選宅配時欄位仍會標「選填」。
-	 */
+	/** 只放寬 Store API：結帳頁本身放寬的話，改選宅配時欄位仍會標「選填」。 */
 	private static function block_relax_applies(): bool {
 		return self::enabled() && \Moksafowo\Http\StoreApi::is_request() && self::session_is_cvs();
 	}
@@ -380,8 +290,7 @@ final class CvsAddressFields {
 		if ( ! $is_block && ! is_checkout() ) {
 			return;
 		}
-		// 結帳區塊放在網站編輯器的範本裡、不在頁面內容時，has_block 看不到。
-		// 頁面本身放的是傳統結帳短代碼時就是傳統結帳，不看網站預設的結帳頁。
+		// 區塊放在網站範本時 has_block 看不到；頁面放傳統短代碼就是傳統結帳。
 		$is_classic_page = $post instanceof \WP_Post
 			&& ( has_shortcode( $post->post_content, 'woocommerce_checkout' ) || has_block( 'woocommerce/classic-shortcode', $post ) );
 		if ( ! $is_block && ! $is_classic_page && class_exists( '\Automattic\WooCommerce\Blocks\Utils\CartCheckoutUtils' )

@@ -12,8 +12,7 @@ defined( 'ABSPATH' ) || exit;
 final class StatusMapper extends AbstractStatusMapper {
 
 	private const MAP = [
-		// 92／98 依 PAYUNi 文件是「處理中」（單號送上游確認、待送物流中心），還沒出貨，不轉狀態。
-		// 只有店到店的 92 且說明含 AOL 才是「門市已收件」，由 handle_legacy_action 轉成 92AOL。
+		// 92／98 是處理中、還沒出貨，不轉狀態；只有店到店 92 且說明含 AOL 才是門市已收件（轉 92AOL）。
 		'92AOL' => 'moksa-shipped',
 		'22'    => 'moksa-shipped',
 		'31'    => 'moksa-shipped',
@@ -23,7 +22,7 @@ final class StatusMapper extends AbstractStatusMapper {
 		'43'    => 'failed',
 		'44'    => 'failed',
 		'46'    => 'failed',
-		// 退貨群組 —— 超商取件退回即「未取件」，不自動轉已退費（退款由商家決定）。
+		// 退貨：未取件不自動轉已退費，退款由商家決定。
 		'51'    => 'moksa-unclaimed',
 		'52'    => 'moksa-unclaimed',
 		'53'    => 'moksa-unclaimed',
@@ -56,16 +55,12 @@ final class StatusMapper extends AbstractStatusMapper {
 		return 'payuni';
 	}
 
-	/** 56＝已轉宅配退回（C2C 退貨已宅配送回賣家）。統一物流沒有其他「賣家已取回」的代碼。 */
+	/** 56＝C2C 退貨已宅配送回賣家。 */
 	protected function returned_to_seller_codes(): array {
 		return [ '56' ];
 	}
 
-	/**
-	 * 商家在 PAYUNi 物流設定裡為某個貨態指定了訂單狀態時，以商家的為準。
-	 * 否則 priority 10 先依設定改一次、這裡再依預設表改回去，商家設定等於無效，
-	 * 還可能先觸發一封「訂單完成」信。
-	 */
+	/** 商家在 PAYUNi 設定裡為貨態指定了訂單狀態時以商家為準，否則這裡會改回去，還可能先寄出「訂單完成」信。 */
 	protected function code_map(): array {
 		$map       = self::MAP;
 		$overrides = [

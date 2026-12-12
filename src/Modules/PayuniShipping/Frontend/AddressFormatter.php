@@ -27,7 +27,6 @@ final class AddressFormatter {
 				}
 			}
 		} elseif ( WC()->session ) {
-			// 結帳時訂單未存，從 session 抓 chosen_shipping_methods
 			$chosen = WC()->session->get( 'chosen_shipping_methods' );
 			if ( ! empty( $chosen ) ) {
 				$method_id = false !== strpos( $chosen[0], ':' ) ? explode( ':', $chosen[0] )[0] : $chosen[0];
@@ -71,9 +70,7 @@ final class AddressFormatter {
 	}
 
 	public static function address_replacements( $replacements, $args ) {
-		// PNHD / PNCVS 是為了換地址版型而塞的假國別。WC 的 get_formatted_address()
-		// 用 states[<country>][<state>] 查縣市名，查不到就退回原始代碼 —— 運送地址
-		// 因此顯示「HSINCHU CITY」而帳單顯示「新竹市」。這裡把縣市名補回去。
+		// PNHD／PNCVS 是換版型用的假國別，WC 查不到縣市名會顯示原始代碼，這裡補回。
 		if ( ! empty( $args['state'] ) && in_array( $args['country'] ?? '', array( 'PNHD', 'PNCVS' ), true ) ) {
 			$replacements['{state}'] = \Moksafowo\Modules\Address\TwAddress::state_label( (string) $args['state'] );
 		}
@@ -85,7 +82,7 @@ final class AddressFormatter {
 		if ( isset( $args['phone'] ) ) {
 			$replacements['{phone}'] = $args['phone'];
 		}
-		// WC 自己會在運送地址下方印運送電話；只有運送電話是空的、改用帳單電話時才由這裡補一行。
+		// WC 已會印運送電話；只有它空著、改用帳單電話時才補。
 		$phone_line                          = (string) ( $args['moksafowo_payuni_phone_line'] ?? '' );
 		$replacements['{payuni_phone_line}'] = '' !== $phone_line ? '<p class="woocommerce-customer-details--phone">' . esc_html( $phone_line ) . '</p>' : '';
 		return $replacements;

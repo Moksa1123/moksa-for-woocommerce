@@ -54,7 +54,7 @@ class ShippingRequest {
 		if ( ! $has_payuni ) {
 			return;
 		}
-		// 付款頁一起建單的訂單，物流單已由 PAYUNi 建好，不再呼叫建單 API。
+		// 付款頁一起建單的訂單，物流單 PAYUNi 已建好。
 		if ( 'yes' === $order->get_meta( \Moksafowo\Modules\PayuniShipping\Frontstage::ORDER_FLAG ) ) {
 			return;
 		}
@@ -106,8 +106,7 @@ class ShippingRequest {
 			return;
 		}
 
-		// 狀態自動觸發時不重複下單；手動仍可執行。自動建單已改走非同步排程，
-		// 這時 current_action() 是排程的 hook，不是 order_status_processing，兩個都要擋。
+		// 自動觸發（狀態 hook 或非同步排程）不重複建單；手動仍可執行。
 		$action = current_action();
 		if ( in_array( $action, [ 'woocommerce_order_status_processing', self::ASYNC_CREATE_HOOK ], true ) && ! empty( $order->get_meta( OrderMeta::ShipTradeNo ) ) ) {
 			PayuniShipping::log( 'PAYUNi shipping order ' . $order->get_id() . ' action:' . $action . ' shipping order already exists, not create again.', 'info' );
@@ -162,7 +161,6 @@ class ShippingRequest {
 
 	public static function moksafowo_payuni_ajax_query_delivery_status() {
 
-		// SECURITY: capability check first, then nonce; both are always required.
 		if ( ! current_user_can( 'edit_shop_orders' ) ) {
 			wp_send_json_error( __( 'Permission denied.', 'moksa-for-woocommerce' ), 403 );
 		}
@@ -215,8 +213,7 @@ class ShippingRequest {
 
 		self::update_order_logistic_meta( $order, $resp_info );
 
-		// 查回來的貨態要走 StatusMapper，否則 metabox 顯示「已到店」而訂單還掛在
-		// 「已出貨」—— 商家看到的兩個地方互相矛盾。跟 IPN / 補查排程同一條路徑。
+		// 貨態要走 StatusMapper 同步訂單狀態，否則 metabox 和訂單狀態會矛盾。
 		$ship_status = (string) ( $resp_info['ShipStatus'] ?? '' );
 		if ( '' !== $ship_status && '-' !== $ship_status ) {
 			do_action(
@@ -245,7 +242,6 @@ class ShippingRequest {
 
 	public static function moksafowo_payuni_ajax_update_package_spec() {
 
-		// SECURITY: capability check first, then nonce; both are always required.
 		if ( ! current_user_can( 'edit_shop_orders' ) ) {
 			wp_send_json_error( __( 'Permission denied.', 'moksa-for-woocommerce' ), 403 );
 		}
@@ -309,8 +305,6 @@ class ShippingRequest {
 	}
 
 	public static function moksafowo_payuni_print_label() {
-		// SECURITY: capability + nonce are always required, whether or not
-		// `security` is present in the URL.
 		if ( ! current_user_can( 'edit_shop_orders' ) ) {
 			wp_die( esc_html__( 'Permission denied.', 'moksa-for-woocommerce' ), 403 );
 		}
@@ -337,7 +331,7 @@ class ShippingRequest {
 
 		$order_ids = array_map( 'absint', array_filter( explode( ',', $order_ids ) ) );
 
-		// 逐張讀：HPOS 下 wc_get_orders 會忽略 include，回傳全站訂單，等於把所有物流單一起送去列印。
+		// 逐張讀：HPOS 下 wc_get_orders 會忽略 include 而回傳全站訂單。
 		$orders = array_values( array_filter( array_map( 'wc_get_order', $order_ids ), static fn( $o ) => $o instanceof \WC_Order ) );
 
 		if ( empty( $orders ) ) {
@@ -357,7 +351,7 @@ class ShippingRequest {
 		$goods_type         = $reference_order->get_meta( OrderMeta::GoodsType );
 		$ship_trade_nos_str = implode( ',', $ship_trade_nos );
 
-		// PAYUNi API 要 Asia/Taipei 日期；避免更動 PHP process-wide default tz
+		// PAYUNi 要台北日期；不動 PHP 全域時區。
 		$tw_today    = ( new \DateTimeImmutable( 'now', new \DateTimeZone( 'Asia/Taipei' ) ) )->format( 'Ymd' );
 		$tw_tomorrow = ( new \DateTimeImmutable( 'tomorrow', new \DateTimeZone( 'Asia/Taipei' ) ) )->format( 'Ymd' );
 
@@ -390,7 +384,6 @@ class ShippingRequest {
 				'HashInfo'    => PayuniShipping::hash_info( $encrypted_args ),
 			);
 
-			// admin-ajax.php 沒有 jQuery；純 JS + noscript fallback
 			?>
 <!DOCTYPE html>
 <html>
@@ -694,14 +687,14 @@ class ShippingRequest {
 			$order->update_meta_data( OrderMeta::ShipStatusTime, $resp_obj['ShipStatusTime'] );
 		}
 
-		// 拆單紀錄是列表與通知信讀的那份，上面只寫了單一欄位。
+		// 列表和通知信讀的是拆單紀錄。
 		ShippingResponse::store_numbers( $order, (array) $resp_obj );
 
 		$order->save();
 	}
 
 	public static function moksafowo_payuni_get_api_order_address( $order ) {
-		// 黑貓 API 需完整中文地址；鄉鎮市區落地於 shipping_city，city 空才退用 district 附加欄位
+		// 黑貓要完整中文地址；city 空才改用 district 欄位。
 		$district = (string) $order->get_shipping_city();
 		if ( '' === $district ) {
 			$district = (string) $order->get_meta( '_wc_shipping/moksafowo/district' );
@@ -737,7 +730,7 @@ class ShippingRequest {
 
 	public static function get_trade_amt( \WC_Order $order ) {
 		if ( $order->get_payment_method() === 'cod' ) {
-			// PAYUNi 只收整數（SHIP02024／HOME01034）。
+			// PAYUNi 只收整數。
 			$total = (int) round( (float) $order->get_total() - (float) $order->get_total_refunded() );
 		} else {
 			if ( (float) $order->get_total() === 0.0 ) {
@@ -779,7 +772,7 @@ class ShippingRequest {
 		$date->modify( '+' . $days_to_add . ' days' );
 
 		$day_of_week = (int) $date->format( 'w' );
-		// PAYUNi 對週六 ship date 會拒收
+		// PAYUNi 不收週末出貨日。
 		if ( $day_of_week === 0 ) {
 			$date->modify( '+1 day' );
 		} elseif ( $day_of_week === 6 ) {

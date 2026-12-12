@@ -7,27 +7,16 @@ use Moksafowo\Http\Input;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 超商選店地圖選完後，物流商用跨站 POST 把瀏覽器送回本站的回呼網址。
- *
- * 跨站 POST 不帶 SameSite=Lax 的登入 cookie，但瀏覽器可能仍帶上 WooCommerce 的 session cookie
- * （沒標 SameSite、剛設定不久的 cookie 會帶）。WooCommerce 看到「沒登入卻拿著會員的 session」
- * 會把那位會員的 session 整筆刪掉：顧客回到結帳頁時運送方式變回預設、選店與購物車狀態不見。
- *
- * 這幾個回呼只寫一次性 token，不讀寫 session，所以在 WooCommerce 載入 session 之前
- * 把會員的 session cookie 從這次請求拿掉，讓它改開一個空的訪客 session，不動到會員的資料。
- * 回到結帳頁是一般的 GET 導頁，登入與 session cookie 都會帶上，再兌換 token。
- */
+// 物流商跨站 POST 回來可能帶會員 session cookie 卻沒有登入 cookie，WC 會因此刪掉會員 session；
+// 這幾個回呼只寫一次性 token，所以先拿掉會員 session cookie，讓它開空的訪客 session。
 final class StoreCallbackSession {
 
-	/** 只寫 token、不靠 session 的選店回呼（wc-api 名稱）。 */
 	private const CALLBACKS = [
 		'moksafowo_ecpay_shipping_map_callback',
 		'moksafowo_newebpay_shipping_map_callback',
 		'moksafowo_payuni_store_callback',
 	];
 
-	/** 用到這幾個回呼的物流模組。 */
 	private const MODULES = [ 'ecpay_shipping', 'newebpay_shipping', 'payuni_shipping' ];
 
 	public static function init(): void {

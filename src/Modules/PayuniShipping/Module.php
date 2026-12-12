@@ -47,7 +47,7 @@ final class Module extends AbstractModule {
 	}
 
 	public function boot(): void {
-		// 共用 PAYUNi Payment hashkey/iv；Payment 未啟用時補 wrap，避免讀到 MOWPv1 密文當金鑰
+		// 共用金流金鑰；金流模組沒啟用時也要包裝，否則讀到密文當金鑰。
 		foreach ( [
 			'moksafowo_payuni_payment_hashkey',
 			'moksafowo_payuni_payment_hashkey_test',

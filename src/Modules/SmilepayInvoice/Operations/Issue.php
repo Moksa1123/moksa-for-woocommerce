@@ -16,7 +16,6 @@ final class Issue {
 	}
 
 	private static function issue( \WC_Order $order ): array {
-		// idempotent
 		$existing = (string) $order->get_meta( Keys::SMILEPAY_INVOICE_NUMBER );
 		if ( '' !== $existing ) {
 			return [
@@ -56,7 +55,6 @@ final class Issue {
 			];
 		}
 
-		// implode array fields
 		foreach ( [ 'Description', 'Quantity', 'UnitPrice', 'Unit', 'Amount' ] as $k ) {
 			if ( isset( $args[ $k ] ) && is_array( $args[ $k ] ) ) {
 				$args[ $k ] = implode( '|', $args[ $k ] );
@@ -103,7 +101,6 @@ final class Issue {
 			];
 		}
 
-		// 組 issue_at = InvoiceDate + InvoiceTime
 		$issue_at = '';
 		if ( '' !== $inv_date ) {
 			try {
@@ -224,7 +221,6 @@ final class Issue {
 				break;
 		}
 
-		// 商品逐項
 		$total_refunded = (float) $order->get_total_refunded();
 		foreach ( $order->get_items( [ 'line_item' ] ) as $item ) {
 			$item_total      = (float) $item->get_total();
@@ -240,7 +236,6 @@ final class Issue {
 			$args['Amount'][]      = $line_total;
 		}
 
-		// 運費
 		$shipping_fee    = (float) $order->get_shipping_total() - (float) $order->get_total_shipping_refunded();
 		$total_refunded -= (float) $order->get_total_shipping_refunded();
 		if ( 0.0 !== $shipping_fee ) {
@@ -249,7 +244,7 @@ final class Issue {
 			$args['Amount'][]      = $shipping_fee;
 		}
 
-		// 費用項目（手續費等外掛加的 fee）；AllAmount 含它們，明細不列會驗算錯誤（-10066）。
+		// AllAmount 含費用項目，明細不列會驗算錯誤（-10066）。
 		foreach ( $order->get_items( [ 'fee' ] ) as $fee ) {
 			$fee_refunded    = (float) $order->get_total_refunded_for_item( $fee->get_id(), 'fee' );
 			$total_refunded -= $fee_refunded;
@@ -268,7 +263,6 @@ final class Issue {
 			$args['Amount'][]      = -$total_refunded;
 		}
 
-		// 重算 UnitPrice / Amount
 		foreach ( $args['Description'] as $i => $name ) {
 			$amt                     = (float) $args['Amount'][ $i ];
 			$count                   = (float) $args['Quantity'][ $i ];

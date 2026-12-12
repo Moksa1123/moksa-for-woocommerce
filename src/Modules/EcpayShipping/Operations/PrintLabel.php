@@ -39,7 +39,7 @@ final class PrintLabel {
 			];
 		}
 
-		// ECPay V2 需 AES-encrypted JSON body，瀏覽器無法直接 POST；走 admin-post proxy 轉發
+		// 綠界要 AES 加密的內容，瀏覽器無法直接送，走 admin-post 代理。
 		$payload = [
 			'action'        => 'moksafowo_ecpay_shipping_print_v2',
 			'_wpnonce'      => wp_create_nonce( PrintProxy::nonce_action() ),

@@ -6,10 +6,7 @@ namespace Moksafowo\Modules\Newebpay\Api;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * 信用卡定期定額 API（NDNP-1.0.8，reference/newebpay-docs/信用卡定期定額串接技術手冊_NDNP-1.0.8.pdf）。
- *
- * 參數一律以 MerchantID_ + PostData_（AES-256-CBC 後轉十六進位，4.1）送出；
- * 回傳的 Period 用同一組金鑰解開（4.2）。通知沒有 TradeSha，只有持有 HashKey/HashIV 的雙方解得開。
+ * 藍新信用卡定期定額 API。通知沒有 TradeSha，只能靠 HashKey／HashIV 解得開來確認來源。
  */
 final class Period {
 
@@ -21,12 +18,7 @@ final class Period {
 		return Helper::base_url() . self::PATH_CREATE;
 	}
 
-	/**
-	 * 建立委託（NPA-B05）的表單欄位，由付款頁自動送出到 create_url()。
-	 *
-	 * @param array<string,mixed> $args PostData_ 內容（4.3.1）。
-	 * @return array{MerchantID_:string,PostData_:string}
-	 */
+	/** @return array{MerchantID_:string,PostData_:string} */
 	public static function create_form( array $args ): array {
 		return [
 			'MerchantID_' => Helper::merchant_id(),
@@ -43,7 +35,7 @@ final class Period {
 		];
 	}
 
-	/** 修改委託狀態（NPA-B051）：suspend 暫停、terminate 終止、restart 啟用。需藍新審核開通（PER10075）。 */
+	/** suspend／terminate／restart，需藍新審核開通。 */
 	public static function alter_status( string $mer_order_no, string $period_no, string $alter_type ): array {
 		return self::call(
 			self::PATH_ALTER_STATUS,
@@ -58,7 +50,6 @@ final class Period {
 		);
 	}
 
-	/** 委託單查詢（NPA-B053）。 */
 	public static function query( string $mer_order_no, string $period_no ): array {
 		return self::call(
 			self::PATH_QUERY,
@@ -73,7 +64,7 @@ final class Period {
 	}
 
 	/**
-	 * 解開 Period 回傳。官方範例同時出現大寫與小寫鍵（4.6.2 的 status/result），統一成首字大寫。
+	 * 藍新回傳的鍵大小寫不一，統一成首字大寫。
 	 *
 	 * @return array{Status:string,Message:string,Result:array<string,mixed>}|null
 	 */
@@ -127,7 +118,7 @@ final class Period {
 
 		$body    = (string) wp_remote_retrieve_body( $response );
 		$decoded = self::decode( self::extract_period( $body ) );
-		// 驗證失敗這類錯誤藍新直接回未加密的「Status=PER10006&Message=...」。
+		// 部分錯誤藍新回未加密的表單字串。
 		if ( null === $decoded ) {
 			parse_str( $body, $plain );
 			if ( ! empty( $plain['Status'] ) ) {
@@ -160,7 +151,7 @@ final class Period {
 		];
 	}
 
-	/** 手冊只寫回傳欄位叫 Period／period（AES 密文），沒寫外層格式；JSON、表單字串、純密文都接受。 */
+	/** 手冊沒寫外層格式，JSON、表單字串、純密文都接受。 */
 	private static function extract_period( string $body ): string {
 		$body = trim( $body );
 		$json = json_decode( $body, true );

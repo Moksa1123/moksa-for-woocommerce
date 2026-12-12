@@ -1,7 +1,7 @@
 (function( $ ) {
 	'use strict';
 
-	// 介面文字由 PHP 翻好傳進來（EnqueueScripts::admin 的 translations）；%s／%1$s／%2$s 依序代入。
+	// 介面文字由 PHP 翻好傳進來。
 	function t( key, a, b ) {
 		var all = ( window.moksafowo_payuni_shipping && moksafowo_payuni_shipping.translations ) || {};
 		var s   = all[ key ] || key;
@@ -14,10 +14,7 @@
 		return s;
 	}
 
-	// 超商訂單隱藏街道地址欄的邏輯已移到共用層（Shipping/assets/js/admin-cvs-store.js），
-	// 四家物流一致，不再綁 PAYUNi 專屬的欄位 id。
-
-	// 列印 / 下載標籤 — 開新分頁送 PAYUNi（物流資訊卡片化後從這裡委派，原在 metabox inline JS）。
+	// 列印／下載標籤：開新分頁送 PAYUNi。
 	$(document).on('click', '.print-label', function(){
 		var newTab = window.open(ajaxurl + '?' + $.param({
 			action: $(this).data('action'),
@@ -92,12 +89,10 @@
 		var package_spec = $select.val();
 		var original_value = $select.data('original-value') || $select.find('option:selected').val();
 		
-		// Store original value if not already stored
 		if (!$select.data('original-value')) {
 			$select.data('original-value', original_value);
 		}
 		
-		// Add loading indicator
 		$select.prop('disabled', true);
 		$cell.append('<span class="package-spec-loading" style="margin-left: 8px; color: #666;"><span class="spinner" style="visibility: visible; float: none; width: 16px; height: 16px; margin: 0;"></span> ' + moksafowo_payuni_shipping.translations.updating + '</span>');
 		
@@ -114,20 +109,17 @@
 			success: function (data) {
 				console.log(data);
 				if (data.success) {
-					// Update original value to new value
 					$select.data('original-value', package_spec);
 
-					// 顯示成功後強制重載整頁 — 保證備註 / meta / 狀態全部與後端一致（WC metabox 標準做法）。
+					// 重載整頁，讓備註、meta、狀態與後端一致。
 					$('.package-spec-loading').html('<span style="color: #46b450;">✓ ' + moksafowo_payuni_shipping.translations.updated + '</span>');
 					setTimeout(function() {
 						window.location.reload();
 					}, 600);
 				} else {
-					// Show error and revert selection
 					$('.package-spec-loading').html('<span style="color: #dc3232;">✗ ' + moksafowo_payuni_shipping.translations.update_failed + '</span>');
-					$select.val(original_value); // Revert to original value
+					$select.val(original_value);
 					
-					// Show error message
 					var error_msg = data.result || 'Unknown error';
 					setTimeout(function() {
 						$('.package-spec-loading').empty().append( $( '<span style="color: #dc3232;"></span>' ).attr( 'title', error_msg ).text( moksafowo_payuni_shipping.translations.update_failed ) );
@@ -140,9 +132,8 @@
 				}
 			},
 			error: function() {
-				// Show error and revert selection
 				$('.package-spec-loading').html('<span style="color: #dc3232;">✗ ' + moksafowo_payuni_shipping.translations.request_failed + '</span>');
-				$select.val(original_value); // Revert to original value
+				$select.val(original_value);
 				
 				setTimeout(function() {
 					$('.package-spec-loading').fadeOut(300, function() {

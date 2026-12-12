@@ -1,10 +1,4 @@
-/**
- * 綠界站內付 2.0 綁定信用卡（付款頁）。
- *
- *   1. ECPay.initialize() → ECPay.addBindingCard( token ) 在 #ECPayPayment 顯示綁卡畫面（35559、35564）。
- *   2. 按下按鈕 → ECPay.getBindCardPayToken() 取得 BindCardPayToken（35569）。
- *   3. 送到 /wc-api/moksafowo_ecpay_bind_create 建立綁定信用卡交易，依回應導到 3D 驗證頁或訂單完成頁。
- */
+/* 綠界站內付 2.0 綁定信用卡（付款頁）。 */
 ( function ( $ ) {
 	'use strict';
 

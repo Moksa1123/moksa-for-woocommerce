@@ -1,9 +1,4 @@
 <?php
-/**
- * 統一物流的建單方式：幕前（付款頁一起建）或幕後（伺服器呼叫建單 API）。
- *
- * @package Moksafowo
- */
 
 declare( strict_types=1 );
 
@@ -13,11 +8,7 @@ use Moksafowo\Modules\PayuniShipping\Utils\OrderMeta;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * PAYUNi 2026-09-09 移除了單獨建物流單的 API，官方外掛只做「付款頁一起建單」。
- * 已在用的店家（升級前就啟用、設定過或建過單）一律自動設成幕後，行為不變；
- * 新安裝預設幕前。
- */
+/** PAYUNi 已不提供單獨建物流單 API。已在用的店家自動設成幕後，新安裝預設幕前。 */
 final class CreateMode {
 
 	public const OPTION   = 'moksafowo_payuni_shipping_create_mode';
@@ -41,7 +32,7 @@ final class CreateMode {
 		return self::FRONTEND === self::mode();
 	}
 
-	/** 升級前就在用：存過寄件人或其他統一物流設定、運送區域加過統一物流、或已有統一物流單。 */
+	/** 存過統一物流設定、運送區域有統一物流、或已有統一物流單。 */
 	private static function already_in_use(): bool {
 		foreach ( array(
 			'moksafowo_payuni_shipping_sender_name',
@@ -54,8 +45,7 @@ final class CreateMode {
 			}
 		}
 
-		// 直接讀運送區域的方式清單（只有 ID 字串）：這時統一物流的運送方式類別還沒註冊，
-		// 用 WC_Shipping_Zone::get_shipping_methods() 會把它們濾掉而誤判成沒在用。
+		// 直接讀 ID 字串：這時運送方式類別還沒註冊，get_shipping_methods() 會濾掉而誤判。
 		if ( class_exists( '\WC_Data_Store' ) && class_exists( '\WC_Shipping_Zones' ) ) {
 			try {
 				$store = \WC_Data_Store::load( 'shipping-zone' );

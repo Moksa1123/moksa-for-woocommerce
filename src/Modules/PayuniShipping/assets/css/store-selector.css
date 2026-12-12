@@ -1,6 +1,3 @@
-/**
- * PAYUNi 物流選店 UI — Classic + Block 共用樣式。
- */
 
 .moksafowo-payuni-store-selector-row {
 	border-top: 1px solid #e2e4e7;
@@ -27,7 +24,6 @@
 	color: #1d2327;
 }
 
-/* Classic：host 仍是 review-order <tr> 內，需要邊框 + 背景區隔 */
 .moksafowo-payuni-store-selector {
 	display: block;
 	box-sizing: border-box;
@@ -37,17 +33,11 @@
 	border-radius: 6px;
 	font-size: 14px;
 	color: #1d2327;
-	/* WC 把 review-order 塞 <tfoot>，<tfoot td> 預設 text-align: right 要 reset */
+	/* WC 的 <tfoot td> 預設靠右 */
 	text-align: left;
-	/* 這裡不能用 container-type: inline-size —— 這張卡在 review-order <table> 的
-	   <td> 裡，而 inline-size containment 會讓瀏覽器「當它沒有內容」去算 intrinsic
-	   width。auto table layout 於是把欄寬幾乎全給了左邊的標籤欄（實測 412px 視窗下
-	   th 244px / td 66px），卡片被壓成一直條。窄畫面的排版改用下面的 @media 處理。 */
+	/* 不能用 container-type：在 <td> 裡會讓表格把欄寬全給標籤欄，卡片被壓成一直條。 */
 }
 
-/* Block：host 現在塞進 .wc-block-components-checkout-step 內部，繼承 step 的
-   card padding + border。不需自己邊框 — 但保留留白讓 store info 跟上方 shipping
-   tabs 有呼吸距離。 */
 .moksafowo-payuni-block-store {
 	display: block;
 	box-sizing: border-box;
@@ -61,17 +51,8 @@
 	container-type: inline-size;
 }
 
-/* 區塊結帳選超商取貨時：地址摘要卡片照常顯示（顧客要靠它的「編輯」按鈕改姓名電話），
-   展開表單後只藏地址相關欄位（address_1、city、state、postcode、country、company），
-   留姓名、電話。
-   不能藏整個運送地址區塊（姓名電話跟著不見）；也不能藏摘要卡片（表單不會掛載，整段空白）。
-   訂單上的運送地址由伺服器端清空。
-*/
+/* 只藏地址欄、留姓名電話；不能藏整個區塊或摘要卡片（表單不會掛載）。 */
 
-/* shipping + billing address block 都套同一組 hide rule。
-   Block 的「使用相同地址接收帳單」勾選邏輯跟 Classic 相反：勾選=同地址（不顯示
-   billing form），取消=不同地址（billing form 顯示）。當 user 取消勾選時，billing
-   form 顯示出來，跟 shipping 同樣只該保留姓名電話。 */
 body.moksafowo-cvs-shipping-active .wp-block-woocommerce-checkout-shipping-address-block .wc-block-components-address-form__country,
 body.moksafowo-cvs-shipping-active .wp-block-woocommerce-checkout-shipping-address-block .wc-block-components-address-form__address_1,
 body.moksafowo-cvs-shipping-active .wp-block-woocommerce-checkout-shipping-address-block .wc-block-components-address-form__address_2,
@@ -171,7 +152,7 @@ body.moksafowo-cvs-shipping-active .wp-block-woocommerce-checkout-billing-addres
 	min-width: 0;
 }
 
-/* 主動覆寫主題的 .button — Blocksy 等的 50px 高大按鈕跟選店卡片視覺不協調 */
+/* 覆寫主題過大的 .button */
 .moksafowo-payuni-store-selector .moksafowo-payuni-store-map-btn,
 .moksafowo-payuni-block-store .moksafowo-payuni-block-store__btn {
 	flex: 0 0 auto;
@@ -189,7 +170,6 @@ body.moksafowo-cvs-shipping-active .wp-block-woocommerce-checkout-billing-addres
 	outline-offset: 2px;
 }
 
-/* Block 的卡片在一般 flow 的 div 裡，containment 安全，維持 container query */
 @container (max-width: 260px) {
 	.moksafowo-payuni-block-store > div {
 		flex-direction: column;
@@ -201,9 +181,7 @@ body.moksafowo-cvs-shipping-active .wp-block-woocommerce-checkout-billing-addres
 	}
 }
 
-/* Classic：窄畫面時標籤與內容各佔一整列，讓卡片拿到整個表格寬度。
-   維持兩欄的話 auto table layout 會把大半寬度分給標籤欄，剩下的空間塞不下
-   門市資訊 + 按鈕。 */
+/* 傳統結帳窄畫面：標籤與內容各佔一列，否則表格把寬度分給標籤欄。 */
 @media (max-width: 600px) {
 	.moksafowo-payuni-store-selector-row.moksafowo-payuni-layout-two_column {
 		display: block;

@@ -20,7 +20,6 @@ final class Currency {
 			$currency_code = get_woocommerce_currency();
 		}
 		$currency_code = strtoupper( $currency_code );
-		// 用 array_key_exists 而非 in_array：以幣別代碼精確比對。
 		if ( array_key_exists( $currency_code, \Moksafowo\Modules\Linepay\LinePay::$currency_scales ) ) {
 			return (int) \Moksafowo\Modules\Linepay\LinePay::$currency_scales[ $currency_code ];
 		}

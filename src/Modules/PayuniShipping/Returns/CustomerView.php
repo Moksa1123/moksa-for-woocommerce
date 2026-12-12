@@ -5,19 +5,13 @@ namespace Moksafowo\Modules\PayuniShipping\Returns;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 顧客的訂單詳情頁顯示退貨資訊：7-11 退貨便代碼與期限、黑貓取件日與退貨編號。
- * 訂單詳情頁本來就只給訂單本人（或帶訂單金鑰）看。過期的退貨便不顯示。
- */
+/** 顧客訂單頁顯示退貨資訊；過期的退貨便不顯示。 */
 final class CustomerView {
 
 	public static function init(): void {
 		add_action( 'woocommerce_order_details_after_order_table', [ __CLASS__, 'render' ], 15, 1 );
 	}
 
-	/**
-	 * @param \WC_Order|mixed $order 訂單。
-	 */
 	public static function render( $order ): void {
 		if ( ! $order instanceof \WC_Order ) {
 			return;

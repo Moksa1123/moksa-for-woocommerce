@@ -12,13 +12,6 @@ use Moksafowo\Http\Input;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 訂單查號搜尋 — 讓 WC 訂單搜尋框、命令面板、AI 都能用台灣特有號碼
- * （發票號 / 物流單號 / 金流交易序號）找訂單。
- *
- * P1 訂單列表搜尋 + P2 Tier2/命中標示 + P3 命令面板 + Abilities API。
- * 完全解耦：只搜「已啟用模組」的號碼，不碰其他模組內部。
- */
 final class Module extends AbstractModule {
 
 	public function slug(): string {
@@ -41,13 +34,7 @@ final class Module extends AbstractModule {
 		return __( 'Find orders by invoice number, tracking number or payment transaction ID, from the order list and Ctrl+K', 'moksa-for-woocommerce' );
 	}
 
-	/**
-	 * Abilities 註冊 —— 抽出來是因為 AI 助手也需要它們。
-	 *
-	 * 這 28 個 ability 是 AI 助手唯一的工具來源。若只在本模組啟用時註冊，
-	 * 商家單獨開 AI 助手就會得到一個「沒有任何工具」的助手（外觀正常、實際不會動）。
-	 * 所以 AiAssistant\Module::boot() 也會呼叫這裡，且做過一次就不重複。
-	 */
+	// 只開 AI 助手、沒開本模組也要有工具，所以 AiAssistant\Module::boot() 也會呼叫這裡（只做一次）。
 	public static function register_abilities(): void {
 		static $done = false;
 		if ( $done ) {
@@ -80,10 +67,7 @@ final class Module extends AbstractModule {
 		add_action( 'admin_notices', [ self::class, 'maybe_rebuild_notice' ] );
 	}
 
-	/**
-	 * 開著索引但還沒建好（升級上來或第一次開）就背景重建一次，建完由 Backfill 收尾時切換；
-	 * 停在「重建中」卻沒有排程時重新開始。加鎖：升級後第一波並發請求只啟動一次。
-	 */
+	// 加鎖：升級後第一波並發請求只啟動一次重建。
 	public static function maybe_start_index_build(): void {
 		if ( ! TermIndex::is_enabled() || TermIndex::uses_terms() ) {
 			return;
@@ -98,29 +82,18 @@ final class Module extends AbstractModule {
 		Backfill::start();
 	}
 
-	/**
-	 * @param mixed $option option 名稱。
-	 * @param mixed $value  新值。
-	 */
 	public static function on_index_added( $option, $value ): void {
 		if ( 'yes' === $value ) {
 			Backfill::start();
 		}
 	}
 
-	/**
-	 * @param mixed $old_value 舊值。
-	 * @param mixed $new_value 新值。
-	 */
 	public static function on_index_toggled( $old_value, $new_value ): void {
 		if ( 'yes' === $new_value && 'yes' !== $old_value ) {
 			Backfill::start();
 		}
 	}
 
-	/**
-	 * 處理「重建索引」連結（manage_woocommerce + nonce）。
-	 */
 	public static function maybe_handle_rebuild(): void {
 		if ( ! isset( $_GET['moksafowo_rebuild_order_index'] ) ) {
 			return;

@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 final class CheckoutFields {
 
 	public static function init(): void {
-		// PayNow 無消費者平台，沒有會員載具 — InvoiceChannels 能力表已過濾掉 member，不必設 label。
+		// PayNow 沒有會員載具。
 		InvoiceCheckoutFields::boot(
 			new InvoiceFieldConfig(
 				provider_slug: 'paynow',

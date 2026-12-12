@@ -18,8 +18,7 @@ class Credit extends WC_Payment_Gateway {
 
 	public function __construct() {
 
-		$this->id = Constants::ID;
-		// 圖示交給 WC_Payment_Gateway::get_icon() 組 <img> 並套 woocommerce_gateway_icon filter。
+		$this->id                 = Constants::ID;
 		$this->icon               = 'yes' === get_option( 'moksafowo_linepay_display_logo_enabled' ) ? MOKSAFOWO_PLUGIN_URL . 'src/Modules/Linepay/assets/images/linepay-logo.png' : '';
 		$this->title              = $this->get_option( 'title' );
 		$this->description        = $this->get_option( 'description' );
@@ -39,8 +38,7 @@ class Credit extends WC_Payment_Gateway {
 		$this->init_form_fields();
 		$this->init_settings();
 
-		// 自動付款（PREAPPROVED）要先經 LINE Pay 核准，商家打開設定才宣告支援訂閱。
-		// 換付款方式要顧客再授權一次，暫只開放後台改 regKey。
+		// 自動付款要先經 LINE Pay 核准，商家打開設定才宣告支援訂閱。
 		if ( Subscriptions::active() && 'yes' === get_option( 'moksafowo_linepay_subscriptions_enabled', 'no' ) ) {
 			$this->supports = array_merge(
 				$this->supports,
@@ -96,7 +94,7 @@ class Credit extends WC_Payment_Gateway {
 			$is_available = false;
 		}
 
-		// 首期 0 元（試用期）沒有付款可以讓顧客授權自動付款。
+		// 試用期 0 元沒有付款可讓顧客授權。
 		if ( WC()->cart && 0 >= $this->get_order_total() && class_exists( 'WC_Subscriptions_Cart' ) && \WC_Subscriptions_Cart::cart_contains_subscription() ) {
 			$is_available = false;
 		}

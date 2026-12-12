@@ -15,8 +15,7 @@ final class CustomerOrderView {
 
 	public static function init(): void {
 		add_action( 'woocommerce_order_details_before_order_table', [ __CLASS__, 'render' ], 5, 1 );
-		// 不覆寫「運送」那一列：WC 用 get_shipping_method() 組「運費 透過 方式」，下面那個 filter 已換好方式名稱；
-		// 整列覆寫會把運費金額吃掉，而且連非綠界的訂單也受影響。
+		// 不整列覆寫「運送」：會吃掉運費金額，也會影響非綠界訂單。
 		add_filter( 'woocommerce_order_item_name', [ __CLASS__, 'filter_item_name' ], 10, 2 );
 		add_filter( 'woocommerce_order_shipping_method', [ __CLASS__, 'filter_shipping_method_string' ], 10, 2 ); // HPOS 訂單列表「運送至」column
 		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'enqueue_copy_script' ], 20 ); // priority 20 確保 register 先跑
@@ -30,10 +29,7 @@ final class CustomerOrderView {
 		wp_enqueue_script( 'moksafowo-tracking-copy' );
 	}
 
-	/**
-	 * 只在後台（訂單列表、編輯頁）換成物流商名稱方便辨識；顧客看到的頁面和信件保留商家在運送區域設定的標題。
-	 * 後台改狀態時寄出的信也在 is_admin() 底下產生，要另外排除。
-	 */
+	/** 只在後台換物流商名稱；後台改狀態寄的信也在 is_admin() 下產生，要排除。 */
 	private static function should_relabel(): bool {
 		return is_admin() && ! doing_action( 'woocommerce_email_order_details' );
 	}
@@ -202,7 +198,6 @@ final class CustomerOrderView {
 						</span>
 						<span class="moksafowo-shipping-card__value" style="display:flex;flex-direction:column;gap:6px;">
 							<?php
-							// 有可查詢的號碼時只印一次（追蹤按鈕本身就帶號碼與複製）；綠界內部物流編號顧客查不到，不顯示。
 							if ( null === $tracking_info ) :
 								?>
 								<?php if ( '' !== $rec_id ) : ?>

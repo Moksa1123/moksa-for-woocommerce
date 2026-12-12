@@ -6,20 +6,11 @@ namespace Moksafowo\Modules\OrderLookup;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * Moksa AI 對話裡的「加訂單備註」：先預覽、使用者按確認才寫入。
- *
- * 訂單內容（顧客姓名、地址、客服留言）會進到模型上下文，被誘導的模型可能替別張訂單寫備註；
- * 寫入前讓使用者看到訂單號與完整內容。MCP 由商家自己串接、已驗證身分，仍直接執行。
- */
+// 先預覽、使用者確認才寫入：訂單內容會進模型上下文，被誘導的模型可能寫錯訂單。
 final class AddOrderNote {
 
 	const CAP = 'edit_shop_orders';
 
-	/**
-	 * @param mixed $args { order: string, note: string }。
-	 * @return array<string,mixed>|\WP_Error
-	 */
 	public static function prepare( $args ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'You do not have permission to do this.', 'moksa-for-woocommerce' ) );
@@ -46,10 +37,6 @@ final class AddOrderNote {
 		);
 	}
 
-	/**
-	 * @param array<string,mixed> $params prepare() 的結果。
-	 * @return string|\WP_Error
-	 */
 	public static function apply( array $params ) {
 		$result = Ability::execute_add_note(
 			array(

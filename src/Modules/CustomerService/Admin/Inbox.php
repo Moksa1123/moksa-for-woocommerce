@@ -9,22 +9,12 @@ use Moksafowo\Http\Input;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 客服訊息 Inbox —— 列出對話、檢視、回覆。
- *
- * 不再自掛子選單;由 AiAssistant\Admin\Hub 的「客服訊息」tab 呼叫 render_inbox()。
- * 回覆 handler(admin_post）由 Hub 常駐註冊。
- */
+/** 客服訊息收件匣，由 AiAssistant\Admin\Hub 的「客服訊息」tab 呼叫。 */
 final class Inbox {
 
 	const PAGE = 'moksafowo-ai';
 	const CAP  = 'edit_shop_orders';
 
-	/**
-	 * Hub「客服訊息」tab 內容(不含外層 wrap/h1/tabs,那些 Hub 提供）。
-	 *
-	 * @param string $page hub 頁 slug。
-	 */
 	public static function render_inbox( string $page ): void {
 		if ( ! current_user_can( self::CAP ) ) {
 			return;

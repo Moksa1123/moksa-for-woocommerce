@@ -32,10 +32,8 @@ abstract class AbstractShippingMethod extends \WC_Shipping_Method {
 	}
 
 	/**
-	 * 存檔時先試算運費公式（WC_Settings_API 依欄位名稱呼叫）。算不出來就不存，保留原本的值並顯示錯誤。
+	 * 存檔前先試算公式，算不出來就不存並顯示錯誤。
 	 *
-	 * @param string $key   欄位鍵。
-	 * @param mixed  $value 送出的值。
 	 * @throws \Exception 公式算不出數字.
 	 */
 	public function validate_cost_field( $key, $value ): string {
@@ -55,7 +53,7 @@ abstract class AbstractShippingMethod extends \WC_Shipping_Method {
 		return $value;
 	}
 
-	/** 結帳時公式算不出來：照舊當 0 元，但記 log（每個運送方式一天一次）並列進後台通知。 */
+	/** 算不出來照舊當 0 元，但記 log（每方式一天一次）並列進後台通知。 */
 	private function cost_or_report( ?float $cost, string $formula ): float {
 		if ( null !== $cost ) {
 			return $cost;
@@ -69,16 +67,14 @@ abstract class AbstractShippingMethod extends \WC_Shipping_Method {
 	}
 
 	public function is_available( $package ): bool {
-		// Parent (\WC_Shipping_Method::is_available) 走 enabled / shipping class 過濾
 		$available = parent::is_available( $package );
 		if ( ! $available ) {
 			return false;
 		}
-		// cart 商品溫層必須都在 method's supported 集合內（沒不支援的）
 		$cart_temps = ProductTemp::temps_in_package( $package );
 		$supported  = array_map( 'intval', array_keys( $this->supported_temperatures() ) );
 		$missing    = array_diff( $cart_temps, $supported );
-		// hook 給 user 蓋掉行為（例如商家想保守不過濾） — 預設 missing 非空就 hide
+		// 商家可用 filter 改成不過濾。
 		return apply_filters(
 			'moksafowo_shipping_method_is_available',
 			empty( $missing ),

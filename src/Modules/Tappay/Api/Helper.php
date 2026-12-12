@@ -10,11 +10,10 @@ defined( 'ABSPATH' ) || exit;
 
 final class Helper extends AbstractCredentialHelper {
 
-	// API host（pay-by-prime / refund / query）。
 	public const BASE_SANDBOX = 'https://sandbox.tappaysdk.com';
 	public const BASE_PROD    = 'https://prod.tappaysdk.com';
 
-	// 前端 tpdirect SDK（hosted-only，不可 vendoring）。
+	// TapPay 只允許從官方網址載入，不可打包進外掛。
 	public const SDK_URL = 'https://js.tappaysdk.com/sdk/tpdirect/v5';
 
 	public const PATH_PAY_BY_PRIME = '/tpc/payment/pay-by-prime';
@@ -40,7 +39,6 @@ final class Helper extends AbstractCredentialHelper {
 		return 'tappay-payment';
 	}
 
-	/** 交易紀錄的 record_status 轉成文字（依 TapPay 官方定義），原始代碼放括號。 */
 	public static function record_status_label( string $code ): string {
 		if ( '' === $code ) {
 			return '';
@@ -100,10 +98,7 @@ final class Helper extends AbstractCredentialHelper {
 		return (string) get_option( 'moksafowo_tappay_merchant_id', '' );
 	}
 
-	/**
-	 * 電子錢包、Apple／Google／Samsung Pay 在 TapPay Portal 各有自己的 Merchant ID，
-	 * 拿信用卡的去付會被拒（67）。沒填時才退回信用卡那組。
-	 */
+	/** 錢包類各有自己的 Merchant ID，用信用卡那組會被拒；沒填才退回。 */
 	public static function gateway_merchant_id( \WC_Payment_Gateway $gateway ): string {
 		$key = self::is_sandbox() ? 'tappay_sandbox_merchant_id' : 'tappay_merchant_id';
 		$id  = trim( (string) $gateway->get_option( $key, '' ) );
@@ -201,16 +196,11 @@ final class Helper extends AbstractCredentialHelper {
 		return preg_replace( '/[^A-Za-z0-9_\-]/', '', $base ) ?? (string) $order->get_id();
 	}
 
-	/**
-	 * 送出扣款請求前記下這次的 order_number，並存檔。
-	 * 重付會換新編號，但前一次（例如 3D 驗證沒走完）之後仍可能在 TapPay 成功；
-	 * 每個送過的編號都記成一筆，付款通知與補查才找得到這張訂單。
-	 */
+	/** 前一次送出的編號之後仍可能成功，每個都要記下，通知與補查才找得到訂單。 */
 	public static function remember_order_number( \WC_Order $order, string $order_number ): void {
 		$recorded = self::recorded_order_numbers( $order );
-		// 沒記在清單裡、只存在 TAPPAY_ORDER_NUMBER 的編號，換新編號前先補進清單。
 		$previous = (string) $order->get_meta( Keys::TAPPAY_ORDER_NUMBER );
-		// 存著的交易編號屬於上一次送出；留著的話，查單與付款通知會拿它去比對這一次的結果。
+		// 舊交易編號留著會被拿去比對這一次的結果。
 		if ( '' !== $previous && $previous !== $order_number ) {
 			$order->delete_meta_data( Keys::TAPPAY_REC_TRADE_ID );
 		}
@@ -224,7 +214,7 @@ final class Helper extends AbstractCredentialHelper {
 		$order->save();
 	}
 
-	/** @return string[] 清單裡記下的編號（不含只存在 TAPPAY_ORDER_NUMBER 的）。 */
+	/** @return string[] */
 	private static function recorded_order_numbers( \WC_Order $order ): array {
 		$numbers = [];
 		foreach ( $order->get_meta( Keys::TAPPAY_SENT_ORDER_NUMBER, false ) as $meta ) {
@@ -236,11 +226,7 @@ final class Helper extends AbstractCredentialHelper {
 		return $numbers;
 	}
 
-	/**
-	 * 這張訂單送過的所有 order_number，最新的在前。
-	 *
-	 * @return string[]
-	 */
+	/** @return string[] 最新的在前。 */
 	public static function sent_order_numbers( \WC_Order $order ): array {
 		$numbers = self::recorded_order_numbers( $order );
 		$current = (string) $order->get_meta( Keys::TAPPAY_ORDER_NUMBER );
@@ -250,9 +236,7 @@ final class Helper extends AbstractCredentialHelper {
 		return array_values( array_unique( array_reverse( $numbers ) ) );
 	}
 
-	/**
-	 * 3DS 回跳網址上的驗證碼：只有拿到這張訂單付款網址的人才知道，防止拿任意單號換到含 order key 的網址。
-	 */
+	/** 防止拿任意單號換到含 order key 的網址。 */
 	public static function result_token( \WC_Order $order ): string {
 		return substr( hash_hmac( 'sha256', 'tappay-result|' . $order->get_id(), wp_salt( 'auth' ) . $order->get_order_key() ), 0, 24 );
 	}
@@ -271,7 +255,6 @@ final class Helper extends AbstractCredentialHelper {
 			return false;
 		}
 		$expected = hash_hmac( 'sha256', $raw_body, $secret );
-		// TapPay 簽章為 lowercase hex；大小寫不敏感比對前先 normalize。
 		return hash_equals( $expected, strtolower( trim( $signature ) ) );
 	}
 }

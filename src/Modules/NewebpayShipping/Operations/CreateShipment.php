@@ -13,7 +13,6 @@ final class CreateShipment {
 
 
 	public static function run( \WC_Order $order ): array {
-		// 必要 meta：選店時已寫入的 store_id / store_type
 		$store_id = (string) $order->get_meta( Keys::NEWEBPAY_SHIPPING_STORE_ID );
 		if ( '' === $store_id ) {
 			$store_id = (string) $order->get_meta( Keys::SHIPPING_CVS_STORE_ID );
@@ -28,19 +27,18 @@ final class CreateShipment {
 		$lgs_type  = (string) $order->get_meta( Keys::NEWEBPAY_SHIPPING_LGS_TYPE ) ?: \Moksafowo\Modules\NewebpayShipping\Api\Helper::lgs_type();
 		$ship_type = (string) $order->get_meta( Keys::NEWEBPAY_SHIPPING_SHIP_TYPE ) ?: '1'; // default 7-11
 		$is_cod    = 'cod' === $order->get_payment_method();
-		// 代收金額要扣掉已退款；沒有錢要收時不能用取貨付款（否則顧客取件時被多收）。
+		// 扣掉已退款；沒錢要收時不能用取貨付款，否則顧客會被多收。
 		$due = (int) ceil( (float) $order->get_total() - (float) $order->get_total_refunded() );
 		if ( $is_cod && $due <= 0 ) {
 			$is_cod = false;
 		}
-		// 藍新規範：UserName 純中文 1-5 字、不可帶空格。WC 預設 last+first 拼接會夾空白，必移除。
+		// UserName 純中文 1-5 字、不可有空格。
 		$user_name = $order->get_shipping_last_name() . $order->get_shipping_first_name();
 		if ( '' === trim( $user_name ) ) {
 			$user_name = $order->get_billing_last_name() . $order->get_billing_first_name();
 		}
 		$user_name = preg_replace( '/\s+/u', '', (string) $user_name );
 
-		// 寄件人資料 — 從 settings 讀，CreateShipment 必填（per NDNS 1.0.0 4.1）。
 		$sender_name      = trim( (string) get_option( 'moksafowo_newebpay_shipping_sender_name', '' ) );
 		$sender_phone     = trim( (string) get_option( 'moksafowo_newebpay_shipping_sender_phone', '' ) );
 		$sender_cellphone = trim( (string) get_option( 'moksafowo_newebpay_shipping_sender_cellphone', '' ) );
@@ -60,7 +58,7 @@ final class CreateShipment {
 			'UserTel'         => \Moksafowo\Modules\NewebpayShipping\Module::normalize_mobile( (string) $order->get_shipping_phone() ?: (string) $order->get_billing_phone() ),
 			'UserEmail'       => $order->get_billing_email(),
 			'StoreID'         => $store_id,
-			// 取貨不付款時 Amt 只是報值，上限 20,000（2104）；取貨付款是實收金額不能改。
+			// 不付款時 Amt 只是報值，上限 20,000；取貨付款是實收金額。
 			'Amt'             => $is_cod ? $due : min( 20000, max( 1, $due ) ),
 			'NotifyURL'       => home_url( '/wc-api/moksafowo_newebpay_shipping_status' ),
 			'ItemDesc'        => mb_substr( self::build_item_desc( $order ), 0, 50 ),

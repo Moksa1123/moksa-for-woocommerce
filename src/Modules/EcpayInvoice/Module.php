@@ -64,7 +64,6 @@ final class Module extends AbstractModule {
 		if ( 'paid' === $when ) {
 			add_action( 'woocommerce_payment_complete', [ __CLASS__, 'maybe_issue' ], 30 );
 			add_action( 'woocommerce_order_status_processing', [ __CLASS__, 'maybe_issue' ], 30 );
-			// 取貨付款的訂單等完成才開（Shared\Invoice\PayOnDelivery）。
 			add_action( 'woocommerce_order_status_completed', [ __CLASS__, 'maybe_issue' ], 30 );
 		} elseif ( 'completed' === $when ) {
 			add_action( 'woocommerce_order_status_completed', [ __CLASS__, 'maybe_issue' ], 30 );
@@ -89,15 +88,14 @@ final class Module extends AbstractModule {
 		if ( PayOnDelivery::should_wait( $order, $when ) ) {
 			return;
 		}
-		// 付款完成模式下，訂單完成只補開取貨付款的訂單；其他訂單付款時已處理過。
+		// 付款完成模式下，訂單完成只補開取貨付款的訂單。
 		if ( 'paid' === $when && 'woocommerce_order_status_completed' === current_action() && ! PayOnDelivery::is_pay_on_delivery( $order ) ) {
 			return;
 		}
-		// 已作廢的發票（例如自動作廢後訂單又恢復已付款）不擋重新開立。
+		// 已作廢的發票不擋重新開立。
 		if ( $order->get_meta( Keys::ECPAY_INVOICE_NUMBER ) && ! $order->get_meta( Keys::ECPAY_INVOICE_INVALID_AT ) ) {
 			return;
 		}
-		// Prevent double-issue: if another provider was selected at checkout, skip.
 		$provider = (string) $order->get_meta( Keys::INVOICE_PROVIDER );
 		if ( '' !== $provider && 'ecpay' !== $provider ) {
 			return;
@@ -110,7 +108,7 @@ final class Module extends AbstractModule {
 
 		$run_at = time() + ( $delay_days * DAY_IN_SECONDS );
 		if ( $delay_days > 0 && $order->get_meta( Keys::ECPAY_INVOICE_SCHEDULED_AT ) ) {
-			// 排程早已建立卻已不在佇列（例如到期時外掛停用、排程被判失敗）：不再延一輪，直接補開。
+			// 排程已不在佇列（外掛曾停用、排程失敗）：直接補開，不再延一輪。
 			if ( ! function_exists( 'as_next_scheduled_action' ) ) {
 				return;
 			}

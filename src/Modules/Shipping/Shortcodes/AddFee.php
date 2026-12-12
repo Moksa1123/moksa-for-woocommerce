@@ -22,7 +22,7 @@ final class AddFee {
 				'temp_3'           => '0',
 				'qty'              => '0',
 				'weight'           => '0',
-				// runtime injection from EvaluateCost
+				// 由 EvaluateCost 執行時帶入。
 				'moksafowo-temps'  => '',
 				'moksafowo-qty'    => '0',
 				'moksafowo-weight' => '0',
@@ -39,7 +39,7 @@ final class AddFee {
 
 		$add = 0.0;
 
-		// per-temp 基本費：evaluate_cost_for_temp 模式下 mo-temps 只含 1 個 temp（常溫/冷藏/冷凍各 fire 一次）
+		// 逐溫層計算時 moksafowo-temps 只含一個溫層。
 		if ( in_array( 1, $temps, true ) && (float) $atts['temp_1'] > 0 ) {
 			$add += (float) $atts['temp_1'];
 		}

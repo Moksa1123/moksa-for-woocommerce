@@ -38,7 +38,7 @@ abstract class AbstractEcpayGateway extends AbstractMowcGateway {
 			return true; // unknown — 讓後續 API 自己回 error
 		}
 		$prefix = strtolower( strtok( $payment_type, '_' ) );
-		// TWQR 走歐付寶，要到歐付寶後台退款，DoAction 退不了（/36991）。
+		// TWQR 要到歐付寶後台退款，DoAction 退不了。
 		return in_array( $prefix, [ 'credit', 'bnpl', 'applepay' ], true );
 	}
 
@@ -55,8 +55,7 @@ abstract class AbstractEcpayGateway extends AbstractMowcGateway {
 			);
 		}
 
-		// Unified（single mode）的實際付款方式由顧客在綠界 AIO 選擇，IPN 回填到 PAYMENT_TYPE meta。
-		// 線下付款（ATM/CVS/BARCODE/WebATM）沒有 DoAction，提早擋回避免發送無效請求。
+		// 線下付款沒有 DoAction（合併模式看 IPN 回填的實際付款方式）。
 		$payment_type = (string) $order->get_meta( Keys::ECPAY_PAYMENT_TYPE );
 		if ( '' !== $payment_type && ! self::payment_type_supports_refund( $payment_type ) ) {
 			return new \WP_Error(
@@ -74,8 +73,7 @@ abstract class AbstractEcpayGateway extends AbstractMowcGateway {
 			return new \WP_Error( 'moksafowo_ecpay_refund_amount', __( 'The refund amount must be greater than 0.', 'moksa-for-woocommerce' ) );
 		}
 
-		// 依請退款流程（35637）：已授權只能整筆放棄（N）；要關帳整筆先取消關帳（E）再放棄、部分用退刷；
-		// 已關帳用退刷（R）。查不到狀態時照舊送 R，由綠界回錯誤訊息。
+		// 已授權只能整筆放棄（N）；要關帳的整筆先取消（E）再放棄、部分用退刷；已關帳用退刷（R）。查不到狀態照送 R。
 		$query       = Helper::query_credit_trade( $order );
 		$status      = is_wp_error( $query ) ? '' : (string) ( $query['RtnValue']['Status'] ?? '' );
 		$auth_amount = is_wp_error( $query ) ? 0 : (int) ( $query['RtnValue']['Amount'] ?? 0 );
@@ -96,7 +94,7 @@ abstract class AbstractEcpayGateway extends AbstractMowcGateway {
 			$result = Helper::credit_action( $order, $action, 'R' === $action ? $amount_int : $auth_amount );
 			$failed = is_wp_error( $result ) || 1 !== (int) ( $result['RtnCode'] ?? 0 );
 			if ( $failed && $i > 0 ) {
-				// 已取消關帳、放棄失敗：把關帳送回去，避免這筆授權沒人請款。
+				// 放棄失敗：把關帳送回去，避免這筆授權沒人請款。
 				$back = Helper::credit_action( $order, 'C', $auth_amount );
 				if ( ! is_wp_error( $back ) && 1 === (int) ( $back['RtnCode'] ?? 0 ) ) {
 					$order->add_order_note( __( 'The capture was cancelled but the authorization could not be voided, so the capture was requested again. Nothing has changed.', 'moksa-for-woocommerce' ) );
@@ -124,7 +122,6 @@ abstract class AbstractEcpayGateway extends AbstractMowcGateway {
 		$rtn_code = (int) ( $result['RtnCode'] ?? 0 );
 		$rtn_msg  = (string) ( $result['RtnMsg'] ?? '' );
 
-		// ECPay DoAction RtnCode = 1 為成功
 		if ( 1 !== $rtn_code ) {
 			$msg = sprintf(
 				/* translators: 1: amount, 2: ECPay message, 3: code */
@@ -205,11 +202,11 @@ abstract class AbstractEcpayGateway extends AbstractMowcGateway {
 			'TradeDesc'         => $item_name,
 			'ItemName'          => $item_name,
 			'ReturnURL'         => home_url( '/wc-api/moksafowo_ecpay_payment' ),
-			// 整合頁（ALL）讓顧客在綠界選 ATM／超商代碼，BNPL 建單後也會先通知；沒帶就收不到取號結果。
+			// 沒帶就收不到 ATM／超商代碼／BNPL 的取號結果。
 			'PaymentInfoURL'    => home_url( '/wc-api/moksafowo_ecpay_payment' ),
 			'ChoosePayment'     => $this->choose_payment(),
 			'EncryptType'       => 1,
-			// 刷卡才會回卡號末四碼等付款資訊（/5675）。
+			// 刷卡才會回卡號末四碼等付款資訊。
 			'NeedExtraPaidInfo' => 'Y',
 			'ClientBackURL'     => $order->get_checkout_order_received_url(),
 		];

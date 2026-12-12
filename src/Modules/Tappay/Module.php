@@ -39,13 +39,11 @@ final class Module extends AbstractGatewayModule {
 	public static function gateway_map(): array {
 		return [
 			Gateways\Credit::GATEWAY_ID     => Gateways\Credit::class,
-			// 電子錢包 —— 介面統一（TPDirect.<ns>.getPrime），共用 AbstractWalletGateway。
 			Gateways\LinePay::GATEWAY_ID    => Gateways\LinePay::class,
 			Gateways\JkoPay::GATEWAY_ID     => Gateways\JkoPay::class,
 			Gateways\EasyWallet::GATEWAY_ID => Gateways\EasyWallet::class,
 			Gateways\IPassMoney::GATEWAY_ID => Gateways\IPassMoney::class,
 			Gateways\PxPayPlus::GATEWAY_ID  => Gateways\PxPayPlus::class,
-			// 行動支付 —— 不導轉、要做裝置可用性偵測，共用 AbstractDeviceWalletGateway。
 			Gateways\ApplePay::GATEWAY_ID   => Gateways\ApplePay::class,
 			Gateways\GooglePay::GATEWAY_ID  => Gateways\GooglePay::class,
 			Gateways\SamsungPay::GATEWAY_ID => Gateways\SamsungPay::class,
@@ -66,12 +64,7 @@ final class Module extends AbstractGatewayModule {
 		add_action( Api\IpnHandler::PENDING_CHECK_HOOK, [ Api\IpnHandler::class, 'check_pending' ], 10, 2 );
 	}
 
-	/**
-	 * 向 TapPay 查這筆交易的權威狀態。優先用 rec_trade_id（交易主鍵），
-	 * 沒有就退回用我們送出去的 order_number 查。
-	 *
-	 * @return array{ok:bool,message:string,lines:array<string,string>}
-	 */
+	/** @return array{ok:bool,message:string,lines:array<string,string>} */
 	public static function query_payment_status( \WC_Order $order ): array {
 		$rec = (string) $order->get_meta( \Moksafowo\Order\Meta\Keys::TAPPAY_REC_TRADE_ID );
 		$res = '' !== $rec
@@ -103,9 +96,7 @@ final class Module extends AbstractGatewayModule {
 			__( 'Bank transaction ID', 'moksa-for-woocommerce' ) => (string) ( $r['bank_transaction_id'] ?? '' ),
 		];
 
-		// 再查一次對帳 —— query 回的是 TapPay 端的交易狀態，reconciliation 才是
-		// TapPay 與銀行請退款後的實際結果，出帳爭議時要看的是後者。
-		// 查不到不算失敗（當日資料 13:00 後才有，2020/10/16 前的交易也沒有）。
+		// 對帳才是銀行端的實際結果；查不到不算失敗。
 		$trade_id = (string) ( $r['rec_trade_id'] ?? $rec );
 		if ( '' !== $trade_id ) {
 			$recon = Api\Client::reconciliation( $trade_id );
@@ -149,7 +140,7 @@ final class Module extends AbstractGatewayModule {
 		if ( ! Helper::has_credentials() ) {
 			return;
 		}
-		// 區塊結帳頁的「付款」端點（重付、訂閱變更付款方式）仍是傳統表單，要照樣載入。
+		// 區塊結帳的 order-pay 端點仍是傳統表單。
 		if ( function_exists( 'has_block' ) && has_block( 'woocommerce/checkout' ) && ! is_wc_endpoint_url( 'order-pay' ) ) {
 			return;
 		}
@@ -179,7 +170,7 @@ final class Module extends AbstractGatewayModule {
 				],
 			]
 		);
-		// 容器沒有尺寸 iframe 就看不到 —— CSS 跟 JS 一起走。
+		// 容器沒有尺寸 iframe 就看不到。
 		$css_path = MOKSAFOWO_PLUGIN_DIR . 'assets/public/moksafowo-tappay-fields.css';
 		wp_enqueue_style(
 			'moksafowo-tappay-fields',
@@ -190,7 +181,6 @@ final class Module extends AbstractGatewayModule {
 		wp_enqueue_script( 'moksafowo-tappay-sdk' );
 		wp_enqueue_script( 'moksafowo-tappay-fields' );
 
-		// 電子錢包共用一支 —— 它們的 SDK 介面統一，靠容器上的 data 屬性分辨。
 		$wallet_path = MOKSAFOWO_PLUGIN_DIR . 'assets/public/moksafowo-tappay-wallet.js';
 		wp_register_script(
 			'moksafowo-tappay-wallet',
@@ -215,7 +205,6 @@ final class Module extends AbstractGatewayModule {
 		);
 		wp_enqueue_script( 'moksafowo-tappay-wallet' );
 
-		// 行動支付（Apple / Google / Samsung）—— 需要裝置可用性偵測與各自的按鈕。
 		$device_path = MOKSAFOWO_PLUGIN_DIR . 'assets/public/moksafowo-tappay-devicewallet.js';
 		wp_register_script(
 			'moksafowo-tappay-devicewallet',
@@ -255,13 +244,7 @@ final class Module extends AbstractGatewayModule {
 		wp_enqueue_script( 'moksafowo-tappay-devicewallet' );
 	}
 
-	/**
-	 * 前端回報裝置支不支援某個行動支付，存進顧客自己的 session。
-	 *
-	 * 只寫 session、不碰訂單 —— 符合 nopriv handler 的安全邊界。
-	 * 值只用來決定結帳頁要不要顯示該付款方式，被竄改的最壞後果是顧客自己
-	 * 看到一個按不下去的選項。
-	 */
+	/** nopriv：只寫顧客自己的 session，被竄改最多讓他看到按不下去的選項。 */
 	public static function ajax_device_support(): void {
 		check_ajax_referer( 'moksafowo_tappay_device_support', 'nonce' );
 

@@ -6,11 +6,6 @@ namespace Moksafowo\Modules\Shared\Frontend;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 共用超商選店卡片資產(CSS + JS helper)。各物流商選店 enqueue 時呼叫 enqueue()
- * 載入共用卡片樣式 + moksafowoCvsStore helper,並把 SCRIPT handle 當自家 store-selector
- * script 的相依,確保 helper 先載入。
- */
 final class CvsStoreAssets {
 
 	const STYLE  = 'moksafowo-cvs-store';
@@ -28,8 +23,7 @@ final class CvsStoreAssets {
 			file_exists( $css ) ? (string) filemtime( $css ) : MOKSAFOWO_VERSION
 		);
 
-		// 欄位保存要先於卡片 helper 載入：submitForm() 會呼叫它。jQuery 只用來聽
-		// updated_checkout（WC 的自訂事件，原生監聽器收不到），沒有也能運作。
+		// 欄位保存要先於卡片 helper 載入（submitForm() 會呼叫）；jQuery 只為聽 updated_checkout，沒有也能運作。
 		$fields = MOKSAFOWO_PLUGIN_DIR . $base . 'js/cvs-checkout-fields.js';
 		if ( ! wp_script_is( self::FIELDS, 'registered' ) ) {
 			wp_register_script(

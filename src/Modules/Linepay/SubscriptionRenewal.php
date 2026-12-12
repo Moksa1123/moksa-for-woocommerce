@@ -10,14 +10,11 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * WooCommerce Subscriptions 續扣：WCS 排程到期時，用首期授權取得的 regKey 走 LINE Pay 自動付款。
- */
 final class SubscriptionRenewal {
 
 	public const CHECK_HOOK = 'moksafowo_linepay_renewal_check';
 
-	/** 官方：回這些代碼表示自動付款金鑰已作廢，要請顧客重新授權。另加 1190（regKey 不存在）、1193（已過期）。 */
+	/** 這些代碼表示自動付款金鑰已作廢，要請顧客重新授權。 */
 	private const DEAD_KEY_CODES = [ '1141', '1190', '1193', '1282', '1283', '1284', '1285', '1286', '1287', '1290', '1291', '1292', '1293', '1294', '1295' ];
 
 	public static function boot(): void {
@@ -51,8 +48,7 @@ final class SubscriptionRenewal {
 			return;
 		}
 
-		// 同一張續訂單沿用同一個 orderId，LINE Pay 會以 1172（orderId 重複）擋掉重送；
-		// 只有確定失敗後才換下一個，免得結果不明時重試等於再扣一次。
+		// 同一張續訂單沿用同一個 orderId（重送會被 1172 擋）；確定失敗才換，免得重試再扣一次。
 		$order_ref = self::order_ref( $renewal );
 
 		try {
@@ -70,7 +66,7 @@ final class SubscriptionRenewal {
 			return;
 		}
 
-		// 1172：這個 orderId 已經送過（前一次結果不明），以明細查詢為準。9000：LINE Pay 內部錯誤，結果不明。
+		// 1172、9000：結果不明，以明細查詢為準。
 		if ( '1172' === $code || '9000' === $code || '' === $code ) {
 			self::hold_for_check( $renewal, $order_ref );
 			return;
@@ -78,7 +74,6 @@ final class SubscriptionRenewal {
 
 		self::next_order_ref( $renewal );
 		if ( in_array( $code, self::DEAD_KEY_CODES, true ) ) {
-			// 金鑰已被 LINE Pay 作廢（官方：1141、1282–1287、1290–1295），之後都不能再用。
 			foreach ( Subscriptions::subscriptions_for( $renewal ) as $subscription ) {
 				if ( $reg_key === (string) $subscription->get_meta( Keys::LINEPAY_REGKEY ) ) {
 					$subscription->update_meta_data( Keys::LINEPAY_REGKEY, '' );
@@ -110,7 +105,6 @@ final class SubscriptionRenewal {
 		);
 	}
 
-	/** 結果不明的續訂單：以 orderId 查付款明細補判。 */
 	public static function check( $order_id, $attempt = 1 ): void {
 		$renewal = wc_get_order( (int) $order_id );
 		$gateway = self::gateway();
@@ -134,7 +128,7 @@ final class SubscriptionRenewal {
 			return;
 		}
 		if ( ! $reached ) {
-			// 連不上 LINE Pay 不等於沒扣款：不換 orderId，請商家自己確認。
+			// 連不上不等於沒扣款：不換 orderId，請商家確認。
 			$renewal->add_order_note(
 				sprintf(
 					/* translators: %s: LINE Pay order ID */
@@ -211,7 +205,7 @@ final class SubscriptionRenewal {
 		return WC()->payment_gateways()->payment_gateways()[ Constants::ID ] ?? null;
 	}
 
-	/** 訂閱結束後，金鑰沒有其他訂閱在用就向 LINE Pay 註銷（官方：停止服務時應呼叫 expire）。 */
+	/** 金鑰沒有其他訂閱在用就註銷。 */
 	public static function revoke_on_end( $subscription ): void {
 		if ( ! $subscription instanceof \WC_Order || Constants::ID !== $subscription->get_payment_method() ) {
 			return;
@@ -250,16 +244,12 @@ final class SubscriptionRenewal {
 		return $meta;
 	}
 
-	/**
-	 * @throws \Exception 沒填 regKey 時擋下儲存.
-	 */
 	public static function validate_payment_meta( $meta, $subscription ): void {
 		if ( '' === trim( (string) ( $meta['post_meta'][ Keys::LINEPAY_REGKEY ]['value'] ?? '' ) ) ) {
 			throw new \Exception( esc_html__( 'Enter the LINE Pay automatic payment key (regKey).', 'moksa-for-woocommerce' ) );
 		}
 	}
 
-	/** 顧客重付失敗的續訂單時重新授權，之後的續扣改用新的 regKey。 */
 	public static function update_failing_payment_method( $subscription, $renewal ): void {
 		if ( ! $subscription instanceof \WC_Order || ! $renewal instanceof \WC_Order ) {
 			return;

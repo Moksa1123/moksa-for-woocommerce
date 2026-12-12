@@ -58,7 +58,7 @@ final class CustomerOrderView {
 		$status_tone = self::status_tone( $status );
 		$is_split    = count( $records ) > 1;
 
-		// Legacy 單筆無 records：把 single keys 合成成一個 record 走相同 render
+		// 舊單沒有 records，合成一筆走同一套顯示。
 		if ( empty( $records ) ) {
 			$records = [
 				[

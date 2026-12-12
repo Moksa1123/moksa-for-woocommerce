@@ -6,15 +6,7 @@ namespace Moksafowo\Modules\OrderLookup;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 金流「個別付款方式」的查詢與啟用切換(比 ChannelOps 整模組更細一層)。
- *
- * 各金流把啟用的付款方式存在 multiselect option moksafowo_<provider>_enabled_methods,
- * 方式 id↔中文名定義在各 Settings\SettingsTab::get_settings() 的該欄位 options。
- * 這裡用反射動態讀那份 options(不寫死,維護免兩處改)。切換是破壞性,走人工確認關卡。
- *
- * 注意:display_mode = single(合併顯示)時個別方式開關不生效,prepare 會提醒。
- */
+// 方式清單用反射讀各 SettingsTab 的 options，不寫死；display_mode = single 時個別開關不生效。
 final class PaymentMethodOps {
 
 	const CAP = 'manage_woocommerce';
@@ -51,11 +43,6 @@ final class PaymentMethodOps {
 		return 'moksafowo_' . $provider . '_enabled_methods';
 	}
 
-	/**
-	 * 方式 id => 中文名(從該 provider 的 SettingsTab 動態讀)。
-	 *
-	 * @return array<string,string>
-	 */
 	private static function method_map( string $provider ): array {
 		$class = self::tab_class( $provider );
 		if ( '' === $class || ! class_exists( $class ) ) {
@@ -97,12 +84,7 @@ final class PaymentMethodOps {
 		return str_replace( array( ' ', '　', '（', '）', '(', ')', '-', '_' ), '', $s );
 	}
 
-	/**
-	 * 已知「單一付款方式」的金流(本外掛只實作一種方式,無細分可開關)。
-	 * slug => [ label, method(該唯一方式中文名) ]。
-	 *
-	 * @return array<string, array{label:string, method:string}>
-	 */
+	// 本外掛只實作一種付款方式的金流：slug => [ label, method ]。
 	private static function single_method_gateways(): array {
 		return array(
 			'tappay'  => array(
@@ -116,14 +98,7 @@ final class PaymentMethodOps {
 		);
 	}
 
-	/**
-	 * 精確 → 前綴比對(刻意不用任意子字串,否則「linepay」會誤命中
-	 * 「shoplinepayments」、「tappay」含「pa」會誤命中其他家)。
-	 *
-	 * @param string               $input 使用者輸入。
-	 * @param array<string,string> $map   slug => label。
-	 * @return string 命中的 slug,否則空。
-	 */
+	// 先精確再前綴，不用子字串：「linepay」會誤中「shoplinepayments」。
 	private static function match_gateway( string $input, array $map ): string {
 		$ni = self::norm( trim( $input ) );
 		if ( '' === $ni ) {
@@ -144,11 +119,6 @@ final class PaymentMethodOps {
 		return '';
 	}
 
-	/**
-	 * 輸入是否為已知單一付款方式金流。
-	 *
-	 * @return array{slug:string, label:string, method:string}|null
-	 */
 	private static function resolve_single( string $input ): ?array {
 		$gw     = self::single_method_gateways();
 		$labels = array_map( static fn( $v ) => $v['label'], $gw );
@@ -163,7 +133,6 @@ final class PaymentMethodOps {
 		);
 	}
 
-	/** 支援細分付款方式的金流清單(錯誤訊息用,動態避免漏列)。 */
 	private static function supported_list(): string {
 		return implode( '、', array_values( self::providers() ) );
 	}
@@ -177,13 +146,6 @@ final class PaymentMethodOps {
 		return self::match_gateway( $input, $map );
 	}
 
-	/**
-	 * 把使用者給的方式名稱陣列解析成 [ 命中 id=>label, 未命中名稱[] ]。
-	 *
-	 * @param string[]             $names 使用者給的名稱。
-	 * @param array<string,string> $map   id=>label。
-	 * @return array{0:array<string,string>, 1:string[]}
-	 */
 	private static function resolve_methods( array $names, array $map ): array {
 		$matched   = array();
 		$unmatched = array();
@@ -217,10 +179,6 @@ final class PaymentMethodOps {
 		return is_array( $raw ) ? $raw : array();
 	}
 
-	/**
-	 * @param mixed $input { provider: string }。
-	 * @return array<string,mixed>
-	 */
 	public static function list_methods( $input ): array {
 		if ( ! current_user_can( self::CAP ) ) {
 			return array( 'methods' => array() );
@@ -267,10 +225,6 @@ final class PaymentMethodOps {
 		);
 	}
 
-	/**
-	 * @param mixed $args { provider: string, methods: array|string, enable: bool }。
-	 * @return array<string,mixed>|\WP_Error
-	 */
 	public static function toggle_prepare( $args ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
@@ -325,10 +279,6 @@ final class PaymentMethodOps {
 		);
 	}
 
-	/**
-	 * @param array<string,mixed> $params toggle_prepare() 的回傳。
-	 * @return string|\WP_Error
-	 */
 	public static function toggle_apply( array $params ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );

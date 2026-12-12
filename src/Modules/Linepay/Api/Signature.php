@@ -44,7 +44,7 @@ final class Signature {
 	}
 
 	public static function callback_token( $order_id, string $request_type ): string {
-		// Hard-fail rather than fall back to a public constant — key makes moksafowo_token un-forgeable
+		// Hard-fail rather than fall back to a public constant.
 		$source = defined( 'AUTH_KEY' ) ? (string) AUTH_KEY
 			: ( defined( 'SECURE_AUTH_KEY' ) ? (string) SECURE_AUTH_KEY : '' );
 		if ( '' === $source ) {

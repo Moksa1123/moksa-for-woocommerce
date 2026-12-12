@@ -29,7 +29,7 @@ final class Helper extends AbstractCredentialHelper {
 		return 'ecpay-payment';
 	}
 
-	/** 正式模式下憑證沒填時，付款方式不顯示（否則顧客選了才失敗）。 */
+	/** 正式模式憑證沒填時不顯示，否則顧客選了才失敗。 */
 	public static function has_credentials(): bool {
 		return '' !== self::merchant_id() && '' !== self::hash_key() && '' !== self::hash_iv();
 	}
@@ -253,7 +253,7 @@ final class Helper extends AbstractCredentialHelper {
 		return substr( $base, 0, 20 );
 	}
 
-	/** 記下送出的 MerchantTradeNo；重新付款會換新編號，先前取號的繳費通知還要對得到這張訂單。 */
+	/** 重新付款會換新編號，舊編號的繳費通知也要對得到這張訂單。 */
 	public static function remember_mtn( \WC_Order $order, string $mtn ): void {
 		$order->update_meta_data( Keys::ECPAY_MERCHANT_TRADE_NO, $mtn );
 		$history = $order->get_meta( Keys::ECPAY_MTN_HISTORY );
@@ -264,10 +264,7 @@ final class Helper extends AbstractCredentialHelper {
 		}
 	}
 
-	/**
-	 * 這張訂單是不是送出過這個 MerchantTradeNo。編號裡的訂單 ID 是解析出來的：同一組綠界帳號給
-	 * 兩個站用時，A 站的通知會對到 B 站同號的訂單。
-	 */
+	/** 同一組綠界帳號給兩個站用時，解析出的訂單 ID 會對到別站的單，所以比對送出過的編號。 */
 	public static function order_sent_mtn( \WC_Order $order, string $mtn ): bool {
 		$current = (string) $order->get_meta( Keys::ECPAY_MERCHANT_TRADE_NO );
 		if ( '' !== $current && hash_equals( $current, $mtn ) ) {
@@ -282,7 +279,6 @@ final class Helper extends AbstractCredentialHelper {
 		$prefix = preg_replace( '/[^A-Za-z0-9]/', '', $prefix ) ?? '';
 		$prefix = substr( $prefix, 0, 5 );
 
-		// Strip prefix if it was set; otherwise treat the whole string as the rest.
 		$rest = ( '' !== $prefix && str_starts_with( $merchant_trade_no, $prefix ) )
 			? substr( $merchant_trade_no, strlen( $prefix ) )
 			: $merchant_trade_no;

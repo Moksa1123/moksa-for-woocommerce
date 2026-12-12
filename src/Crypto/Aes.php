@@ -9,10 +9,7 @@ defined( 'ABSPATH' ) || exit;
 final class Aes {
 
 	public static function encrypt_cbc_hex( string $plain, string $key, string $iv ): string {
-		// AES 的 block size 一律 16 bytes(AES-256 指金鑰 256-bit,block 仍 128-bit)。
-		// padding 量必須 ≤16,NewebPay / ezPay 伺服器用標準 16-byte PKCS7 解 padding,
-		// 超過會判定無效 → 回「加密資料有誤」。
-		// 官方範例即 openssl_encrypt(..., OPENSSL_RAW_DATA, ...)(= OpenSSL 內建 16-byte PKCS7)。
+		// 藍新／ezPay 用標準 16-byte PKCS7 解，padding 超過 16 會回「加密資料有誤」。
 		$padded = self::pkcs7_pad( $plain, 16 );
 		$bin    = openssl_encrypt(
 			$padded,
@@ -28,7 +25,6 @@ final class Aes {
 	}
 
 	public static function decrypt_cbc_hex( string $hex, string $key, string $iv ): string {
-		// 先驗證再 hex2bin — 直接餵非法字串會先噴 PHP warning 才回 false。
 		if ( '' === $hex || 0 !== strlen( $hex ) % 2 || ! ctype_xdigit( $hex ) ) {
 			throw new \RuntimeException( 'invalid hex input' );
 		}

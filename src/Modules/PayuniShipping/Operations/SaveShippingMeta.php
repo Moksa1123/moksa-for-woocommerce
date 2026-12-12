@@ -29,7 +29,7 @@ final class SaveShippingMeta {
 		$order->add_order_note( sprintf( __( 'PAYUNi shipment created, number %s', 'moksa-for-woocommerce' ), $data['ShipTradeNo'] ) );
 	}
 
-	// CVS 路徑已由 StoreSelector::save_store_selection 處理；此方法服務黑貓宅配及後台編輯
+	// 超商門市由 StoreSelector 存；這裡處理黑貓宅配與後台編輯。
 	public static function save_hd_shipping_meta( $order, $data ): void {
 		PayuniShipping::log( 'save_hd_shipping_meta data:' . wc_print_r( $data, true ) );
 
@@ -46,7 +46,7 @@ final class SaveShippingMeta {
 			break;
 		}
 
-		// PackageSpec 不覆寫已設值，保留 admin 手動調整
+		// 不覆寫已設值，保留後台手動調整。
 		foreach ( \WC_Shipping_Zones::get_zones() as $shipping_zone ) {
 			foreach ( $shipping_zone['shipping_methods'] as $shipping_method ) {
 				if ( $shipping_method->id !== $shipping_method_id ) {
@@ -69,7 +69,6 @@ final class SaveShippingMeta {
 			$order->update_meta_data( OrderMeta::GoodsType, GoodsType::REFRIGERATED );
 		}
 
-		// WC < 5.6 沒 get_shipping_phone()，舊版仍走 _shipping_phone meta
 		if ( isset( $data['shipping_phone'] ) && version_compare( Constants::get_constant( 'WC_VERSION' ), '5.6.0', '<' ) ) {
 			$order->update_meta_data( '_shipping_phone', $data['shipping_phone'] );
 		}

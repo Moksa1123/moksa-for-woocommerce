@@ -76,7 +76,7 @@ final class CreditLifecycleBox {
 		if ( ! in_array( $action, [ 'N', 'C', 'R' ], true ) ) {
 			wp_send_json_error( [ 'message' => __( 'Invalid action.', 'moksa-for-woocommerce' ) ] );
 		}
-		// 退刷與放棄授權不可逆：跟 AI／MCP 能力用同一個權限門檻。
+		// 不可逆：跟 AI／MCP 能力用同一個權限門檻。
 		if ( 'C' !== $action && ! \Moksafowo\Modules\Shared\Caps::user_can( \Moksafowo\Modules\Shared\Caps::CARD_REFUND ) ) {
 			wp_send_json_error( [ 'message' => __( 'You do not have permission to do this.', 'moksa-for-woocommerce' ) ], 403 );
 		}
@@ -86,7 +86,7 @@ final class CreditLifecycleBox {
 			wp_send_json_error( [ 'message' => __( 'The order could not be found, or it was not paid by card.', 'moksa-for-woocommerce' ) ] );
 		}
 
-		// 退刷、放棄授權都要過退款共通檢查：有結果未知的退款就擋、同一張單同時只跑一筆（拿鎖）。
+		// 有結果未知的退款就擋，同一張單一次只跑一筆。
 		if ( 'C' !== $action ) {
 			$problem = \Moksafowo\Refund\Guard::not_ready( $order );
 			if ( null !== $problem ) {
@@ -94,8 +94,7 @@ final class CreditLifecycleBox {
 			}
 		}
 
-		// 退刷走 WC 退款：WC 會檢查可退餘額、寫進退款紀錄，再經閘道的 process_refund 送綠界，
-		// 不然這裡退過的錢 WC 不知道，還能從 WC 的退款按鈕再退一次。
+		// 走 WC 退款，WC 才知道退過，不會再從退款按鈕退一次。
 		if ( 'R' === $action ) {
 			$refund = wc_create_refund(
 				[
@@ -152,7 +151,7 @@ final class CreditLifecycleBox {
 				$run_amount
 			)
 		);
-		// 放棄授權等於整筆不收，WC 這邊也記一筆退款（不再呼叫綠界），訂單才不會還顯示已付款。
+		// WC 也記一筆退款（不呼叫綠界），訂單才不會還顯示已付款。
 		if ( 'N' === $action && $order->get_remaining_refund_amount() > 0 ) {
 			wc_create_refund(
 				[

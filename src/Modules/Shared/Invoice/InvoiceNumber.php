@@ -7,12 +7,8 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 這張訂單實際開立的發票號碼，不管是哪一家開的。
- */
 final class InvoiceNumber {
 
-	/** 發票號碼 meta → 作廢時間 meta。 */
 	private const SOURCES = [
 		Keys::ECPAY_INVOICE_NUMBER    => Keys::ECPAY_INVOICE_INVALID_AT,
 		Keys::EZPAY_INVOICE_NUMBER    => Keys::EZPAY_INVALID_AT,
@@ -21,7 +17,6 @@ final class InvoiceNumber {
 		Keys::SMILEPAY_INVOICE_NUMBER => Keys::SMILEPAY_INVOICE_INVALID_AT,
 	];
 
-	/** 發票號碼 meta → 寫進 Keys::INVOICE_PROVIDER 的值。 */
 	private const PROVIDERS = [
 		Keys::ECPAY_INVOICE_NUMBER    => 'ecpay',
 		Keys::EZPAY_INVOICE_NUMBER    => 'ezpay',
@@ -30,14 +25,8 @@ final class InvoiceNumber {
 		Keys::SMILEPAY_INVOICE_NUMBER => 'smilepay',
 	];
 
-	/**
-	 * 這張訂單上所有還有效的發票，依固定順序：本外掛各家、PAYUNi 金流隨付款開立的、
-	 * 舊外掛或外部系統（ERP、POS）開的。
-	 *
-	 * 正常只會有 0 或 1 張；超過 1 張代表重複開立，兩張在財政部都有效，要商家作廢其中一張。
-	 *
-	 * @return list<array{provider: string, number: string, label: string}>
-	 */
+	// 超過 1 張代表重複開立，兩張都有效，要商家作廢其中一張。
+	/** @return list<array{provider: string, number: string, label: string}> */
 	public static function valid( \WC_Order $order ): array {
 		$out = [];
 		foreach ( self::SOURCES as $number_key => $invalid_key ) {
@@ -85,14 +74,8 @@ final class InvoiceNumber {
 		};
 	}
 
-	/**
-	 * 有效的優先；商家換過發票商時，作廢的那張只在找不到有效發票時才回傳。
-	 *
-	 * 有效的不只一張時，取 Keys::INVOICE_PROVIDER 那家：訂單頁、作廢、退款連動處理的都是那張，
-	 * 列表、客服、顧客頁面才會跟著顯示同一張。
-	 *
-	 * @return array{number: string, voided: bool}
-	 */
+	// 有效的優先；不只一張時取 Keys::INVOICE_PROVIDER 那家，各頁面才顯示同一張。
+	/** @return array{number: string, voided: bool} */
 	public static function of( \WC_Order $order ): array {
 		$valid = self::valid( $order );
 		if ( count( $valid ) > 1 ) {

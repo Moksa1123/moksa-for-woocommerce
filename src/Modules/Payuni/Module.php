@@ -54,8 +54,7 @@ final class Module extends AbstractModule {
 	}
 
 	public function boot(): void {
-		// Wrap credentials for at-rest encryption before PayuniPayment::init() so
-		// the first get_option() inside PaymentRequest decrypts cleanly.
+		// 要在 PayuniPayment::init() 之前，第一次讀金鑰才解得開。
 		foreach ( [
 			'moksafowo_payuni_payment_hashkey',
 			'moksafowo_payuni_payment_hashkey_test',

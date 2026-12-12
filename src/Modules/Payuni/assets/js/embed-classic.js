@@ -1,15 +1,4 @@
-/**
- * 統一金流免跳轉信用卡（UNi Embed）— 傳統結帳與訂單付款頁。
- *
- * 1. 選到統一金流信用卡時向本站拿 SDK token，UniPayment.createSession 把卡號、到期日、末三碼
- *    三個 iframe 掛進 Credit::payment_fields() 的容器。
- * 2. 下單時先 getTradeResult()（把卡號綁到 token），結果放進隱藏欄位再送出；伺服器用同一個
- *    token 授權。
- * 3. 結帳失敗後向本站再要一次 token：伺服器已送出授權的 token 會換新，換了就重掛欄位，顧客重填。
- * 4. 卡號表單載不出來時可以改走統一金流付款頁（fallback）。
- *
- * 只在選了統一金流信用卡時攔截送出，其他付款方式不受影響。
- */
+/** 統一金流免跳轉信用卡：傳統結帳與訂單付款頁。下單前先 getTradeResult 把卡號綁到 token。 */
 ( function ( $ ) {
 	'use strict';
 
@@ -54,7 +43,6 @@
 		return '1' === $box().find( 'input[name="moksafowo_payuni_embed_fallback"]' ).val();
 	}
 
-	/** 卡號表單載不出來：顯示原因，給一顆改走統一金流付款頁的按鈕。 */
 	function showFallback( msg ) {
 		var $b = $box();
 		$b.find( '.moksafowo-payuni-embed__status' ).hide();
@@ -100,11 +88,10 @@
 			return;
 		}
 		var $no = $b.find( '#moksafowo-payuni-card-no' );
-		// WC 的 update_order_review 會把付款欄位整塊換掉：容器空了、或 token 換了才重掛。
+		// update_order_review 會整塊換掉付款欄位。
 		if ( $no.children().length > 0 && mountedToken === token && token ) {
 			return;
 		}
-		// 同一個容器已經在載入就等它；容器被換掉了，舊的那次作廢、對新容器重來。
 		if ( loading && loadingEl === $no[ 0 ] ) {
 			return;
 		}
@@ -134,7 +121,7 @@
 	function start( tk ) {
 		var $b = $box();
 		var d = $.Deferred();
-		// SDK 連不上 iframe 時只在 console 報錯、不一定會結束 start()，自己設上限。
+		// SDK 連不上 iframe 時 start() 不一定會結束。
 		var timer = setTimeout( function () {
 			d.reject( I18N.failed );
 		}, START_TIMEOUT );
@@ -190,7 +177,7 @@
 				setError( '' );
 			}
 		}
-		// 要約定信用卡（訂閱）：統一金流給一段說明，照官方建議顯示給顧客。
+		// 約定信用卡的說明，官方建議顯示給顧客。
 		if ( update.event === 'useTokenType' && update.data ) {
 			var $agree = $box().find( '.moksafowo-payuni-embed__agree' );
 			$agree.find( '.moksafowo-payuni-embed__agree-text' ).text( update.data.tokenTypeText || '' );
@@ -202,7 +189,6 @@
 		return fields.CardNo === true && fields.CardExp === true && fields.CardCvc === true;
 	}
 
-	/** 先綁卡號（getTradeResult），成功後把結果放進隱藏欄位，交給 done 送出。 */
 	function bindCard( done ) {
 		if ( ! sdk || ! ready ) {
 			setError( I18N.failed );
@@ -247,13 +233,13 @@
 		return false;
 	}
 
-	// WC 對表單用 triggerHandler 觸發 checkout_place_order_<id>，不會冒泡：一定要綁在 form.checkout 上。
+	// WC 用 triggerHandler 觸發，不會冒泡，要綁在 form.checkout 上。
 	function bindPlaceOrder() {
 		var evt = 'checkout_place_order_' + GATEWAY;
 		$( 'form.checkout' ).off( evt + '.moksafowoPayuni' ).on( evt + '.moksafowoPayuni', onPlaceOrder );
 	}
 
-	// 訂單付款頁（form#order_review）原生送出，用 capture 先攔下來綁卡號。
+	// 訂單付款頁是原生送出，用 capture 先攔。
 	function bindOrderReview() {
 		var form = document.getElementById( 'order_review' );
 		if ( ! form || form.getAttribute( 'data-moksafowo-payuni-embed' ) ) {
@@ -284,7 +270,7 @@
 		);
 	}
 
-	/** 結帳失敗：清掉這次的結果；伺服器若已用掉 token 會給新的，換了就重掛，請顧客重填。 */
+	/** 伺服器已用掉的 token 會換新，換了就重掛、請顧客重填。 */
 	function onCheckoutError() {
 		if ( ! selected() || fallbackOn() ) {
 			return;

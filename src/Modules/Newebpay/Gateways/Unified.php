@@ -15,8 +15,7 @@ final class Unified extends AbstractNewebpayGateway {
 	}
 
 	protected function payment_type_flags(): array {
-		// 全部開 = 顧客在藍新付款頁自選付款方式（17 種全開）
-		// AFTEE / UNIONPAY 須商家於藍新後台開通才會顯示，否則藍新自動 hide。
+		// 商家沒開通的付款方式藍新會自動隱藏。
 		return [
 			'CREDIT'     => 1,
 			'WEBATM'     => 1,
@@ -34,15 +33,12 @@ final class Unified extends AbstractNewebpayGateway {
 			'EZPWECHAT'  => 1,
 			'AFTEE'      => 1,
 			'UNIONPAY'   => 1,
-			// 0 是「不開分期」，不能跟期別混用（MPG01008）。
+			// 0 是「不開分期」，不能跟期別混用。
 			'InstFlag'   => '3,6,12,18,24',
 		];
 	}
 
-	/**
-	 * 合併模式也套用繳費期限。藍新只有一個 ExpireDate，ATM／超商代碼／條碼共用，
-	 * 取三者中最短的天數，才不會超過超商代碼的上限。
-	 */
+	/** ATM／超商代碼／條碼共用一個 ExpireDate，取最短的才不會超過超商代碼上限。 */
 	protected function extra_params( \WC_Order $order ): array {
 		$days = min(
 			(int) get_option( 'moksafowo_newebpay_atm_expire_days', 3 ),

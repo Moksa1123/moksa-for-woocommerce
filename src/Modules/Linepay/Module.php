@@ -41,7 +41,6 @@ final class Module extends AbstractModule {
 	}
 
 	public function boot(): void {
-		// Channel Secret 加密存放（Crypto\Vault）。
 		Vault::wrap_option( 'moksafowo_linepay_channel_secret' );
 		Vault::wrap_option( 'moksafowo_linepay_sandbox_channel_secret' );
 

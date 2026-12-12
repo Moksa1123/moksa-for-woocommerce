@@ -5,7 +5,7 @@ namespace Moksafowo\Modules\PayuniShipping\Frontend;
 
 defined( 'ABSPATH' ) || exit;
 
-// Classic checkout `woocommerce_checkout_fields` filter handlers (Block 走 additional_fields schema 不經這條)
+// 只用於傳統結帳；區塊結帳走 additional_fields。
 final class CheckoutFields {
 
 	public static function setup_family_frozen_shipping_fields_requirements( $fields ) {

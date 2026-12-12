@@ -1,13 +1,4 @@
-/**
- * 綠界信用卡交易動作 meta box — 客戶端 AJAX 觸發。
- *
- * 流程：
- *   1. 預設顯示「查詢交易狀態」按鈕
- *   2. 點擊 → AJAX query → render 狀態 + 動態按鈕（依 ECPay 回傳的 Status）
- *   3. 點 [取消授權 / 請款 / 退款] → confirm dialog → AJAX action → 重 query 刷新
- *
- * 對標 RY pro pattern，但走本外掛自己的 nonce / capability check。
- */
+/* 綠界信用卡交易動作：查詢狀態後依回傳的 Status 顯示可用的按鈕。 */
 (function ($) {
   'use strict';
 
@@ -65,13 +56,11 @@
       });
   }
 
-  // 點「查詢交易狀態」/「重新查詢」 → query
   $(document).on('click', '.moksafowo-ecpay-credit-lifecycle__refresh', function (e) {
     e.preventDefault();
     refresh(getRoot(this));
   });
 
-  // 點 [取消授權 / 請款 / 退款] → confirm + AJAX action
   $(document).on('click', '.moksafowo-ecpay-credit-lifecycle__action', function (e) {
     e.preventDefault();
     const $btn = $(this);

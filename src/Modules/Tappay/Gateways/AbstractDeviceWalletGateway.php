@@ -11,35 +11,20 @@ use Moksafowo\Http\CheckoutInput;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * TapPay 行動支付共用基底（Apple Pay / Google Pay / Samsung Pay）。
- *
- * 跟電子錢包（AbstractWalletGateway）差在三點：
- *   1. **不導轉** —— 拿到 prime 打 pay-by-prime 就直接成交，跟信用卡一樣，
- *      沒有 payment_url。（3DS 仍可能觸發，走跟信用卡相同的分支。）
- *   2. **要做可用性偵測** —— 裝置 / 瀏覽器不支援時這個付款方式不該出現在結帳頁，
- *      否則顧客選了才發現按不下去。前端偵測結果回寫到 session，
- *      is_available() 據此隱藏。
- *   3. **各有前置作業** —— Apple 要網域驗證、Google 要 Merchant ID，
- *      設定沒填完就不顯示，避免顧客撞到必然失敗的付款方式。
- *
- * 子類宣告：gateway id、標題、SDK 命名空間、以及必要設定欄位。
+ * TapPay 行動支付基底：不導轉直接成交；裝置不支援或前置設定沒填就不顯示。
  */
 abstract class AbstractDeviceWalletGateway extends \WC_Payment_Gateway {
 
-	/** 前端 `TPDirect.<這個值>`，例如 paymentRequestApi / googlePay / samsungPay。 */
+	/** 前端 `TPDirect.<這個值>`。 */
 	abstract public function sdk_namespace(): string;
 
 	abstract protected function default_title(): string;
 
-	/** 這個付款方式專屬的設定欄位（Apple 的 merchant id、Google 的 merchant id…）。 */
 	protected function extra_form_fields(): array {
 		return [];
 	}
 
-	/**
-	 * 前置設定是否齊備。缺的話結帳頁不顯示 —— 顯示了顧客也只會失敗。
-	 * 子類有必填設定時覆寫。
-	 */
+	/** 必填設定缺了就不在結帳頁顯示。 */
 	protected function prerequisites_met(): bool {
 		return true;
 	}
@@ -99,16 +84,11 @@ abstract class AbstractDeviceWalletGateway extends \WC_Payment_Gateway {
 		if ( ! Helper::has_credentials() || ! $this->prerequisites_met() ) {
 			return false;
 		}
-		// 前端偵測過且回報不支援 → 隱藏。還沒偵測過（null）時先顯示，
-		// 由前端偵測後透過 update_order_review 重新詢問，避免首次載入時誤藏。
+		// 還沒偵測（null）先顯示，免得首次載入誤藏。
 		$supported = $this->device_support_flag();
 		return false !== $supported;
 	}
 
-	/**
-	 * 前端把偵測結果寫進 WC session；這裡讀回來。
-	 * 回傳 true / false / null（尚未偵測）。
-	 */
 	protected function device_support_flag(): ?bool {
 		if ( ! function_exists( 'WC' ) || ! WC()->session ) {
 			return null;
@@ -183,8 +163,7 @@ abstract class AbstractDeviceWalletGateway extends \WC_Payment_Gateway {
 				'name'         => trim( $order->get_formatted_billing_full_name() ),
 				'email'        => (string) $order->get_billing_email(),
 			],
-			// 行動支付的 token 已是 3DS 等效驗證，但帶著 result_url 才能
-			// 涵蓋發卡行仍要求 challenge 的少數情形。
+			// 少數發卡行仍要求 3DS challenge。
 			'result_url'   => [
 				'frontend_redirect_url' => $result_url,
 				'backend_notify_url'    => $notify_url,
@@ -207,7 +186,7 @@ abstract class AbstractDeviceWalletGateway extends \WC_Payment_Gateway {
 
 		$order->update_meta_data( Keys::TAPPAY_ORDER_NUMBER, $order_number );
 
-		// 結果不明（連線逾時、回應讀不到）：先查一次交易紀錄，查得到就照查到的結果，查不到才轉保留。
+		// 結果不明：先查一次，查不到才轉保留。
 		if ( ! empty( $resp['unknown'] ) ) {
 			$resolved = \Moksafowo\Modules\Tappay\Api\IpnHandler::resolve_unknown_charge( $order_number, (int) $payload['amount'] );
 			if ( 'paid' === $resolved['state'] ) {
@@ -224,7 +203,6 @@ abstract class AbstractDeviceWalletGateway extends \WC_Payment_Gateway {
 				$order->update_meta_data( Keys::TAPPAY_TRANSACTION_STATUS, '-1' );
 				return \Moksafowo\Modules\Tappay\Api\IpnHandler::hold_unknown_charge( $order, $this->default_title() );
 			} else {
-				// 確定失敗：顧客看的是銀行回的原因，不是連線錯誤的原文。
 				$resp['msg'] = (string) ( $resolved['record']['bank_result_msg'] ?? ( $resolved['record']['msg'] ?? '' ) );
 			}
 		}
@@ -260,7 +238,6 @@ abstract class AbstractDeviceWalletGateway extends \WC_Payment_Gateway {
 			$order->update_meta_data( Keys::TAPPAY_REC_TRADE_ID, $rec_trade_id );
 		}
 
-		// 少數情形發卡行仍要求 3DS challenge —— 跟信用卡走同一條導轉路徑。
 		if ( ! empty( $resp['needs_3ds'] ) ) {
 			$payment_url = (string) ( $resp['payment_url'] ?? '' );
 			if ( '' !== $payment_url ) {
@@ -284,7 +261,6 @@ abstract class AbstractDeviceWalletGateway extends \WC_Payment_Gateway {
 			$order->update_meta_data( Keys::TAPPAY_AUTH_CODE, $auth_code );
 		}
 		$order->update_meta_data( Keys::TAPPAY_TRANSACTION_STATUS, '0' );
-		// 測試模式的錢包付款不是真的收款，不入帳（見 PaidOrder::complete）。
 		if ( \Moksafowo\Modules\Shared\Gateways\PaidOrder::complete( $order, $rec_trade_id, Helper::is_sandbox() ) ) {
 			$order->add_order_note(
 				sprintf(

@@ -7,16 +7,9 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 後台手動開立發票的可編輯表單 — 5 個發票模組共用。
- *
- * 選項受該 provider 的發票設定限制（允許捐贈 / 允許統編 / 預設載具 / 預設捐贈碼），
- * 預填顧客結帳帶來的 meta，按「開立發票」後 save() 寫回 meta，再交給各自的 Issue 開立。
- * $option_prefix 例 'moksafowo_ecpay_invoice' / 'moksafowo_ezpay_invoice'。
- */
 final class AdminIssueForm {
 
-	/** 渲染可編輯欄位（含 .moksafowo-inv-* class，由 admin metabox JS 做條件顯示 / 收集）。 */
+	// .moksafowo-inv-* 由 metabox JS 做條件顯示與收集。
 	public static function render( \WC_Order $order, string $option_prefix ): void {
 		$def_carrier = InvoiceChannels::default_carrier( $option_prefix );
 
@@ -30,7 +23,6 @@ final class AdminIssueForm {
 		$cur_type    = '' !== $cur_type ? $cur_type : 'b2c_carrier';
 		$cur_carrier = '' !== $cur_carrier ? $cur_carrier : $def_carrier;
 
-		// 發票類型選項 — 受該 provider「允許捐贈 / 允許統編」設定連動
 		$type_labels = [
 			'b2c_carrier' => __( 'Individual (carrier)', 'moksa-for-woocommerce' ),
 			'b2b'         => __( 'Company (tax ID)', 'moksa-for-woocommerce' ),
@@ -40,12 +32,10 @@ final class AdminIssueForm {
 		foreach ( InvoiceChannels::enabled_types( $option_prefix ) as $t ) {
 			$type_opts[ $t ] = $type_labels[ $t ];
 		}
-		// 帶過來的類型已被設定關閉 → fallback 個人
 		if ( ! isset( $type_opts[ $cur_type ] ) ) {
 			$cur_type = 'b2c_carrier';
 		}
 
-		// 載具選項 — 受該 provider 能力 + 逐項開關連動（PayNow 無會員載具等）
 		$carrier_labels = [
 			'member' => __( 'Member carrier', 'moksa-for-woocommerce' ),
 			'mobile' => __( 'Mobile barcode', 'moksa-for-woocommerce' ),
@@ -56,25 +46,23 @@ final class AdminIssueForm {
 		foreach ( InvoiceChannels::enabled_carriers( $option_prefix ) as $c ) {
 			$carrier_opts[ $c ] = $carrier_labels[ $c ];
 		}
-		// 帶過來的載具已被停用 → 退回預設
 		if ( ! isset( $carrier_opts[ $cur_carrier ] ) ) {
 			$cur_carrier = $def_carrier;
 		}
 
-		// 伺服器端先算好各列初始顯示，避免重整時欄位先全部閃現再被 JS 隱藏（FOUC）。
+		// 伺服器端先算好初始顯示，避免重整時欄位閃現（FOUC）。
 		$hide_carrier = ( 'b2c_carrier' === $cur_type ) ? '' : 'display:none;';
 		$hide_cnum    = ( 'b2c_carrier' === $cur_type && in_array( $cur_carrier, [ 'mobile', 'cert' ], true ) ) ? '' : 'display:none;';
 		$hide_b2b     = ( 'b2b' === $cur_type ) ? '' : 'display:none;';
 		$hide_donate  = ( 'b2c_donate' === $cur_type ) ? '' : 'display:none;';
-		// 載具編號 label 也先依目前載具算好（手機條碼 / 自然人憑證），避免重整時 label 閃動。
-		$cnum_label = __( 'Carrier number', 'moksa-for-woocommerce' );
+		$cnum_label   = __( 'Carrier number', 'moksa-for-woocommerce' );
 		if ( 'b2c_carrier' === $cur_type && 'mobile' === $cur_carrier ) {
 			$cnum_label = __( 'Mobile barcode (/ followed by 7 characters from 0-9, A-Z, ., + and -)', 'moksa-for-woocommerce' );
 		} elseif ( 'b2c_carrier' === $cur_type && 'cert' === $cur_carrier ) {
 			$cnum_label = __( 'Citizen Digital Certificate (2 uppercase letters followed by 14 digits)', 'moksa-for-woocommerce' );
 		}
 
-		// data-saved-* = 目前訂單 meta 原值，admin JS 用來比對「表單是否有未存的修改」決定可否開立。
+		// data-saved-* 是 meta 原值，JS 用來判斷有沒有未存的修改。
 		echo '<div class="moksafowo-inv-issue-form"'
 			. ' data-saved-type="' . esc_attr( (string) $order->get_meta( Keys::INVOICE_TYPE ) ) . '"'
 			. ' data-saved-carrier="' . esc_attr( (string) $order->get_meta( Keys::INVOICE_CARRIER_TYPE ) ) . '"'
@@ -108,7 +96,6 @@ final class AdminIssueForm {
 
 		echo '<div class="moksafowo-inv-row moksafowo-inv-donate" style="margin:.4em 0;' . esc_attr( $hide_donate ) . '">';
 		if ( InvoiceChannels::has_donate_orgs( $option_prefix ) ) {
-			// 有設定捐贈單位 → 捐贈單位下拉（名稱）+ 捐贈碼唯讀（選了單位自動帶入，不開放自填）。
 			echo '<label style="display:block;">' . esc_html__( 'Charities', 'moksa-for-woocommerce' ) . '</label>';
 			echo '<select class="moksafowo-inv-donate-org" style="display:block;width:100%;margin-bottom:.4em;">';
 			foreach ( InvoiceChannels::donate_select_options( $option_prefix ) as $v => $label ) {
@@ -118,7 +105,6 @@ final class AdminIssueForm {
 			echo '<label style="display:block;">' . esc_html__( 'Donation code', 'moksa-for-woocommerce' ) . '</label>';
 			echo '<input type="text" class="moksafowo-inv-love-code" readonly style="display:block;width:100%;background:#f0f0f1;" value="' . esc_attr( $cur_donate ) . '">';
 		} else {
-			// 沒設定捐贈單位 → 捐贈碼開放自填。
 			echo '<label style="display:block;">' . esc_html__( 'Donation code', 'moksa-for-woocommerce' ) . '</label>';
 			echo '<input type="text" class="moksafowo-inv-love-code" style="display:block;width:100%;" value="' . esc_attr( $cur_donate ) . '" placeholder="' . esc_attr__( '3–7 digit love code', 'moksa-for-woocommerce' ) . '">';
 		}
@@ -127,11 +113,7 @@ final class AdminIssueForm {
 		echo '</div>';
 	}
 
-	/**
-	 * 後台手動開立欄位的格式 / 檢查碼驗證（更新 / 開立前都跑），回傳錯誤訊息或 null。
-	 * 用既有 Ubn::is_valid 與結帳同一套 regex，避免在 JS 重寫檢查碼演算法。
-	 * $fields 由呼叫端在 check_ajax_referer 之後讀出並清理（見 AbstractAdminMetaBox::ajax_authenticate）。
-	 */
+	// 用 Ubn::is_valid 與結帳同一套 regex，不在 JS 重寫檢查碼。
 	public static function validate( array $fields ): ?string {
 		if ( ! isset( $fields['inv_type'] ) ) {
 			return null;
@@ -160,10 +142,7 @@ final class AdminIssueForm {
 		return null;
 	}
 
-	/**
-	 * 把後台手動表單挑的欄位寫回訂單 meta（受設定限制）。
-	 * 呼叫端（ajax_issue）須已 check_ajax_referer + 權限驗證，$fields 為驗證後讀出的欄位。
-	 */
+	// 呼叫端須已驗 nonce 與權限。
 	public static function save( \WC_Order $order, string $option_prefix, array $fields ): void {
 		if ( ! isset( $fields['inv_type'] ) ) {
 			return; // 送出時沒帶發票欄位：沿用結帳時存的 meta，不動
@@ -173,7 +152,7 @@ final class AdminIssueForm {
 
 		$type = sanitize_text_field( (string) $fields['inv_type'] );
 		if ( ! in_array( $type, $enabled_types, true ) ) {
-			$type = 'b2c_carrier'; // 被停用 / 非法 → 退回個人
+			$type = 'b2c_carrier';
 		}
 
 		$carrier = isset( $fields['inv_carrier'] ) ? sanitize_text_field( (string) $fields['inv_carrier'] ) : '';

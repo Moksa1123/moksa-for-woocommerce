@@ -14,8 +14,7 @@
 		if ( ! $anchor.length ) {
 			return;
 		}
-		// 把每顆按鈕當作 .page-title-action 的兄弟節點直接 append，
-		// 套 WP 原生 .page-title-action style → 跟「新增訂單」對齊，wrap 自然。
+		// 當 .page-title-action 的兄弟節點，跟「新增訂單」對齊。
 		let $cursor = $anchor;
 		cfg.providers.forEach( function ( p ) {
 			const icon = p.category === 'cvs' ? 'dashicons-store' : 'dashicons-car';
@@ -55,7 +54,7 @@
 		$modal.find( '.moksafowo-batch-modal__print' ).text( cfg.i18n.print.replace( '%d', '0' ) ).prop( 'disabled', true );
 		$modal.find( '.moksafowo-batch-modal__body' ).html( '<p>' + escapeHtml( cfg.i18n.loading ) + '</p>' );
 
-		// 依 provider 宣告的 paper_modes 反灰 select 選項（A4=1, A6=2）
+		// 依 provider 的 paper_modes 反灰選項（A4=1、A6=2）。
 		const meta = ( cfg.providers || [] ).find( function ( p ) { return p.key === provider; } );
 		const allowed = meta && meta.paper_modes ? meta.paper_modes : [ '1', '2' ];
 		const $sel = $modal.find( '.moksafowo-batch-mode__select' );
@@ -65,7 +64,6 @@
 			const v = $opt.attr( 'value' );
 			const disabled = allowed.indexOf( v ) === -1;
 			$opt.prop( 'disabled', disabled );
-			// 維護原始 label 在 data-base，加 / 移除 suffix
 			if ( ! $opt.attr( 'data-base' ) ) {
 				$opt.attr( 'data-base', $opt.text() );
 			}
@@ -108,7 +106,6 @@
 		html += '<th style="width:80px;">' + escapeHtml( cfg.i18n.status ) + '</th>';
 		html += '<th class="printable-col">' + escapeHtml( cfg.i18n.printable ) + '</th>';
 		html += '</tr></thead><tbody>';
-		// 溫層 pill 顏色（跟 OrderMetaBox UI 一致）
 		const TEMP_LABELS = { 1: cfg.i18n.ambient, 2: cfg.i18n.chilled, 3: cfg.i18n.frozen };
 		const TEMP_BG     = { 1: '#e5e7eb', 2: '#dbeafe', 3: '#ede9fe' };
 		const TEMP_FG     = { 1: '#374151', 2: '#1e40af', 3: '#6d28d9' };
@@ -119,20 +116,16 @@
 		};
 
 		rows.forEach( function ( r ) {
-			// row 紙張支援：若 row.paper_modes 不含 currentMode → 此 row 視為不支援當前紙張
 			const rowModes      = r.paper_modes || [ '1', '2' ];
 			const supportsPaper = rowModes.indexOf( currentMode ) !== -1;
 			const printable     = r.printable && supportsPaper;
 			const disabled      = ! printable ? 'disabled' : '';
 			const records       = r.records | 0;
-			// 「可印」column：拆單訂單顯示「✓ 3 件」一眼看出是多溫層
 			const mark = printable
 				? ( records > 1 ? cfg.i18n.yes + ' ' + cfg.i18n.parcels.replace( '%d', records ) : cfg.i18n.yes )
 				: cfg.i18n.no;
 			const markStyle = printable ? 'color:#00a32a;font-weight:600;' : 'color:#a7aaad;';
-			// 顯示原因：若是「紙張不相容」就提示，否則就一般 dim
 			let methodCell = escapeHtml( r.method );
-			// 溫層 pills（拆單訂單會 > 1）— 單溫層也顯示，跟 OrderMetaBox UI 一致
 			const temps = ( r.temps || [] ).filter( function ( t ) { return TEMP_LABELS[ t ]; } );
 			if ( temps.length > 0 ) {
 				methodCell += ' ' + temps.map( tempPill ).join( '' );
@@ -153,7 +146,6 @@
 		$body.html( html );
 	}
 
-	// 紙張下拉切換 → 重新算 row printability + 重置「列印 (N)」按鈕
 	$( document ).on( 'change', '.moksafowo-batch-mode__select', function () {
 		renderRows( currentRows );
 		const $btn = $( '.moksafowo-batch-modal__print' );

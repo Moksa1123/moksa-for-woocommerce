@@ -8,10 +8,7 @@ use Moksafowo\Modules\Shared\Lock;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 原子計數：先讀再寫的 transient 在並發請求下會超出上限，這裡用核心的原子鎖（Shared\Lock）包住讀寫。
- * 拿不到鎖時一律當作已達上限。
- */
+/** 先讀再寫的 transient 在並發下會超出上限，所以用原子鎖包住；拿不到鎖一律當作已達上限。 */
 final class RateLimit {
 
 	public static function take( string $key, int $limit, int $ttl ): bool {

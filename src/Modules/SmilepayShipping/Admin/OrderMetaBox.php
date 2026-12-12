@@ -81,7 +81,7 @@ final class OrderMetaBox {
 		}
 
 		$records = CreateOrder::get_records( $order );
-		// 超商與單溫層黑貓只寫單鍵、不寫 records；沒有 records 時用單鍵組一筆，不然卡片一片空白。
+		// 超商與單溫層黑貓沒有 records，用單鍵組一筆。
 		$single_no = (string) $order->get_meta( Keys::SMILEPAY_SHIPPING_NO );
 		$single_pn = (string) $order->get_meta( Keys::SMILEPAY_SHIPPING_PAY_NO );
 		$single_tn = (string) $order->get_meta( Keys::SMILEPAY_SHIPPING_TRACK_NO );

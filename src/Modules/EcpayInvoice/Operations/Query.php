@@ -8,16 +8,7 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 向綠界查這張發票目前的狀態（B2CInvoice/GetIssue）。
- *
- * 為什麼需要：metabox 顯示的發票號碼、開立時間都是我們自己在開立當下寫進去的。
- * 如果開立時 API 逾時、或發票後來在綠界後台被作廢，站上完全不會知道 —— 商家
- * 看到的是我們的紀錄，不是財政部那邊的真相。發票涉及申報，這個落差不能只靠猜。
- *
- * 只讀不寫發票狀態：查到的結果寫進備註供商家判斷，不自動改本地資料，
- * 避免一次查詢就把商家手動修正過的欄位蓋掉。
- */
+/** 向綠界查發票狀態（API 逾時或在綠界後台作廢時站上不會知道）。結果寫進備註，不改本地資料。 */
 final class Query {
 
 	public static function run( \WC_Order $order ): array {
@@ -29,7 +20,7 @@ final class Query {
 			];
 		}
 
-		// GetIssue 需要開立日期（Y-m-d）。用本地紀錄的開立時間，沒有就退回訂單日期。
+		// 需要開立日期，沒有就用訂單日期。
 		$issued_at = (string) $order->get_meta( Keys::ECPAY_INVOICE_ISSUED_AT );
 		if ( '' === $issued_at ) {
 			$created   = $order->get_date_created();
@@ -54,7 +45,7 @@ final class Query {
 		}
 
 		$d = (array) ( $res['data'] ?? [] );
-		// 綠界每張發票都會回 IIS_Invalid_Status：1＝已作廢、0＝未作廢；IIS_Issue_Status 0＝已註銷。
+		// IIS_Invalid_Status 1＝已作廢；IIS_Issue_Status 0＝已註銷。
 		$voided = '1' === (string) ( $d['IIS_Invalid_Status'] ?? '' ) || '0' === (string) ( $d['IIS_Issue_Status'] ?? '' );
 
 		return [

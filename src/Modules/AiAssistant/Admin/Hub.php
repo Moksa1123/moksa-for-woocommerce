@@ -11,16 +11,7 @@ use Moksafowo\Modules\CustomerService\Module as CustomerServiceModule;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 「Moksa AI」後台 hub —— 只在 ai_assistant 或 customer_service 模組啟用時才掛選單
- * （由 Plugin::ai_hub_visible() 判斷）。開關統一在「Moksa 電商工具 → 工具」的模組卡片。
- *
- * 兩個 tab:
- * - 設定：WP 7.0 依賴宣告 + 前/後台 AI 開關 + 後台 AI 助手設定 + 前台客服設定。
- * - 客服訊息：顧客留言 Inbox(回覆)。
- *
- * 設計沿用 WP admin nav-tab + WC_Admin_Settings 欄位,與「Moksa 電商工具」一致。
- */
+/** Moksa AI 後台頁：設定、客服訊息兩個分頁；只在 AI 或客服模組啟用時出現在選單。 */
 final class Hub {
 
 	const PAGE = 'moksafowo-ai';
@@ -38,8 +29,7 @@ final class Hub {
 		if ( null === $screen || 'woocommerce_page_' . self::PAGE !== $screen->id ) {
 			return;
 		}
-		// 跟「Moksa 電商工具」各分頁共用同一組視覺（section 包成可收合卡片），
-		// 免得同一個外掛裡兩種後台長相。
+		// 跟電商工具各分頁共用同一組視覺。
 		foreach ( array( 'settings-polish.css', 'settings-shell.css' ) as $file ) {
 			$rel = 'assets/admin/' . $file;
 			wp_enqueue_style(
@@ -67,13 +57,7 @@ final class Hub {
 		);
 	}
 
-	/**
-	 * 模組啟用時掛在 WooCommerce 底下；沒啟用時改掛 null parent ——
-	 * 頁面仍可路由（不會變成 WordPress 那句「沒有存取這個頁面的權限」，
-	 * 那其實是「頁面沒註冊」的訊息，看起來卻像權限問題），但不佔側邊欄。
-	 * 側邊欄是在 admin_menu 建的，早於設定儲存，所以剛切換完的那一次載入
-	 * 本來就看不到新項目 —— 這樣使用者點到舊連結時會看到說明而不是錯誤。
-	 */
+	/** 模組沒開時掛 null parent：頁面仍可路由（不會出現像權限錯誤的「頁面沒註冊」訊息），但不佔側邊欄。 */
 	public static function menu(): void {
 		$visible = \Moksafowo\Plugin::instance()->modules()->is_enabled( 'ai_assistant' )
 			|| \Moksafowo\Plugin::instance()->modules()->is_enabled( 'customer_service' );
@@ -96,7 +80,6 @@ final class Hub {
 		);
 	}
 
-	/** 模組都沒開時顯示的說明頁 —— 取代 WordPress 那句誤導的權限錯誤。 */
 	private static function render_disabled_notice(): void {
 		$url = admin_url( 'admin.php?page=wc-settings&tab=' . \Moksafowo\Settings\SettingsTab::TAB_ID );
 		echo '<div class="wrap woocommerce"><h1>' . esc_html( Config::NAME ) . '</h1>';
@@ -116,7 +99,7 @@ final class Hub {
 			return;
 		}
 		\Moksafowo\Modules\CustomerService\ThreadPosts::boot();
-		// 店員（edit_shop_orders）只處理客服訊息；MCP、破壞性工具、前台提示詞與防暴力參數只有店長能改。
+		// 店員只處理客服訊息；其他設定只有店長能改。
 		$can_manage = current_user_can( 'manage_woocommerce' );
 		if ( $can_manage && isset( $_POST['moksafowo_ai_hub_save'] ) ) {
 			check_admin_referer( 'moksafowo_ai_hub_save' );
@@ -171,8 +154,7 @@ final class Hub {
 		) . '</p>';
 		echo '</div>';
 
-		// 卡片由 Ui::as_cards 直接輸出；id="mainform" 讓 settings-polish.js 綁定收合，
-		// 這頁跟「Moksa 電商工具」的各 provider 分頁長得一樣。
+		// id="mainform" 讓 settings-polish.js 綁定收合。
 		echo '<div class="moksafowo-ai-settings"><form id="mainform" method="post" action="">';
 		\WC_Admin_Settings::output_fields( \Moksafowo\Settings\Ui::as_cards( self::fields() ) );
 		wp_nonce_field( 'moksafowo_ai_hub_save' );
@@ -199,9 +181,6 @@ final class Hub {
 		echo '</div>';
 	}
 
-	/**
-	 * @return array<int, array<string, mixed>>
-	 */
 	private static function fields(): array {
 		return array(
 			array(

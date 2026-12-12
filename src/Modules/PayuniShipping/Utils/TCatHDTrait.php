@@ -19,10 +19,9 @@ trait TCatHDTrait {
 	}
 
 	public function is_available( $package ) {
-		// 金鑰沒填或解不開時不顯示：建物流單要用金鑰加密。
+		// 建物流單要用金鑰加密，金鑰不能用時不顯示。
 		$is_available = $this->is_enabled() && \Moksafowo\Modules\Payuni\Credentials::complete();
 
-		// Check if payment method is COD
 		$chosen_payment_method = WC()->session->get( 'chosen_payment_method' );
 
 		$total = WC()->cart->get_cart_contents_total();
@@ -31,7 +30,6 @@ trait TCatHDTrait {
 			$is_available = false;
 		}
 
-		// 同 CVSTrait:完全覆寫 is_available(),走自家前綴 tag。
 		return apply_filters( 'moksafowo_shipping_' . $this->id . '_is_available', $is_available, $package, $this );
 	}
 

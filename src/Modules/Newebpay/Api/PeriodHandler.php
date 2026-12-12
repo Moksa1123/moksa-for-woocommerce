@@ -11,25 +11,11 @@ use Moksafowo\Http\Input;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * 定期定額的通知與同步（NDNP-1.0.8）。
- *
- * - return：首期授權後以 Form Post 導回（ReturnURL），內容是「建立完成」（4.3.2）。
- * - notify：幕後通知（NotifyURL）。建立完成與每期授權完成（NPA-N050，4.3.3）都可能送來，
- *   CAU 卡片異動通知（4.3.4）只會送到商店申請 CAU 時登記的固定網址，若登記成這裡也一併處理。
- * - 訂閱狀態變更時呼叫修改委託狀態（NPA-B051）。
- *
- * 藍新不重送每期通知；收到第 n 期才建第 n 張續訂單，以「商店訂單編號_期數」去重。
- *
- * 扣款的是藍新，不是 WCS：只要委託還在，藍新就會照扣。所以這裡的原則是
- * 「錢已經扣了就一定要留下訂單紀錄，但不讓已取消的訂閱因此復活」，並且主動終止不該存在的委託。
+ * 藍新定期定額的通知與同步。扣款由藍新決定：錢扣了就留訂單紀錄，但不讓已取消的訂閱復活。
  */
 final class PeriodHandler {
 
-	/**
-	 * 由這裡改訂閱狀態時，別再回頭呼叫藍新改委託。
-	 *
-	 * @var bool
-	 */
+	// 由這裡改訂閱狀態時，別再回頭呼叫藍新改委託。
 	private static bool $syncing = false;
 
 	public static function boot(): void {
@@ -65,8 +51,7 @@ final class PeriodHandler {
 			$order = wc_get_order( $order_id );
 		}
 
-		// 首期已另外用一般刷卡付款、只是委託沒建成：回訂單完成頁，那裡有「設定自動扣款」可以再試。
-		// 這種訂單一律不回付款頁，免得顧客把首期再刷一次。
+		// 首期已另外付清：不回付款頁，免得顧客再刷一次。
 		$upfront = SignupMandate::upfront_order( $order );
 		if ( $upfront && null !== $payload && 'SUCCESS' !== $payload['Status'] ) {
 			if ( SignupMandate::DUPLICATE_STATUS === $payload['Status'] ) {
@@ -110,8 +95,7 @@ final class PeriodHandler {
 	}
 
 	/**
-	 * 委託建立失敗時（例：PER10031 商店未開定期定額）藍新導回的不是 Period，而是明文 Status／Message
-	 * 加上加密的 Result。明文欄位可被偽造，所以只在 Result 解得開且屬於這張訂單時採用，且一律當失敗處理。
+	 * 建立失敗時藍新回明文 Status 加加密 Result；明文可偽造，只在 Result 解得開且屬於此訂單時採用，一律當失敗。
 	 *
 	 * @return array{Status:string,Message:string,Result:array<string,mixed>}|null
 	 */
@@ -142,8 +126,8 @@ final class PeriodHandler {
 	/** @param array{Status:string,Message:string,Result:array<string,mixed>} $payload */
 	private static function route( array $payload ): void {
 		$result = $payload['Result'];
-		if ( isset( $result['MerchantID'] ) && (string) $result['MerchantID'] !== Helper::merchant_id() ) {
-			Helper::log( 'period payload for another merchant ignored' );
+		if ( ! IpnHandler::merchant_matches( $result, Helper::merchant_id() ) ) {
+			Helper::warn( 'period payload for another merchant ignored' );
 			return;
 		}
 		$mtn   = (string) ( $result['MerchantOrderNo'] ?? $result['MerOrderNo'] ?? '' );
@@ -154,7 +138,7 @@ final class PeriodHandler {
 			return;
 		}
 
-		// 導回與幕後通知可能同時到；同一張訂單一次只處理一筆。
+		// 導回與幕後通知可能同時到。
 		$lock = 'newebpay-period-' . $order->get_id();
 		if ( ! Subscriptions::lock( $lock ) ) {
 			return;
@@ -173,14 +157,14 @@ final class PeriodHandler {
 		}
 	}
 
-	/** 建立完成（4.3.2）：PeriodStartType=2 時這筆授權就是首期款。 */
+	/** PeriodStartType=2 時這筆授權就是首期款。 */
 	private static function apply_creation( \WC_Order $order, array $payload ): void {
 		$result    = $payload['Result'];
 		$period_no = (string) ( $result['PeriodNo'] ?? '' );
 		$trade_no  = (string) ( $result['TradeNo'] ?? '' );
 		$code      = (string) ( $result['RespondCode'] ?? '00' );
 		if ( 'SUCCESS' !== $payload['Status'] || '' === $period_no || '' === $trade_no || '00' !== $code ) {
-			// 先收首期的訂單：首期由一般刷卡付款，委託沒建成不影響訂單狀態（付款通知可能比這筆晚到）。
+			// 首期另外付款的訂單不因委託失敗改狀態（付款通知可能較晚到）。
 			if ( SignupMandate::upfront_order( $order ) ) {
 				SignupMandate::creation_failed( $order, $payload['Status'], $payload['Message'] );
 			} elseif ( ! $order->is_paid() ) {
@@ -201,8 +185,7 @@ final class PeriodHandler {
 		$stored       = self::stored_period_no( $order );
 
 		if ( '' !== $stored && $stored !== $period_no ) {
-			// 同一張訂單又建了一張委託（例如開兩個分頁各送一次）：多的那張立刻終止，首期款要人工退。
-			// 不論第一張是否已入帳（可能因金額不符停在保留）都不能讓第二張覆蓋委託單號。
+			// 重複建立的委託（例如兩個分頁各送一次）：終止，不覆蓋原委託單號。
 			self::terminate_foreign( $order, $mer_order_no, $period_no, $trade_no );
 			return;
 		}
@@ -210,18 +193,17 @@ final class PeriodHandler {
 			SignupMandate::apply_creation( $order, $result, $period_no, $mer_order_no );
 			return;
 		}
-		// 先收首期的訂單：委託已記下（同一張委託的導回與幕後通知各來一次），首期由一般刷卡的付款通知入帳。
 		if ( SignupMandate::is_upfront( $order ) || $order->is_paid() ) {
 			return;
 		}
 
-		// 通知只能靠解密確認來源；再用委託單查詢（NPA-B053）核對委託確實在扣款中。查不到就不入帳。
+		// 通知只有加密沒有雜湊，要查單確認；查不到就不入帳。
 		$query = Period::query( $mer_order_no, $period_no );
 		if ( ! $query['ok'] ) {
 			self::hold_unconfirmed( $order, $period_no );
 			return;
 		}
-		// 剛建立時狀態可能還是 0（驗證未完成），只擋明確不成立的 2（驗證失敗）、3（終止）。
+		// 剛建立時可能還是 0（驗證未完成），只擋 2（驗證失敗）、3（終止）。
 		if ( in_array( (int) ( $query['data']['Status'] ?? -1 ), [ 2, 3 ], true ) ) {
 			$order->update_status(
 				'on-hold',
@@ -253,7 +235,7 @@ final class PeriodHandler {
 			]
 		);
 		WpsPeriod::on_creation( $order, $period_no, $mer_order_no, (string) ( $result['DateArray'] ?? '' ) );
-		// 委託已在藍新扣款中，訂閱必須是自動續訂，取消時才會觸發終止委託。
+		// 訂閱要掛在這個付款方式上，取消時才會終止委託。
 		foreach ( Subscriptions::subscriptions_for( $order ) as $subscription ) {
 			if ( CreditPeriod::GATEWAY_ID !== $subscription->get_payment_method() ) {
 				$subscription->set_payment_method( CreditPeriod::GATEWAY_ID );
@@ -297,7 +279,7 @@ final class PeriodHandler {
 		}
 	}
 
-	/** 每期授權完成（NPA-N050）。第 1 期是首期款（訂單本身），第 2 期起建續訂單。 */
+	/** 第 1 期是首期款（訂單本身），第 2 期起建續訂單。 */
 	private static function apply_period( \WC_Order $order, array $payload ): void {
 		$result    = $payload['Result'];
 		$times     = (int) ( $result['AlreadyTimes'] ?? 0 );
@@ -307,15 +289,13 @@ final class PeriodHandler {
 		$period_no = (string) ( $result['PeriodNo'] ?? '' );
 		$success   = 'SUCCESS' === $payload['Status'] && '00' === (string) ( $result['RespondCode'] ?? '' );
 
-		// 不是這張訂單登記的委託（重複建立的那張）：不建續訂單，直接終止它。
 		$stored = self::stored_period_no( $order );
 		if ( '' !== $period_no && '' !== $stored && $period_no !== $stored ) {
 			self::terminate_foreign( $order, (string) ( $result['MerchantOrderNo'] ?? '' ), $period_no, $success ? $trade_no : '' );
 			return;
 		}
 
-		// 首期另外付清、但委託沒記到訂單上（建立通知沒收到）：確認委託後補記，再照續訂流程走。
-		// 這種訂單的退款單號一律保留一般刷卡那筆，不能換成委託的扣款單號。
+		// 沒收到建立通知：確認委託後補記；退款單號保留一般刷卡那筆。
 		if ( '' === $stored && SignupMandate::pending( $order ) ) {
 			if ( ! SignupMandate::adopt_from_charge( $order, $result, $period_no, $times ) ) {
 				return;
@@ -326,7 +306,7 @@ final class PeriodHandler {
 		// 首期另外付清的委託，第 1 次扣款就是下一期，要建續訂單。
 		if ( $times <= 1 && ! SignupMandate::is_upfront( $order ) ) {
 			if ( '' !== $order_no ) {
-				// 每期交易在藍新的訂單編號是「委託單號_期數」，退款、查詢都要用它。
+				// 每期的藍新訂單編號是「委託單號_期數」，退款、查詢要用它。
 				Helper::remember_mtn( $order, $order_no );
 				$order->save();
 			}
@@ -376,13 +356,11 @@ final class PeriodHandler {
 		$subscription->update_meta_data( Keys::NEWEBPAY_PERIOD_TRADE_NOS, array_slice( $seen, -60 ) );
 		$subscription->save();
 
-		// 訂閱已取消或結束，藍新卻還在扣（修改委託沒開通、或終止失敗）：再試一次終止，
-		// 這筆錢建成「保留」的續訂單請商家退款，不讓訂閱因為這筆付款復活。
+		// 已結束的訂閱仍被扣款：續訂單轉保留請商家退款，並再試一次終止，不讓訂閱復活。
 		$ended = $subscription->has_status( [ 'cancelled', 'pending-cancel', 'expired' ] );
 
 		self::$syncing = true;
-		// 照 WCS 對金流商排程（PayPal）的做法：先轉保留、建續訂單、付款完成後 WCS 會重新啟用並排下一期。
-		// 沒開放暫停（未勾選修改委託）時訂閱不能轉保留，WCS 會丟例外；直接建續訂單也一樣會更新扣款日。
+		// 先轉保留再建續訂單，付款完成後 WCS 會重新啟用；不能轉保留時 WCS 會丟例外，所以先檢查。
 		if ( $success && ! $ended && $subscription->has_status( 'active' ) && $subscription->can_be_updated_to( 'on-hold' ) ) {
 			$subscription->update_status( 'on-hold' );
 		}
@@ -421,7 +399,7 @@ final class PeriodHandler {
 
 		$paid = (int) ( $result['AuthAmt'] ?? 0 );
 		if ( $success && $paid !== (int) ceil( (float) $renewal->get_total() ) ) {
-			// 續訂金額被改過（例如商家調價）但委託金額是建立時固定的：不自動入帳，請商家核對。
+			// 委託金額建立時就固定，續訂金額改過就不自動入帳。
 			$renewal->set_transaction_id( $trade_no );
 			$renewal->update_status(
 				'on-hold',
@@ -445,7 +423,7 @@ final class PeriodHandler {
 				);
 			}
 		} else {
-			// 授權失敗後藍新仍會照排程扣下一期（常見問題 A1），所以不終止委託。
+			// 藍新失敗後仍會照排程扣下一期，所以不終止委託。
 			$renewal->update_status(
 				'failed',
 				sprintf(
@@ -466,10 +444,7 @@ final class PeriodHandler {
 		}
 	}
 
-	/**
-	 * 委託的期數扣完了。訂閱有結束日的話 WCS 會自己到期；沒有結束日（以 99 期建立，或藍新依卡片效期截短）
-	 * 就再也不會有人扣款，訂閱轉保留並請顧客重新訂閱，不能讓它維持啟用卻不收錢。
-	 */
+	/** 委託期數扣完但訂閱沒有結束日：不能維持啟用卻不收錢。 */
 	private static function mandate_finished( $subscription, int $total ): void {
 		if ( ! $subscription instanceof \WC_Subscription ) {
 			return;
@@ -489,7 +464,7 @@ final class PeriodHandler {
 		);
 	}
 
-	/** CAU 卡片異動（4.3.4）：非 ACTIVE 時藍新已停扣、委託終止，訂閱要請顧客重新訂閱。 */
+	/** CAU 卡片異動：非 ACTIVE 時藍新已終止委託。 */
 	private static function apply_card_update( \WC_Order $order, array $payload ): void {
 		$result = $payload['Result'];
 		$status = (string) ( $result['cardStatus'] ?? '' );
@@ -499,7 +474,6 @@ final class PeriodHandler {
 				$subscription->add_order_note( __( 'NewebPay updated the card expiry date for this subscription. Payments continue as scheduled.', 'moksa-for-woocommerce' ) );
 				continue;
 			}
-			// 委託已被藍新終止：記下來，之後重新啟用訂閱時不能假裝還會扣款。
 			$subscription->update_meta_data( Keys::NEWEBPAY_PERIOD_ENDED, current_time( 'mysql' ) );
 			$subscription->save();
 			self::stop(
@@ -513,7 +487,7 @@ final class PeriodHandler {
 		}
 	}
 
-	/** 每期通知只能靠解密確認來源；再用委託單查詢（NPA-B053）核對已授權期數，查不到就不採信。 */
+	/** 通知只有加密，要查單核對已授權期數。 */
 	private static function confirmed_by_query( \WC_Subscription $subscription, int $times ): bool {
 		$query = Period::query( (string) $subscription->get_meta( Keys::NEWEBPAY_PERIOD_ORDER_NO ), (string) $subscription->get_meta( Keys::NEWEBPAY_PERIOD_NO ) );
 		return $query['ok'] && (int) ( $query['data']['AlreadyTimes'] ?? 0 ) >= $times;
@@ -533,7 +507,6 @@ final class PeriodHandler {
 		);
 	}
 
-	/** 訂單（或它的訂閱）登記的委託單號。 */
 	private static function stored_period_no( \WC_Order $order ): string {
 		$stored = (string) $order->get_meta( Keys::NEWEBPAY_PERIOD_NO );
 		if ( '' !== $stored ) {
@@ -548,13 +521,13 @@ final class PeriodHandler {
 		return '';
 	}
 
-	/** 終止一張不屬於這個訂閱的委託（重複建立），並請商家退掉它已扣的款。 */
+	/** 終止重複建立的委託，並請商家退掉它已扣的款。 */
 	private static function terminate_foreign( \WC_Order $order, string $mer_order_no, string $period_no, string $trade_no ): void {
-		// 同一張委託的建立結果會由瀏覽器導回與幕後通知各送一次，終止與通知只做一次。
+		// 導回與幕後通知各送一次，終止只做一次。
 		$handled = $order->get_meta( Keys::NEWEBPAY_PERIOD_FOREIGN );
 		$handled = is_array( $handled ) ? $handled : [];
 		if ( in_array( $period_no, $handled, true ) ) {
-			// 已試過終止，但沒開通修改委託時終止不了，之後每扣一次都要讓商家知道並退款。
+			// 沒開通修改委託就終止不了，之後每次扣款都要通知商家。
 			if ( '' !== $trade_no && ! in_array( $trade_no, $handled, true ) ) {
 				$handled[] = $trade_no;
 				$order->update_meta_data( Keys::NEWEBPAY_PERIOD_FOREIGN, array_slice( $handled, -40 ) );
@@ -593,7 +566,7 @@ final class PeriodHandler {
 		self::notify_admin( $order );
 	}
 
-	/** 需要商家立刻處理（多扣款、取消後仍扣款）時寄信給網站管理員，免得只埋在備註裡。 */
+	/** 多扣款要寄信，免得只埋在備註裡。 */
 	public static function notify_admin( \WC_Order $order ): void {
 		wp_mail(
 			(string) get_option( 'admin_email' ),
@@ -629,13 +602,13 @@ final class PeriodHandler {
 		self::alter( $subscription, 'terminate' );
 	}
 
-	/** 訂閱到期：委託若還在扣款中（委託期數比訂閱長），一併終止。 */
+	/** 委託期數可能比訂閱長，到期時一併終止。 */
 	public static function terminate_if_running( $subscription ): void {
 		if ( ! $subscription instanceof \WC_Subscription || '' !== (string) $subscription->get_meta( Keys::NEWEBPAY_PERIOD_ENDED ) ) {
 			return;
 		}
 		$query = Period::query( (string) $subscription->get_meta( Keys::NEWEBPAY_PERIOD_ORDER_NO ), (string) $subscription->get_meta( Keys::NEWEBPAY_PERIOD_NO ) );
-		// 委託單狀態：1 扣款中、5 暫停（4.6.2）。查不到時照樣終止，寧可多送一次。
+		// 1 扣款中、5 暫停；查不到也照樣終止。
 		if ( ! $query['ok'] || in_array( (int) ( $query['data']['Status'] ?? 0 ), [ 1, 5 ], true ) ) {
 			self::alter( $subscription, 'terminate' );
 		}
@@ -648,7 +621,7 @@ final class PeriodHandler {
 		}
 	}
 
-	/** 重新啟用：委託已終止或啟用失敗時訂閱不能維持啟用（不會再扣款），轉回保留。 */
+	/** 委託已終止或啟用失敗時訂閱不會再扣款，轉回保留。 */
 	public static function restart( $subscription ): void {
 		if ( self::$syncing || ! $subscription instanceof \WC_Subscription ) {
 			return;
@@ -657,8 +630,7 @@ final class PeriodHandler {
 			self::hold_back( $subscription, __( 'This subscription cannot be reactivated because its NewebPay mandate has ended. Ask the customer to subscribe again.', 'moksa-for-woocommerce' ) );
 			return;
 		}
-		// 只有我們曾把委託暫停過才需要啟用。訂閱從待付款、扣款失敗的保留轉回啟用時，委託本來就在扣款，
-		// 送 restart 會被拒（PER10063），不能因此把正常的訂閱停掉。
+		// 委託沒被我們暫停過就還在扣款，送 restart 會被藍新拒絕。
 		if ( '' === (string) $subscription->get_meta( Keys::NEWEBPAY_PERIOD_SUSPENDED ) ) {
 			return;
 		}
@@ -674,10 +646,7 @@ final class PeriodHandler {
 		self::stop( $subscription, $note );
 	}
 
-	/**
-	 * 委託已經不會再扣款：訂閱不能維持啟用。能轉保留就轉保留（顧客或商家之後可處理），
-	 * 不支援暫停時（未勾選修改委託）WCS 不允許轉保留，改為取消，避免訂閱啟用卻永遠不收款。
-	 */
+	/** 委託不會再扣款：能轉保留就轉保留，不支援暫停時改取消。 */
 	private static function stop( \WC_Subscription $subscription, string $note ): void {
 		self::$syncing = true;
 		try {
@@ -696,7 +665,6 @@ final class PeriodHandler {
 		}
 	}
 
-	/** @return bool 藍新是否接受這次修改。 */
 	private static function alter( $subscription, string $type, bool $force = false ): bool {
 		if ( ( self::$syncing && ! $force ) || ! $subscription instanceof \WC_Subscription ) {
 			return false;

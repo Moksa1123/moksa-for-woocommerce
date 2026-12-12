@@ -26,9 +26,7 @@ class PaymentResponse {
 	}
 
 	public static function moksafowo_payuni_receive_notify() {
-		// PAYUNi gateway IPN: no WP nonce possible (external server cannot send one).
-		// Source authenticity verified via HashInfo hash_equals (PayuniPayment::hash_info) before decryption.
-		// All $_POST fields sanitized at capture; decrypted payload deep-sanitized via map_deep below.
+		// 外部伺服器送不了 nonce，改以 HashInfo 驗來源。
 		if ( [] === Input::all_post() ) {
 			return;
 		}
@@ -44,7 +42,6 @@ class PaymentResponse {
 		$encrypt_info = sanitize_text_field( Input::post( 'EncryptInfo' ) );
 		$posted_hash  = sanitize_text_field( Input::post( 'HashInfo' ) );
 
-		// 必須在 decrypt 前驗 HashInfo：驗不過就不解密。
 		if ( '' === $posted_hash || ! hash_equals( PayuniPayment::hash_info( $encrypt_info ), strtoupper( $posted_hash ) ) ) {
 			PayuniPayment::warn( 'PAYUNi notify HashInfo mismatch — request rejected.' );
 			status_header( 403 );
@@ -57,14 +54,9 @@ class PaymentResponse {
 
 		$decrypted_info = is_array( $decrypted_info ) ? $decrypted_info : array();
 
-		// 付款頁一起建的物流單，貨態／列印通知可能送到付款的通知網址（帶 ApiType），不是付款結果，交給統一物流處理。
-		// 放在找訂單之前：物流處理用物流序號自己找訂單，物流通知不一定帶商店訂單編號。
+		// 帶 ApiType 的是物流通知，可能沒有商店訂單編號，所以在找訂單前轉交。
 		if ( '' !== (string) ( $decrypted_info['ApiType'] ?? '' ) ) {
-			/**
-			 * 付款通知網址收到的物流通知（已驗章、已解密）。
-			 *
-			 * @param array<string,mixed> $decrypted_info 解密後的通知。
-			 */
+			/** 付款通知網址收到的物流通知（已驗章、已解密）。 */
 			do_action( 'moksafowo_payuni_payment_logistics_notify', $decrypted_info );
 			status_header( 200 );
 			echo 'OK';
@@ -107,9 +99,7 @@ class PaymentResponse {
 	}
 
 	public static function moksafowo_payuni_receive_response_frontend() {
-		// PAYUNi gateway browser return: no WP nonce possible (PAYUNi redirects customer browser here).
-		// Source authenticity verified via HashInfo hash_equals (PayuniPayment::hash_info) before decryption.
-		// All $_POST fields sanitized at capture; decrypted payload deep-sanitized via map_deep below.
+		// 金流導回的請求沒有 nonce，改以 HashInfo 驗來源。
 		if ( [] === Input::all_post() ) {
 			return;
 		}
@@ -159,12 +149,6 @@ class PaymentResponse {
 		exit;
 	}
 
-	/**
-	 * 付款通知備註：「PAYUNi 付款通知：付款成功」＋狀態碼、付款方式與兩邊的交易編號。
-	 *
-	 * @param string               $source 通知來源（背景通知／瀏覽器回傳）。
-	 * @param array<string, mixed> $info   解密後的回傳。
-	 */
 	private static function payment_note( string $source, array $info ): string {
 		return \Moksafowo\Order\Note::build(
 			/* translators: 1: notice source, 2: PAYUNi message */
@@ -205,7 +189,7 @@ class PaymentResponse {
 			self::update_order_meta( $order, $decrypted_info, OrderMeta::CREDIT_ECI, 'ECI' );
 			self::update_order_meta( $order, $decrypted_info, OrderMeta::CREDIT_RED_AMT, 'RedAmt' );
 			self::update_order_meta( $order, $decrypted_info, OrderMeta::CREDIT_RED_NO, 'RedNo' );
-			// 官方回傳欄位是 CreditHash / CreditLife（帶 CreditToken 且授權成功才有）。
+			// 帶 CreditToken 且授權成功才有。
 			self::update_order_meta( $order, $decrypted_info, OrderMeta::CREDIT_TOKEN_ID, 'CreditHash' );
 			self::update_order_meta( $order, $decrypted_info, OrderMeta::CREDIT_TOKEN_LIFE, 'CreditLife' );
 
@@ -259,13 +243,7 @@ class PaymentResponse {
 		}
 	}
 
-	/**
-	 * 幕後 API（訂閱續扣、免跳轉授權）同步回來的結果，照背景通知的方式寫進訂單。
-	 *
-	 * @param \WC_Order           $order          訂單。
-	 * @param array<string,mixed> $decrypted_info 已驗章、解密的結果。
-	 * @param string              $source         備註開頭的來源說明；空字串表示訂閱續扣。
-	 */
+	/** 幕後 API 同步回來的結果（已驗章）；$source 空字串＝訂閱續扣。 */
 	public static function apply_backend_result( $order, array $decrypted_info, string $source = '' ): void {
 		$order->add_order_note( self::payment_note( '' !== $source ? $source : __( 'PAYUNi renewal charge', 'moksa-for-woocommerce' ), $decrypted_info ) );
 		self::update_order_meta_and_order_status( $order, $decrypted_info );
@@ -276,17 +254,12 @@ class PaymentResponse {
 
 		self::save_payuni_order_data( $order, $decrypted_info );
 
-		/**
-		 * 付款結果寫進訂單之前：付款頁一起建的物流單號、門市在這則通知裡，統一物流從這裡存。
-		 *
-		 * @param \WC_Order           $order          訂單。
-		 * @param array<string,mixed> $decrypted_info 解密後的通知。
-		 */
+		/** 付款頁一起建的物流單號、門市在這則通知裡，統一物流從這裡存。 */
 		do_action( 'moksafowo_payuni_payment_result', $order, $decrypted_info );
 		if ( in_array( (int) ( $decrypted_info['PaymentType'] ?? 0 ), array( PayType::C2C, PayType::DELIVERY ), true )
 			&& 'SUCCESS' === (string) ( $decrypted_info['Status'] ?? '' )
 			&& TradeStatus::CREDIT_VALID_OR_GET_NUMBER_SUCCESS === (string) $trade_status ) {
-			// 取貨付款／宅配到付：錢在取貨時才收，付款結果不是「已付款」，交給統一物流把訂單轉成待出貨。
+			// 取貨付款：取貨時才收錢，由統一物流轉待出貨。
 			return;
 		}
 
@@ -294,7 +267,7 @@ class PaymentResponse {
 			$paid_amt = (int) ( $decrypted_info['TradeAmt'] ?? 0 );
 			$total    = (float) $order->get_total();
 			if ( $paid_amt !== (int) round( $total ) && $paid_amt !== (int) ceil( $total ) ) {
-				// 取號後商家改了訂單金額，顧客照舊金額繳費；HashInfo 只證明通知是 PAYUNi 發的。
+				// 取號後商家可能改過金額；HashInfo 只證明來源。
 				$order->update_status(
 					'on-hold',
 					sprintf(
@@ -308,10 +281,8 @@ class PaymentResponse {
 			}
 			\Moksafowo\Modules\Shared\Gateways\PaidOrder::complete( $order, (string) ( $decrypted_info['TradeNo'] ?? '' ) );
 		} elseif ( TradeStatus::CREDIT_VALID_OR_GET_NUMBER_SUCCESS === $trade_status && $order->has_status( 'pending' ) ) {
-			// ATM／超商代碼取號成功、AFTEE 審查通過，都還沒付款。停在「等待付款」會被 WC 依保留庫存時間自動取消，
-			// 但繳費帳號還有效好幾天。
+			// 停在等待付款會被 WC 依保留庫存時間取消，但繳費帳號還有效好幾天。
 			$order->update_status( 'on-hold', __( 'PAYUNi issued the payment details and is waiting for the customer to pay.', 'moksa-for-woocommerce' ) );
-			// 同其他金流：取號後寄繳費資訊信（AFTEE 沒有繳費資訊，dispatcher 會略過）。
 			\Moksafowo\Modules\Shared\Email\PaymentInfoEmailDispatcher::maybe_dispatch( $order );
 		} elseif (
 			TradeStatus::EXPIRED === $trade_status

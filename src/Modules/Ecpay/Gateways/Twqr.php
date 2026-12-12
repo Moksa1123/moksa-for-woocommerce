@@ -24,7 +24,6 @@ final class Twqr extends AbstractEcpayGateway {
 		return __( 'Scan to pay with a TWQR wallet such as Taiwan Pay or E.SUN Wallet.', 'moksa-for-woocommerce' );
 	}
 
-	// /36991
 	protected function min_amount(): int {
 		return 6;
 	}

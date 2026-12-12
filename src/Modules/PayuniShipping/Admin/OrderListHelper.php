@@ -21,7 +21,7 @@ final class OrderListHelper {
 			$method_id = (string) $m->get_method_id();
 			break;
 		}
-		// 依溫層分開的 7-11 方式（例 711_c2c_normal）也是超商，不能只認合併版的 ID。
+		// 分溫層的 7-11 方式也是超商，不能只認合併版 ID。
 		$is_cvs = PayuniShipping::needs_cvs( $method_id );
 		if ( ! $is_cvs && HDUnified::ID !== $method_id ) {
 			return $address;

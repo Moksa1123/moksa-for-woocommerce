@@ -28,7 +28,7 @@ final class Bnpl extends AbstractEcpayGateway {
 		return true;
 	}
 
-	// 裕富 1,000 起、中租 50 起，上限皆 500,000（/36659）
+	// 裕富 1,000 起、中租 50 起，上限皆 500,000
 	protected function min_amount(): int {
 		return 50;
 	}

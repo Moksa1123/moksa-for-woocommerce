@@ -33,11 +33,10 @@ final class Module {
 			CvsStoreEditor::init();
 			Admin\BrokenCostNotice::init();
 		}
-		// CSV hooks 需在 WPCLI / cron / REST 也能 fire，脫離 admin guard
+		// CSV hooks 在 WP-CLI／cron／REST 也要能觸發，放在 admin 判斷外。
 		ProductTempField::init_csv_hooks();
 		add_filter( 'woocommerce_email_classes', [ __CLASS__, 'register_email_classes' ] );
-		// WC 11 的區塊信件編輯器只認一份白名單，第三方信件沒加進去就沒有
-		// 「編輯 / 預覽 / 測試信」，商家等於不能自訂內容。
+		// 沒加進區塊信件編輯器白名單，商家就不能編輯／預覽信件。
 		add_filter( 'woocommerce_transactional_emails_for_block_editor', [ __CLASS__, 'register_block_editor_emails' ] );
 		Emails\EmailTrackingSection::init();
 		Frontend\CvsStoreRequired::init();
@@ -48,13 +47,7 @@ final class Module {
 		add_action( 'admin_enqueue_scripts', [ __CLASS__, 'register_admin_assets' ] );
 	}
 
-	/**
-	 * WC 11.2 信件裡運費 0 元的那一列，標籤和金額欄都印方式名稱（「運送方式: 7-11 取貨｜7-11 取貨」）；
-	 * 核心只對 free_shipping 改顯示「免費！」。本外掛的物流方式運費 0 元時也比照。
-	 *
-	 * @param bool           $show  是否顯示「免費！」。
-	 * @param \WC_Order|mixed $order 訂單。
-	 */
+	/** 運費 0 元時比照 free_shipping 顯示「免費！」，否則標籤與金額欄都印方式名稱。 */
 	public static function free_label_for_zero_cost( $show, $order ): bool {
 		if ( $show || ! $order instanceof \WC_Order || (float) $order->get_shipping_total() > 0 ) {
 			return (bool) $show;
@@ -95,18 +88,9 @@ final class Module {
 		wp_localize_script( 'moksafowo-tracking-copy', 'moksafowoTrackingCopy', [ 'copied' => __( 'Copied', 'moksa-for-woocommerce' ) ] );
 	}
 
-	/**
-	 * 把本外掛的信件加進區塊信件編輯器的白名單。
-	 *
-	 * 這裡放的是 WC_Email::$id（不是 register_email_classes() 用的陣列 key）——
-	 * WooCommerce 的白名單是照 id 比對的。
-	 *
-	 * @param array<int,string> $emails 核心的信件 id 清單。
-	 * @return array<int,string>
-	 */
+	/** 白名單比對的是 WC_Email::$id，不是 register_email_classes() 的陣列 key。 */
 	public static function register_block_editor_emails( array $emails ): array {
-		// 不要在這裡重新 new 一次信件類別 —— AbstractShippingEmail 的建構子會
-		// add_action 到通知 hook 上，多做一份實例就會讓同一封信寄兩次。
+		// 不要在這裡 new 信件類別：建構子會掛通知 hook，多一份實例就寄兩次。
 		return array_merge(
 			$emails,
 			[ 'customer_moksa_shipped', 'customer_moksa_cvs_arrived', 'customer_moksa_store_closed' ]

@@ -30,7 +30,7 @@ final class Credit extends \WC_Payment_Gateway {
 
 	public function __construct() {
 		$this->id                 = self::GATEWAY_ID;
-		$this->has_fields         = true; // 結帳頁要渲染 TapPay Fields。
+		$this->has_fields         = true;
 		$this->method_title       = __( 'TapPay credit card', 'moksa-for-woocommerce' );
 		$this->method_description = __( 'Secure card payments with 3-D Secure. Card details never pass through this site.', 'moksa-for-woocommerce' );
 		$this->supports           = [ 'products', 'refunds' ];
@@ -40,8 +40,7 @@ final class Credit extends \WC_Payment_Gateway {
 
 		if ( Subscriptions::active() ) {
 			$this->supports = array_merge( $this->supports, self::SUBSCRIPTION_FEATURES );
-			// 顧客換卡走 Bind Card（不經 3D 驗證），可能被拿來試卡號：預設關閉，商家打開才有；
-			// 商家要求 3D 驗證時一律不開放，只能後台換卡。
+			// 顧客換卡不經 3D 驗證，可能被拿來試卡號，預設關閉。
 			if ( ! self::customer_card_change_enabled() ) {
 				$this->supports = array_values( array_diff( $this->supports, [ 'subscription_payment_method_change', 'subscription_payment_method_change_customer' ] ) );
 			}
@@ -85,7 +84,6 @@ final class Credit extends \WC_Payment_Gateway {
 		];
 	}
 
-	/** 顧客能不能在「我的帳號」自己換卡：商家打開、且沒要求 3D 驗證。 */
 	public static function customer_card_change_enabled(): bool {
 		$settings = get_option( 'woocommerce_' . self::GATEWAY_ID . '_settings', [] );
 		return is_array( $settings ) && 'yes' === ( $settings['customer_card_change'] ?? 'no' ) && ! Helper::three_domain_secure_enabled();
@@ -95,7 +93,7 @@ final class Credit extends \WC_Payment_Gateway {
 		if ( ! parent::is_available() || ! \Moksafowo\Modules\Shared\Gateways\TwdOnly::ok() ) {
 			return false;
 		}
-		// 首期 0 元只能用 Bind Card 綁卡，那條路沒有 3D 驗證；商家要求 3D 時不提供，免得變成免驗證試卡的入口。
+		// 首期 0 元只能綁卡，綁卡沒有 3D 驗證。
 		if ( Helper::three_domain_secure_enabled() && WC()->cart && 0 >= $this->get_order_total() && class_exists( 'WC_Subscriptions_Cart' ) && \WC_Subscriptions_Cart::cart_contains_subscription() ) {
 			return false;
 		}
@@ -150,10 +148,9 @@ final class Credit extends \WC_Payment_Gateway {
 		}
 
 		$for_subscription = Subscriptions::order_has_subscription( $order );
-		// 變更付款方式、或首期 0 元（試用期）：只綁卡，不扣款。
 		if ( $for_subscription && ( Subscriptions::is_changing_payment_method( $order ) || (float) $order->get_total() <= 0 ) ) {
 			if ( Subscriptions::is_changing_payment_method( $order ) ) {
-				// 不能只靠 supports 隱藏選項：直接 POST payment_method 也會進到這裡。
+				// 直接 POST 也會進到這裡，不能只靠 supports。
 				if ( ! self::customer_card_change_enabled() ) {
 					wc_add_notice( __( 'Changing the card yourself is not available for this payment method. Please contact the store.', 'moksa-for-woocommerce' ), 'error' );
 					return [
@@ -179,7 +176,7 @@ final class Credit extends \WC_Payment_Gateway {
 			return $this->bind_card_only( $order, $prime, $last4 );
 		}
 
-		// 重試（曾送過 order_number）時加 T{time} 後綴避免 TapPay 拒重複。
+		// 重試要換編號，TapPay 會拒重複。
 		$retry        = '' !== (string) $order->get_meta( Keys::TAPPAY_ORDER_NUMBER );
 		$order_number = Helper::build_order_number( $order, $retry );
 
@@ -197,7 +194,7 @@ final class Credit extends \WC_Payment_Gateway {
 			'prime'               => $prime,
 			'partner_key'         => Helper::partner_key(),
 			'merchant_id'         => Helper::merchant_id(),
-			'amount'              => (int) round( (float) $order->get_total() ), // TWD = 整數元，不 ×100。
+			'amount'              => (int) round( (float) $order->get_total() ),
 			'currency'            => 'TWD',
 			'order_number'        => $order_number,
 			'details'             => self::build_details( $order ),
@@ -207,8 +204,6 @@ final class Credit extends \WC_Payment_Gateway {
 				'email'        => (string) $order->get_billing_email(),
 			],
 			'three_domain_secure' => $use_3ds,
-			// TapPay 正式 API：result_url 為物件（3DS 完成後同步導回 +
-			// 後端 notify）。另帶 top-level notify_url 以相容 spec 簡化寫法。
 			'result_url'          => [
 				'frontend_redirect_url' => $result_url,
 				'backend_notify_url'    => $notify_url,
@@ -233,7 +228,7 @@ final class Credit extends \WC_Payment_Gateway {
 			]
 		);
 
-		// 結果不明（連線逾時、回應讀不到）：先查一次交易紀錄，查得到就照查到的結果，查不到才轉保留。
+		// 結果不明：先查一次，查不到才轉保留。
 		$unknown = false;
 		if ( ! empty( $resp['unknown'] ) ) {
 			$resolved = \Moksafowo\Modules\Tappay\Api\IpnHandler::resolve_unknown_charge( $order_number, (int) $payload['amount'] );
@@ -250,7 +245,6 @@ final class Credit extends \WC_Payment_Gateway {
 			} elseif ( 'unknown' === $resolved['state'] ) {
 				$unknown = true;
 			} else {
-				// 確定失敗：顧客看的是銀行回的原因，不是連線錯誤的原文。
 				$resp['msg'] = (string) ( $resolved['record']['bank_result_msg'] ?? ( $resolved['record']['msg'] ?? '' ) );
 			}
 		}
@@ -270,11 +264,8 @@ final class Credit extends \WC_Payment_Gateway {
 		if ( '' !== $rec_trade_id ) {
 			$order->update_meta_data( Keys::TAPPAY_REC_TRADE_ID, $rec_trade_id );
 		}
-		// 記住的卡片在 3D 驗證之前就回傳了。先只存在這張訂單上，付款確認後才寫進訂閱
-		// （IpnHandler 付款成功時呼叫 SubscriptionRenewal::promote_pending_card）；
-		// 否則續訂單重付、換方案時 3D 沒過，訂閱的卡就已經被換成沒驗證過的卡。
+		// 卡片在 3D 驗證前就回傳，付款確認後才寫進訂閱，免得換成沒驗證過的卡。
 		if ( $for_subscription && $resp['ok'] && empty( $resp['data']['card_secret'] ) ) {
-			// 扣款結果是事後查交易紀錄才確認的：查詢結果不帶 TapPay 記住的卡。
 			$order->add_order_note( __( 'The card was not saved for subscription renewals because TapPay did not return it. Ask the customer to change the payment method on the subscription.', 'moksa-for-woocommerce' ) );
 		} elseif ( $for_subscription && $resp['ok'] ) {
 			$secret = (array) ( $resp['data']['card_secret'] ?? [] );
@@ -289,7 +280,6 @@ final class Credit extends \WC_Payment_Gateway {
 		if ( $unknown ) {
 			$order->update_meta_data( Keys::TAPPAY_TRANSACTION_STATUS, '-1' );
 			if ( $for_subscription ) {
-				// 沒拿到扣款回應就沒有 TapPay 記住的卡，就算之後查到扣款成功，續扣也沒有卡可用。
 				$order->add_order_note( __( 'If this payment turns out to be successful, the card was not saved for subscription renewals. Ask the customer to change the payment method on the subscription.', 'moksa-for-woocommerce' ) );
 			}
 			return \Moksafowo\Modules\Tappay\Api\IpnHandler::hold_unknown_charge( $order, $this->get_title() );
@@ -313,7 +303,6 @@ final class Credit extends \WC_Payment_Gateway {
 			];
 		}
 
-		// 3DS challenge — 導去 TapPay payment_url，完成後回 result_url。
 		if ( $resp['needs_3ds'] ) {
 			$order->update_meta_data( Keys::TAPPAY_PAYMENT_URL, $resp['payment_url'] );
 			\Moksafowo\Modules\Tappay\Api\IpnHandler::schedule_pending_check( $order );
@@ -325,7 +314,6 @@ final class Credit extends \WC_Payment_Gateway {
 			];
 		}
 
-		// Frictionless / 無 3DS — 已成交。
 		$bank_txn  = (string) ( $resp['data']['bank_transaction_id'] ?? '' );
 		$auth_code = (string) ( $resp['data']['auth_code'] ?? '' );
 		if ( '' !== $bank_txn ) {
@@ -335,7 +323,6 @@ final class Credit extends \WC_Payment_Gateway {
 			$order->update_meta_data( Keys::TAPPAY_AUTH_CODE, $auth_code );
 		}
 		$order->update_meta_data( Keys::TAPPAY_TRANSACTION_STATUS, '0' );
-		// 測試模式顧客用公開的測試卡號就能刷過，不入帳（見 PaidOrder::complete）。
 		if ( \Moksafowo\Modules\Shared\Gateways\PaidOrder::complete( $order, $rec_trade_id, Helper::is_sandbox() ) ) {
 			$order->add_order_note(
 				sprintf(
@@ -469,7 +456,7 @@ final class Credit extends \WC_Payment_Gateway {
 		);
 
 		if ( Subscriptions::is_changing_payment_method( $order ) ) {
-			// 綁卡成功才把訂閱切到 TapPay（WCS 預設會先切，見 Subscriptions::delay_payment_method_change）。
+			// WCS 預設會先切付款方式，這裡綁卡成功才切。
 			Subscriptions::finish_payment_method_change( $order, self::GATEWAY_ID );
 			return [
 				'result'   => 'success',

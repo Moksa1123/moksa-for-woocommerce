@@ -16,15 +16,12 @@ final class CardRenderers {
 			return;
 		}
 		self::$booted = true;
-		// 確保 metabox 永遠註冊 — 即使商家只啟用 PAYUNi / LinePay 沒啟用 ECPay
-		// （ECPay\Admin\OrderMetaBox::init() 也會呼叫 boot()，但 idempotent 重複呼叫無害）
+		// 確保 metabox 一定註冊，即使沒啟用 ECPay（重複呼叫無害）。
 		OrderInfoLayout::boot();
-		// priority 11 = payment（讓 ECPay 10 先跑，沒命中時才走這裡）
+		// priority 11：讓 ECPay（10）先跑，沒命中才走這裡。
 		add_filter( 'moksafowo_order_info_cards', [ __CLASS__, 'add_payment_card' ], 11, 2 );
-		// priority 21 = shipping 由 Shipping\Admin\ShippingCardSection 自行 register（避免 Shared -> Shipping 反向 layering）
-		// priority 31 = invoice（ECPay 30 先跑，沒命中時才走 ezPay 等其他 provider）
+		// shipping（21）由 ShippingCardSection 自己註冊；invoice 用 31 讓 ECPay（30）先跑。
 		add_filter( 'moksafowo_order_info_cards', [ __CLASS__, 'add_invoice_card' ], 31, 2 );
-		// 共用的「複製貨號」clipboard JS — admin 訂單頁需要（PAYUNi / SmilePay tracking buttons 共用）
 		add_action( 'admin_enqueue_scripts', [ __CLASS__, 'enqueue_tracking_copy_script' ] );
 	}
 
@@ -36,7 +33,6 @@ final class CardRenderers {
 	}
 
 	public static function add_payment_card( array $cards, \WC_Order $order ): array {
-		// 已經有 payment card 就跳過（ECPay OrderMetaBox priority 10 早跑）
 		foreach ( $cards as $c ) {
 			if ( ( $c['slot'] ?? '' ) === 'payment' ) {
 				return $cards;
@@ -62,7 +58,6 @@ final class CardRenderers {
 		} elseif ( str_starts_with( $method, 'moksafowo_smilepay_' ) ) {
 			$html = self::render_smilepay( $order );
 		}
-		// 待繳費的 ATM 帳號、超商代碼、條碼與期限：跟顧客看到的是同一份資料。
 		if ( '' !== $html ) {
 			$html .= self::pending_payment_rows( $order );
 		}
@@ -112,7 +107,6 @@ final class CardRenderers {
 
 		$method_title = (string) $order->get_payment_method_title();
 
-		// 沒任何 PAYUNi 交易資料 → 顯示「尚未付款」明確訊息（不 fallback 到 placeholder）
 		if ( '' === $mer_trade_no && '' === $trade_no ) {
 			ob_start();
 			echo '<p><strong>' . esc_html__( 'Payment method:', 'moksa-for-woocommerce' ) . '</strong>' . esc_html( $method_title ?: 'PAYUNi' ) . '</p>';
@@ -156,7 +150,6 @@ final class CardRenderers {
 
 		$method_title = (string) $order->get_payment_method_title();
 
-		// 沒任何 NewebPay 交易資料 → 顯示「尚未付款」
 		if ( '' === $mtn && '' === $trade_no ) {
 			ob_start();
 			echo '<p><strong>' . esc_html__( 'Payment method:', 'moksa-for-woocommerce' ) . '</strong>' . esc_html( $method_title ?: 'NewebPay' ) . '</p>';
@@ -178,7 +171,6 @@ final class CardRenderers {
 		if ( '' !== $pay_time ) {
 			echo '<p><strong>' . esc_html__( 'Paid at:', 'moksa-for-woocommerce' ) . '</strong>' . esc_html( $pay_time ) . '</p>';
 		}
-		// 各付款類型專屬：CVS 代碼 / VACC 帳號 / Barcode 條碼
 		if ( 'CVS' === $pay_type ) {
 			$code   = (string) $order->get_meta( Keys::NEWEBPAY_CVS_CODE_NO );
 			$expire = (string) $order->get_meta( Keys::NEWEBPAY_CVS_EXPIRE_DATE );
@@ -222,8 +214,6 @@ final class CardRenderers {
 	}
 
 	private static function render_linepay( \WC_Order $order ): string {
-		// Linepay 是 fork 模組，meta 用 `_linepay_*`（非 `_moksafowo_linepay_*`）— 已知技術債，
-		// 此卡片直接讀 fork 實際寫入的 key，否則永遠顯示「尚未付款」。
 		$tx        = (string) $order->get_meta( '_moksafowo_linepay_reserved_transaction_id' );
 		$order_id  = '' !== $tx ? (string) $order->get_id() : '';
 		$status    = (string) $order->get_meta( '_moksafowo_linepay_payment_status' );
@@ -232,7 +222,6 @@ final class CardRenderers {
 		$auth_at   = '';
 		$refund_tx = self::linepay_refund_ids_text( $order->get_meta( \Moksafowo\Order\Meta\Keys::LINEPAY_REFUND_TRANSACTION_ID ) );
 
-		// 沒任何 LinePay 交易資料 → 顯示「尚未付款」（含 checkout-draft 訂單）
 		if ( '' === $tx && '' === $status ) {
 			ob_start();
 			echo '<p><strong>' . esc_html__( 'Payment method:', 'moksa-for-woocommerce' ) . '</strong>' . esc_html__( 'LINE Pay', 'moksa-for-woocommerce' ) . '</p>';
@@ -279,7 +268,7 @@ final class CardRenderers {
 		$carrier_t  = (string) $order->get_meta( Keys::INVOICE_CARRIER_TYPE );
 		$carrier_n  = (string) $order->get_meta( Keys::INVOICE_CARRIER_NUM );
 
-		// 沒任何發票 meta（連 type 都沒）— 不顯示卡（讓 placeholder 接手）
+		// 連類型都沒有就不顯示，讓 placeholder 接手。
 		if ( '' === $inv && '' === $type ) {
 			return '';
 		}
@@ -314,7 +303,6 @@ final class CardRenderers {
 				}
 			}
 		} else {
-			// 還沒開立發票，顯示已選的類型 + 「待開立」
 			echo '<p><strong>' . esc_html__( 'Invoice service:', 'moksa-for-woocommerce' ) . '</strong>' . esc_html__( 'ezPay', 'moksa-for-woocommerce' ) . '</p>';
 			echo '<p><strong>' . esc_html__( 'Invoice type:', 'moksa-for-woocommerce' ) . '</strong>' . esc_html( self::invoice_type_label( $type ) ) . '</p>';
 			if ( '' !== $carrier_t && 'b2b' !== $type ) {
@@ -408,7 +396,6 @@ final class CardRenderers {
 		][ $carrier ] ?? $carrier;
 	}
 
-	/** 共用的欄位列表輸出 —— 空值不畫，避免一堆空白列。 */
 	private static function lines_html( string $method_title, array $lines ): string {
 		ob_start();
 		echo '<p><strong>' . esc_html__( 'Payment method:', 'moksa-for-woocommerce' ) . '</strong>' . esc_html( $method_title ) . '</p>';
@@ -582,9 +569,7 @@ final class CardRenderers {
 		$is_full   = abs( $net ) < 0.01;
 		$net_color = $is_full ? '#d63638' : '#dba617';
 
-		// Batch fetch refund authors — 訂單編輯頁 callback 對每張卡（payment/invoice）都會
-		// fire render_refund_block；為免 N refunds × M 卡 做 N×M 次 get_userdata，
-		// 此處 collect ids → 一次 get_users → keyed map，foreach 內 O(1) lookup
+		// 每張卡都會畫退款區塊，作者先一次撈好，避免 N×M 次 get_userdata。
 		$author_ids = [];
 		foreach ( $refunds as $refund ) {
 			if ( ! $refund instanceof \WC_Order_Refund ) {
@@ -644,12 +629,7 @@ final class CardRenderers {
 		return (string) ob_get_clean();
 	}
 
-	/**
-	 * LINE Pay 退款交易編號：退款時每筆累加成陣列（Linepay\Api\PaymentRequest::do_refund），
-	 * 舊資料可能是字串，兩種都要處理（陣列不能直接轉字串）。
-	 *
-	 * @param mixed $meta 訂單 meta 值。
-	 */
+	// 退款編號累加成陣列，舊資料可能是字串，兩種都要處理。
 	public static function linepay_refund_ids_text( $meta ): string {
 		$ids = is_array( $meta ) ? $meta : array( $meta );
 		$ids = array_filter(

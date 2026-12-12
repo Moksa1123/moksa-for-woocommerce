@@ -5,15 +5,10 @@ namespace Moksafowo\Modules\Shipping\Frontend;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 超商取貨訂單的「運送地址」改成顯示取貨門市，訂單頁、我的帳號、信件、後台一致。
- * 綠界與 PAYUNi 各自已有同樣格式的實作；這裡給其他物流模組共用。
- */
+/** 超商取貨訂單的運送地址改顯示取貨門市，給沒有自己實作的物流共用。 */
 final class CvsShippingAddress {
 
-	/**
-	 * HPOS 訂單列表會對這個 filter 的結果再跑 esc_html()，所以只用 <br/> 分行、不放其他標籤。
-	 */
+	/** HPOS 訂單列表會再 esc_html()，所以只用 <br/> 分行。 */
 	public static function render( \WC_Order $order, string $store_id, string $store_name, string $store_addr ): string {
 		$lines   = [];
 		$lines[] = esc_html( $store_name ) . ' (' . esc_html( $store_id ) . ')';

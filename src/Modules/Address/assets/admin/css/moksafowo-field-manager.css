@@ -1,7 +1,3 @@
-/**
- * Field Manager admin UI.
- */
-
 .moksafowo-tw-field-list {
 	list-style: none;
 	margin: 0 0 8px;
@@ -76,7 +72,6 @@
 	margin: 0;
 }
 
-/* disabled 欄位的「必填」checkbox 也要 disable + 變灰 */
 .moksafowo-tw-field-list > li.is-disabled .moksafowo-tw-required {
 	opacity: 0.5;
 	pointer-events: none;

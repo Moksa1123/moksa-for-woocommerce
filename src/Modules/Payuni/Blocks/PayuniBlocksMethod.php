@@ -18,9 +18,7 @@ final class PayuniBlocksMethod extends AbstractPaymentMethodType {
 	}
 
 	public function is_active(): bool {
-		// Option may not exist yet (admin never opened "Save changes" on the
-		// gateway). Consult the running gateway class so the form-field
-		// defaults still light up the Block adapter.
+		// 設定可能還沒存過，改看 gateway 的預設值。
 		if ( 'yes' === ( $this->settings['enabled'] ?? null ) ) {
 			return true;
 		}
@@ -56,15 +54,13 @@ final class PayuniBlocksMethod extends AbstractPaymentMethodType {
 		if ( ! $this->is_embed() ) {
 			return [ $handle ];
 		}
-		// 免跳轉信用卡：另一支手寫的區塊元件，依賴統一金流官方 SDK。
 		$embed      = 'moksafowo-payuni-embed-blocks';
 		$embed_path = MOKSAFOWO_PLUGIN_DIR . 'assets/blocks/build/methods/payuni-embed/index.js';
 		if ( ! wp_script_is( $embed, 'registered' ) ) {
 			$embed_asset = MOKSAFOWO_PLUGIN_DIR . 'assets/blocks/build/methods/payuni-embed/index.asset.php';
 			$embed_deps  = file_exists( $embed_asset ) ? ( ( require $embed_asset )['dependencies'] ?? [] ) : [];
 			if ( is_admin() ) {
-				// 後台只有區塊編輯器會用到這支，編輯器顯示的是靜態說明（edit），不會開卡片欄位，
-				// 不載外部 SDK（統一金流的網域也不允許從後台載入）。
+				// 編輯器只顯示靜態說明，不載 SDK（統一金流也不允許從後台載入）。
 				$embed_deps = array_values( array_diff( $embed_deps, [ 'moksafowo-payuni-sdk' ] ) );
 			} else {
 				\Moksafowo\Modules\Payuni\Embed\Embed::register_sdk();
@@ -83,7 +79,7 @@ final class PayuniBlocksMethod extends AbstractPaymentMethodType {
 				[],
 				file_exists( $css ) ? MOKSAFOWO_VERSION . '.' . filemtime( $css ) : MOKSAFOWO_VERSION
 			);
-			// WC 在每個後台頁都會收集付款方式的腳本；後台只有區塊編輯器（結帳頁預覽）用得到這份樣式。
+			// WC 每個後台頁都會收集付款腳本，樣式只有區塊編輯器要用。
 			if ( ! is_admin() || did_action( 'enqueue_block_editor_assets' ) ) {
 				wp_enqueue_style( 'moksafowo-payuni-embed' );
 			} else {
@@ -98,7 +94,6 @@ final class PayuniBlocksMethod extends AbstractPaymentMethodType {
 		return [ $handle, $embed ];
 	}
 
-	/** 這個付款方式是開了免跳轉的統一金流信用卡。 */
 	private function is_embed(): bool {
 		return \Moksafowo\Modules\Payuni\Gateways\Credit::GATEWAY_ID === $this->name && \Moksafowo\Modules\Payuni\Embed\Embed::enabled();
 	}
@@ -107,9 +102,7 @@ final class PayuniBlocksMethod extends AbstractPaymentMethodType {
 		$title       = (string) ( $this->settings['title'] ?? '' );
 		$description = (string) ( $this->settings['description'] ?? '' );
 
-		// Option may not exist yet (admin never opened "Save changes"). Fall
-		// back to the running gateway's `method_title` / `method_description`
-		// so the Block label is human-readable from first activation.
+		// 設定可能還沒存過，改用 gateway 的標題與說明。
 		if ( '' === $title || '' === $description ) {
 			$gateway = function_exists( 'WC' ) && WC()->payment_gateways
 				? ( WC()->payment_gateways()->payment_gateways()[ $this->name ] ?? null )
@@ -132,14 +125,14 @@ final class PayuniBlocksMethod extends AbstractPaymentMethodType {
 		];
 		if ( $this->is_embed() ) {
 			$data['embed'] = \Moksafowo\Modules\Payuni\Embed\Embed::client_config();
-			// 卡號欄位本身就說明了怎麼付；商家沒寫說明時不拿後台用的方法說明頂替。
+			// 商家沒寫說明時不拿後台用的方法說明頂替。
 			$data['description'] = (string) ( $this->settings['description'] ?? '' );
 		}
 		return $data;
 	}
 
 	public function get_supported_features(): array {
-		// 照 gateway 實際宣告：開啟訂閱的信用卡要帶 subscriptions，區塊結帳才會在訂閱購物車顯示。
+		// 少了 subscriptions，區塊結帳不會在訂閱購物車顯示。
 		$gateway = function_exists( 'WC' ) && WC()->payment_gateways
 			? ( WC()->payment_gateways()->payment_gateways()[ $this->name ] ?? null )
 			: null;

@@ -9,9 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Helper extends AbstractCredentialHelper {
 
-	// ezPay 沙箱無公開測試帳號 — 商家須自行至 https://cinv.ezpay.com.tw 註冊取得自家
-	// 測試 MerchantID + HashKey + HashIV。文件 BDV/EZP_INVI 出現的範例值（3883991 等）
-	// 會回 KEY10006 取得商店申請資格失敗，不可用。
+	// 沒有公開測試帳號，文件裡的範例值會回 KEY10006，商家要自己註冊測試帳號。
 
 	public const BASE_SANDBOX = 'https://cinv.ezpay.com.tw';
 	public const BASE_PROD    = 'https://inv.ezpay.com.tw';
@@ -86,8 +84,7 @@ final class Helper extends AbstractCredentialHelper {
 	public static function encrypt_post_data( array $args ): string {
 		ksort( $args );
 		$plain = http_build_query( $args );
-		// Forward to plugin-wide Crypto\Aes：ezPay wire format（aes-256-cbc + bin2hex + 32-byte
-		// PKCS#7 pad block）跟 Crypto\Aes::encrypt_cbc_hex 介面一致，共用同一份實作。
+		// ezPay 的格式跟 Crypto\Aes::encrypt_cbc_hex 一致。
 		return \Moksafowo\Crypto\Aes::encrypt_cbc_hex( $plain, self::hash_key(), self::hash_iv() );
 	}
 
@@ -168,7 +165,7 @@ final class Helper extends AbstractCredentialHelper {
 		$status  = (string) ( $result['Status'] ?? '' );
 		$message = (string) ( $result['Message'] ?? '' );
 		$inner   = isset( $result['Result'] ) ? (string) $result['Result'] : '';
-		// ezPay Result 是 JSON string（不是加密），直接 decode
+		// Result 是 JSON 字串，沒有加密。
 		$inner_decoded = '' !== $inner ? json_decode( $inner, true ) : null;
 
 		self::log(
@@ -188,6 +185,4 @@ final class Helper extends AbstractCredentialHelper {
 			'raw'     => $raw,
 		];
 	}
-
-	// is_sandbox / log_enabled / log inherited from AbstractCredentialHelper
 }

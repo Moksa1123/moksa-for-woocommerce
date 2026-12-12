@@ -57,7 +57,6 @@
 .moksafowo-shell .moksafowo-toggle input:checked + .moksafowo-toggle__slider::before { transform: translateX(18px); }
 .moksafowo-shell .moksafowo-toggle input:focus-visible + .moksafowo-toggle__slider { outline: 2px solid #2271b1; outline-offset: 2px; }
 
-/* subsection banner — 跟 .moksafowo-intro 同設計：純文字標題 + 橘色 accent line */
 .moksafowo-subsection-banner { position: relative; margin: 0 0 20px; padding: 0 0 14px; }
 .moksafowo-subsection-banner__head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .moksafowo-subsection-banner__title { position: relative; display: inline-block; margin: 0; padding: 0; font-size: 20px; font-weight: 700; color: #0f172a; line-height: 1.3; }

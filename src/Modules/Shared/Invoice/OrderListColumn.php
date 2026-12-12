@@ -8,11 +8,6 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 訂單列表的「發票號碼」欄。任何一個發票模組啟用時才掛上；
- * 用標準欄位註冊，商家可從「顯示項目設定」自行隱藏。
- * 已付款、還沒有發票的訂單在這欄直接有「開立發票」按鈕；上次開立失敗的會附上原因。
- */
 final class OrderListColumn {
 
 	private const COLUMN = 'moksafowo_invoice_number';
@@ -45,9 +40,7 @@ final class OrderListColumn {
 		add_action( 'admin_enqueue_scripts', [ __CLASS__, 'enqueue' ] );
 	}
 
-	/**
-	 * 這張訂單該由哪一家開：上次失敗的那家 → 結帳時記下的那家 → 開立時機設手動的那家 → 第一個啟用的。
-	 */
+	// 上次失敗的那家 → 結帳時記下的 → 開立時機設手動的 → 第一個啟用的。
 	private static function issuer_for( \WC_Order $order ): string {
 		$last = LastError::get( $order, Keys::INVOICE_LAST_ERROR );
 		foreach ( [ $last['provider'] ?? '', (string) $order->get_meta( Keys::INVOICE_PROVIDER ) ] as $provider ) {
@@ -117,7 +110,6 @@ JS;
 		if ( ! $order instanceof \WC_Order ) {
 			wp_send_json_error( [ 'message' => __( 'The order could not be found.', 'moksa-for-woocommerce' ) ], 404 );
 		}
-		// 三種擋下的原因分開說，商家才知道要做什麼。
 		$provider = self::issuer_for( $order );
 		if ( '' === $provider ) {
 			wp_send_json_error( [ 'message' => __( 'No e-invoice service that supports manual issuing is enabled.', 'moksa-for-woocommerce' ) ] );
@@ -152,10 +144,7 @@ JS;
 		return $new;
 	}
 
-	/**
-	 * @param string        $column 欄位 ID。
-	 * @param \WC_Order|int $order  HPOS 傳訂單物件，舊版文章列表傳 ID。
-	 */
+	// HPOS 傳訂單物件，舊版文章列表傳 ID。
 	public static function render_column( $column, $order ): void {
 		if ( self::COLUMN !== $column ) {
 			return;
@@ -168,7 +157,6 @@ JS;
 			'voided' => false,
 		];
 		if ( '' === $inv['number'] ) {
-			// 0 元／負數訂單不開票，不給開立按鈕。
 			if ( $order instanceof \WC_Order && (float) $order->get_total() <= 0 ) {
 				echo '<small>' . esc_html__( 'Not required (zero total)', 'moksa-for-woocommerce' ) . '</small>';
 				return;

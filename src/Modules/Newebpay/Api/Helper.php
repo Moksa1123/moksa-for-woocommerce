@@ -24,7 +24,7 @@ final class Helper extends AbstractCredentialHelper {
 		return 'newebpay-payment';
 	}
 
-	/** 正式模式下憑證沒填時，付款方式不顯示（否則顧客選了才失敗）。 */
+	/** 憑證沒填就不顯示，免得顧客選了才失敗。 */
 	public static function has_credentials(): bool {
 		return '' !== self::merchant_id() && '' !== self::hash_key() && '' !== self::hash_iv();
 	}
@@ -78,7 +78,7 @@ final class Helper extends AbstractCredentialHelper {
 		return substr( $prefix . $order_id . 'R' . $rand, 0, 20 );
 	}
 
-	/** 記下送出過的單號；重試會覆蓋目前單號，舊的取號代碼付款時還要對得到這張訂單。 */
+	/** 重試會換單號，舊的取號代碼付款時還要對得到這張訂單。 */
 	public static function remember_mtn( \WC_Order $order, string $mtn ): void {
 		$order->update_meta_data( \Moksafowo\Order\Meta\Keys::NEWEBPAY_MERCHANT_ORDER_NO, $mtn );
 		$history = $order->get_meta( \Moksafowo\Order\Meta\Keys::NEWEBPAY_MTN_HISTORY );
@@ -89,7 +89,7 @@ final class Helper extends AbstractCredentialHelper {
 		}
 	}
 
-	/** 只記進單號清單、不換掉目前單號（退款與查詢仍用付款那筆）；通知帶這個單號時對得到訂單。 */
+	/** 不換掉目前單號，退款與查詢仍用付款那筆。 */
 	public static function remember_related_mtn( \WC_Order $order, string $mtn ): void {
 		$history = $order->get_meta( \Moksafowo\Order\Meta\Keys::NEWEBPAY_MTN_HISTORY );
 		$history = is_array( $history ) ? $history : [];
@@ -99,10 +99,7 @@ final class Helper extends AbstractCredentialHelper {
 		}
 	}
 
-	/**
-	 * 通知帶來的單號對應哪張訂單。先查目前單號；用解析出的編號時要確認那張訂單真的送過這個單號，
-	 * 不然商店改過數字前綴後，剩下的數字會被當成另一張訂單。
-	 */
+	/** 解析出的編號要確認那張訂單真的送過這個單號，前綴改過時才不會對錯訂單。 */
 	public static function resolve_order_id( string $mtn ): ?int {
 		if ( '' === $mtn ) {
 			return null;
@@ -111,8 +108,7 @@ final class Helper extends AbstractCredentialHelper {
 		if ( null !== $found ) {
 			return $found;
 		}
-		// 單號 = 前綴（0～5 碼）＋訂單編號＋R＋亂數。前綴可能改過，每種剝法都試，
-		// 只採用單號清單裡真的有這個單號的訂單。
+		// 單號 = 前綴（0～5 碼）＋訂單編號＋R＋亂數；前綴可能改過，每種剝法都試。
 		$cut  = strrpos( $mtn, 'R' );
 		$head = false !== $cut ? substr( $mtn, 0, $cut ) : '';
 		$max  = min( 5, strlen( $head ) - 1 );
@@ -172,12 +168,9 @@ final class Helper extends AbstractCredentialHelper {
 		return bin2hex( $cipher );
 	}
 
-	/**
-	 * @param string $hex    十六進位密文。
-	 * @param bool   $strict 只接受正確的 PKCS7 padding 與 JSON；沒有另附雜湊的密文（定期定額）要用這個。
-	 */
+	/** $strict 只接受正確 padding 與 JSON，沒附雜湊的密文要用。 */
 	public static function decrypt_trade_info( string $hex, bool $strict = false ): ?array {
-		// 定期定額通知只靠加密證明來源；金鑰沒填時不解密，一律視為無效。
+		// 空金鑰也解得開，不能當成來源證明。
 		if ( '' === self::hash_key() || '' === self::hash_iv() ) {
 			return null;
 		}

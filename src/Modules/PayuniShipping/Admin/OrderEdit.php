@@ -33,7 +33,7 @@ class OrderEdit {
 		global $theorder;
 		$order = $theorder instanceof \WC_Order ? $theorder : null;
 		if ( null === $order ) {
-			// 儲存訂單時 WC 不設 $theorder：用 WC 訂單資料區塊自己的 nonce 驗過，才從表單取訂單編號。
+			// 儲存訂單時 WC 不設 $theorder，驗過 nonce 才從表單取訂單編號。
 			$nonce = isset( $_POST['woocommerce_meta_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['woocommerce_meta_nonce'] ) ) : '';
 			if ( ! wp_verify_nonce( $nonce, 'woocommerce_save_data' ) || ! isset( $_POST['post_ID'] ) ) {
 				return $shipping_fields;
@@ -54,7 +54,7 @@ class OrderEdit {
 		}
 
 		if ( false !== $shipping_method ) {
-			// 門市三欄由 Shipping\Admin\CvsStoreEditor 統一提供（四家共用，且真的讀寫得到 meta）。
+			// 門市欄位由 Shipping\Admin\CvsStoreEditor 統一提供。
 			$shipping_fields['phone'] = array(
 				'label' => __( 'Shipping Phone', 'moksa-for-woocommerce' ),
 			);

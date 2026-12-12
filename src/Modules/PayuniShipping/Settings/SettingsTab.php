@@ -50,7 +50,7 @@ class SettingsTab extends \WC_Settings_Page {
 				array(
 					'title' => __( 'General settings', 'moksa-for-woocommerce' ),
 					'type'  => 'title',
-					// 貨態推播送到 PAYUNi 後台「物流設定」填的網址，不是建單時帶的網址；沒填對就收不到任何貨態。
+					// 貨態推播送到 PAYUNi 後台「物流設定」填的網址，不是建單帶的網址。
 					'desc'  => sprintf(
 						/* translators: 1: 7-ELEVEN notify URL, 2: T-Cat notify URL */
 						__( 'Shipping status updates are sent to the notify URLs set in the PAYUNi merchant dashboard (Logistics settings), not to the URL sent with each shipment. Paste these there — 7-ELEVEN: %1$s — T-Cat: %2$s', 'moksa-for-woocommerce' ),
@@ -337,7 +337,7 @@ class SettingsTab extends \WC_Settings_Page {
 		}
 
 		$settings = $this->get_settings( $current_section );
-		// 測試模式開關跟 PAYUNi 金流共用，這一頁的提示用物流的名稱。
+		// 測試模式開關跟 PAYUNi 金流共用。
 		$labels = [ 'moksafowo_payuni_payment_testmode_enabled' => __( 'PAYUNi shipping', 'moksa-for-woocommerce' ) ];
 		\WC_Admin_Settings::output_fields( \Moksafowo\Settings\Ui::as_cards( \Moksafowo\Settings\EnvBanner::decorate( \Moksafowo\Settings\SecretFields::mask( $settings ), $labels ) ) );
 	}

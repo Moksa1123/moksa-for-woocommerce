@@ -9,11 +9,11 @@ defined( 'ABSPATH' ) || exit;
 
 final class Helper extends AbstractCredentialHelper {
 
-	// SmilePay 金流 endpoint — sandbox / production 共用 host，由 Dcvc 區分測試/正式商家。
+	// 測試與正式同一個 host，靠 Dcvc 區分。
 	public const ENDPOINT_SP_API = 'https://ssl.smse.com.tw/api/SPPayment.asp';   // 取號式（ATM / 條碼 / ibon / FamiPort）server POST。
 	public const ENDPOINT_MTMK   = 'https://ssl.smse.com.tw/ezpos/mtmk_utf.asp';  // 跳轉式（信用卡 / 分期 / 銀聯）GET redirect。
 
-	// 官方外掛內建公開測試商家（測試模式啟用時用）。可由 wp-config 常數覆寫。
+	// 官方公開測試商家，可由 wp-config 常數覆寫。
 	public const SANDBOX_DCVC       = '107';
 	public const SANDBOX_RVG2C      = '1';
 	public const SANDBOX_VERIFY_KEY = '174A02F97A95F72CE301137B3F98D128';
@@ -63,25 +63,13 @@ final class Helper extends AbstractCredentialHelper {
 		return '' !== self::dcvc() && '' !== self::rvg2c() && '' !== self::verify_key();
 	}
 
-	/**
-	 * 回呼網址上的訂單專屬 key。Mid_smilepay 只有 4 位參數碼，不足以單獨驗證來源；
-	 * key 用站台密鑰簽，只知道 order_key 算不出來。
-	 */
-	/**
-	 * 回呼網址上的訂單專屬 key。依端點分開簽：信用卡的 key 會出現在顧客看得到的轉址網址上，
-	 * 不能拿去打取號類的 roturl 端點。
-	 *
-	 * @param \WC_Order $order    訂單。
-	 * @param string    $endpoint 'roturl'（取號類，伺服器間）或 'credit'（信用卡瀏覽器返回）。
-	 */
+	/** 依端點分開簽：信用卡的 key 會出現在顧客看得到的網址上，不能拿去打 roturl。 */
 	public static function callback_key( \WC_Order $order, string $endpoint = 'roturl' ): string {
 		$secret = \Moksafowo\Crypto\SiteSecret::get();
 		return self::sign( $order, $endpoint, '' !== $secret ? $secret : wp_salt( 'auth' ) );
 	}
 
-	/**
-	 * 回呼帶來的 key 對不對。用 wp-config salt 簽的 key 也接受：較早送出去的回呼網址帶的是那種 key。
-	 */
+	/** 也接受 wp-config salt 簽的 key（較早的回呼網址用那種）。 */
 	public static function key_matches( \WC_Order $order, string $key, string $endpoint = 'roturl' ): bool {
 		if ( '' === $key ) {
 			return false;
@@ -127,8 +115,7 @@ final class Helper extends AbstractCredentialHelper {
 		if ( '' === $string ) {
 			return '';
 		}
-		// SmilePay 的 UTF callback endpoint（與我方自帶的 Payment_title query param）已是 UTF-8，
-		// 再丟進 Big5 解碼會雙重解碼成亂碼。只有非合法 UTF-8（= 真 Big5）才轉。
+		// 已經是 UTF-8 的再用 Big5 解會變亂碼。
 		if ( mb_check_encoding( $string, 'UTF-8' ) ) {
 			return $string;
 		}

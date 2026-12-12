@@ -1,10 +1,4 @@
-/**
- * 共用發票 admin metabox JS — Issue / Update / Invalid / Allowance。
- *
- * 各 provider 透過 AbstractAdminMetaBox 渲染 div.moksafowo-invoice-meta with
- * data-provider + data-prefix="moksafowo_amego_invoice" + nonce field；本 JS 從 data attr
- * 讀 prefix 動態組 AJAX action。
- */
+/* 共用發票 metabox：AJAX action 由容器的 data-prefix 組成。 */
 ( function ( $ ) {
 	'use strict';
 	if ( ! window.moksafowo_invoice_admin_i18n ) {
@@ -28,7 +22,6 @@
 		return prefix + ( ( resp && resp.data && resp.data.message ) || cfg.unknown_error );
 	}
 
-	// 訊息顯示在 metabox 內（取代 alert）。
 	function showMsg( c, text, isError ) {
 		c.$box.find( '.moksafowo-inv-msg' ).text( text || '' ).css( 'color', isError ? '#c00' : '#1a7f37' );
 	}
@@ -71,7 +64,7 @@
 		};
 	}
 
-	// 依發票類型檢查必填欄位；缺漏回傳錯誤字串（阻擋更新 / 開立），齊全回 null。
+	// 缺漏回傳錯誤字串，齊全回 null。
 	function validateFields( $box ) {
 		const type = $box.find( '.moksafowo-inv-type' ).val();
 		if ( type === 'b2c_donate' ) {
@@ -85,7 +78,6 @@
 		return null;
 	}
 
-	// 後台手動開立表單 — 依發票類型 / 載具顯示對應欄位。
 	function syncInvoiceFields( $box ) {
 		const type = $box.find( '.moksafowo-inv-type' ).val();
 		const carrier = $box.find( '.moksafowo-inv-carrier-type' ).val();
@@ -137,7 +129,7 @@
 		return f.type !== s.type || f.carrier !== s.carrier || f.cnum !== s.cnum || f.ubn !== s.ubn || f.name !== s.name || f.donate !== s.donate;
 	}
 
-	// 有未存的修改 → 「開立發票」不能按，要先「更新」儲存並重整確認。
+	// 有未存的修改時要先更新，才能開立。
 	function refreshIssue( $box ) {
 		if ( ! $box.find( '.moksafowo-inv-issue-form' ).length ) {
 			return;
@@ -160,7 +152,6 @@
 		refreshIssue( $box );
 	} );
 
-	// 捐贈單位下拉 → 帶入捐贈碼（唯讀欄位）。
 	$( document ).on( 'change', '.moksafowo-invoice-meta .moksafowo-inv-donate-org', function () {
 		const $box = $( this ).closest( '.moksafowo-invoice-meta' );
 		$box.find( '.moksafowo-inv-love-code' ).val( $( this ).val() || '' ).trigger( 'change' );
@@ -187,7 +178,6 @@
 			cfg.issue_ok, cfg.issue_fail, cfg.issuing );
 	} );
 
-	// 作廢 — 內聯原因輸入（取代 prompt/alert）。
 	$( document ).on( 'click', '.moksafowo-invoice-meta .moksafowo-invoice-invalid', function ( e ) {
 		e.preventDefault();
 		$( this ).closest( '.moksafowo-invoice-meta' ).find( '.moksafowo-inv-invalid-form' ).show().find( '.moksafowo-inv-invalid-reason' ).trigger( 'focus' );
@@ -210,7 +200,7 @@
 			cfg.invalid_ok, cfg.invalid_fail, cfg.invalidating );
 	} );
 
-	// 查詢 — 向服務商問這張發票目前的狀態，結果寫進訂單備註。
+	// 結果寫進訂單備註。
 	$( document ).on( 'click', '.moksafowo-invoice-meta .moksafowo-invoice-query', function ( e ) {
 		e.preventDefault();
 		const c = ctx( $( this ) );
@@ -218,7 +208,6 @@
 			cfg.query_ok, cfg.query_fail, cfg.querying );
 	} );
 
-	// 折讓 — 內聯金額輸入（取代 prompt/alert）。
 	$( document ).on( 'click', '.moksafowo-invoice-meta .moksafowo-invoice-allowance', function ( e ) {
 		e.preventDefault();
 		$( this ).closest( '.moksafowo-invoice-meta' ).find( '.moksafowo-inv-allowance-form' ).show().find( '.moksafowo-inv-allowance-amount' ).trigger( 'focus' );

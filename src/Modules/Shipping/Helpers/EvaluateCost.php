@@ -7,23 +7,15 @@ use Moksafowo\Modules\Shipping\Shortcodes\AddFee;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 運費公式計算：數字、四則運算，加上自家的 [moksafowo_addfee] 短代碼。
- * 只展開自家短代碼，不跑全站其他短代碼。
- */
+/** 運費公式計算，只展開自家 [moksafowo_addfee] 短代碼，不跑其他短代碼。 */
 final class EvaluateCost {
 
-	/** 算不出來時回 0，給畫面顯示用。結帳計價請用 try_evaluate()。 */
+	/** 算不出來回 0，只給畫面顯示用；結帳計價用 try_evaluate()。 */
 	public static function evaluate( string $formula, array $args = [] ): float {
 		return self::try_evaluate( $formula, $args ) ?? 0.0;
 	}
 
-	/**
-	 * 算出運費；公式寫錯（算不出數字）回 null，跟「算出 0 元」分開。
-	 *
-	 * @param string $formula 運費公式。
-	 * @param array  $args    temps（溫層陣列）、qty、weight。
-	 */
+	/** 公式寫錯回 null，跟「算出 0 元」分開。 */
 	public static function try_evaluate( string $formula, array $args = [] ): ?float {
 		$formula = trim( $formula );
 		if ( '' === $formula ) {
@@ -43,13 +35,13 @@ final class EvaluateCost {
 			'moksafowo-weight' => (string) (float) ( $args['weight'] ?? 0 ),
 		];
 
-		// 舊 token（ry_addfee／mo_addfee）視同現行短代碼，維持既有運費公式相容。
+		// 舊 token 視同現行短代碼，維持既有公式相容。
 		$sum = (string) preg_replace_callback(
 			'/\[(?:moksafowo|ry|mo)_addfee(?=[\s\]])([^\]]*)\]/',
 			static function ( array $m ) use ( $runtime ): string {
 				$atts = shortcode_parse_atts( trim( $m[1] ) );
 				$atts = is_array( $atts ) ? $atts : [];
-				// 固定成一般小數寫法：很小或很大的數字轉字串會變成 1.0E-5，過不了下面的字元檢查。
+				// 固定成一般小數，否則極小／極大數會變 1.0E-5，過不了字元檢查。
 				$fee = (float) AddFee::render( array_merge( $atts, $runtime ) );
 				return '(' . rtrim( rtrim( sprintf( '%.6F', $fee ), '0' ), '.' ) . ')';
 			},
@@ -59,7 +51,7 @@ final class EvaluateCost {
 		if ( is_numeric( $sum ) ) {
 			return (float) $sum;
 		}
-		// 剩下的字元只能是數字和四則運算：其他短代碼、文字一律算公式錯誤。
+		// 只能剩數字和四則運算，其他一律算公式錯誤。
 		if ( ! preg_match( '/^[0-9.\s+\-*\/()]+$/', $sum ) ) {
 			return null;
 		}
@@ -75,14 +67,14 @@ final class EvaluateCost {
 			return null;
 		}
 
-		// 公式錯誤時 WC_Eval_Math 在除錯模式會直接印出訊息；後台掃描在送出 header 前執行，不能有輸出。
+		// WC_Eval_Math 在除錯模式會印訊息，後台掃描在送 header 前執行，不能有輸出。
 		ob_start();
 		$result = \WC_Eval_Math::evaluate( $sum );
 		ob_end_clean();
 		return ( false === $result || ! is_numeric( $result ) ) ? null : (float) $result;
 	}
 
-	/** 存檔、升級檢查用：用一組有冷藏冷凍、有件數有重量的假購物車試算。 */
+	/** 用一組有溫層、件數、重量的假購物車試算。 */
 	public static function is_valid( string $formula ): bool {
 		return null !== self::try_evaluate(
 			$formula,

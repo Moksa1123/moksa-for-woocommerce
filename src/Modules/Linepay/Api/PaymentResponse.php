@@ -24,9 +24,7 @@ final class PaymentResponse {
 
 		try {
 
-			// LINE Pay redirects the customer browser back; no WP nonce is possible in this context.
-			// Source authenticity is verified via moksafowo_token (HMAC-derived, per-order callback token)
-			// on the hash_equals call immediately below before any state change occurs.
+			// Browser redirect, no nonce possible: verified by the per-order moksafowo_token below before any state change.
 			$order_id     = absint( Input::get( 'order_id' ) );
 			$request_type = sanitize_text_field( Input::get( 'request_type' ) );
 			$posted_token = sanitize_text_field( Input::get( 'moksafowo_token' ) );

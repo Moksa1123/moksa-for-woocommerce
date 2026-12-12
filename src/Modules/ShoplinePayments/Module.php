@@ -70,7 +70,6 @@ final class Module extends AbstractGatewayModule {
 		);
 	}
 
-	/** 傳統結帳頁的內嵌式信用卡欄位（區塊結帳由 ShoplinePaymentsBlocksMethod 載入）。 */
 	public static function enqueue_card_assets(): void {
 		if ( ! function_exists( 'is_checkout' ) || ! is_checkout() || is_wc_endpoint_url( 'order-pay' ) ) {
 			return;
@@ -111,11 +110,7 @@ final class Module extends AbstractGatewayModule {
 		);
 	}
 
-	/**
-	 * 向 Shopline Payments 查這筆 session 的權威狀態。
-	 *
-	 * @return array{ok:bool,message:string,lines:array<string,string>}
-	 */
+	/** @return array{ok:bool,message:string,lines:array<string,string>} */
 	public static function query_payment_status( \WC_Order $order ): array {
 		$sid = (string) $order->get_meta( \Moksafowo\Order\Meta\Keys::SLP_SESSION_ID );
 		if ( '' === $sid ) {
@@ -144,7 +139,7 @@ final class Module extends AbstractGatewayModule {
 			'lines'   => array_filter(
 				[
 					__( 'Status', 'moksa-for-woocommerce' )         => $status,
-					// 金額以「元 × 100」表示。
+					// 元 × 100。
 					__( 'Amount', 'moksa-for-woocommerce' )         => '' !== $amount ? 'NT$' . wc_format_decimal( (int) $amount / 100, 0 ) : '',
 					__( 'Payment type', 'moksa-for-woocommerce' )   => Api\Helper::method_label( (string) ( $d['paymentMethod'] ?? '' ) ),
 					__( 'Transaction ID', 'moksa-for-woocommerce' ) => (string) ( $d['tradeOrderId'] ?? '' ),

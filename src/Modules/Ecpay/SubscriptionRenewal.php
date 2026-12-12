@@ -12,24 +12,14 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * WooCommerce Subscriptions 續扣：以首期綁定的 BindCardID 呼叫 CreatePaymentWithCardID（35630）。
- *
- * 官方規定授權失敗後「請勿對該 BindCardID 進行再次授權」，連續失敗綠界可能暫停該卡授權；
- * 所以被拒後在訂閱上記一筆 ECPAY_BIND_DECLINED，之後的續扣（含 WCS 自動重試）直接判失敗，
- * 等顧客重付時綁新卡才清掉。
- */
+/** 續扣：官方規定授權被拒後不可再對同一 BindCardID 授權，所以記下被拒，等顧客綁新卡才清。 */
 final class SubscriptionRenewal {
 
 	private const CARD_META = [ Keys::ECPAY_BIND_CARD_ID, Keys::ECPAY_BIND_MEMBER_ID, Keys::ECPAY_CARD_LAST4, Keys::ECPAY_BIND_DECLINED ];
 
-	/** 10300066：交易付款結果待確認中。 */
 	private const RTN_PENDING = 10300066;
 
-	/**
-	 * 35630 列出「卡片可能已失效或額度不足，應聯繫消費者重新綁定」的代碼；
-	 * 只有這些才標記被拒、不再授權。其他錯誤（參數、時間戳、系統）照一般失敗處理，WCS 可重試。
-	 */
+	/** 卡片失效或額度不足的代碼才標記被拒；其他錯誤照一般失敗，WCS 可重試。 */
 	private const DECLINE_CODES = [ 10100248, 10100251, 10100252, 10100254, 10100255, 10100256 ];
 
 	public static function boot(): void {
@@ -44,7 +34,7 @@ final class SubscriptionRenewal {
 		add_action( 'woocommerce_subscription_status_cancelled', [ self::class, 'revoke_on_end' ] );
 		add_action( 'woocommerce_subscription_status_expired', [ self::class, 'revoke_on_end' ] );
 		add_action( 'moksafowo_subscription_credentials_replaced', [ self::class, 'revoke_replaced' ], 10, 2 );
-		// 顧客自行換卡：綁卡成功才切換付款方式，換卡表單顯示在訂閱頁上方。
+		// 綁卡成功才切換付款方式。
 		add_filter( 'moksafowo_subscription_delayed_change_gateways', [ self::class, 'delayed_change_gateway' ] );
 		add_action( 'woocommerce_account_view-subscription_endpoint', [ CreditBind::class, 'render_change_form' ], 5 );
 		add_action( 'template_redirect', [ Subscriptions::class, 'drop_premature_change_notice' ] );
@@ -73,7 +63,7 @@ final class SubscriptionRenewal {
 			$renewal->update_status( 'failed', __( 'ECPay renewal failed: no saved card is linked to this subscription.', 'moksa-for-woocommerce' ) );
 			return;
 		}
-		// 被拒標記可能只在訂閱上（WCS 重試用的是同一張續訂單，不會再從訂閱複製）。
+		// 被拒標記可能只在訂閱上。
 		$declined = '' !== (string) $renewal->get_meta( Keys::ECPAY_BIND_DECLINED );
 		foreach ( Subscriptions::subscriptions_for( $renewal ) as $subscription ) {
 			$declined = $declined || (
@@ -109,8 +99,7 @@ final class SubscriptionRenewal {
 		$data     = $resp['data'];
 		$rtn_code = (int) ( $data['RtnCode'] ?? 0 );
 
-		// 連線失敗、綠界收到請求但回應解不開、回 1 卻不是已付款、或待確認：不知道有沒有扣到，
-		// 先保留，避免重試時重複授權。
+		// 不知道有沒有扣到（連線失敗、解不開、待確認）：先保留，避免重試時重複授權。
 		$unreadable = 1 === $resp['trans_code'] && empty( $data );
 		$odd        = $resp['ok'] && '1' !== (string) ( $data['OrderInfo']['TradeStatus'] ?? '' );
 		if ( -1 === $resp['trans_code'] || $unreadable || $odd || self::RTN_PENDING === $rtn_code ) {
@@ -144,7 +133,7 @@ final class SubscriptionRenewal {
 			return;
 		}
 
-		// 卡片被拒：續訂單與訂閱都記下，之後（含 WCS 對同一張續訂單的重試）不再對這張卡授權。
+		// 卡片被拒：記下來，之後的重試不再對這張卡授權。
 		$renewal->update_meta_data( Keys::ECPAY_BIND_DECLINED, current_time( 'mysql' ) );
 		$renewal->save();
 		foreach ( Subscriptions::subscriptions_for( $renewal ) as $subscription ) {
@@ -162,7 +151,7 @@ final class SubscriptionRenewal {
 		);
 	}
 
-	/** 訂閱結束後，綁定卡沒有其他訂閱在用就刪除（每位會員最多只能綁 5 張，35591）。 */
+	/** 綁定卡沒有其他訂閱在用就刪除（每位會員最多綁 5 張）。 */
 	public static function revoke_on_end( $subscription ): void {
 		if ( ! $subscription instanceof \WC_Order || CreditBind::GATEWAY_ID !== $subscription->get_payment_method() ) {
 			return;
@@ -206,16 +195,13 @@ final class SubscriptionRenewal {
 		return $meta;
 	}
 
-	/**
-	 * @throws \Exception 缺少綁卡資料時擋下儲存.
-	 */
 	public static function validate_payment_meta( $meta, $subscription ): void {
 		foreach ( [ Keys::ECPAY_BIND_CARD_ID, Keys::ECPAY_BIND_MEMBER_ID ] as $key ) {
 			if ( '' === trim( (string) ( $meta['post_meta'][ $key ]['value'] ?? '' ) ) ) {
 				throw new \Exception( esc_html__( 'Enter both the ECPay saved card ID and member ID.', 'moksa-for-woocommerce' ) );
 			}
 		}
-		// 商家手動換了卡，就不再沿用舊卡的被拒紀錄。
+		// 商家換了卡，不沿用舊卡的被拒紀錄。
 		if ( $subscription instanceof \WC_Order && (string) $subscription->get_meta( Keys::ECPAY_BIND_CARD_ID ) !== (string) $meta['post_meta'][ Keys::ECPAY_BIND_CARD_ID ]['value'] ) {
 			$subscription->update_meta_data( Keys::ECPAY_BIND_DECLINED, '' );
 		}

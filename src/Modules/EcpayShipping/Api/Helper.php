@@ -9,7 +9,6 @@ defined( 'ABSPATH' ) || exit;
 
 final class Helper extends AbstractCredentialHelper {
 
-	// ECPay 公開測試帳號 — fallback 用，正式商家應於 Settings 填自己的
 	public const SANDBOX_C2C_MERCHANT_ID = '2000933';
 	public const SANDBOX_C2C_HASH_KEY    = 'XBERn1YOvpM9nfZc';
 	public const SANDBOX_C2C_HASH_IV     = 'h1ONHk4P4yqbl5LK';
@@ -21,10 +20,8 @@ final class Helper extends AbstractCredentialHelper {
 	public const ENDPOINT_PROD_CREATE    = 'https://logistics.ecpay.com.tw/Express/Create';
 	public const ENDPOINT_SANDBOX_MAP    = 'https://logistics-stage.ecpay.com.tw/Express/map';
 	public const ENDPOINT_PROD_MAP       = 'https://logistics.ecpay.com.tw/Express/map';
-	// 官方現行為 V5（developers.ecpay.com.tw/7418）。回應格式與 V2 相同（不帶前綴的 key=value），
-	// 欄位較多；我們只讀 LogisticsStatus，兩版都有。
-	public const ENDPOINT_SANDBOX_QUERY = 'https://logistics-stage.ecpay.com.tw/Helper/QueryLogisticsTradeInfo/V5';
-	public const ENDPOINT_PROD_QUERY    = 'https://logistics.ecpay.com.tw/Helper/QueryLogisticsTradeInfo/V5';
+	public const ENDPOINT_SANDBOX_QUERY  = 'https://logistics-stage.ecpay.com.tw/Helper/QueryLogisticsTradeInfo/V5';
+	public const ENDPOINT_PROD_QUERY     = 'https://logistics.ecpay.com.tw/Helper/QueryLogisticsTradeInfo/V5';
 
 	protected static function option_prefix(): string {
 		return 'moksafowo_ecpay_shipping';
@@ -57,13 +54,11 @@ final class Helper extends AbstractCredentialHelper {
 		$opt_key = $prefix . $field;
 		$value   = (string) get_option( $opt_key, '' );
 
-		// Fallback 1：legacy 單組設定（沒有 _c2c_/_b2c_ 前綴）— migrate 用
 		if ( '' === $value ) {
 			$legacy_key = 'moksafowo_ecpay_shipping_' . ( $is_test ? 'sandbox_' : '' ) . $field;
 			$value      = (string) get_option( $legacy_key, '' );
 		}
 
-		// Fallback 2：sandbox 公開測試帳號（避免 user 還沒填就完全爆）
 		if ( '' === $value && $is_test ) {
 			$consts = [
 				'c2c' => [
@@ -95,13 +90,7 @@ final class Helper extends AbstractCredentialHelper {
 		return self::is_sandbox() ? self::ENDPOINT_SANDBOX_QUERY : self::ENDPOINT_PROD_QUERY;
 	}
 
-	/**
-	 * 主動查一筆物流單的目前貨態。IPN 掉了的時候這是唯一的補救路徑。
-	 *
-	 * 回應是 URL-encoded 字串（非 JSON），成功時含 LogisticsStatus / LogisticsSubType。
-	 *
-	 * @return array{ok:bool,code:string,msg:string,subtype:string,raw:array}
-	 */
+	/** @return array{ok:bool,code:string,msg:string,subtype:string,raw:array} */
 	public static function query_logistics_trade_info( string $logistics_id, string $subtype ): array {
 		$fail = static fn( string $m ): array => [
 			'ok'      => false,
@@ -134,8 +123,7 @@ final class Helper extends AbstractCredentialHelper {
 			return $fail( $response->get_error_message() );
 		}
 
-		// 成功時是不帶前綴的 `key=value&...`；查無資料時是 HTTP 500 + `0|找不到訂單`，
-		// 所以不能只看狀態碼，要看 body 開頭。
+		// 查無資料時回 HTTP 500 加 `0|找不到訂單`，要看 body 開頭判斷。
 		$body = trim( (string) wp_remote_retrieve_body( $response ) );
 		if ( '' === $body ) {
 			return $fail( 'empty response' );
@@ -160,7 +148,7 @@ final class Helper extends AbstractCredentialHelper {
 		}
 		$parsed = map_deep( $parsed, static fn( $v ) => is_string( $v ) ? sanitize_text_field( $v ) : $v );
 
-		// 貨態在 LogisticsStatus；RtnCode 是「這次查詢」的結果，不是貨態，不可混用。
+		// RtnCode 是查詢本身的結果，不是貨態。
 		$status = (string) ( $parsed['LogisticsStatus'] ?? '' );
 		if ( '' === $status ) {
 			return $fail( (string) ( $parsed['RtnMsg'] ?? 'no LogisticsStatus in response' ) );
@@ -209,7 +197,7 @@ final class Helper extends AbstractCredentialHelper {
 		$signed = $posted;
 		unset( $signed['CheckMacValue'] );
 		$subtype = (string) ( $posted['LogisticsSubType'] ?? 'UNIMARTC2C' );
-		// 金鑰組由請求自帶的 LogisticsSubType 決定。該組沒有金鑰、或 MerchantID 不是該組的商店代號，一律拒絕。
+		// 依 LogisticsSubType 選金鑰組；沒有金鑰或 MerchantID 對不上就拒絕。
 		if ( '' === self::hash_key( $subtype ) || '' === self::hash_iv( $subtype )
 			|| (string) ( $posted['MerchantID'] ?? '' ) !== self::merchant_id( $subtype ) ) {
 			return false;

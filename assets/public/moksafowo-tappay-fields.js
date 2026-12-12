@@ -1,20 +1,4 @@
-/**
- * TapPay 拍付 — Classic checkout（非 Block）TapPay Fields bridge。
- *
- * Module::enqueue_checkout_assets() 在傳統結帳頁載 tpdirect SDK +
- * 這支 + moksafowoTappaySettings（appId / appKey / env / gatewayId / i18n）。
- *
- * 流程：
- *   1. SDK setupSDK + card.setup 把 iframe 卡號欄位 render 進
- *      payment_fields() 吐的 .moksafowo-tappay-fields 容器（#moksafowo-tappay-card-*）。
- *   2. card.onUpdate → 記 canGetPrime + gate #place_order（不能取 prime 時 disable）。
- *   3. checkout submit（jQuery checkout_place_order_<id>）：
- *      尚未有 prime → preventDefault，getPrime() 成功後把 prime / bin /
- *      last4 / issuer 寫進 hidden input，再 .submit() 放行。
- *
- * 只在選了 TapPay gateway 時才攔截 submit（不影響其他金流 — CLAUDE.md §3）。
- * Block checkout 不靠這支（Block JS 自走 SDK）。
- */
+/* TapPay 信用卡（傳統結帳）：送出前先 getPrime，寫進隱藏欄位再放行。區塊結帳不靠這支。 */
 
 ( function ( $ ) {
 	'use strict';
@@ -76,10 +60,7 @@
 		if ( ! $c.length || ! $number.length || ! ensureSdk() ) {
 			return;
 		}
-		// 以 DOM 為準判斷要不要重掛，不能用 boolean flag：WC 的 update_order_review
-		// （切運送方式、輸入折扣碼、甚至頁面載入後那次自動刷新）會把付款欄位整塊換掉，
-		// 原本掛進去的 TapPay iframe 變孤兒節點，flag 卻仍是 true → 永遠不重掛，
-		// 顧客看到欄位卻打不進字。容器空了就重掛。
+		// 以 DOM 為準判斷要不要重掛：update_order_review 會換掉付款欄位，用 flag 會永遠不重掛。
 		if ( $number.children().length > 0 ) {
 			return;
 		}
@@ -124,7 +105,7 @@
 				togglePlaceOrder();
 			} );
 		} catch ( e ) {
-			// 掛載失敗留空容器，下一次 updated_checkout 會再試。
+			// 下一次 updated_checkout 會再試。
 		}
 	}
 
@@ -151,24 +132,17 @@
 			var card = result.card || {};
 			var $c = $container();
 			$c.find( '.moksafowo-tappay-prime' ).val( card.prime || '' );
-			// TapPay 文件的鍵名是 bincode / lastfour（無底線）；兩種都收，免得 SDK 版本不同就漏掉。
+			// 文件和 SDK 的鍵名不一致，兩種都收。
 			$c.find( '.moksafowo-tappay-bin' ).val( card.bincode || card.bin_code || '' );
 			$c.find( '.moksafowo-tappay-last-four' ).val(
 				card.lastfour || card.last_four || ''
 			);
 			$c.find( '.moksafowo-tappay-issuer' ).val( card.issuer || '' );
-			// prime 已寫入 → 放行原本的 checkout submit。
 			$form.trigger( 'submit' );
 		} );
 	}
 
-	// 攔截傳統結帳 submit：先 getPrime，拿到再放行。
-	//
-	// 一定要綁在 form.checkout 本身。WooCommerce checkout.js 的 submit() 是對表單
-	// 呼叫 $form.triggerHandler( 'checkout_place_order_<id>' )，而 triggerHandler
-	// 不冒泡 —— 掛在 document.body 上的 handler 永遠不會被叫到，WC 就當作沒有
-	// 金流要攔，帶著空的 prime 把訂單送出去。
-	// updated_checkout 後表單一般不會整個換掉，但保險起見每次重綁（namespace 去重）。
+	// 一定要綁在 form.checkout：WC 用 triggerHandler 觸發（不冒泡），掛 body 的話訂單會帶空 prime 送出。
 	function onPlaceOrder() {
 			if ( ! selectedGateway() ) {
 				return true;
@@ -208,9 +182,7 @@
 			.on( evt + '.moksafowoTappay', onPlaceOrder );
 	}
 
-	// 「付款」頁與訂閱「變更付款方式」頁是 form#order_review，WC 不會觸發
-	// checkout_place_order_<id>，直接原生送出。用 capture 先攔下來取 prime，
-	// 拿到後 requestSubmit 再送一次（這次 prime 已有值就放行）。
+	// 付款頁、變更付款方式頁不會觸發 checkout_place_order_<id>：用 capture 先攔下取 prime 再送一次。
 	function bindOrderReview() {
 		var form = document.getElementById( 'order_review' );
 		if ( ! form || form.getAttribute( 'data-moksafowo-tappay' ) ) {
@@ -262,14 +234,13 @@
 		);
 	}
 
-	// updated_checkout / payment_method 變更後重新 mount + gate。
 	$( document.body ).on( 'updated_checkout', function () {
 		bindPlaceOrder();
 		mountFields();
 		togglePlaceOrder();
 	} );
 	$( document.body ).on( 'change', 'input[name="payment_method"]', function () {
-		// 切回 TapPay 時把舊 prime 清掉（避免用過期 prime 送單）。
+		// 避免用過期的 prime 送單。
 		$container().find( '.moksafowo-tappay-prime' ).val( '' );
 		mountFields();
 		togglePlaceOrder();

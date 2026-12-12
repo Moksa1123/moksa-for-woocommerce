@@ -5,10 +5,7 @@ namespace Moksafowo\Modules\Shared\Compat;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 訂單頁「金流 / 物流 / 電子發票」卡片下方，唯讀列出舊外掛留下的發票、物流單與門市。
- * 同一個位置只能有一張卡，所以接在現有卡片後面；沒有卡片時自己開一張。
- */
+// 同一位置只能有一張卡，所以接在現有卡片後面；沒有卡片時自己開一張。
 final class LegacyOrderCards {
 
 	public static function init(): void {
@@ -17,12 +14,7 @@ final class LegacyOrderCards {
 		add_action( 'admin_enqueue_scripts', [ __CLASS__, 'enqueue' ] );
 	}
 
-	/**
-	 * 綠界官方或 woomp 開的舊發票能從這裡作廢、折讓：Moksa 的綠界發票模組要開著，用的是同一組綠界帳號。
-	 *
-	 * @param array<string,mixed> $invoice LegacyOrderData::invoice_record() 的回傳。
-	 * @param string              $cap     Caps 常數。
-	 */
+	// 舊發票要 Moksa 綠界發票模組開著才能作廢、折讓（用同一組綠界帳號）。
 	private static function can( array $invoice, string $cap ): bool {
 		return LegacyOrderData::ecpay_actionable( $invoice )
 			&& 'yes' === get_option( 'moksafowo_ecpay_invoice_enabled', 'no' )
@@ -90,11 +82,6 @@ JS
 		);
 	}
 
-	/**
-	 * @param array<int,array<string,mixed>> $cards 其他模組已放上的卡片。
-	 * @param \WC_Order                      $order 訂單。
-	 * @return array<int,array<string,mixed>>
-	 */
 	public static function add( array $cards, \WC_Order $order ): array {
 		$invoice = LegacyOrderData::invoice_record( $order );
 		if ( null !== $invoice ) {
@@ -174,10 +161,6 @@ JS
 		return $cards;
 	}
 
-	/**
-	 * @param string                          $source 舊外掛名稱。
-	 * @param array<int,array<string,string>> $tables 每張表是「欄位 => 值」。
-	 */
 	private static function block( string $source, array $tables ): string {
 		$html = '<div class="moksafowo-legacy-records" style="margin-top:10px;padding-top:8px;border-top:1px dashed #c3c4c7;">'
 			. '<p style="margin:0 0 4px;color:#646970;font-size:12px;">'
@@ -197,13 +180,6 @@ JS
 		return $html . '</div>';
 	}
 
-	/**
-	 * @param array<int,array<string,mixed>> $cards 目前的卡片。
-	 * @param string                         $slot  payment／shipping／invoice。
-	 * @param string                         $title 沒有現成卡片時用的標題。
-	 * @param string                         $html  要接上的內容。
-	 * @return array<int,array<string,mixed>>
-	 */
 	private static function append( array $cards, string $slot, string $title, string $html ): array {
 		// 同 slot 後者覆蓋，所以接在最後一張同 slot 的卡片上。
 		foreach ( array_reverse( array_keys( $cards ) ) as $i ) {

@@ -19,11 +19,7 @@ final class StoreSelector {
 	private const TOKEN_QUERY      = 'moksafowo_ecpay_store';
 
 	public static function init(): void {
-		// 門市 token 在「渲染結帳頁的那個請求」裡就兌換掉，不要等頁面載入後再發 AJAX。
-		// 走 AJAX 會跟 WooCommerce 自己的 update_order_review 併發：對方在我們寫入前
-		// 載入 session、在 shutdown 存回，把門市蓋掉 —— 顧客明明選了卻顯示沒選，
-		// 再撞上「未選門市不准下單」就直接結不了帳。這裡提前到 template_redirect，
-		// 那時 WC session 已就緒，而任何結帳 AJAX 都還沒開始。
+		// 在 template_redirect 兌換門市 token：改用 AJAX 會和 update_order_review 併發，門市被 session 存回蓋掉。
 		add_action( 'template_redirect', [ __CLASS__, 'consume_token_early' ], 5 );
 		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'enqueue' ] );
 		add_action( 'woocommerce_review_order_after_shipping', [ __CLASS__, 'render_classic' ] );
@@ -38,7 +34,6 @@ final class StoreSelector {
 
 		add_action( 'woocommerce_api_moksafowo_ecpay_shipping_map_callback', [ __CLASS__, 'handle_callback' ] );
 		add_action( 'woocommerce_checkout_create_order', [ __CLASS__, 'save_to_order' ], 20, 2 );
-		// Block Store API 不 fire create_order；跳過試算 call（__experimental_calc_totals）
 		add_action(
 			'woocommerce_store_api_checkout_update_order_from_request',
 			static function ( $order, $request ) {
@@ -114,7 +109,7 @@ final class StoreSelector {
 		check_ajax_referer( self::NONCE_ACTION, 'nonce' );
 
 		$method_id = sanitize_text_field( Input::post( 'shipping_method' ) );
-		if ( str_contains( $method_id, ':' ) ) { // 剝掉 :instance_id
+		if ( str_contains( $method_id, ':' ) ) {
 			$method_id = strstr( $method_id, ':', true );
 		}
 
@@ -134,8 +129,7 @@ final class StoreSelector {
 		$mtn        = Helper::generate_merchant_trade_no( $pending_id );
 
 		$referrer = esc_url_raw( Input::post( 'referrer' ) );
-		// 選店回呼沒有簽章，只靠這次開地圖的一次性值辨識：MerchantTradeNo 只有 24 位元亂數，
-		// 另帶一組 ExtraData（綠界原樣回傳）讓回呼猜不到。
+		// 選店回呼沒有簽章：另帶 ExtraData（綠界原樣回傳）讓回呼猜不到。
 		$extra = wp_generate_password( 20, false );
 		set_transient(
 			self::STATE_PREFIX . $mtn,
@@ -151,7 +145,7 @@ final class StoreSelector {
 
 		$payment       = sanitize_key( Input::post( 'payment_method' ) );
 		$is_collection = self::is_cod_enabled( $payment );
-		// MerchantID 必須對應 subtype 的憑證組：B2C 方式配 C2C 商號會讓 ECPay 退「找不到加密金鑰」
+		// MerchantID 要對應 subtype 的憑證組，否則綠界退「找不到加密金鑰」。
 		$subtype                  = $method->logistics_sub_type();
 		$payload                  = [
 			'MerchantID'       => Helper::merchant_id( $subtype ),
@@ -174,8 +168,7 @@ final class StoreSelector {
 	}
 
 	/**
-	 * 後台改門市用的地圖 payload。跟 ajax_open_map() 同一份簽章邏輯，差別只在
-	 * state 裡標了 context=admin，callback 才知道要 postMessage 回訂單頁而不是導回結帳。
+	 * 後台改門市：state 標 context=admin，回呼才會 postMessage 回訂單頁。
 	 *
 	 * @return array{api_url:string,form_data:array<string,string>}|\WP_Error
 	 */
@@ -225,13 +218,9 @@ final class StoreSelector {
 	}
 
 	public static function handle_callback(): void {
-		// ECPay store-map callback: cross-site POST from ECPay server; no WP nonce possible.
-		// Anti-tamper guard: MerchantTradeNo must match a transient set when the map was legitimately opened
-		// (STATE_PREFIX . $mtn transient, line ~180). Unknown MTN → 403 before any session write.
-		// All fields sanitized via wc_clean + wp_unslash at capture; only session/transient written (no order state mutation).
+		// 綠界跨站 POST，無法帶 nonce；MerchantTradeNo 要對得上開地圖時存的 transient，否則 403。
 		$posted = wc_clean( Input::all_post() );
 
-		// 確認是本站開過的地圖之前只記欄位名稱（內容尚未驗證）。
 		Helper::log( 'shipping map callback', [ 'fields' => array_map( 'sanitize_key', array_keys( (array) $posted ) ) ] );
 
 		$mtn = isset( $posted['MerchantTradeNo'] ) ? wc_clean( wp_unslash( $posted['MerchantTradeNo'] ) ) : '';
@@ -241,7 +230,7 @@ final class StoreSelector {
 			exit;
 		}
 
-		$state = get_transient( self::STATE_PREFIX . $mtn ); // anti-tamper：confirm 我們有開過此 MTN
+		$state = get_transient( self::STATE_PREFIX . $mtn );
 		$extra = isset( $posted['ExtraData'] ) ? (string) $posted['ExtraData'] : '';
 		if ( ! is_array( $state ) || ( isset( $state['extra'] ) && ! hash_equals( (string) $state['extra'], $extra ) ) ) {
 			Helper::warn( 'shipping map callback unknown MTN — rejected', [ 'mtn' => $mtn ] );
@@ -267,7 +256,7 @@ final class StoreSelector {
 			exit;
 		}
 
-		// 後台改門市：不碰 session、不碰訂單，直接把門市 postMessage 回訂單編輯頁讓商家確認後再存
+		// 後台改門市：不碰 session 和訂單，交給商家在訂單頁確認後再存。
 		if ( 'admin' === ( $state['context'] ?? '' ) ) {
 			delete_transient( self::STATE_PREFIX . $mtn );
 			\Moksafowo\Modules\Shipping\Admin\CvsStoreEditor::render_return( $store );
@@ -276,9 +265,8 @@ final class StoreSelector {
 		$token = wp_generate_password( 24, false );
 		set_transient( self::TRANSIENT_PREFIX . $token, $store, 30 * MINUTE_IN_SECONDS );
 
-		delete_transient( self::STATE_PREFIX . $mtn ); // one-shot
+		delete_transient( self::STATE_PREFIX . $mtn );
 		$base_url = ! empty( $state['referrer'] ) ? (string) $state['referrer'] : wc_get_checkout_url();
-		// referrer 必須是同站 URL
 		$home     = wp_parse_url( home_url( '/' ), PHP_URL_HOST );
 		$ref_host = wp_parse_url( $base_url, PHP_URL_HOST );
 		if ( $ref_host !== $home ) {
@@ -289,11 +277,6 @@ final class StoreSelector {
 		exit;
 	}
 
-	/**
-	 * 結帳頁帶著 ?moksafowo_ecpay_store=<token> 進來時，當場把門市寫進 session。
-	 *
-	 * token 是我們自己發的一次性亂數（24 字元、30 分鐘到期），且只兌換給開地圖的那個 session。
-	 */
 	public static function consume_token_early(): void {
 		if ( is_admin() || wp_doing_ajax() ) {
 			return;
@@ -305,9 +288,9 @@ final class StoreSelector {
 
 		$store = get_transient( self::TRANSIENT_PREFIX . $token );
 		if ( ! is_array( $store ) ) {
-			return; // 已被兌換或過期；前端會退回讀 session。
+			return;
 		}
-		// 只兌換給開地圖的那個瀏覽器；別人拿到連結不能改掉他的門市。
+		// 只兌換給開地圖的那個瀏覽器，別人拿到連結不能改他的門市。
 		if ( ! \Moksafowo\Modules\Shared\Frontend\StoreSessionOwner::matches( $store['owner'] ?? '' ) ) {
 			Helper::warn( 'store token owner mismatch — ignored' );
 			return;
@@ -337,7 +320,6 @@ final class StoreSelector {
 			wp_send_json_error( [ 'message' => 'expired' ] );
 		}
 
-		// 寫進當前 session（callback session 可能不同於瀏覽器 session）
 		if ( function_exists( 'WC' ) ) {
 			WC()->initialize_session();
 			if ( WC()->session ) {
@@ -352,10 +334,7 @@ final class StoreSelector {
 		return str_contains( $method_id, ':' ) ? (string) strstr( $method_id, ':', true ) : $method_id;
 	}
 
-	/**
-	 * 門市是在哪個運送方式下選的。換成別家超商（7-11 → 全家）時舊門市不能沿用，
-	 * 否則 7-11 的門市代號會被寫進全家的訂單、拿去建單。
-	 */
+	/** 換成別家超商時舊門市不能沿用，否則會拿 7-11 門市代號去建全家的單。 */
 	private static function store_matches( array $store, string $method_id ): bool {
 		$picked = self::bare_method_id( (string) ( $store['method_id'] ?? '' ) );
 		return '' === $picked || self::bare_method_id( $method_id ) === $picked;
@@ -366,7 +345,6 @@ final class StoreSelector {
 		return (string) ( $chosen[0] ?? '' );
 	}
 
-	/** 結帳驗證用：顧客這次 session 選了哪個門市（沒有就空字串）。 */
 	public static function session_store_id(): string {
 		if ( ! function_exists( 'WC' ) || ! WC()->session ) {
 			return '';
@@ -420,7 +398,6 @@ final class StoreSelector {
 		$order->update_meta_data( Keys::SHIPPING_CVS_STORE_NAME, $store['name'] ?? '' );
 		$order->update_meta_data( Keys::SHIPPING_CVS_STORE_ADDRESS, $store['address'] ?? '' );
 
-		// MerchantTradeNo 存進 order — IPN fallback meta_key lookup 用
 		if ( ! empty( $store['mtn'] ) ) {
 			$order->update_meta_data( Keys::ECPAY_LOGISTIC_MERCHANT_TRADE_NO, $store['mtn'] );
 		}
@@ -429,13 +406,10 @@ final class StoreSelector {
 	}
 
 	private static function pending_id(): int {
-		return 0; // map 階段尚無 order_id；random_bytes 部分仍唯一
+		return 0;
 	}
 
-	/**
-	 * 電子地圖的 IsCollection 決定列出哪些門市；貨到付款要用 Y，才不會挑到不收貨款的門市
-	 * （後台改門市本來就依付款方式送）。前端沒帶付款方式時退回 session。
-	 */
+	/** 貨到付款要送 IsCollection=Y，地圖才不會列出不收貨款的門市。 */
 	private static function is_cod_enabled( string $payment = '' ): bool {
 		if ( '' === $payment && function_exists( 'WC' ) && WC()->session ) {
 			$payment = (string) WC()->session->get( 'chosen_payment_method', '' );

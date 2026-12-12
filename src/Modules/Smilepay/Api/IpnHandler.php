@@ -15,12 +15,10 @@ final class IpnHandler {
 	private const MAX_ORDER_FAILS = 3;
 	private const MAX_SITE_FAILS  = 30;
 	private const SITE_FAILS      = 'moksafowo_smilepay_mid_fails';
-	// 有 key 的訂單驗證失敗另外計：不擋通知（避免被人打滿後擋掉正常入帳），只讓信用卡授權改為待核對。
+	// 有 key 的訂單驗證失敗另外計：不擋通知，只讓信用卡授權改為待核對。
 
 	public static function handle_roturl(): void {
-		// SmilePay Roturl webhook: no WP nonce possible (external server cannot send one).
-		// All fields are sanitized at extraction below. Source authenticity verified via Mid_smilepay
-		// (hash_equals in self::verify_mid, line ~41) before any order state change.
+		// 外部伺服器帶不了 nonce；改狀態前先驗 Mid_smilepay。
 		$req = array_merge( Input::all_get(), Input::all_post() );
 
 		$classif      = isset( $req['Classif'] ) ? sanitize_text_field( (string) $req['Classif'] ) : '';
@@ -58,7 +56,7 @@ final class IpnHandler {
 			self::die_status( __( 'This SmilePay transaction belongs to another order', 'moksa-for-woocommerce' ) );
 		}
 
-		// 已入帳的訂單不再處理（晚到或重送的通知不能把它改成失敗）。
+		// 晚到或重送的通知不能把已入帳訂單改成失敗。
 		if ( $order->is_paid() ) {
 			self::die_ok();
 		}
@@ -85,8 +83,7 @@ final class IpnHandler {
 			self::die_status( __( 'Amount mismatch', 'moksa-for-woocommerce' ) );
 		}
 
-		// 取號時速買配已回傳這筆的金流追蹤碼（SmilePayNO），入帳通知的 Smseid 是同一個追蹤碼。
-		// 對不上就不自動入帳，交給商家到速買配後台核對（Mid_smilepay 只有約 73 種值，擋不住猜測）。
+		// Smseid 要等於取號時回傳的追蹤碼，對不上就不入帳（Mid_smilepay 擋不住猜測）。
 		$issued_no = (string) $order->get_meta( Keys::SMILEPAY_PAY_SMILEPAY_NO );
 		$keyed     = 'yes' === $order->get_meta( Keys::SMILEPAY_CALLBACK_KEYED );
 		if ( '' === $issued_no && ! $keyed ) {
@@ -130,8 +127,7 @@ final class IpnHandler {
 	}
 
 	public static function handle_credit_roturl(): void {
-		// SmilePay credit Roturl webhook: no WP nonce possible (external server cannot send one).
-		// All fields sanitized at extraction; Mid_smilepay hash_equals (self::verify_mid) verified before any state change.
+		// 外部伺服器帶不了 nonce；改狀態前先驗 Mid_smilepay。
 		$req = array_merge( Input::all_get(), Input::all_post() );
 
 		$classif       = isset( $req['Classif'] ) ? sanitize_text_field( (string) $req['Classif'] ) : '';
@@ -159,19 +155,19 @@ final class IpnHandler {
 			self::die_status( __( 'The order\'s payment method does not match', 'moksa-for-woocommerce' ) );
 		}
 
-		// 信用卡端點也接受 roturl key（較早建立的信用卡單帶的是這個）；反過來不行。
+		// 信用卡端點也接受 roturl key（較早的單）；反過來不行。
 		if ( ! self::authentic( $order, $req, $smseid, $mid_smilepay, [ 'credit', 'roturl' ] ) ) {
 			self::die_status( __( 'Mid_smilepay does not match', 'moksa-for-woocommerce' ) );
 		}
 		if ( self::smseid_used_elsewhere( $order, $smseid ) ) {
 			self::die_status( __( 'This SmilePay transaction belongs to another order', 'moksa-for-woocommerce' ) );
 		}
-		// 新單的回呼網址不再帶 Payment_title（Roturl 上限 200 字元），改讀訂單上的付款方式名稱。
+		// Roturl 上限 200 字元，付款方式名稱改讀訂單上的。
 		if ( '' === $payment_title ) {
 			$payment_title = $order->get_payment_method_title();
 		}
 
-		// 已付款的單不再覆寫速買配追蹤碼：回呼網址顧客看得到，可以拿來改掉自己已付款訂單的追蹤碼。
+		// 回呼網址顧客看得到，已付款的單不再覆寫追蹤碼。
 		if ( ! $order->is_paid() ) {
 			$order->update_meta_data( Keys::SMILEPAY_PAY_SMILEPAY_NO, $smseid );
 		}
@@ -205,15 +201,13 @@ final class IpnHandler {
 				esc_html( sprintf( /* translators: %s: amount */ __( 'Authorized amount: %s', 'moksa-for-woocommerce' ), $amount ) ),
 				esc_html( sprintf( /* translators: %s: datetime */ __( 'Transaction time: %s', 'moksa-for-woocommerce' ), trim( $date . ' ' . $time ) ) )
 			);
-			// 瀏覽器重新整理會重送同一個結果；已付款的單不再覆寫交易資料（後台核對、退款要看原本那筆）。
+			// 重新整理會重送同一結果；已付款的單不再覆寫交易資料。
 			if ( ! $order->is_paid() ) {
 				$order->update_meta_data( Keys::SMILEPAY_PAY_AMOUNT, $amount );
 				$order->update_meta_data( Keys::SMILEPAY_PAY_INFO_HTML, $info );
 				$order->update_meta_data( Keys::SMILEPAY_PAY_PAID_AT, trim( $date . ' ' . $time ) );
 				$order->set_transaction_id( $smseid );
-				// 信用卡的回呼網址（含驗證 key）放在轉址到速買配的網址裡，顧客看得到；Mid_smilepay 又只是
-				// 位數加權和，看過一次合法回傳就能自己算。速買配沒有查單 API 可回頭確認，所以這則通知
-				// 無法證明真的授權成功：一律轉保留，請商家到速買配後台核對後再出貨。
+				// 信用卡回呼網址顧客看得到、Mid_smilepay 也算得出來，又沒有查單 API：一律轉保留請商家核對。
 				$order->update_status(
 					'on-hold',
 					sprintf(
@@ -224,7 +218,7 @@ final class IpnHandler {
 				);
 			}
 		} elseif ( $order->is_paid() ) {
-			// 已付款的單不因晚到的失敗通知被打回失敗，只留紀錄給商家核對。
+			// 晚到的失敗通知不能把已付款的單打回失敗。
 			$order->add_order_note(
 				sprintf(
 					/* translators: %s: reason */
@@ -253,20 +247,11 @@ final class IpnHandler {
 		self::redirect_to_received( $order );
 	}
 
-	/**
-	 * 回呼是不是真的來自速買配。依序：訂單專屬 key → 失敗次數上限 → Mid_smilepay。
-	 * Mid_smilepay 能猜的值很少，所以猜錯要計數、到上限就停止自動入帳。
-	 *
-	 * @param \WC_Order $order        訂單。
-	 * @param array     $req          請求參數。
-	 * @param string    $smseid       速買配金流追蹤碼。
-	 * @param string    $mid_smilepay 通知帶的驗證碼。
-	 * @param string[]  $endpoints    這個端點接受哪些 key（見 Helper::callback_key）。
-	 */
+	/** 依序驗：訂單專屬 key → 失敗次數上限 → Mid_smilepay（值很少，猜錯要計數）。$endpoints 是這個端點接受的 key 種類。 */
 	private static function authentic( \WC_Order $order, array $req, string $smseid, string $mid_smilepay, array $endpoints ): bool {
 		$order_id = $order->get_id();
 
-		// 沒有標記 SMILEPAY_CALLBACK_KEYED 的單，回呼網址沒有 key（例如已取號、幾天後才繳費的 ATM），只能用 Mid_smilepay 驗。
+		// 沒有 key 的單（例如舊的 ATM 單）只能用 Mid_smilepay 驗。
 		$keyed = 'yes' === $order->get_meta( Keys::SMILEPAY_CALLBACK_KEYED );
 		if ( $keyed ) {
 			$key    = isset( $req['mfk'] ) ? sanitize_text_field( (string) $req['mfk'] ) : '';
@@ -282,7 +267,7 @@ final class IpnHandler {
 			}
 		}
 
-		// 全站鎖只管沒有 key 的舊訂單：任何人都能拿舊單號亂送把它打滿，不能連帶擋掉已驗過 key 的通知。
+		// 全站鎖只管沒 key 的舊訂單，不能連帶擋掉已驗過 key 的通知。
 		$fails       = (int) $order->get_meta( Keys::SMILEPAY_MID_FAILS );
 		$site_locked = ! $keyed && (int) get_transient( self::SITE_FAILS ) >= self::MAX_SITE_FAILS;
 		if ( $fails >= self::MAX_ORDER_FAILS || $site_locked ) {
@@ -309,17 +294,16 @@ final class IpnHandler {
 	private static function verify_mid( \WC_Order $order, string $smseid, string $mid_smilepay ): bool {
 		$mid = Helper::mid();
 		if ( '' === $mid ) {
-			// Fail closed:未設定參數碼就無法驗證回呼來源,一律拒絕(商家須在設定頁填入
-			// 與 SmilePay 後台一致的參數碼,否則收不到入帳通知)。
+			// 沒設參數碼就無法驗證來源，一律拒絕。
 			Helper::warn( 'roturl rejected — merchant Mid (參數碼) not configured; cannot verify callback origin' );
 			return false;
 		}
-		// 速買配不論成功失敗都以訂單金額計算（失敗通知的 Amount 是 0），金額以訂單為準。
+		// 失敗通知的 Amount 是 0，金額以訂單為準。
 		$expected = Helper::calc_mid_smilepay( $mid, (string) (int) ceil( (float) $order->get_total() ), $smseid );
 		return hash_equals( $expected, $mid_smilepay );
 	}
 
-	/** 同一筆速買配交易（Smseid）只能入帳到一張訂單。 */
+	/** 同一個 Smseid 只能入帳到一張訂單。 */
 	private static function smseid_used_elsewhere( \WC_Order $order, string $smseid ): bool {
 		if ( '' === $smseid ) {
 			return false;
@@ -338,7 +322,6 @@ final class IpnHandler {
 		return false;
 	}
 
-	/** 訂單必須是本模組的 SmilePay 付款方式,才接受 SmilePay 回呼改它的狀態。 */
 	private static function order_uses_smilepay( \WC_Order $order ): bool {
 		return 0 === strpos( (string) $order->get_payment_method(), 'moksafowo_smilepay_' );
 	}

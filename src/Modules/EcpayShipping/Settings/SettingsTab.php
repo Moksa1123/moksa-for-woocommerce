@@ -24,7 +24,6 @@ final class SettingsTab {
 				'default' => 'yes',
 				'desc'    => __( 'For use before going live. While this is ticked every shipment runs against the test environment and nothing is really dispatched. Untick it once you go live.', 'moksa-for-woocommerce' ),
 			],
-			// 這個選項決定 7-11 / 全家 / 萊爾富 / OK 走哪一組物流代碼，四個 Method 都讀它。
 			[
 				'title'    => __( 'Convenience store account type', 'moksa-for-woocommerce' ),
 				'id'       => 'moksafowo_ecpay_shipping_cvs_type',

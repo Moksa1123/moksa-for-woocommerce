@@ -5,21 +5,13 @@ namespace Moksafowo\Modules\Shared\Compat;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 舊外掛（RY、綠界官方）的超商訂單，收件地址改顯示取貨門市，跟 RY 啟用時看到的一樣。
- * RY 還在啟用時由它自己處理，這裡不重複。
- */
+// 舊外掛的超商訂單收件地址改顯示取貨門市；RY 還啟用時由它自己處理。
 final class LegacyStoreAddress {
 
 	public static function init(): void {
 		add_filter( 'woocommerce_order_get_formatted_shipping_address', [ __CLASS__, 'filter' ], 20, 3 );
 	}
 
-	/**
-	 * @param string    $address 格式化好的收件地址。
-	 * @param mixed     $raw     原始地址欄位。
-	 * @param \WC_Order $order   訂單。
-	 */
 	public static function filter( $address, $raw, $order ) {
 		if ( defined( 'RY_WT_VERSION' ) || ! $order instanceof \WC_Order ) {
 			return $address;

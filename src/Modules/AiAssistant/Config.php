@@ -20,19 +20,12 @@ use Moksafowo\Modules\OrderLookup\UpdateOrderStatus;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * Moksa AI 共用設定 —— ability 白名單 + 系統提示 + 破壞性動作處理表。浮動窗與 REST 共用。
- */
 final class Config {
 
 	const CAP  = 'edit_shop_orders';
 	const NAME = 'Moksa AI';
 
-	/**
-	 * 暴露給 AI 當工具的 ability 白名單(含破壞性的;破壞性會被 Agent 攔下走確認關卡)。
-	 *
-	 * @return string[]
-	 */
+	/** 破壞性的也在內，會被 Agent 攔下走確認關卡。 */
 	public static function abilities(): array {
 		$abilities = array(
 			'moksa-for-woocommerce/find-order-by-number',
@@ -73,12 +66,7 @@ final class Config {
 		return (array) apply_filters( 'moksafowo_ai_assistant_abilities', $abilities );
 	}
 
-	/**
-	 * 破壞性動作處理表:ability 名稱 => [ prepare 驗證描述, apply 真正執行 ]。
-	 * AI 呼叫這些 ability 時會被攔下,改走「人工確認」關卡。
-	 *
-	 * @return array<string, array{prepare:callable, apply:callable}>
-	 */
+	/** @return array<string, array{prepare:callable, apply:callable}> ability => 驗證描述、真正執行。 */
 	public static function destructive_handlers(): array {
 		$handlers = array(
 			'moksa-for-woocommerce/add-order-note'         => array(

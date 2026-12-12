@@ -1,10 +1,7 @@
 ( function () {
 	'use strict';
 
-	// Block 結帳：欄位顯示 / 隱藏 / 必填 / 載具編號 label 全由 WC 原生 JSON Schema 條件式處理
-	// （register_additional_checkout_field 的 hidden / required / validation）。本檔在 Block 端只做
-	// schema 無法宣告式表達的：預設值帶入、捐贈碼自動填、section 標題改名。
-	// Classic 結帳沒有 JSON Schema，欄位顯示靠 classicVisibility() 依下拉 show/hide（純 DOM，不涉 React）。
+	// 區塊結帳的顯示／必填由 WC JSON Schema 處理，這裡只做預設值、捐贈碼帶入、標題改名；傳統結帳由 classicVisibility() 處理。
 
 	function findField( namePart ) {
 		const dashed    = namePart.replace( /_/g, '-' );
@@ -32,11 +29,7 @@
 		el.dispatchEvent( new Event( 'change', { bubbles: true } ) );
 	}
 
-	/**
-	 * Block 不吃 register_additional_checkout_field 的 default — 空值送出會被 required schema
-	 * 擋下「請選取有效的選項」。預選發票類型=個人；載具類型=第一個可用選項
-	 * （載具類型在非個人時被 schema 自動隱藏，這裡只在它存在且為空時帶入）。
-	 */
+	// 區塊不吃欄位的 default，空值會被 required 擋下，所以在這裡預選。
 	function preselect() {
 		const typeSel = findField( 'invoice_type' );
 		if ( typeSel && '' === typeSel.value ) {
@@ -53,10 +46,6 @@
 		}
 	}
 
-	/**
-	 * 捐贈：有「捐贈單位」下拉（商家設定了清單）→ 愛心碼欄唯讀，自動帶入選到單位的碼。
-	 * 沒有下拉（商家沒設定）→ 愛心碼欄開放自填。
-	 */
 	function syncDonate() {
 		const orgSel    = findField( 'invoice_donate_org' );
 		const loveInput = findField( 'invoice_love_code' );
@@ -74,11 +63,7 @@
 		}
 	}
 
-	/**
-	 * Block「其他訂單資訊」(WC core 對 location='order' fields 的預設標題) 改成「電子發票」。
-	 * 只在這一區全是發票欄位時才改；有別的外掛或商家自己的欄位就保留原標題，免得整區被說成發票。
-	 * 標題文字走翻譯，英文站顯示英文。
-	 */
+	// 只在這一區全是發票欄位時才改標題，免得別人的欄位被說成發票。
 	function renameHeading() {
 		const label = ( window.moksafowoInvoiceCheckout && window.moksafowoInvoiceCheckout.heading ) || '';
 		document.querySelectorAll( '.wp-block-woocommerce-checkout-additional-information-block' ).forEach( function ( block ) {
@@ -99,10 +84,7 @@
 		} );
 	}
 
-	/**
-	 * Classic 結帳的條件顯示 —— 只作用在 classic 命名欄位（[name="moksafowo_invoice_*"]）。
-	 * Block 欄位用不同 name（moksafowo/...），不會被這裡選到，維持由 JSON Schema 控制。
-	 */
+	// 只選 classic 命名欄位，區塊欄位維持由 JSON Schema 控制。
 	function classicRow( namePart ) {
 		const el = document.querySelector( '[name="moksafowo_' + namePart + '"]' );
 		return el ? ( el.closest( '.form-row, p' ) || el.parentElement ) : null;
@@ -114,18 +96,12 @@
 		}
 	}
 
-	/**
-	 * 借用頁面上既有的必填 / 選填標記當範本，而不是自己拼字串 —— 那兩個標記的文案
-	 * （「*」的 title、「(選填)」）是 WooCommerce 核心自己的翻譯，猜錯就會混進英文。
-	 * 發票類型一定是必填、且結帳頁一定有選填欄位，所以兩個範本都取得到。
-	 */
+	// 借用頁面上既有的必填／選填標記：文案是 WC 核心的翻譯，自己拼會混進英文。
 	const markers = { required: null, optional: null };
 	function markerTemplates() {
-		// 只在「真的抓到」時才存起來。Classic 結帳會 AJAX 重繪整張表單，第一次 tick()
-		// 可能早於表單存在；若把當下的 null 快取住，之後就永遠補不上標記了。
+		// 抓到才快取：表單會 AJAX 重繪，第一次可能還沒存在。
 		if ( ! markers.required ) {
-			// 用 class 選、不綁標籤名：WooCommerce 舊版是 <abbr class="required">，
-			// 目前版本是 <span class="required" aria-hidden="true">，寫死其一就會抓不到。
+			// 用 class 選：WC 舊版是 <abbr>，新版是 <span>。
 			const req = document.querySelector( '.form-row label .required' );
 			if ( req ) {
 				markers.required = req.cloneNode( true );
@@ -140,14 +116,7 @@
 		return markers;
 	}
 
-	/**
-	 * Classic 沒有 JSON Schema，required 只能在這裡跟著顯示條件一起切。
-	 *
-	 * 刻意**不動原生 required 屬性**：被 display:none 藏起來的欄位若帶 required，
-	 * 瀏覽器會以「An invalid form control is not focusable」擋下整張表單且不給提示，
-	 * 商家會看到按了沒反應。這裡只切 WooCommerce 自己認得的 validate-required class
-	 * 與 label 上的視覺標記，真正的守門仍在 server 端的 after_checkout_validation。
-	 */
+	// 不動原生 required：藏起來的欄位帶 required 會讓瀏覽器靜默擋下整張表單；真正把關在伺服器端。
 	function setRequired( row, required ) {
 		if ( ! row ) {
 			return;
@@ -194,8 +163,7 @@
 		const isB2b      = 'b2b' === type;
 		const isDonate   = 'b2c_donate' === type;
 
-		// 條件與必填一一對應，數值與 Block 的 JSON Schema 相同（見 InvoiceCheckoutFields）。
-		// 例外只有捐贈單位：它是帶入捐贈碼用的便利下拉，Block 那邊也是 required=false。
+		// 條件與必填對應 Block 的 JSON Schema；捐贈單位是便利下拉，兩邊都不必填。
 		const rows = [
 			[ 'invoice_carrier_type', isCarrier, isCarrier ],
 			[ 'invoice_carrier_num', needNum, needNum ],

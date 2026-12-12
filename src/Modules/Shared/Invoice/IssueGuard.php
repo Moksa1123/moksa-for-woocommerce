@@ -7,24 +7,13 @@ use Moksafowo\Modules\Shared\Lock;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 各家發票的開立都從這裡進：同一張訂單一次只讓一個開立在跑，開之前重讀訂單，
- * 已經有任何一家的有效發票就不開。
- *
- * 自動開立、後台按鈕、訂單列表、AI／MCP 可能在同一時間對同一張單各開一次，
- * 各家的開立程式只看得到自己那家的號碼，所以要在這一層擋。
- */
+// 各家開立程式只看得到自家號碼，多個入口可能同時開同一張單，所以在這一層上鎖並重讀。
 final class IssueGuard {
 
-	/** 鎖的殘留上限（秒）：比各家開立 API 的逾時長，程式中斷時也會自己失效。 */
+	// 比各家開立 API 的逾時長，程式中斷時也會自己失效。
 	private const LOCK_TIMEOUT = 120;
 
-	/**
-	 * @param \WC_Order $order    訂單。
-	 * @param string    $provider 要開立的那家（ecpay、ezpay、amego、paynow、smilepay）。
-	 * @param callable  $issue    該家實際開立的程式：收訂單、回結果陣列。
-	 * @return array<mixed> 該家開立的結果；擋下時回 [ 'ok' => false, 'blocked' => true, 'message' => … ]。
-	 */
+	// 擋下時回 [ 'ok' => false, 'blocked' => true, 'message' => … ]。
 	public static function run( \WC_Order $order, string $provider, callable $issue ): array {
 		$lock = 'moksafowo_invoice_issue_' . $order->get_id();
 		if ( ! Lock::acquire_wait( $lock, self::LOCK_TIMEOUT, 40, 250 ) ) {
@@ -53,9 +42,6 @@ final class IssueGuard {
 		}
 	}
 
-	/**
-	 * 這張訂單不能再用 $provider 開立的原因；可以開就回 null。
-	 */
 	public static function blocked_message( \WC_Order $order, string $provider ): ?string {
 		foreach ( InvoiceNumber::valid( $order ) as $row ) {
 			if ( $row['provider'] === $provider ) {
@@ -72,9 +58,6 @@ final class IssueGuard {
 		return null;
 	}
 
-	/**
-	 * 從資料庫重讀訂單：呼叫端手上的物件可能是另一個請求開立之前讀的。
-	 */
 	private static function fresh( \WC_Order $order ): \WC_Order {
 		$id = $order->get_id();
 		clean_post_cache( $id );

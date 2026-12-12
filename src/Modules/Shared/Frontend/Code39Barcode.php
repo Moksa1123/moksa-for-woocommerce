@@ -5,15 +5,10 @@ namespace Moksafowo\Modules\Shared\Frontend;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 超商條碼繳費用的 Code39 條碼。
- *
- * 用表格儲存格的底色畫線條，不用圖片、SVG 或字型：多數郵件軟體會擋 data: 圖片與 SVG，
- * 也載不到網頁字型，表格底色在頁面和信件裡都畫得出來。
- */
+// 用表格儲存格底色畫線條：多數郵件軟體擋 data: 圖片與 SVG，也載不到網頁字型。
 final class Code39Barcode {
 
-	/** 每個字元 5 條 4 空，1 = 粗、0 = 細，從條開始交替。 */
+	// 每字元 5 條 4 空，1 = 粗、0 = 細，從條開始交替。
 	private const PATTERNS = [
 		'0' => '000110100',
 		'1' => '100100001',
@@ -82,8 +77,7 @@ final class Code39Barcode {
 				$total += '1' === $bit ? $wide : $narrow;
 			}
 		}
-		// 左右留白是掃描器辨識起訖的安靜區，不能省。表格寫死總寬並固定欄寬，
-		// 不然瀏覽器會重新分配欄寬，細線被壓成 1px 就掃不出來。
+		// 左右留白是掃描器要的安靜區；寫死總寬與欄寬，否則細線被壓成 1px 掃不出來。
 		return '<div style="overflow-x:auto;background:#ffffff;padding:8px 20px;margin:.25em 0 .75em;">'
 			. '<table role="presentation" width="' . $total . '" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;table-layout:fixed;width:' . $total . 'px;"><tr>'
 			. $cells

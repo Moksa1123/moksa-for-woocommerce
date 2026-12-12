@@ -12,7 +12,7 @@ final class Helper extends AbstractCredentialHelper {
 
 	public const ENDPOINT = 'https://invoice-api.amego.tw';
 
-	// Amego 公開測試憑證（spec §基本說明 揭示）
+	// 官方公開測試憑證。
 	public const SANDBOX_INVOICE_ID = '12345678';
 	public const SANDBOX_APP_KEY    = 'sHeq7t8G1wiQvhAuIM27';
 
@@ -20,8 +20,7 @@ final class Helper extends AbstractCredentialHelper {
 		return 'moksafowo_amego_invoice';
 	}
 
-	// 跟設定頁的預設一致（沒存過設定＝正式模式）。基底預設是測試模式，光貿會因此
-	// 套用內建的公開測試帳號，把真實訂單的發票開到測試帳號去。
+	// 預設正式模式：基底預設是測試模式，會把真實訂單的發票開到公開測試帳號。
 	public static function is_sandbox(): bool {
 		return 'yes' === get_option( 'moksafowo_amego_invoice_sandbox_enabled', 'no' );
 	}

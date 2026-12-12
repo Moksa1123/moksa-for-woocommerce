@@ -1,9 +1,4 @@
 <?php
-/**
- * 幕前建單：統一金流付款頁一起建物流單（PAYUNi 官方外掛的做法）。
- *
- * @package Moksafowo
- */
 
 declare( strict_types=1 );
 
@@ -22,10 +17,7 @@ use Moksafowo\Modules\Shipping\Temp\ProductTemp;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 幕前模式下：付款請求帶物流欄位、選統一物流時只留統一金流、結帳頁不選店（在付款頁選）、
- * 付款通知裡的物流單號與門市存回訂單，之後列印、查詢、貨態沿用原本的程式。
- */
+/** 幕前建單：付款頁一起建物流單、選店；付款通知帶回的單號與門市存回訂單。 */
 final class Frontstage {
 
 	/** 訂單是用付款頁一起建單（不再呼叫舊的建單 API）。 */
@@ -38,7 +30,6 @@ final class Frontstage {
 	public const COD_OPTION = 'moksafowo_payuni_shipping_upp_cod';
 
 	public static function init(): void {
-		// 付款通知網址收到的物流通知、付款結果裡的物流資料：兩種模式都要收（模式切換前後的訂單都可能有）。
 		add_action( 'moksafowo_payuni_payment_logistics_notify', array( __CLASS__, 'route_logistics_notify' ) );
 		add_action( 'moksafowo_payuni_payment_result', array( __CLASS__, 'store_shipment_from_payment' ), 10, 2 );
 		add_filter( 'moksafowo_invoice_order_is_pay_on_delivery', array( __CLASS__, 'is_pay_on_delivery' ), 10, 2 );
@@ -52,9 +43,6 @@ final class Frontstage {
 		add_action( 'woocommerce_store_api_checkout_update_order_from_request', array( __CLASS__, 'validate_block' ), 25, 2 );
 	}
 
-	/**
-	 * 訂單上的統一物流運送方式 ID（沒有就空字串）。
-	 */
 	public static function order_method_id( \WC_Order $order ): string {
 		foreach ( $order->get_shipping_methods() as $item ) {
 			$mid = (string) $item->get_method_id();
@@ -65,12 +53,7 @@ final class Frontstage {
 		return '';
 	}
 
-	/**
-	 * 溫層：不分溫層的方式依商品溫層決定；同一筆有兩種以上溫層時回傳空字串（付款頁一筆只能一種）。
-	 *
-	 * @param string $method_id 運送方式 ID。
-	 * @param int[]  $temps     商品溫層（ProductTemp 常數）。
-	 */
+	/** 溫層：多種溫層混在一起時回傳空字串（付款頁一筆只能一種）。 */
 	public static function goods_type( string $method_id, array $temps ): string {
 		if ( str_ends_with( $method_id, '_frozen' ) ) {
 			return GoodsType::FROZEN;
@@ -96,13 +79,6 @@ final class Frontstage {
 		return 1 === count( $types ) ? (string) array_key_first( $types ) : '';
 	}
 
-	/**
-	 * 付款請求加上物流欄位（moksafowo_payuni_transaction_args_data）。
-	 *
-	 * @param array<string,mixed> $args  付款請求。
-	 * @param \WC_Order           $order 訂單。
-	 * @return array<string,mixed>
-	 */
 	public static function add_shipping_args( $args, $order ) {
 		if ( ! is_array( $args ) || ! $order instanceof \WC_Order ) {
 			return $args;
@@ -124,7 +100,7 @@ final class Frontstage {
 		$args['GoodsType']       = $goods_type;
 		$args['Consignee']       = $name;
 		$args['ConsigneeMobile'] = $phone;
-		// 姓名、手機符合 PAYUNi 規則才鎖住；不符合就讓顧客在付款頁改，不然整筆會被退。
+		// 不符合 PAYUNi 規則就不鎖，讓顧客在付款頁改，不然整筆被退。
 		if ( preg_match( '/^(\p{Han}{2,5}|[A-Za-z ]{4,})$/u', $name ) ) {
 			$args['ConsigneeFix'] = 1;
 		}
@@ -142,11 +118,11 @@ final class Frontstage {
 			$args['ConsigneeAddressFix'] = 1;
 		}
 
-		// 取貨付款只在「統一金流（單一入口）」付款頁提供，顧客在付款頁自己選；其他統一金流方式是指定好的付款工具。
+		// 取貨付款只在單一入口付款頁提供。
 		if ( 'yes' === get_option( self::COD_OPTION, 'no' ) && \Moksafowo\Modules\Payuni\Gateways\Unified::GATEWAY_ID === $order->get_payment_method() ) {
 			$args['Ship'] = 1;
 		}
-		// 「取貨付款」獨立按鈕：只帶 Ship、不帶 ShipTag → 付款頁只剩取貨付款（官方 UPP 物流參數備註 2）。
+		// 只帶 Ship、不帶 ShipTag，付款頁就只剩取貨付款。
 		if ( \Moksafowo\Modules\Payuni\Gateways\PickupPay::GATEWAY_ID === $order->get_payment_method() && MethodIdPredicates::needs_cvs( $method_id ) ) {
 			$args['Ship'] = 1;
 			unset( $args['ShipTag'] );
@@ -159,17 +135,12 @@ final class Frontstage {
 		return $args;
 	}
 
-	/**
-	 * 選了統一物流時只留統一金流（物流單只能跟著統一金流的付款一起建）。
-	 *
-	 * @param array<string,\WC_Payment_Gateway> $gateways 可用付款方式。
-	 * @return array<string,\WC_Payment_Gateway>
-	 */
+	/** 物流單只能跟統一金流一起建，所以只留統一金流。 */
 	public static function only_payuni_payment( $gateways ) {
 		if ( ! is_array( $gateways ) || ( is_admin() && ! wp_doing_ajax() ) || ! function_exists( 'WC' ) || ! WC()->session ) {
 			return $gateways;
 		}
-		// 「訂單付款」頁看那張訂單的運送方式，不看工作階段：工作階段裡可能是顧客之前結帳選過的。
+		// 看訂單而不看工作階段：工作階段可能是顧客之前結帳選的。
 		if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-pay' ) ) {
 			if ( ! self::order_pay_needs_payuni() ) {
 				return $gateways;
@@ -184,7 +155,7 @@ final class Frontstage {
 		);
 	}
 
-	/** 「訂單付款」頁（店家建單後給顧客付款）：訂單用統一物流時，一樣只能用統一金流。 */
+	/** 「訂單付款」頁：訂單用統一物流時一樣只能用統一金流。 */
 	private static function order_pay_needs_payuni(): bool {
 		if ( ! function_exists( 'is_wc_endpoint_url' ) || ! is_wc_endpoint_url( 'order-pay' ) ) {
 			return false;
@@ -193,7 +164,6 @@ final class Frontstage {
 		return $order instanceof \WC_Order && '' !== self::order_method_id( $order );
 	}
 
-	/** 工作階段裡選的統一物流運送方式 ID（沒有就空字串）。 */
 	private static function chosen_method_id(): string {
 		foreach ( (array) WC()->session->get( 'chosen_shipping_methods', array() ) as $chosen ) {
 			$mid = strstr( (string) $chosen, ':', true );
@@ -215,7 +185,7 @@ final class Frontstage {
 		return false;
 	}
 
-	/** 結帳時：統一物流要搭統一金流，且購物車只能有一種溫層。 */
+	/** 付款頁一筆只能一種溫層。 */
 	private static function checkout_error( string $payment_method, string $method_id ): string {
 		if ( '' === $method_id ) {
 			return '';
@@ -252,11 +222,6 @@ final class Frontstage {
 		}
 	}
 
-	/**
-	 * @param \WC_Order $order   訂單。
-	 * @param mixed     $request Store API 請求。
-	 * @throws \Automattic\WooCommerce\StoreApi\Exceptions\RouteException 不能用統一物流時.
-	 */
 	public static function validate_block( $order, $request = null ): void {
 		if ( ! $order instanceof \WC_Order ) {
 			return;
@@ -274,12 +239,6 @@ final class Frontstage {
 		}
 	}
 
-	/**
-	 * 付款結果帶回的物流資料存進訂單；取貨付款的訂單轉成待出貨。
-	 *
-	 * @param \WC_Order           $order 訂單。
-	 * @param array<string,mixed> $info  解密後的付款通知。
-	 */
 	public static function store_shipment_from_payment( $order, $info ): void {
 		if ( ! $order instanceof \WC_Order || ! is_array( $info ) || 'SUCCESS' !== (string) ( $info['Status'] ?? '' ) ) {
 			return;
@@ -288,7 +247,7 @@ final class Frontstage {
 			self::note_missing_shipment( $order, $info );
 			return;
 		}
-		// 同一個物流序號只處理一次：伺服器通知與瀏覽器返回會各來一次，顧客也可能重送自己的返回資料。
+		// 伺服器通知與瀏覽器返回各來一次，同一物流序號只處理一次。
 		if ( (string) $order->get_meta( OrderMeta::ShipTradeNo ) === (string) $info['ShipTradeNo'] ) {
 			return;
 		}
@@ -337,7 +296,7 @@ final class Frontstage {
 		);
 
 		if ( $pay_on_delivery && $order->has_status( 'pending' ) ) {
-			// 取貨時門市照這個金額收款：跟訂單總額不符（例如送出後改了訂單金額）就不放行出貨，留給店家確認。
+			// 代收金額跟訂單總額不符就不放行出貨，留給店家確認。
 			$amount = (int) ( $info['TradeAmt'] ?? 0 );
 			$total  = (float) $order->get_total();
 			if ( $amount !== (int) round( $total ) && $amount !== (int) ceil( $total ) ) {
@@ -356,12 +315,7 @@ final class Frontstage {
 		}
 	}
 
-	/**
-	 * 幕前模式下付款成功、卻沒帶回物流序號（例如付款頁沒帶到物流、或改用其他方式付款）：留備註提醒店家。
-	 *
-	 * @param \WC_Order           $order 訂單。
-	 * @param array<string,mixed> $info  解密後的付款通知。
-	 */
+	/** 付款成功卻沒帶回物流序號：留備註提醒店家。 */
 	private static function note_missing_shipment( \WC_Order $order, array $info ): void {
 		if ( ! CreateMode::is_frontend() || '1' !== (string) ( $info['TradeStatus'] ?? '' ) || '' === self::order_method_id( $order ) ) {
 			return;
@@ -374,21 +328,11 @@ final class Frontstage {
 		$order->add_order_note( __( 'The payment went through, but PAYUNi did not return a shipment for this order. Please create the shipment in the PAYUNi merchant dashboard.', 'moksa-for-woocommerce' ) );
 	}
 
-	/**
-	 * 發票：付款頁選了取貨付款的訂單，跟貨到付款一樣等完成才開。
-	 *
-	 * @param bool      $is    目前判斷。
-	 * @param \WC_Order $order 訂單。
-	 */
+	/** 取貨付款訂單跟貨到付款一樣，等完成才開發票。 */
 	public static function is_pay_on_delivery( $is, $order ): bool {
 		return (bool) $is || ( $order instanceof \WC_Order && 'yes' === $order->get_meta( self::PAY_ON_DELIVERY_FLAG ) );
 	}
 
-	/**
-	 * 付款通知網址收到的物流通知，依物流方式轉給 7-11 或黑貓的貨態處理。
-	 *
-	 * @param array<string,mixed> $info 解密後的通知。
-	 */
 	public static function route_logistics_notify( $info ): void {
 		if ( ! is_array( $info ) ) {
 			return;

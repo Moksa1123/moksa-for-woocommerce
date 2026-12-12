@@ -12,12 +12,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class SettingsPage extends \WC_Settings_Page {
 
-	/**
-	 * 不在「模組總覽」放卡片的模組 —— 它們的開關在別的分頁。
-	 *
-	 * ⚠️ 渲染與儲存必須用同一份清單（儲存端由 overview_module_keys() 交給 KitScreen）。只在渲染端排除、
-	 * 儲存端照樣迭代，會讓沒有卡片的模組每次儲存都被設成 'no'（沒有 POST 值就當作沒勾）。
-	 */
+	/** 渲染與儲存必須用同一份清單，否則沒有卡片的模組每次儲存都會被設成 'no'。 */
 	private const OVERVIEW_EXCLUDED = [ 'order_lookup' ];
 
 	public function __construct() {
@@ -26,15 +21,11 @@ final class SettingsPage extends \WC_Settings_Page {
 		parent::__construct();
 
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_assets' ] );
-		// 測試／正式提示的樣式：LINE Pay、PAYUNi 在自己的設定分頁，所以每個 WooCommerce 設定頁都帶。
+		// LINE Pay、PAYUNi 在自己的分頁，所以每個 WooCommerce 設定頁都帶。
 		add_action( 'admin_enqueue_scripts', [ EnvBanner::class, 'enqueue' ] );
-		// 自訂 settings field：訂單查號索引狀態 + 重建鈕（乾淨的 <tr>，不破版）。
 		add_action( 'woocommerce_admin_field_moksafowo_order_index_status', [ $this, 'render_index_status' ] );
 	}
 
-	/**
-	 * 自訂 field 渲染：索引啟用時輸出一列「狀態 + 重建索引」。
-	 */
 	public function render_index_status(): void {
 		$html = self::order_index_status_html();
 		if ( '' === $html ) {
@@ -47,9 +38,6 @@ final class SettingsPage extends \WC_Settings_Page {
 			. '</td></tr>';
 	}
 
-	/**
-	 * 訂單查號索引的狀態 + 重建連結（HTML，含已逸出的 button 連結）。
-	 */
 	private static function order_index_status_html(): string {
 		if ( 'yes' !== get_option( TermIndex::ENABLED_OPTION, 'no' ) ) {
 			return '';
@@ -83,12 +71,10 @@ final class SettingsPage extends \WC_Settings_Page {
 		if ( 'woocommerce_page_wc-settings' !== $hook ) {
 			return;
 		}
-		// 只判斷目前是哪個設定頁，決定載不載資源。
 		$tab = sanitize_key( Input::get( 'tab' ) );
 		if ( SettingsTab::TAB_ID !== $tab ) {
 			return;
 		}
-		// 全 Moksa tab 共用視覺優化 — section 包成 card + 可收合（CSS/JS 走 enqueue）
 		$css_path = MOKSAFOWO_PLUGIN_DIR . 'assets/admin/settings-polish.css';
 		$css_ver  = file_exists( $css_path ) ? (string) filemtime( $css_path ) : MOKSAFOWO_VERSION;
 		wp_enqueue_style( 'moksafowo-settings-polish', MOKSAFOWO_PLUGIN_URL . 'assets/admin/settings-polish.css', [], $css_ver );
@@ -100,20 +86,12 @@ final class SettingsPage extends \WC_Settings_Page {
 		wp_enqueue_script( 'moksafowo-settings-polish', MOKSAFOWO_PLUGIN_URL . 'assets/admin/settings-polish.js', [], $js_ver, true );
 	}
 
-	/**
-	 * 進階與各模組區段的 slug（kit 的頁名；總覽另計）。
-	 *
-	 * @return string[]
-	 */
+	/** @return string[] */
 	public static function kit_sections(): array {
 		return array_merge( [ 'advanced' ], array_map( 'strval', array_keys( self::module_descriptors() ) ) );
 	}
 
-	/**
-	 * 一個區段的 WooCommerce 設定陣列，不建立頁面物件（不註冊 hook）。REST 請求也能用。
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
+	/** 不建立頁面物件（不註冊 hook），REST 請求也能用。 */
 	public static function settings_for_section( string $section ): array {
 		if ( ! in_array( $section, self::kit_sections(), true ) ) {
 			return [];
@@ -122,20 +100,12 @@ final class SettingsPage extends \WC_Settings_Page {
 		return $page->get_settings( $section );
 	}
 
-	/**
-	 * 總覽頁有卡片的模組代號（存檔只寫這些，沒有卡片的模組不會被關掉）。
-	 *
-	 * @return string[]
-	 */
+	/** @return string[] */
 	public static function overview_module_keys(): array {
 		return array_keys( self::overview_module_names() );
 	}
 
-	/**
-	 * 總覽頁有卡片的模組：代號 => 名稱。
-	 *
-	 * @return array<string,string>
-	 */
+	/** @return array<string,string> */
 	public static function overview_module_names(): array {
 		static $out = null;
 		if ( null !== $out ) {
@@ -298,8 +268,6 @@ final class SettingsPage extends \WC_Settings_Page {
 				$sections[ $section ] = $desc['label'];
 			}
 		}
-		// 本類完全覆寫 WC_Settings_Page::get_sections()(未呼叫 parent::),WC 核心
-		// 本身只用回傳陣列渲染分頁、不要求特定 filter tag 名稱 —— 走自家前綴。
 		return apply_filters( 'moksafowo_get_sections_' . $this->id, $sections );
 	}
 
@@ -344,22 +312,17 @@ final class SettingsPage extends \WC_Settings_Page {
 		Ui::open_shell();
 		KitScreen::render_refused( $section );
 		$this->render_subsection_banner( $section );
-		// PAYUNi 物流跟金流共用測試模式開關，物流頁的提示用物流的名稱。
+		// PAYUNi 物流跟金流共用測試模式開關。
 		$labels = 'moksafowo-payuni-shipping' === $section ? [ 'moksafowo_payuni_payment_testmode_enabled' => __( 'PAYUNi shipping', 'moksa-for-woocommerce' ) ] : [];
 		\WC_Admin_Settings::output_fields( Ui::as_cards( EnvBanner::decorate( SecretFields::mask( $this->get_settings( $section ) ), $labels ) ) );
 		Ui::close_shell();
 	}
 
-	/**
-	 * 沒有 JS 時的表單存檔（有 JS 時 moksa-kit 經 REST 存，不會進來）。跟 REST 同一套規則：
-	 * 只寫改過的欄位、改過的有任何不合規就整批不寫並導回指出欄位（見 KitScreen::save_form()）。
-	 * 成功後由 WooCommerce 照原流程觸發 woocommerce_update_options_{tab} 等 hook。
-	 */
+	/** 沒有 JS 時的表單存檔，規則跟 REST 相同。 */
 	public function save(): void {
 		global $current_section;
 		$section = (string) $current_section;
 
-		// 與 WC core 的 WC_Admin_Settings::save() 驗同一顆 settings nonce，同一種寫法。
 		if ( ! isset( $_POST['_wpnonce'] )
 			|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( (string) $_POST['_wpnonce'] ) ), 'woocommerce-settings' ) ) {
 			return;
@@ -367,12 +330,12 @@ final class SettingsPage extends \WC_Settings_Page {
 		if ( ! current_user_can( KitScreen::CAP ) ) {
 			return;
 		}
-		// WooCommerce 在 wp_loaded 就存設定，比 admin_init 早，這時 kit 可能還沒登記。
+		// WooCommerce 在 wp_loaded 就存設定，這時 kit 可能還沒登記。
 		if ( ! KitScreen::ready() ) {
 			KitScreen::register();
 		}
 		if ( ! KitScreen::ready() ) {
-			// kit 沒載入（不該發生）：什麼都不寫，導回並說明沒有儲存，不能顯示「已儲存」。
+			// kit 沒載入時什麼都不寫，不能顯示「已儲存」。
 			KitScreen::fail_unavailable( $section );
 		}
 
@@ -387,7 +350,7 @@ final class SettingsPage extends \WC_Settings_Page {
 			if ( is_array( $_POST[ $id ] ) ) {
 				$posted[ $id ] = map_deep( wp_unslash( $_POST[ $id ] ), 'sanitize_text_field' );
 			} elseif ( 'textarea' === $type ) {
-				// 多行文字保留換行和基本標記；kit 存檔時再照 WC 的 wp_kses_post( trim() ) 清一次。
+				// kit 存檔時會再照 WC 的 wp_kses_post( trim() ) 清一次。
 				$posted[ $id ] = trim( wp_kses_post( wp_unslash( (string) $_POST[ $id ] ) ) );
 			} else {
 				$posted[ $id ] = sanitize_text_field( wp_unslash( (string) $_POST[ $id ] ) );
@@ -396,11 +359,7 @@ final class SettingsPage extends \WC_Settings_Page {
 		KitScreen::save_form( $section, $posted );
 	}
 
-	/**
-	 * 每個可改名的狀態一欄，標題與提示是原本的名稱。
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
+	/** @return array<int,array<string,mixed>> */
 	private static function status_name_fields(): array {
 		$defaults = \Moksafowo\Modules\Shipping\Statuses\StatusNames::default_names();
 		$fields   = [];
@@ -419,7 +378,6 @@ final class SettingsPage extends \WC_Settings_Page {
 
 	private function advanced_fields(): array {
 		return [
-			// 物流共用
 			[
 				'title' => __( 'Shared shipping settings', 'moksa-for-woocommerce' ),
 				'type'  => 'title',
@@ -452,7 +410,7 @@ final class SettingsPage extends \WC_Settings_Page {
 				'id'   => 'moksafowo_shipping_common_section',
 			],
 
-			// 超商取貨結帳：不受批次列印總開關影響，自成一區。
+			// 不受批次列印總開關影響，自成一區。
 			[
 				'title' => __( 'Convenience store pickup checkout', 'moksa-for-woocommerce' ),
 				'type'  => 'title',
@@ -471,7 +429,7 @@ final class SettingsPage extends \WC_Settings_Page {
 				'id'   => 'moksafowo_cvs_checkout_section',
 			],
 
-			// 貨態補查：不受上面批次列印總開關影響，自成一區才不會被一起變灰。
+			// 不受批次列印總開關影響，自成一區才不會被一起變灰。
 			[
 				'title' => __( 'Shipping status follow-up', 'moksa-for-woocommerce' ),
 				'type'  => 'title',
@@ -503,7 +461,6 @@ final class SettingsPage extends \WC_Settings_Page {
 				'id'   => 'moksafowo_shipping_reconcile_section',
 			],
 
-			// 自訂訂單狀態（可選擇性停用避免 status dropdown 過長）
 			[
 				'title' => __( 'Custom order statuses', 'moksa-for-woocommerce' ),
 				'type'  => 'title',
@@ -548,7 +505,6 @@ final class SettingsPage extends \WC_Settings_Page {
 				'id'   => 'moksafowo_shipping_status_section',
 			],
 
-			// 訂單狀態 badge 顏色 — 緊湊 color grid（custom field type）
 			[
 				'title' => __( 'Order status colors', 'moksa-for-woocommerce' ),
 				'type'  => 'title',
@@ -568,7 +524,6 @@ final class SettingsPage extends \WC_Settings_Page {
 				'id'   => 'moksafowo_shipping_status_color_section',
 			],
 
-			// 訂單狀態顯示名稱 — 每個狀態一個文字欄，空白用原名。
 			[
 				'title' => __( 'Order status names', 'moksa-for-woocommerce' ),
 				'type'  => 'title',
@@ -585,7 +540,6 @@ final class SettingsPage extends \WC_Settings_Page {
 				'id'   => 'moksafowo_order_status_names_section',
 			],
 
-			// 台灣地址工具
 			[
 				'title' => __( 'Taiwan address tools', 'moksa-for-woocommerce' ),
 				'type'  => 'title',
@@ -630,7 +584,7 @@ final class SettingsPage extends \WC_Settings_Page {
 				'id'   => 'moksafowo_tw_address_section',
 			],
 
-			// 電話格式自成一區、沒有區塊總開關：它跟地址工具無關，很多站只要這一項。
+			// 電話格式跟地址工具無關，自成一區、沒有區塊總開關。
 			[
 				'title' => __( 'Phone number format', 'moksa-for-woocommerce' ),
 				'type'  => 'title',
@@ -697,7 +651,6 @@ final class SettingsPage extends \WC_Settings_Page {
 				'id'   => 'moksafowo_myaccount_section',
 			],
 
-			// 台灣欄位順序與寬度（field manager UI）
 			[
 				'title' => __( 'Taiwan field order and widths', 'moksa-for-woocommerce' ),
 				'type'  => 'title',
@@ -719,7 +672,6 @@ final class SettingsPage extends \WC_Settings_Page {
 				'id'   => 'moksafowo_tw_field_manager_section',
 			],
 
-			// 訂單查號搜尋
 			[
 				'title' => __( 'Order number lookup', 'moksa-for-woocommerce' ),
 				'type'  => 'title',
@@ -732,7 +684,7 @@ final class SettingsPage extends \WC_Settings_Page {
 				'type'    => 'checkbox',
 				'default' => 'no',
 				'desc'    => __( 'Once enabled you can look up orders by the numbers below from the order list search box and the command palette.', 'moksa-for-woocommerce' ),
-				// 這一區的總開關就是它（不另外開一個，見 AdvancedSections）
+				// 這一區的總開關就是它（見 AdvancedSections）
 				'class'   => 'moksafowo-section-master',
 			],
 			[

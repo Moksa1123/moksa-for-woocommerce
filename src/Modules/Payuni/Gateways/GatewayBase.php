@@ -53,7 +53,7 @@ abstract class GatewayBase extends \WC_Payment_Gateway {
 		add_filter( 'woocommerce_thankyou_order_received_text', array( $this, 'moksafowo_payuni_thankyou_order_unpaid_message' ), 10, 2 );
 	}
 
-	/** 顧客端只看得懂、用得到的欄位；授權碼、發卡行、ECI、Token、請款資訊只留在後台。 */
+	/** 顧客端顯示的欄位；其餘只留在後台。ATM、超商代碼由 CustomerPaymentInfo 顯示。 */
 	private const CUSTOMER_FIELDS = array(
 		OrderMeta::TRADE_STATUS,
 		OrderMeta::PAID_AT,
@@ -65,7 +65,6 @@ abstract class GatewayBase extends \WC_Payment_Gateway {
 		OrderMeta::CREDIT_FIRST_AMT,
 		OrderMeta::CREDIT_EACH_AMT,
 		OrderMeta::AMT_PAY_TIME,
-		// ATM 帳號、超商代碼與期限改由 Frontend\CustomerPaymentInfo 走共用繳費資訊區塊顯示。
 	);
 
 	public function moksafowo_payuni_payment_detail_after_order_table( $order ) {
@@ -74,7 +73,7 @@ abstract class GatewayBase extends \WC_Payment_Gateway {
 
 			$trade_no_key = PayuniPayment::get_order_meta_key( $order, OrderMeta::UNI_NO );
 			$has_trade    = ! empty( $order->get_meta( $trade_no_key ) );
-			// 已付款卻沒有 PAYUNi 回傳（例如商家手動改狀態），叫顧客「稍候重新整理」只會一直等不到。
+			// 手動改成已付款的訂單不會再有回傳，別叫顧客等。
 			if ( ! $has_trade && $order->is_paid() ) {
 				return;
 			}
@@ -122,8 +121,6 @@ abstract class GatewayBase extends \WC_Payment_Gateway {
 				echo '<tr><td><strong>' . esc_html__( 'Invoice amount', 'moksa-for-woocommerce' ) . '</strong></td><td>' . esc_html( $order->get_meta( OrderMeta::EINVOICE_AMT ) ) . '</td></tr>';
 				echo '<tr><td><strong>' . esc_html__( 'Issued at', 'moksa-for-woocommerce' ) . '</strong></td><td>' . esc_html( $order->get_meta( OrderMeta::EINVOICE_TIME ) ) . '</td></tr>';
 
-				// 顧客只看說明文字；財政部訊息代碼與載具類別代碼對顧客沒有意義，留在後台卡片。
-				// 作廢與否由下面的狀態列表達，不另列發票類型。
 				$einvoice_info = $order->get_meta( OrderMeta::EINVOICE_INFO );
 				if ( $einvoice_info === '3J0002' ) {
 					$einvoice_info_desc = __( 'Mobile carrier', 'moksa-for-woocommerce' );
@@ -152,7 +149,7 @@ abstract class GatewayBase extends \WC_Payment_Gateway {
 				}
 				echo '<tr><td><strong>' . esc_html__( 'Issuing status', 'moksa-for-woocommerce' ) . '</strong></td><td>' . esc_html( $einvoice_status_desc ) . '</td></tr>';
 				echo '</tbody></table>';
-			}// end einvoice enabled
+			}
 		}
 	}
 
@@ -176,7 +173,6 @@ abstract class GatewayBase extends \WC_Payment_Gateway {
 	public function process_payment( $order_id ) {
 
 		$order = wc_get_order( $order_id );
-		// Return thankyou redirect.
 		return array(
 			'result'   => 'success',
 			'redirect' => $order->get_checkout_payment_url( true ),
@@ -201,7 +197,6 @@ abstract class GatewayBase extends \WC_Payment_Gateway {
 
 			PayuniPayment::log( 'imcompleete payment message: ' . $this->incomplete_payment_message );
 
-			// 取貨付款／宅配到付：不是付款失敗，提醒取貨時付款。
 			$pay_type = (int) $order->get_meta( PayuniPayment::get_order_meta_key( $order, OrderMeta::PAY_TYPE ) );
 			if ( in_array( $pay_type, array( \Moksafowo\Modules\Payuni\Utils\PayType::C2C, \Moksafowo\Modules\Payuni\Utils\PayType::DELIVERY ), true ) && ! $order->has_status( array( 'failed', 'cancelled' ) ) ) {
 				return '<span class="moksafowo-payuni-pay-on-pickup-message">' . esc_html__( 'We have received your order. Please pay when you collect your parcel.', 'moksa-for-woocommerce' ) . '</span>';
@@ -220,7 +215,6 @@ abstract class GatewayBase extends \WC_Payment_Gateway {
 	}
 
 	public function is_available() {
-		// 正式模式下憑證沒填時不顯示（否則顧客選了才失敗）。
 		$is_available = ( 'yes' === $this->enabled ) && \Moksafowo\Modules\Shared\Gateways\TwdOnly::ok() && \Moksafowo\Modules\Payuni\Credentials::complete();
 
 		if ( WC()->cart && 0 < $this->get_order_total() && 0 < $this->max_amount && $this->max_amount < $this->get_order_total() ) {
@@ -231,9 +225,6 @@ abstract class GatewayBase extends \WC_Payment_Gateway {
 			$is_available = false;
 		}
 
-		// Display-mode gating: hide all per-method gateways in `single` mode and
-		// hide Unified in `multi` mode. Unified::is_available() does its own
-		// flip; individual gateways defer to this base check.
 		if ( $is_available ) {
 			$mode = get_option( 'moksafowo_payuni_display_mode', 'multi' );
 			if ( 'single' === $mode && Unified::GATEWAY_ID !== $this->id ) {
@@ -250,12 +241,7 @@ abstract class GatewayBase extends \WC_Payment_Gateway {
 		return array();
 	}
 
-	/**
-	 * 退款走 PaymentRequest::refund()，它自己從 Credentials 取憑證，不吃 $this->gateway。
-	 * 放在基底是因為 CreditRed / Unified 都在 supports 宣告了 refunds 卻沒有實作 ——
-	 * 商家按退款只會拿到一個沒有原因的失敗。其餘 gateway 各自的同名實作內容一致，
-	 * 保留不動（覆寫後行為相同）。
-	 */
+	/** 放在基底：有些 gateway 宣告了 refunds 卻沒有自己的實作。 */
 	public function process_refund( $order_id, $amount = null, $reason = '' ) {
 		$request = new PaymentRequest();
 		return $request->refund( $order_id, $amount, $reason );

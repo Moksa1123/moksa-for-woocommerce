@@ -11,16 +11,11 @@ defined( 'ABSPATH' ) || exit;
 final class IpnHandler {
 
 	public static function handle(): void {
-		// Gateway shipping IPN: no WP nonce possible (external server cannot send one).
-		// Source authenticity verified via TradeSha (SHA256 + hash_equals, Helper::verify_trade_sha) on line ~25
-		// before any decryption or state change. AES-encrypted hex is idempotent under sanitize_text_field.
-		// Decoded payload is deep-sanitized via map_deep on line ~38 after decryption succeeds.
-		// NPA-B58 貨態通知送的是 EncryptData_／HashData_（與建單請求同格式），不是金流的 TradeInfo／TradeSha。
-		// 兩種都收：舊格式保留相容。
+		// 外部伺服器帶不了 nonce：先驗 TradeSha 再解密、改狀態。貨態通知用 EncryptData_／HashData_，舊格式也收。
 		$trade_info = sanitize_text_field( Input::post( 'EncryptData_' ) );
 		$trade_sha  = sanitize_text_field( Input::post( 'HashData_' ) );
 		if ( '' === $trade_info ) {
-			// 規格書寫有底線，官方範例 notify_url.php 讀的是沒底線的 EncryptData／HashData（NDNS p.29）。
+			// 官方範例讀的是沒底線的欄位名。
 			$trade_info = sanitize_text_field( Input::post( 'EncryptData' ) );
 			$trade_sha  = sanitize_text_field( Input::post( 'HashData' ) );
 		}
@@ -51,14 +46,14 @@ final class IpnHandler {
 
 		$decrypted = map_deep( $decrypted, static fn( $v ) => is_string( $v ) ? sanitize_text_field( $v ) : $v );
 
-		// NPA-B58 的欄位直接放在加密內容裡；舊格式包在 Result 底下。
+		// 新格式欄位直接在加密內容裡；舊格式包在 Result 底下。
 		$data = isset( $decrypted['Result'] ) ? $decrypted['Result'] : $decrypted;
 		if ( ! is_array( $data ) ) {
 			status_header( 400 );
 			exit( '0|BadResult' );
 		}
 
-		// 只收貨態通知：顧客瀏覽器拿得到自己的金流付款結果封包（同一組金鑰簽的），沒有貨態碼的一律不處理。
+		// 顧客瀏覽器拿得到同金鑰簽的付款結果封包，所以沒有貨態碼的一律不處理。
 		if ( '' === (string) ( $data['Retld'] ?? $data['RetId'] ?? '' ) ) {
 			Helper::log( 'notice without a shipping status ignored' );
 			exit( '1|Ignored' );
@@ -89,7 +84,6 @@ final class IpnHandler {
 		$store_id   = (string) ( $data['StoreCode'] ?? $data['StoreID'] ?? '' );
 		$store_name = (string) ( $data['StoreName'] ?? '' );
 		$store_addr = (string) ( $data['StoreAddr'] ?? $data['StoreAddress'] ?? '' );
-		// NPA-B58 Retld → StatusMapper 轉 WC status
 		$retld      = (string) ( $data['Retld'] ?? $data['RetId'] ?? '' );
 		$ret_string = (string) ( $data['RetString'] ?? '' );
 		$mapped     = '' !== $retld ? \Moksafowo\Modules\NewebpayShipping\Operations\StatusMapper::map( $retld ) : null;
@@ -109,13 +103,13 @@ final class IpnHandler {
 		if ( '' !== $store_addr ) {
 			$order->update_meta_data( Keys::NEWEBPAY_SHIPPING_STORE_ADDR, $store_addr );
 		}
-		// Status 是這則通知本身的處理結果（SUCCESS），不是貨態；存貨態說明，跟後台「查詢」一致。
+		// Status 是通知本身的處理結果，不是貨態。
 		$status_label = null !== $mapped ? (string) $mapped['label'] : $ret_string;
 		if ( '' !== $status_label ) {
 			$order->update_meta_data( Keys::NEWEBPAY_SHIPPING_STATUS, $status_label );
 		}
 
-		// 一則通知一則備註：狀態有變就寫在狀態變更裡，沒變才單獨加備註。
+		// 狀態有變就寫在狀態變更裡，沒變才單獨加備註。
 		$note    = \Moksafowo\Order\Note::build(
 			__( 'NewebPay shipping status update', 'moksa-for-woocommerce' ),
 			[
@@ -131,7 +125,6 @@ final class IpnHandler {
 			&& \Moksafowo\Modules\Shipping\Statuses\Registrar::is_usable( $target )
 			&& \Moksafowo\Modules\Shipping\Statuses\StatusGuard::may_transition( $current, $target ) ) {
 			$order->update_status( $target, $note );
-			// 跟綠界／PAYUNi 一樣寄物流通知信（已出貨、已到店、門市關轉）。
 			if ( str_starts_with( $target, 'moksa-' ) ) {
 				do_action( 'moksafowo_shipping_status_' . $target . '_notification', $order->get_id(), $order );
 			}

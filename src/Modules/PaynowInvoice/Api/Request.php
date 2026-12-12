@@ -5,9 +5,7 @@ namespace Moksafowo\Modules\PaynowInvoice\Api;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * PayNowEInvoice.asmx 只接受 SOAP（WSDL 只有 Soap／Soap12 binding），表單 POST 會回 500。
- */
+/** 只接受 SOAP，表單 POST 會回 500。 */
 final class Request {
 
 	private const SOAP_NS = 'https://invoice.PayNow.com.tw/';
@@ -31,7 +29,7 @@ final class Request {
 			];
 		}
 
-		// 成功：S_<筆數>,<orderno>_<發票號碼>,<orderno>_<發票號碼>…；失敗：錯誤訊息
+		// 成功：S_<筆數>,<orderno>_<發票號碼>…；失敗：錯誤訊息
 		$raw    = trim( $resp['body'] );
 		$chunks = explode( ',', $raw );
 		$head   = explode( '_', (string) array_shift( $chunks ), 2 );
@@ -55,7 +53,7 @@ final class Request {
 	}
 
 
-	/** CancelInvoice_I 只收 mem_cid、InvoiceNo（WSDL），不帶密碼。 */
+	/** 不帶密碼。 */
 	public static function cancel_invoice( string $mem_cid, string $mem_password, string $invoice_no ): array {
 		unset( $mem_password );
 		$resp = self::call(
@@ -89,9 +87,7 @@ final class Request {
 	}
 
 
-	/**
-	 * 查發票狀態（Invoice_Info）：開立,800／作廢／折讓,總額,未確認折讓,已確認折讓／查無發票資訊。
-	 */
+	/** 回應：開立,總額／作廢／折讓,總額,未確認折讓,已確認折讓／查無發票資訊。 */
 	public static function select_invoice( string $mem_cid, string $mem_password, string $invoice_no ): array {
 		unset( $mem_password );
 		$resp = self::call(

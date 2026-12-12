@@ -12,15 +12,7 @@ use Moksafowo\Modules\Shared\Lock;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 統一金流免跳轉信用卡（UNi Embed，API 3.0）：結帳頁嵌入統一金流的卡號 iframe。
- *
- * 1. 結帳頁向本站拿 SDK token（token_get），token 存在 WC session，前端只拿來初始化 SDK。
- * 2. 顧客填卡號後 SDK 把卡號綁到 token；下單時伺服器用 session 裡的 token 打 merchant_trade 授權。
- * 3. token 用過一次就失效，每次授權前後都要換新的。
- *
- * 只在「分開顯示各付款方式」時套用在統一金流信用卡；合併顯示一律跳轉。
- */
+/** 統一金流免跳轉信用卡 iframe。token 存在 WC session，用過一次就失效；只在分開顯示時套用。 */
 final class Embed {
 
 	public const OPTION = 'moksafowo_payuni_credit_embed';
@@ -31,7 +23,7 @@ final class Embed {
 
 	private const SESSION_KEY = 'moksafowo_payuni_embed';
 
-	/** 每個 session／IP 每 10 分鐘最多拿幾次 token：正常結帳一兩次，重試幾次也夠。 */
+	/** 每個 session 每 10 分鐘最多拿幾次 token。 */
 	private const TOKEN_LIMIT = 10;
 
 	private const TOKEN_WINDOW = 600;
@@ -49,7 +41,7 @@ final class Embed {
 		add_action( 'wp_enqueue_scripts', [ self::class, 'enqueue_classic' ], 20 );
 	}
 
-	/** 商家選了嵌入，而且是分開顯示（合併顯示只有一個跳轉到統一金流的按鈕）。 */
+	/** 合併顯示只有一個跳轉按鈕，不能嵌入。 */
 	public static function enabled(): bool {
 		return 'yes' === get_option( self::OPTION, 'no' ) && 'multi' === get_option( 'moksafowo_payuni_display_mode', 'multi' );
 	}
@@ -64,16 +56,14 @@ final class Embed {
 		return Credentials::test_mode_enabled() ? 'https://sandbox-api.payuni.com.tw/api/iframe/' : 'https://api.payuni.com.tw/api/iframe/';
 	}
 
-	/** IFrameDomain：只取網站本身的 https 網域，不收前端傳來的值。 */
+	/** 不收前端傳來的值。 */
 	public static function iframe_domain(): string {
 		$host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 		return 'https://' . $host;
 	}
 
 	/**
-	 * 向統一金流拿 SDK token。
-	 *
-	 * @param string $credit_token 要約定信用卡時的付款人識別碼；空字串表示一般交易。
+	 * @param string $credit_token 約定信用卡的付款人識別碼；空字串＝一般交易。
 	 * @return array{ok:bool,token:string,expires:int,status:string,message:string}
 	 */
 	public static function token_get( string $credit_token = '' ): array {
@@ -95,28 +85,21 @@ final class Embed {
 		return [
 			'ok'      => (bool) $ok,
 			'token'   => $ok ? $token : '',
-			// 統一金流給的到期時間解不出來時，照文件抓 10 分鐘。
+			// 解不出到期時間就照文件抓 10 分鐘。
 			'expires' => $exp ? (int) $exp : time() + 600,
 			'status'  => (string) ( $data['Status'] ?? $result['status'] ),
 			'message' => (string) ( $data['Message'] ?? '' ),
 		];
 	}
 
-	/**
-	 * 打統一金流 iframe API：先驗 HashInfo 再解密，解出來的內容逐層 sanitize。
-	 *
-	 * @param string              $path    token_get／merchant_trade。
-	 * @param array<string,mixed> $info    要加密的參數。
-	 * @param string              $version API 版本。
-	 * @return array{transport:bool,verified:bool,status:string,data:array<string,mixed>}
-	 */
+	/** @return array{transport:bool,verified:bool,status:string,data:array<string,mixed>} */
 	public static function post( string $path, array $info, string $version ): array {
 		$encrypted = PayuniPayment::encrypt( $info );
 		$response  = wp_remote_post(
 			self::api_base() . $path,
 			[
 				'httpversion' => '1.1',
-				// 授權要等銀行，官方 60 秒等不到才回 UNKNOWN。
+				// 授權要等銀行，對方 60 秒才回 UNKNOWN。
 				'timeout'     => 'merchant_trade' === $path ? 70 : 20,
 				'headers'     => [ 'User-Agent' => 'payuni' ],
 				'body'        => [
@@ -155,10 +138,7 @@ final class Embed {
 		];
 	}
 
-	/**
-	 * 結帳頁拿 token。訪客也要能用，所以只回 token，並用 nonce＋節流擋濫用。
-	 * 同一個 session 的 token 還沒用過、離到期還有 2 分鐘以上、約定與否一樣，就回同一個。
-	 */
+	/** 訪客也能打，所以只回 token，並用 nonce＋節流擋濫用。 */
 	public static function ajax_token(): void {
 		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), self::NONCE ) ) {
 			wp_send_json_error( [ 'message' => __( 'The security check failed. Please refresh the page and try again.', 'moksa-for-woocommerce' ) ], 403 );
@@ -168,14 +148,12 @@ final class Embed {
 		$renew     = false;
 		$order     = null;
 		if ( $order_id > 0 ) {
-			// 訂單付款頁（重新付款）：要對得上訂單金鑰才用這張訂單判斷要不要約定。
 			$order = wc_get_order( $order_id );
 			if ( ! $order instanceof \WC_Order || ! hash_equals( $order->get_order_key(), $order_key ) ) {
 				wp_send_json_error( [ 'message' => __( 'That order could not be found.', 'moksa-for-woocommerce' ) ], 404 );
 			}
 			$renew = Credit::renews_subscription( $order );
 		} else {
-			// 結帳頁一定有購物車；空購物車的請求不是來結帳的。
 			if ( ! function_exists( 'WC' ) || ! WC()->cart || WC()->cart->is_empty() ) {
 				wp_send_json_error( [ 'message' => __( 'Your session has expired. Please refresh the page.', 'moksa-for-woocommerce' ) ], 400 );
 			}
@@ -217,10 +195,6 @@ final class Embed {
 		wp_send_json_success( self::client_payload( $entry ) );
 	}
 
-	/**
-	 * @param array{token:string,expires:int,agree:bool,credit_token:string} $entry session 裡的 token。
-	 * @return array<string,mixed>
-	 */
 	private static function client_payload( array $entry ): array {
 		return [
 			'token'   => $entry['token'],
@@ -229,7 +203,6 @@ final class Embed {
 		];
 	}
 
-	/** 購物車裡有要自動續扣的訂閱（WooCommerce Subscriptions 或 WPSubscription）。 */
 	public static function cart_renews(): bool {
 		if ( 'yes' !== get_option( 'moksafowo_payuni_payment_subscriptions_enabled', 'no' ) ) {
 			return false;
@@ -237,17 +210,13 @@ final class Embed {
 		if ( Subscriptions::active() && class_exists( 'WC_Subscriptions_Cart' ) && \WC_Subscriptions_Cart::cart_contains_subscription() ) {
 			return true;
 		}
-		// 續訂單、重新訂閱在購物車付款時，訂單同樣會帶訂閱。
 		if ( Subscriptions::active() && ( ( function_exists( 'wcs_cart_contains_renewal' ) && wcs_cart_contains_renewal() ) || ( function_exists( 'wcs_cart_contains_resubscribe' ) && wcs_cart_contains_resubscribe() ) ) ) {
 			return true;
 		}
 		return Credit::wps_enabled() && [] !== WpSubscription::cart_recurrings();
 	}
 
-	/**
-	 * 約定信用卡的付款人識別碼：會員用固定的隨機碼（跟跳轉流程同一個），訪客每次一組。
-	 * 續扣只用回傳的 CreditHash，識別碼只是統一金流那邊的綁定對象。
-	 */
+	/** 會員用固定識別碼（跟跳轉流程同一個），訪客每次一組；續扣只用 CreditHash。 */
 	private static function credit_token( ?\WC_Order $order ): string {
 		if ( $order instanceof \WC_Order ) {
 			$id = Subscriptions::member_id( $order );
@@ -259,7 +228,7 @@ final class Embed {
 		return '' !== $id ? $id : 'mowp' . bin2hex( random_bytes( 12 ) );
 	}
 
-	/** WC session；訪客還沒有 session cookie 時建立，才能把 token 留到下單那一刻。 */
+	/** 訪客沒有 session cookie 時要建立，token 才留得到下單。 */
 	private static function session(): ?\WC_Session {
 		if ( ! function_exists( 'WC' ) || ! WC()->session instanceof \WC_Session ) {
 			return null;
@@ -270,11 +239,7 @@ final class Embed {
 		return WC()->session;
 	}
 
-	/**
-	 * session 裡還能用的 token。
-	 *
-	 * @return array{token:string,expires:int,agree:bool,credit_token:string}|null
-	 */
+	/** @return array{token:string,expires:int,agree:bool,credit_token:string}|null */
 	public static function current( ?\WC_Session $session = null ): ?array {
 		$session = $session ?? ( function_exists( 'WC' ) && WC()->session instanceof \WC_Session ? WC()->session : null );
 		if ( ! $session ) {
@@ -292,17 +257,14 @@ final class Embed {
 		];
 	}
 
-	/** token 一送去授權就作廢：成功、失敗都一樣，統一金流不讓同一個 token 再用。 */
+	/** 送去授權後不論成敗 token 都不能再用。 */
 	public static function forget(): void {
 		if ( function_exists( 'WC' ) && WC()->session instanceof \WC_Session ) {
 			WC()->session->set( self::SESSION_KEY, null );
 		}
 	}
 
-	/**
-	 * 節流：session、IP（IPv6 以 /64 為一組）、全站各算一份，先佔名額；拿不到鎖時當作已達上限。
-	 * 站台在 CDN 後面時很多顧客會共用 IP，所以 IP 的上限比 session 寬，再用全站上限擋大量請求。
-	 */
+	/** session、IP（IPv6 取 /64）、全站各算一份；CDN 後面多人共用 IP，所以 IP 上限較寬。拿不到鎖當作已滿。 */
 	private static function take_slot(): bool {
 		$keys = [];
 		if ( function_exists( 'WC' ) && WC()->session instanceof \WC_Session ) {
@@ -333,7 +295,7 @@ final class Embed {
 		return true;
 	}
 
-	/** 傳統結帳與訂單付款頁。區塊結帳由 Blocks\PayuniBlocksMethod 帶自己的腳本。 */
+	/** 區塊結帳由 PayuniBlocksMethod 自己帶腳本。 */
 	public static function enqueue_classic(): void {
 		if ( ! function_exists( 'is_checkout' ) || ! is_checkout() ) {
 			return;
@@ -373,13 +335,12 @@ final class Embed {
 	public static function register_sdk(): string {
 		$handle = 'moksafowo-payuni-sdk';
 		if ( ! wp_script_is( $handle, 'registered' ) ) {
-			// 統一金流規定只能從官方網址載入 SDK，不能打包進外掛。
+			// 統一金流規定 SDK 只能從官方網址載入。
 			wp_register_script( $handle, self::sdk_url(), [], MOKSAFOWO_VERSION, true );
 		}
 		return $handle;
 	}
 
-	/** @return array<string,mixed> 前端設定（傳統、區塊共用）。 */
 	public static function client_config(): array {
 		return [
 			'gatewayId' => Credit::GATEWAY_ID,
@@ -400,7 +361,6 @@ final class Embed {
 		];
 	}
 
-	/** 設定頁的「測試連線」：只拿一次 token，不建交易。 */
 	public static function render_test_button( array $value ): void {
 		?>
 		<tr valign="top">
@@ -414,7 +374,6 @@ final class Embed {
 		<?php
 	}
 
-	/** 「測試連線」按鈕的腳本，掛在統一金流後台腳本後面（只在設定頁與訂單頁載入）。 */
 	public static function admin_inline_script(): void {
 		if ( ! wp_script_is( 'moksafowo-payuni-admin', 'enqueued' ) ) {
 			return;
@@ -452,7 +411,6 @@ final class Embed {
 		wp_send_json_success( [ 'message' => $message ] );
 	}
 
-	/** 開通相關的錯誤碼換成商家看得懂、知道要做什麼的說明。 */
 	public static function describe( string $code, string $message ): string {
 		$map = [
 			'TOKEN03003' => __( 'PAYUNi has not enabled the embedded card form for this store yet. Apply for it in the PAYUNi dashboard.', 'moksa-for-woocommerce' ),

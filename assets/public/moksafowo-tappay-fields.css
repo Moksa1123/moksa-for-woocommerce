@@ -1,10 +1,4 @@
-/**
- * TapPay 傳統結帳的卡號 / 到期日 / CCV 容器。
- *
- * TPDirect.card.setup() 把安全 iframe 掛進這三個空容器，容器本身沒有任何尺寸 ——
- * 不給明確高度的話 iframe 存在於 DOM 裡但畫面上看不到也點不到。
- * 樣式對齊 TapPay 官方範例（.valid / .invalid 由 SDK 加在容器上）。
- */
+/* SDK 把 iframe 掛進這些空容器，不給明確高度的話畫面上看不到也點不到。 */
 .moksafowo-tappay-field {
 	display: block;
 	box-sizing: border-box;
@@ -32,11 +26,7 @@
 	border: 0;
 }
 
-/*
- * 到期日 / CVC 是 WooCommerce 的 form-row-first / form-row-last（float 排版）。
- * 容器不清除浮動的話，payment_box 的高度在這一列中間就結束，
- * 兩個欄位會壓到下一個付款方式上 —— 不分寬度都會發生。
- */
+/* 清除浮動，否則到期日／CVC 會壓到下一個付款方式上。 */
 .moksafowo-tappay-fields::after {
 	content: "";
 	display: table;

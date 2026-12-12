@@ -8,10 +8,7 @@ use Moksafowo\Modules\Shared\Caps;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 退款只開兩個唯讀 Ability：待處理清單、單張訂單的退款狀態。
- * 不回卡號、金鑰、顧客個資；只回金額、狀態與說明。
- */
+/** 唯讀 Ability：不回卡號、金鑰、顧客個資。 */
 final class Abilities {
 
 	public static function register(): void {
@@ -106,10 +103,6 @@ final class Abilities {
 		return [ 'orders' => $out ];
 	}
 
-	/**
-	 * @param mixed $args { order: string }。
-	 * @return array|\WP_Error
-	 */
 	public static function get_status( $args ) {
 		$id    = absint( preg_replace( '/[^0-9]/', '', (string) ( is_array( $args ) ? ( $args['order'] ?? '' ) : '' ) ) );
 		$order = $id ? wc_get_order( $id ) : false;

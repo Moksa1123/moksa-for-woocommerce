@@ -49,7 +49,7 @@ final class Module extends AbstractModule {
 		add_filter( 'woocommerce_default_address_fields', [ __CLASS__, 'relax_cvs_required_fields' ] );
 		add_action( 'woocommerce_after_checkout_validation', [ __CLASS__, 'validate_classic_phone' ], 10, 2 );
 		add_action( 'woocommerce_store_api_checkout_update_order_from_request', [ __CLASS__, 'validate_block_phone' ], 20 );
-		// 批次列印走 NPA-B54（PickupNotice 保留為無建單 fallback）
+		// 批次列印走 NPA-B54。
 		add_filter( 'moksafowo_shipping_batch_print_providers', [ __CLASS__, 'register_batch_print' ] );
 		Operations\PickupNotice::init();
 		add_action( 'wp_ajax_moksafowo_newebpay_shipping_create', [ __CLASS__, 'ajax_create_shipment' ] );
@@ -66,10 +66,6 @@ final class Module extends AbstractModule {
 		}
 	}
 
-	/**
-	 * @param array<string,array<string,mixed>> $providers Registered providers.
-	 * @return array<string,array<string,mixed>>
-	 */
 	public static function register_cvs_store_editor( array $providers ): array {
 		$providers['newebpay'] = [
 			'label'            => __( 'NewebPay convenience store pickup', 'moksa-for-woocommerce' ),
@@ -81,7 +77,7 @@ final class Module extends AbstractModule {
 			],
 			'open_map'         => [ Frontend\StoreSelector::class, 'admin_map_payload' ],
 			'session_store_id' => [ Frontend\StoreSelector::class, 'session_store_id' ],
-			// 建單讀共用鍵，但模組自己的鍵也有人讀（PickupNotice / 客戶端顯示），一起寫才不會兩邊對不上
+			// 模組自己的鍵也有人讀，跟共用鍵一起寫。
 			'sync'             => static function ( \WC_Order $order, array $store ): void {
 				$order->update_meta_data( \Moksafowo\Order\Meta\Keys::NEWEBPAY_SHIPPING_STORE_ID, $store['id'] );
 				$order->update_meta_data( \Moksafowo\Order\Meta\Keys::NEWEBPAY_SHIPPING_STORE_NAME, $store['name'] );
@@ -96,8 +92,7 @@ final class Module extends AbstractModule {
 			'moksafowo_newebpay_shipping_cvs' => __( 'NewebPay convenience store pickup', 'moksa-for-woocommerce' ),
 		];
 		$counter = static fn( \WC_Order $o ): int => Operations\PrintLabel::record_count( $o );
-		// 藍新沒有 records 陣列，只有單鍵 —— 這裡把它包成一筆虛擬記錄，
-		// 刪除就是清掉那組鍵（只清站上的，不會通知藍新作廢）
+		// 藍新只有單鍵，包成一筆虛擬記錄；刪除只清站上的，不通知藍新。
 		$lister  = static function ( \WC_Order $o ): array {
 			$no = (string) $o->get_meta( \Moksafowo\Order\Meta\Keys::NEWEBPAY_SHIPPING_LGS_NO );
 			if ( '' === $no ) {
@@ -137,7 +132,7 @@ final class Module extends AbstractModule {
 			'record_counter' => $counter,
 			'record_lister'  => $lister,
 			'record_deleter' => $deleter,
-			// NPA-B54 回傳統一 PDF，A6 規格無效
+			// NPA-B54 回傳統一 PDF。
 			'paper_modes'    => [ '1' ],
 		];
 		return $providers;
@@ -200,7 +195,7 @@ final class Module extends AbstractModule {
 				)
 			);
 			$order->save();
-			// 通知漏送或晚到時，商家按「查詢」要讓訂單狀態跟查到的貨態一致（與貨態通知同一套規則）。
+			// 商家按查詢時，訂單狀態照貨態通知同一套規則更新。
 			$target = (string) $mapped['wc_status'];
 			if ( '' !== $target
 				&& \Moksafowo\Modules\Shipping\Statuses\Registrar::is_usable( $target )
@@ -269,15 +264,11 @@ final class Module extends AbstractModule {
 		return $methods;
 	}
 
-	/**
-	 * 藍新超商取貨的到店簡訊靠收件人手機（UserTel 必填，09 開頭 10 碼），所以電話維持必填，
-	 * 不在這裡放寬。保留這個 filter 但不改欄位。
-	 */
+	/** 到店簡訊靠收件人手機，電話維持必填。 */
 	public static function relax_cvs_required_fields( array $fields ): array {
 		return $fields;
 	}
 
-	/** +886 912-345-678 這類寫法轉成 0912345678。 */
 	public static function normalize_mobile( string $phone ): string {
 		$digits = (string) preg_replace( '/\D+/', '', $phone );
 		if ( str_starts_with( $digits, '886' ) ) {
@@ -299,10 +290,6 @@ final class Module extends AbstractModule {
 		return __( 'For convenience store pickup, please enter a mobile number starting with 09 (10 digits) so the store can text you when the parcel arrives.', 'moksa-for-woocommerce' );
 	}
 
-	/**
-	 * @param array<string,mixed> $data   結帳資料。
-	 * @param \WP_Error           $errors 錯誤。
-	 */
 	public static function validate_classic_phone( $data, $errors ): void {
 		if ( ! $errors instanceof \WP_Error || ! self::is_newebpay_cvs( (array) ( $data['shipping_method'] ?? [] ) ) ) {
 			return;

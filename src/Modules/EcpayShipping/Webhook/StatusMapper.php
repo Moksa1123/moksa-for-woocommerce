@@ -9,8 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class StatusMapper extends AbstractStatusMapper {
 
-	// 碼義以綠界物流貨態表為準。C2C（交貨便）走 2xxx、B2C 店配走 3xxx、
-	// 宅配 / 郵局走 3xxx 後段與 5xxx；同一句中文在兩個號段各有一組碼，不可混用。
+	// C2C 走 2xxx、B2C 走 3xxx，宅配／郵局走 3xxx 後段與 5xxx；同一句中文在兩段各有一組碼。
 	private const MAP = [
 		// 出貨
 		'2030' => 'moksa-shipped',      // 物流中心驗收成功（C2C）
@@ -47,8 +46,7 @@ final class StatusMapper extends AbstractStatusMapper {
 		'2101' => 'moksa-store-closed', // 門市關轉店
 		'2104' => 'moksa-store-closed', // 門市關轉，請重選門市
 
-		// 未取件 —— 買家沒取貨的完整貨態鏈，從「未取」一路到「賣家取回包裹」。
-		// 全部停在未取件，不自動轉已退費：退不退款是商家決定，這裡只反映物流事實。
+		// 未取件：不自動轉已退費，退不退款由商家決定。
 		'2065' => 'moksa-unclaimed', // 買家未取包裹，將退回物流中心
 		'2074' => 'moksa-unclaimed', // 買家未取包裹，將退回物流中心
 		'2076' => 'moksa-unclaimed', // 買家未取包裹，已退回物流中心
@@ -93,9 +91,7 @@ final class StatusMapper extends AbstractStatusMapper {
 		add_action( 'moksafowo_shipping_status_received_ecpay_4444', [ __CLASS__, 'note_create_failed' ], 10, 2 );
 	}
 
-	/**
-	 * 4444＝訂單建立失敗：沒有對應的訂單狀態，留一則明確的備註請店家重新建立物流單。
-	 */
+	/** 4444＝建單失敗，沒有對應狀態，只留備註請店家重建。 */
 	public static function note_create_failed( \WC_Order $order, string $desc = '' ): void {
 		$order->add_order_note(
 			\Moksafowo\Order\Note::build(

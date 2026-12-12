@@ -184,7 +184,6 @@ final class Issue {
 				break;
 		}
 
-		// 商品列
 		$items          = [];
 		$total_taxable  = 0;
 		$total_refunded = (float) $order->get_total_refunded();
@@ -210,7 +209,6 @@ final class Issue {
 			$total_taxable += $amount;
 		}
 
-		// 運費獨立列
 		$shipping = (int) round( (float) $order->get_shipping_total() - (float) $order->get_total_shipping_refunded(), 0 );
 		if ( $shipping > 0 ) {
 			$items[]        = [
@@ -224,7 +222,7 @@ final class Issue {
 			$total_taxable += $shipping;
 		}
 
-		// 對帳修正（總額與小計不符時補一行）
+		// 總額與小計不符時補一行。
 		if ( $total_taxable !== $total ) {
 			$diff    = $total - $total_taxable;
 			$items[] = [
@@ -237,7 +235,6 @@ final class Issue {
 			];
 		}
 
-		// 稅額計算（spec §基本說明 含稅商品金額計算邏輯）
 		$is_b2b       = 'b2b' === $type;
 		$tax_amount   = $is_b2b ? ( $total - (int) round( $total / 1.05, 0 ) ) : 0;
 		$sales_amount = $is_b2b ? ( $total - $tax_amount ) : $total;
@@ -246,7 +243,7 @@ final class Issue {
 			'OrderId'              => $order_id_str,
 			'BuyerIdentifier'      => $buyer_identifier,
 			'BuyerName'            => mb_substr( $buyer_name, 0, 60 ),
-			// 地址是選填，只有紙本與統編發票才送。
+			// 只有紙本與統編發票才送地址。
 			'BuyerAddress'         => ( $is_b2b || ( 'b2c_carrier' === $type && '' === $carrier_type ) )
 				? mb_substr( $order->get_billing_address_1() . $order->get_billing_address_2(), 0, 100 )
 				: '',

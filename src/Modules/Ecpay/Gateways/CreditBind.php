@@ -12,13 +12,7 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 站內付 2.0 綁定信用卡：給 WooCommerce Subscriptions 自動續扣用。
- *
- * 首期走官方「首次交易與信用卡綁定」（35536 應用場景二）：顧客在付款頁輸入卡號，
- * 這筆授權就是首期款，同時取得 BindCardID；之後由 SubscriptionRenewal 以
- * CreatePaymentWithCardID 幕後扣款。首期 0 元（試用期）則以 1 元授權綁卡後放棄授權（場景一）。
- */
+/** 綁定信用卡給 WooCommerce Subscriptions 續扣；首期 0 元時以 1 元授權綁卡後放棄授權。 */
 final class CreditBind extends AbstractMowcGateway {
 
 	public const GATEWAY_ID = 'moksafowo_ecpay_credit_bind';
@@ -58,15 +52,13 @@ final class CreditBind extends AbstractMowcGateway {
 		return $supports;
 	}
 
-	/** 換卡頁有效期限：從「變更付款方式」送出起 30 分鐘。 */
 	private const CHANGE_TTL = 1800;
 
-	/** 顧客換卡的驗卡金額（同試用期綁卡，成功後放棄授權）。 */
+	/** 成功後放棄授權。 */
 	public static function verify_amount(): int {
 		return max( 1, (int) get_option( 'moksafowo_ecpay_bind_amount', '1' ) );
 	}
 
-	/** 這個訂閱有沒有進行中的顧客換卡（從「變更付款方式」送出後 30 分鐘內）。 */
 	public static function change_pending( \WC_Order $subscription ): bool {
 		return Subscriptions::is_changing_payment_method( $subscription )
 			&& (int) $subscription->get_meta( Keys::ECPAY_CHANGE_UNTIL ) > time();
@@ -80,12 +72,7 @@ final class CreditBind extends AbstractMowcGateway {
 		add_action( 'woocommerce_receipt_' . $this->id, [ $this, 'render_bind_form' ] );
 	}
 
-	/**
-	 * 「我的帳號 → 訂閱 → 查看」帶 moksafowo_ecpay_card_change：顯示換卡表單。
-	 * 只給這個訂閱的會員本人、且在換卡有效期限內。
-	 *
-	 * @param mixed $subscription_id WCS 傳入的訂閱 ID。
-	 */
+	/** 換卡表單，只給訂閱本人、且在換卡期限內。 */
 	public static function render_change_form( $subscription_id ): void {
 		if ( '1' !== \Moksafowo\Http\Input::get( 'moksafowo_ecpay_card_change' ) || ! Subscriptions::active() ) {
 			return;
@@ -102,16 +89,12 @@ final class CreditBind extends AbstractMowcGateway {
 	}
 
 
-	/**
-	 * 只在要綁卡的情境出現：購物車有訂閱、續訂購物車（顧客重付失敗的續訂單時 WCS 會把它放進結帳頁），
-	 * 或在付款頁重付一張訂閱相關訂單。
-	 */
+	/** 只在要綁卡時出現：訂閱或續訂購物車，或重付訂閱相關訂單。 */
 	public function is_available(): bool {
 		if ( ! Subscriptions::active() || ! parent::is_available() ) {
 			return false;
 		}
-		// 「變更付款方式」表單送出時 WCS 在 wp_loaded 就查可用付款方式，那時還判斷不出 order-pay 頁。
-		// 這個旗標網址就能設起來，但只影響「列不列出來」；真正換卡由 process_payment 檢查訂閱與本人。
+		// WCS 在 wp_loaded 就查付款方式，還判斷不出 order-pay 頁；這裡只影響列不列出，真正檢查在 process_payment。
 		if ( class_exists( 'WC_Subscriptions_Change_Payment_Gateway' ) && ! empty( \WC_Subscriptions_Change_Payment_Gateway::$is_request_to_change_payment ) ) {
 			return true;
 		}
@@ -132,8 +115,7 @@ final class CreditBind extends AbstractMowcGateway {
 			throw new \Exception( esc_html__( 'Invalid order', 'moksa-for-woocommerce' ) );
 		}
 		if ( Subscriptions::is_changing_payment_method( $order ) ) {
-			// 顧客換卡：先不動訂閱（Subscriptions::delay_payment_method_change），帶到換卡表單；
-			// 驗卡成功、綁卡完成才切換（BindHandler::apply_change_result）。
+			// 顧客換卡：綁卡完成才切換訂閱付款方式。
 			if ( (int) $order->get_user_id() !== get_current_user_id() ) {
 				wc_add_notice( __( 'This subscription could not be found.', 'moksa-for-woocommerce' ), 'error' );
 				return [
@@ -141,8 +123,7 @@ final class CreditBind extends AbstractMowcGateway {
 					'redirect' => '',
 				];
 			}
-			// 次數上限在真的送出卡號時才扣（BindHandler::create），這裡只開一個 30 分鐘的換卡期限。
-			// 「同時更新所有訂閱」要等綁卡成功才知道新卡，WCS 在這一步就會改其他訂閱，所以不支援。
+			// 次數在送出卡號時才扣。「同時更新所有訂閱」要等綁卡成功才知道新卡，所以不支援。
 			unset( $_POST['update_all_subscriptions_payment_method'] );
 			$order->update_meta_data( Keys::ECPAY_CHANGE_UNTIL, (string) ( time() + self::CHANGE_TTL ) );
 			$order->update_meta_data( Keys::ECPAY_CHANGE_FORMS, '0' );
@@ -169,12 +150,7 @@ final class CreditBind extends AbstractMowcGateway {
 		$this->render_form( $order, false );
 	}
 
-	/**
-	 * 綠界卡號表單（站內付 2.0 SDK）。
-	 *
-	 * @param \WC_Order $order  首期／重付的訂單，或換卡時的訂閱。
-	 * @param bool      $change 是不是顧客換卡（只驗卡綁卡，成功後放棄授權）。
-	 */
+	/** 換卡時只驗卡綁卡，成功後放棄授權。 */
 	public function render_form( \WC_Order $order, bool $change ): void {
 		$merchant_trade_no = Helper::generate_merchant_trade_no( $order->get_id() );
 		$member_id         = BindHandler::member_id( $order );
@@ -184,7 +160,7 @@ final class CreditBind extends AbstractMowcGateway {
 			return;
 		}
 		if ( $change ) {
-			// 每開一次表單就向綠界拿一組新的交易編號：同一個換卡期限內最多 5 次，避免重新整理一直產生。
+			// 同一個換卡期限內最多 5 次，避免重新整理一直產生。
 			$forms = (int) $order->get_meta( Keys::ECPAY_CHANGE_FORMS );
 			if ( $forms >= 5 ) {
 				echo '<p class="woocommerce-error">' . esc_html__( 'This card change page has been opened too many times. Please start again from “Change payment”.', 'moksa-for-woocommerce' ) . '</p>';
@@ -202,7 +178,7 @@ final class CreditBind extends AbstractMowcGateway {
 				'OrderInfo'      => [
 					'MerchantTradeDate' => current_time( 'Y/m/d H:i:s' ),
 					'MerchantTradeNo'   => $merchant_trade_no,
-					// 這筆授權就是首期款；試用期 0 元時以「驗卡金額」授權綁卡，成功後放棄授權（BindHandler）。
+					// 試用期 0 元時以驗卡金額授權，成功後放棄授權。
 					'TotalAmount'       => $total > 0 ? $total : self::verify_amount(),
 					'TradeDesc'         => BindHandler::item_name( $order ),
 					'ItemName'          => BindHandler::item_name( $order ),
@@ -231,7 +207,7 @@ final class CreditBind extends AbstractMowcGateway {
 		}
 
 		if ( $change ) {
-			// 綁卡成功前不動訂閱的續扣憑證，換卡資料另外存。
+			// 綁卡成功前不動訂閱的續扣憑證。
 			BindHandler::remember_change_mtn( $order, $merchant_trade_no );
 			$order->update_meta_data( Keys::ECPAY_CHANGE_MEMBER, $member_id );
 		} else {
@@ -240,9 +216,9 @@ final class CreditBind extends AbstractMowcGateway {
 		}
 		$order->save();
 
-		// SDK 必須在 #ECPayPayment 之後載入（35554），所以放 footer。
+		// SDK 必須在 #ECPayPayment 之後載入。
 		wp_enqueue_script( 'moksafowo-ecpay-bind-sdk', Ecpg::sdk_url(), [ 'jquery' ], MOKSAFOWO_VERSION, true );
-		// 綠界 SDK 直接呼叫全域 $.ajax，WordPress 的 jQuery 是 noConflict 模式沒有 $；只在這個付款頁補上。
+		// 綠界 SDK 呼叫全域 $.ajax，但 WP 的 jQuery 是 noConflict。
 		wp_add_inline_script( 'moksafowo-ecpay-bind-sdk', 'window.$ = window.$ || window.jQuery;', 'before' );
 		$path = MOKSAFOWO_PLUGIN_DIR . 'assets/public/moksafowo-ecpay-bind.js';
 		wp_enqueue_script(
@@ -307,7 +283,7 @@ final class CreditBind extends AbstractMowcGateway {
 			return new \WP_Error( 'moksafowo_ecpay_credit_action_missing_meta', __( 'No ECPay transaction ID was found, so the refund cannot be made here. Please refund it in the ECPay dashboard.', 'moksa-for-woocommerce' ) );
 		}
 
-		// 依請退款流程（35637）：已授權只能整筆放棄；要關帳整筆要先取消再放棄、部分用退刷；已關帳用退刷。
+		// 已授權只能整筆放棄；要關帳的整筆先取消再放棄、部分用退刷；已關帳用退刷。
 		$query   = Helper::query_credit_trade( $order );
 		$status  = is_wp_error( $query ) ? '' : (string) ( $query['RtnValue']['Status'] ?? '' );
 		$is_full = $amount_int >= (int) round( (float) $order->get_total() );
@@ -325,7 +301,7 @@ final class CreditBind extends AbstractMowcGateway {
 		foreach ( $steps as $i => $action ) {
 			$result = Ecpg::do_action( $mtn, $trade_no, $action, $amount_int );
 			if ( ! $result['ok'] && $i > 0 ) {
-				// 已取消關帳（E）、放棄（N）失敗：把關帳送回去，避免這筆授權沒人請款。
+				// 放棄失敗：把關帳送回去，避免這筆授權沒人請款。
 				$back = Ecpg::do_action( $mtn, $trade_no, 'C', $amount_int );
 				if ( $back['ok'] ) {
 					$order->add_order_note( __( 'The capture was cancelled but the authorization could not be voided, so the capture was requested again. Nothing has changed.', 'moksa-for-woocommerce' ) );

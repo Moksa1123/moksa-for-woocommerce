@@ -11,20 +11,11 @@ use Moksafowo\Http\CheckoutInput;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * TapPay 電子錢包共用基底（LINE Pay / 街口 / 悠遊付 / 一卡通 / 全支付…）。
- *
- * 這幾家的 SDK 介面高度統一 —— 都是 `TPDirect.<wallet>.getPrime(cb)`，回傳
- * `{ status, msg, prime }`；後端一律走 pay-by-prime，回應帶 `payment_url`
- * 要把顧客導過去，完成後回 `frontend_redirect_url` + `backend_notify_url`。
- *
- * 那條導轉路徑跟信用卡 3DS 完全相同，所以 result / notify 兩個 webhook
- * 直接沿用，不必各家再寫一份。
- *
- * 子類只要宣告：gateway id、標題、以及前端 SDK 的命名空間（sdk_namespace）。
+ * TapPay 電子錢包基底：導轉到錢包付款，回來走跟信用卡 3DS 相同的 result／notify。
  */
 abstract class AbstractWalletGateway extends \WC_Payment_Gateway {
 
-	/** 前端 `TPDirect.<這個值>.getPrime()`，例如 linePay / jkoPay / easyWallet。 */
+	/** 前端 `TPDirect.<這個值>.getPrime()`。 */
 	abstract public function sdk_namespace(): string;
 
 	abstract protected function default_title(): string;
@@ -34,7 +25,7 @@ abstract class AbstractWalletGateway extends \WC_Payment_Gateway {
 	}
 
 	public function __construct() {
-		$this->has_fields         = true; // 前端要跑 getPrime 才拿得到 token。
+		$this->has_fields         = true;
 		$this->method_title       = $this->default_title();
 		$this->method_description = $this->default_description();
 		$this->supports           = [ 'products', 'refunds' ];
@@ -84,7 +75,6 @@ abstract class AbstractWalletGateway extends \WC_Payment_Gateway {
 		if ( '' !== $this->description ) {
 			echo wp_kses_post( wpautop( wptexturize( $this->description ) ) );
 		}
-		// 錢包沒有要填的欄位 —— 只需要一個容器讓 JS 掛 getPrime，以及放 prime 的隱藏欄位。
 		?>
 		<div class="moksafowo-tappay-wallet"
 			data-moksafowo-tappay-gateway="<?php echo esc_attr( $this->id ); ?>"
@@ -126,7 +116,6 @@ abstract class AbstractWalletGateway extends \WC_Payment_Gateway {
 		);
 		$notify_url = home_url( '/wc-api/moksafowo_tappay_notify' );
 
-		// 錢包類一定要帶 result_url 物件 —— 顧客會離站到錢包 App / 網頁完成付款。
 		$payload = [
 			'prime'        => $prime,
 			'partner_key'  => Helper::partner_key(),
@@ -195,7 +184,6 @@ abstract class AbstractWalletGateway extends \WC_Payment_Gateway {
 
 		$payment_url = (string) ( $resp['payment_url'] ?? $resp['data']['payment_url'] ?? '' );
 		if ( '' === $payment_url ) {
-			// 錢包一定要導轉；沒拿到 URL 就是對方沒開通或參數不合，不能假裝成功。
 			$order->add_order_note(
 				sprintf(
 					/* translators: %s: wallet name */
@@ -265,7 +253,6 @@ abstract class AbstractWalletGateway extends \WC_Payment_Gateway {
 		return true;
 	}
 
-	/** 商品明細 —— TapPay 上限 100 字元，超過截斷。 */
 	protected function build_details( \WC_Order $order ): string {
 		$names = [];
 		foreach ( $order->get_items() as $item ) {

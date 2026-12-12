@@ -1,17 +1,4 @@
-/**
- * 共用超商選店卡片 helper —— 各物流商(ECPay / NewebPay / SmilePay)結帳選店共用,
- * 把重複的 escapeHtml / step 容器定位 / host 建立 / 卡片 markup / 表單送出抽出來。
- * 視覺對齊 PAYUni(見 cvs-store.css)。各家只留 provider 專屬邏輯(AJAX endpoint /
- * emap URL / 超商品牌選擇等)。
- *
- * window.moksafowoCvsStore:
- *   escapeHtml(s)
- *   stepContainer()                       — 取結帳運送 step 的 __content
- *   ensureHost(id)                        — 建立 / 定位卡片 host(塞進 step content)
- *   cardHtml({store, storeIdLabel, noneText, rightHtml, belowHtml})
- *   submitForm(apiUrl, formData)          — 建隱藏表單 POST(開外部地圖)
- *   whenCartIdle(cb)                      — 等區塊結帳的運送方式寫回 session 再執行
- */
+// window.moksafowoCvsStore：各物流商選店共用的 escapeHtml、stepContainer、ensureHost、cardHtml、submitForm、whenCartIdle。
 ( function () {
 	'use strict';
 
@@ -21,8 +8,7 @@
 		} );
 	}
 
-	// Host 必須塞進 step 的 __content(與運送方式同層內部),不能跟 step block 同層
-	// 當兄弟節點 — 後者拿不到 step content 左右 padding,卡片會左右各凸出 ~25px 跑版。
+	// Host 要塞進 step 的 __content，當兄弟節點會少了左右 padding 而跑版。
 	function stepContainer() {
 		var block = document.querySelector( '.wp-block-woocommerce-checkout-shipping-method-block' );
 		if ( block ) {
@@ -70,8 +56,7 @@
 	}
 
 	function submitForm( apiUrl, formData ) {
-		// 這一步會整頁導離結帳頁，回來是全新載入 —— 先把顧客填好的欄位存起來，
-		// 否則姓名電話地址全空。四家物流商都經過這裡，所以接在這裡就一次覆蓋。
+		// 會整頁導離結帳頁，先存顧客填好的欄位；四家物流商都經過這裡。
 		var go = function () {
 			postForm( apiUrl, formData );
 		};
@@ -97,10 +82,7 @@
 		f.submit();
 	}
 
-	/**
-	 * 目前選的運送方式 ID（含 instance，例如 foo:3）；找不到回空字串。
-	 * 只有一種運送方式時 WC 不印 radio：傳統結帳是 hidden input，區塊結帳要從 store 讀。
-	 */
+	// 只有一種運送方式時 WC 不印 radio：傳統結帳是 hidden input，區塊結帳要從 store 讀。
 	function chosenMethod() {
 		const radios = document.querySelectorAll( '.wc-block-components-shipping-rates-control input[type="radio"]:checked, input[type="radio"][name^="radio-control-"]:checked' );
 		for ( let i = 0; i < radios.length; i++ ) {
@@ -131,11 +113,7 @@
 		return '';
 	}
 
-	/**
-	 * 區塊結帳切換運送方式要等 Store API 寫回 session。WC 的 session 是整筆讀寫，
-	 * 寫回前就打開地圖的請求會讀到舊的運送方式，所以等購物車沒有進行中的更新再呼叫 cb。
-	 * 傳統結帳沒有購物車 store，直接執行；最多等 5 秒。
-	 */
+	// WC session 整筆讀寫，Store API 寫回前打開地圖會讀到舊運送方式，所以等購物車閒置（最多 5 秒）。
 	function whenCartIdle( cb ) {
 		var waited = 0;
 		var busy = function () {

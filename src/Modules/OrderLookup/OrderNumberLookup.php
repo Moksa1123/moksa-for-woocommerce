@@ -8,27 +8,17 @@ use Moksafowo\Modules\OrderLookup\Index\TermIndex;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 號碼 → 訂單查詢核心。REST endpoint 與 Abilities API 共用同一份。
- *
- * 索引就緒時走號碼索引（TermIndex）；否則 fallback 回 wc_get_orders
- * 的 's'（在 HPOS 下會把 SearchableKeys 加入的號碼 meta 一併納入）。
- */
+// 索引沒就緒時改走 wc_get_orders 的 's'（HPOS 下會含 SearchableKeys 加入的號碼 meta）。
 final class OrderNumberLookup {
 
-	/**
-	 * @param string $term  搜尋字串（訂單編號 / 發票 / 物流 / 金流號碼）。
-	 * @param int    $limit 最多回傳幾筆。
-	 * @return array<int, array{id:int, number:string, name:string, status:string, total:string, matched:string, edit_url:string}>
-	 */
+	/** @return array<int, array{id:int, number:string, name:string, status:string, total:string, matched:string, edit_url:string}> */
 	public static function resolve( string $term, int $limit = 10 ): array {
 		$term = trim( $term );
 		if ( mb_strlen( $term ) < 3 ) {
 			return [];
 		}
 
-		// 純數字先比對訂單編號放第一筆，但仍要搜號碼欄位：卡號末四碼、虛擬帳號、物流編號也是純數字，
-		// 命中訂單 ID 就直接回傳會把真正的那張單蓋掉。
+		// 純數字仍要搜號碼欄位：卡末四碼、虛擬帳號、物流編號也是純數字，不能命中訂單 ID 就直接回傳。
 		$direct = [];
 		if ( ctype_digit( $term ) ) {
 			$order = wc_get_order( (int) $term );
@@ -61,14 +51,6 @@ final class OrderNumberLookup {
 		return self::merge( $direct, $out, $limit );
 	}
 
-	/**
-	 * 訂單 ID 命中的那筆放最前面，其餘去掉重複。
-	 *
-	 * @param array<int, array<string,mixed>> $direct 訂單 ID 命中結果。
-	 * @param array<int, array<string,mixed>> $found  號碼搜尋結果。
-	 * @param int                             $limit  最多幾筆。
-	 * @return array<int, array<string,mixed>>
-	 */
 	private static function merge( array $direct, array $found, int $limit ): array {
 		$ids = array_column( $direct, 'id' );
 		foreach ( $found as $row ) {
@@ -80,18 +62,10 @@ final class OrderNumberLookup {
 		return array_slice( $direct, 0, max( 1, $limit ) );
 	}
 
-	/** 索引可用：已啟用、已建好、沒在重建。 */
 	private static function index_ready(): bool {
 		return TermIndex::is_enabled() && TermIndex::uses_terms() && empty( Index\Backfill::status()['running'] );
 	}
 
-	/**
-	 * 索引查詢路徑。
-	 *
-	 * @param string $term  搜尋字串。
-	 * @param int    $limit 最多回傳幾筆。
-	 * @return array<int, array{id:int, number:string, name:string, status:string, total:string, matched:string, edit_url:string}>
-	 */
 	private static function resolve_via_index( string $term, int $limit ): array {
 		$fields = SearchableKeys::query_fields();
 		if ( empty( $fields ) ) {
@@ -109,11 +83,6 @@ final class OrderNumberLookup {
 		return $out;
 	}
 
-	/**
-	 * @param \WC_Order $order   訂單。
-	 * @param string    $matched 命中的欄位標籤。
-	 * @return array{id:int, number:string, name:string, status:string, total:string, matched:string, edit_url:string}
-	 */
 	private static function format( \WC_Order $order, string $matched ): array {
 		$name = trim( $order->get_formatted_billing_full_name() );
 		return [

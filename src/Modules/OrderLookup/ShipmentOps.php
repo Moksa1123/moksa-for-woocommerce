@@ -8,18 +8,11 @@ use Moksafowo\Modules\Shipping\Admin\ShipmentCreator;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 破壞性操作:建立託運單(向物流商建單取號)。依訂單運送方式(method id 前綴
- * moksafowo_<provider>_shipping_)路由到對應 provider 的 Operations\Create*::run()。
- * 建單會向物流商真實下單取號(不可逆),故走人工確認關卡。各 Create 類自帶冪等保護。
- */
 final class ShipmentOps {
 
 	const CAP = 'manage_woocommerce';
 
-	/**
-	 * @return array<string, array{0: class-string|null, 1: string}>
-	 */
+	/** @return array<string, array{0: class-string|null, 1: string}> */
 	private static function providers(): array {
 		return ShipmentCreator::providers();
 	}
@@ -35,18 +28,12 @@ final class ShipmentOps {
 		return ShipmentCreator::provider_for( $order );
 	}
 
-	/**
-	 * @return array{ok:bool, message?:string}
-	 */
+	/** @return array{ok:bool, message?:string} */
 	private static function create_for( string $provider, \WC_Order $order ): array {
 		unset( $provider );
 		return ShipmentCreator::create( $order );
 	}
 
-	/**
-	 * @param mixed $args { order: string }。
-	 * @return array<string,mixed>|\WP_Error
-	 */
 	public static function prepare( $args ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
@@ -84,10 +71,6 @@ final class ShipmentOps {
 		);
 	}
 
-	/**
-	 * @param array<string,mixed> $params prepare() 的回傳。
-	 * @return string|\WP_Error
-	 */
 	public static function apply( array $params ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
@@ -121,10 +104,6 @@ final class ShipmentOps {
 
 	const MAX_BATCH = 30;
 
-	/**
-	 * @param mixed $raw array 或逗號 / 空白分隔字串。
-	 * @return string[]
-	 */
 	private static function normalize_refs( $raw ): array {
 		if ( is_string( $raw ) ) {
 			$raw = preg_split( '/[\s,，、]+/u', $raw ) ?: array();
@@ -142,10 +121,6 @@ final class ShipmentOps {
 		return array_slice( array_values( $out ), 0, self::MAX_BATCH );
 	}
 
-	/**
-	 * @param mixed $args { orders: array|string }。
-	 * @return array<string,mixed>|\WP_Error
-	 */
 	public static function batch_prepare( $args ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
@@ -201,10 +176,6 @@ final class ShipmentOps {
 		);
 	}
 
-	/**
-	 * @param array<string,mixed> $params batch_prepare() 的回傳。
-	 * @return string|\WP_Error
-	 */
 	public static function batch_apply( array $params ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );

@@ -7,14 +7,12 @@ defined( 'ABSPATH' ) || exit;
 
 final class Constants {
 
-	// data.
 	const ID           = 'moksafowo-linepay';
 	const TITLE        = 'LINE Pay Gateway';
 	const DESC         = 'Payments are received through the LINE Pay gateway.';
 	const METHOD_TITLE = 'LINE Pay';
 	const METHOD_DESC  = 'Payments are received through the LINE Pay gateway.';
 
-	// uri.
 	const URI_REQUEST = '/v3/payments/request';
 	const URI_CONFIRM = '/v3/payments/{transaction_id}/confirm';
 	const URI_DETAILS = '/v3/payments?transactionId={transaction_id}';
@@ -29,11 +27,9 @@ final class Constants {
 
 	const URI_CALLBACK_HANDLER = '/wc-api/moksafowo_linepay_payment';
 
-	// host.
 	const HOST_SANDBOX = 'https://sandbox-api-pay.line.me';
 	const HOST_REAL    = 'https://api-pay.line.me';
 
-	// request type.
 	const REQUEST_TYPE_REQUEST = 'request';
 	const REQUEST_TYPE_CONFIRM = 'confirm';
 	const REQUEST_TYPE_DETAILS = 'details';
@@ -47,11 +43,9 @@ final class Constants {
 	const REQUEST_TYPE_PREAPPROVED_EXPIRE = 'preapproved_expire';
 	const REQUEST_TYPE_DETAILS_BY_ORDER   = 'details_by_order';
 
-	// environment.
 	const ENV_SANDBOX = 'sandbox';
 	const ENV_REAL    = 'real';
 
-	// payment status.
 	const PAYMENT_STATUS_RESERVED  = 'reserved';
 	const PAYMENT_STATUS_AUTHED    = 'authed';
 	const PAYMENT_STATUS_CONFIRMED = 'confirmed';
@@ -59,11 +53,9 @@ final class Constants {
 	const PAYMENT_STATUS_REFUNDED  = 'refunded';
 	const PAYMENT_STATUS_FAILED    = 'failed';
 
-	// payment type.
 	const PAYMENT_TYPE_NORMAL      = 'NORMAL';
 	const PAYMENT_TYPE_PREAPPROVED = 'PREAPPROVED';
 
-	// log template.
 	const LOG_TEMPLATE_REFUND_FAILURE_AFTER_CONFIRM          = '[order_id: %s][requested confirm amount: %s][confirmed amount: %s] - %s';
 	const LOG_TEMPLATE_CONFIRM_FAILURE_MISMATCH_ORDER_AMOUNT = '[requested confirm amount: %s][reserved amount: %s] - unvalid amount';
 	const LOG_TEMPLATE_PAYMENT_CANCEL                        = '[order_id: %s][reserved_transaction_id: %s] - payment cancel';

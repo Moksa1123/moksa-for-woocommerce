@@ -9,14 +9,7 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 向 PayNow 查這張發票目前的狀態（PayNow_EInvoice v1.5 的 Invoice_Info）。
- *
- * 站上顯示的發票資料都是開立當下寫進去的；開立時逾時、或發票後來在 PayNow
- * 後台被作廢，站上都不會知道。發票要申報，這個落差不能靠猜。
- *
- * 只讀不覆蓋本地欄位。
- */
+/** 向 PayNow 查發票狀態，結果不覆蓋本地欄位。 */
 final class Query {
 
 	public static function run( \WC_Order $order ): array {
@@ -38,7 +31,6 @@ final class Query {
 			];
 		}
 
-		// Invoice_Info：開立,總額／作廢／折讓,總額,未確認折讓,已確認折讓
 		$parts  = (array) ( $resp['parts'] ?? [] );
 		$get    = static fn( int $i ): string => isset( $parts[ $i ] ) ? (string) $parts[ $i ] : '';
 		$labels = [

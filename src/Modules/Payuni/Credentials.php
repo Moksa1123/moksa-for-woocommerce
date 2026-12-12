@@ -6,7 +6,6 @@ namespace Moksafowo\Modules\Payuni;
 
 defined( 'ABSPATH' ) || exit;
 
-// 讀兼容 facade — 優先 `moksafowo_payuni_*`，fallback legacy `payuni_payment_*`
 final class Credentials {
 
 	public static function test_mode_enabled(): bool {
@@ -31,7 +30,7 @@ final class Credentials {
 
 	public static function merchant_id(): string {
 		$test = self::test_mode_enabled();
-		// 一律大寫、去空白：付款請求送大寫，通知回來比對、退款與查詢也要用同一個值。
+		// 送出、比對通知、退款、查詢都要用同一個值。
 		return strtoupper(
 			trim(
 				self::read_option(
@@ -42,7 +41,6 @@ final class Credentials {
 		);
 	}
 
-	/** 商店代號、HashKey、HashIV 都有值（金鑰解不開時會讀到空字串）。 */
 	public static function complete(): bool {
 		return '' !== self::merchant_id() && '' !== self::hashkey() && '' !== self::hashiv();
 	}

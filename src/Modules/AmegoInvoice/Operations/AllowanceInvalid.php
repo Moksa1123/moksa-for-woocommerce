@@ -8,13 +8,10 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 作廢折讓（g0501）。開過折讓的發票要先把折讓作廢，發票才作廢得了。
- * 光貿的折讓作廢是排隊處理，送出後要等一段時間發票才作廢得了，見 Invalid::RETRY_HOOK。
- */
+/** 開過折讓的發票要先作廢折讓；光貿是排隊處理，見 Invalid::RETRY_HOOK。 */
 final class AllowanceInvalid {
 
-	/** 這張發票開過的折讓。有些訂單只存了最後一張的編號，清單是空的時以它補上。 */
+	/** 有些訂單只存了最後一張折讓編號，清單空的時以它補上。 */
 	public static function allowances( \WC_Order $order ): array {
 		$list = $order->get_meta( Keys::AMEGO_INVOICE_ALLOWANCES );
 		if ( is_array( $list ) && ! empty( $list ) ) {
@@ -49,8 +46,7 @@ final class AllowanceInvalid {
 				[ 'CancelAllowanceNumber' => $allowance_no ],
 			]
 		);
-		// 4050141 等待作廢折讓（已送出、排隊中）、4050132 已存在作廢折讓：都視同已作廢。
-		// 4050131 折讓開立中：還不能作廢，回 retry 讓呼叫端排程再試。
+		// 4050141、4050132 視同已作廢；4050131 開立中，回 retry 讓呼叫端再試。
 		$code = (int) ( $result['code'] ?? 0 );
 		if ( ! $result['ok'] && 4050131 === $code ) {
 			return [
@@ -97,7 +93,7 @@ final class AllowanceInvalid {
 		];
 	}
 
-	/** 作廢發票前先作廢還有效的折讓；任何一張失敗就回傳錯誤，不繼續作廢發票。 */
+	/** 任何一張失敗就回傳錯誤，不繼續作廢發票。 */
 	public static function void_all( \WC_Order $order, string $reason ): array {
 		foreach ( self::allowances( $order ) as $row ) {
 			if ( ! empty( $row['voided'] ) ) {

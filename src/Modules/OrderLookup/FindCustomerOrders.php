@@ -6,16 +6,8 @@ namespace Moksafowo\Modules\OrderLookup;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 依顧客(email / 電話 / 姓名)查其所有訂單(唯讀,客服用)。走 wc_get_orders 的 's'
- * 搜尋(涵蓋帳單姓名 / email / 電話);email 另用 billing_email 精確比對提高命中。
- */
 final class FindCustomerOrders {
 
-	/**
-	 * @param mixed $input { query: string }。
-	 * @return array<string,mixed>
-	 */
 	public static function execute( $input ): array {
 		if ( ! current_user_can( 'edit_shop_orders' ) ) {
 			return array(
@@ -45,7 +37,6 @@ final class FindCustomerOrders {
 		}
 
 		$orders = wc_get_orders( $args );
-		// email 精確查若無結果,退回 's' 模糊。
 		if ( empty( $orders ) && isset( $args['billing_email'] ) ) {
 			unset( $args['billing_email'] );
 			$args['s'] = $query;

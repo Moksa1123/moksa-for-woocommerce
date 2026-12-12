@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 final class ShippingCardSection {
 
 	public static function init(): void {
-		// priority 21：與 payment(11) / invoice(31) 維持間隔，便於 ECPay 等 priority 10/30 先跑
+		// 與金流(11)／發票(31)保持間隔。
 		add_filter( 'moksafowo_order_info_cards', [ __CLASS__, 'add_shipping_card' ], 21, 2 );
 		add_action( 'admin_enqueue_scripts', [ __CLASS__, 'enqueue_assets' ] );
 	}

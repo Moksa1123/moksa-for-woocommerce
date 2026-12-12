@@ -53,7 +53,7 @@ abstract class AbstractAutoInvalid {
 		if ( ! $order instanceof \WC_Order ) {
 			return;
 		}
-		// 退款走過新流程（Refund\InvoiceSync）的單由它決定作廢或折讓，這裡不再依狀態自動作廢，避免重複。
+		// 走過退款流程的單由 Refund\InvoiceSync 決定作廢或折讓，這裡不再自動作廢。
 		if ( ! $from_refund_flow && 'refunded' === $order->get_status() && 'yes' === $order->get_meta( \Moksafowo\Order\Meta\Keys::REFUND_FLOW ) ) {
 			return;
 		}

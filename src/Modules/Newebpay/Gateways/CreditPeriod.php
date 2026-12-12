@@ -13,21 +13,13 @@ use Moksafowo\Order\Meta\Keys;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * 藍新信用卡定期定額（NDNP-1.0.8）：給 WooCommerce Subscriptions 用，扣款由藍新依委託排程執行。
- *
- * 首期以「立即執行委託金額授權」（PeriodStartType=2）建立委託，這筆授權就是首期款；
- * 之後每期結果由 PeriodHandler 收到通知時建立續訂單。委託的金額與扣款日在建立時固定，
- * 所以只接受「單一訂閱、無試用期、首期金額等於每期金額」而且週期對得上藍新格式的訂單。
- *
- * WPSubscription 有開辦費等一次性費用時，首期金額比每期多：首張訂單先用一般信用卡刷全額，
- * 付款完成後再建委託（PeriodStartType=1 十元驗證、不扣款），從下一期開始每期扣固定金額，
- * 由 SignupMandate 處理。
+ * 藍新信用卡定期定額，扣款由藍新依委託排程執行。委託金額與扣款日建立時就固定，
+ * 所以只接受單一訂閱、無試用期、首期等於每期金額的訂單（開辦費另由 SignupMandate 處理）。
  */
 final class CreditPeriod extends AbstractNewebpayGateway {
 
 	public const GATEWAY_ID = 'moksafowo_newebpay_credit_period';
 
-	/** 委託最多 99 期（PER10024）。 */
 	private const MAX_TIMES = 99;
 
 	public function __construct() {
@@ -47,7 +39,7 @@ final class CreditPeriod extends AbstractNewebpayGateway {
 		$supports = [ 'products', 'refunds' ];
 		if ( Subscriptions::active() ) {
 			$supports = array_merge( $supports, [ 'subscriptions', 'gateway_scheduled_payments', 'subscription_cancellation' ] );
-			// 暫停／恢復要呼叫修改委託狀態（NPA-B051），藍新審核開通後才能用；沒開通時暫停了藍新照扣，所以不開放。
+			// 修改委託要藍新開通，沒開通時暫停了藍新照扣。
 			if ( 'yes' === get_option( 'moksafowo_newebpay_mandate_changes', 'no' ) ) {
 				$supports = array_merge( $supports, [ 'subscription_suspension', 'subscription_reactivation' ] );
 			}
@@ -64,7 +56,7 @@ final class CreditPeriod extends AbstractNewebpayGateway {
 		return [];
 	}
 
-	/** 只有「先收開辦費＋首期」的訂單會走一般付款頁：只開信用卡，付完導去建委託。 */
+	/** 只有先收開辦費的訂單會走一般付款頁，付完導去建委託。 */
 	protected function extra_params( \WC_Order $order ): array {
 		return [
 			'CREDIT'    => 1,
@@ -171,8 +163,7 @@ final class CreditPeriod extends AbstractNewebpayGateway {
 	}
 
 	/**
-	 * 訂單對應的藍新委託排程；不符合定期定額條件時回 null。
-	 * upfront 大於 0 時是開辦費等一次性費用，首張訂單先用一般刷卡收全額，委託只扣之後的 times 期、每期 amount。
+	 * upfront 大於 0 時首張訂單先用一般刷卡收全額，委託只扣之後的期數。
 	 *
 	 * @return array{type:string,point:string,times:int,upfront:int,amount:int}|null
 	 */
@@ -185,7 +176,6 @@ final class CreditPeriod extends AbstractNewebpayGateway {
 			return null;
 		}
 		$sub = $subscriptions[0];
-		// 委託金額固定：首期（這張訂單）要等於每期金額，也不能有試用期。
 		if ( abs( (float) $sub->get_total() - (float) $order->get_total() ) > 0.001 || 0 !== (int) $sub->get_time( 'trial_end' ) ) {
 			return null;
 		}
@@ -195,8 +185,7 @@ final class CreditPeriod extends AbstractNewebpayGateway {
 	}
 
 	/**
-	 * WooCommerce 的計費週期換成藍新的 PeriodType／PeriodPoint（4.3.1）。
-	 * 藍新每月、每年只能「每 1 個」週期，每 N 天最少 2 天；對不上的回 null。
+	 * 藍新每月、每年只能每 1 個週期，每 N 天最少 2 天。
 	 *
 	 * @return array{type:string,point:string,times:int,upfront:int,amount:int}|null
 	 */
@@ -239,12 +228,10 @@ final class CreditPeriod extends AbstractNewebpayGateway {
 				return null;
 		}
 
-		// 沒有結束日的訂閱以上限 99 期建立；藍新另有「卡片到期日早於期數時自動截到到期日」的規則，
-		// 期數扣完後 PeriodHandler::mandate_finished 會把訂閱轉保留。
+		// 沒有結束日就用上限 99 期；藍新也可能依卡片效期截短。
 		$times = self::MAX_TIMES;
 		if ( $end > $start && function_exists( 'wcs_estimate_periods_between' ) ) {
 			$times = (int) ceil( (int) wcs_estimate_periods_between( $start, $end, $period ) / $interval );
-			// 只扣一期的訂閱不需要委託；超過 99 期藍新不收（PER10024）。
 			if ( $times < 2 || $times > self::MAX_TIMES ) {
 				return null;
 			}
@@ -258,10 +245,7 @@ final class CreditPeriod extends AbstractNewebpayGateway {
 		];
 	}
 
-	/**
-	 * 結帳頁：全部是同一週期的訂閱商品（WCS 合併成一張訂閱）、沒有試用期與開辦費、本次金額等於每期金額，且週期對得上。
-	 * 混一般商品或不同週期時首期金額與每期不同、或需要兩張委託，藍新做不到。
-	 */
+	/** 混一般商品或不同週期時首期金額與每期不同、或需要兩張委託，藍新做不到。 */
 	private static function cart_is_eligible(): bool {
 		$cart = WC()->cart;
 		if ( ! $cart || ! class_exists( 'WC_Subscriptions_Cart' ) || ! class_exists( 'WC_Subscriptions_Product' ) ) {
@@ -270,8 +254,7 @@ final class CreditPeriod extends AbstractNewebpayGateway {
 		if ( ! \WC_Subscriptions_Cart::cart_contains_subscription() || \WC_Subscriptions_Cart::cart_contains_free_trial() ) {
 			return false;
 		}
-		// WCS 建立訂閱時會把 WC()->cart 暫時換成續訂購物車再查可用付款方式；這裡判定不可用，
-		// 訂閱就不會記下付款方式而變成手動續訂。續訂購物車沒有首期可比，金額由 schedule_for_order 把關。
+		// WCS 建訂閱時會換成續訂購物車再查；這裡擋掉的話訂閱會變手動續訂。
 		if ( empty( $cart->recurring_cart_key ) ) {
 			$recurring = is_array( $cart->recurring_carts ?? null ) ? $cart->recurring_carts : [];
 			if ( 1 !== count( $recurring ) ) {
@@ -301,9 +284,7 @@ final class CreditPeriod extends AbstractNewebpayGateway {
 	}
 
 	/**
-	 * WPSubscription 的訂單：只接受建立訂閱的那張（續訂單由藍新照委託扣），一個訂閱、
-	 * 沒有試用期與運費。續訂單只有商品金額，所以首期多出來的部分只能是 WPSubscription 的
-	 * 開辦費（唯一一筆、名稱 Signup Fee），而且扣掉它後要剛好等於訂閱的每期價格。
+	 * 續訂單只有商品金額，首期多出的只能是開辦費，扣掉後要剛好等於每期價格。
 	 *
 	 * @return array{type:string,point:string,times:int,upfront:int,amount:int}|null
 	 */
@@ -356,14 +337,7 @@ final class CreditPeriod extends AbstractNewebpayGateway {
 		return null === self::wps_cart_issue();
 	}
 
-	/**
-	 * 購物車只有一個 WPSubscription 訂閱品項、沒有試用期，而且本次金額等於每期金額；
-	 * 多出來的只能是 WPSubscription 的開辦費（唯一一筆費用），不能是其他費用、運費或只折首期的優惠。
-	 *
-	 * 符合時回 null；不符合時回原因，讓結帳頁能告訴客人怎麼辦：
-	 * mixed（不只一個品項）、shipping（先收首期又有運費）、amount（折扣或其他費用讓首期對不上）、
-	 * unsupported（試用期、藍新排不出的週期或期數）。
-	 */
+	/** 符合回 null，否則回原因給結帳頁：mixed、shipping、amount、unsupported。 */
 	public static function wps_cart_issue(): ?string {
 		$recurrings = WpSubscription::cart_recurrings();
 		$cart       = WC()->cart;
@@ -408,8 +382,7 @@ final class CreditPeriod extends AbstractNewebpayGateway {
 	}
 
 	/**
-	 * WPSubscription 沒有結束日，只有「總共付幾次」；不限次數時以上限 99 期建立。
-	 * 先收首期（upfront）時第 1 次已在首張訂單付清，委託只扣剩下的次數。
+	 * 先收首期時第 1 次已付清，委託只扣剩下的次數。
 	 *
 	 * @return array{type:string,point:string,times:int,upfront:int,amount:int}|null
 	 */
@@ -423,7 +396,7 @@ final class CreditPeriod extends AbstractNewebpayGateway {
 		return $mapped;
 	}
 
-	/** 產品名稱只能有中英數、空格、底線，其餘符號轉成空格（4.3.1、PER10029）。 */
+	/** 藍新只收中英數、空格、底線。 */
 	public static function prod_desc( \WC_Order $order ): string {
 		$names = [];
 		foreach ( $order->get_items() as $item ) {

@@ -10,12 +10,7 @@ use Moksafowo\Modules\Shared\Frontend\PaymentInfoBox;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * PAYUNi 的 ATM／超商代碼繳費資訊，接上共用的繳費資訊區塊與繳費通知信（同其他五家）。
- *
- * 依訂單存的付款類型判斷，不看 gateway：單一入口（Unified）訂單、或商家之後改了顯示模式，
- * 舊訂單都照樣顯示。
- */
+/** 依訂單存的付款類型判斷、不看 gateway，商家改了顯示模式後舊訂單照樣顯示。 */
 final class CustomerPaymentInfo {
 
 	public static function init(): void {

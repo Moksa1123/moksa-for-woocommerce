@@ -6,18 +6,10 @@ namespace Moksafowo\Modules\OrderLookup;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 進階訂單列表(唯讀,報表型)。依狀態 / 日期區間 / 金流方式篩選,回傳精簡訂單清單。
- * 純走 wc_get_orders(HPOS 原生),不修改任何資料。
- */
 final class ListOrders {
 
 	const MAX = 50;
 
-	/**
-	 * @param mixed $input { status?: string, payment_method?: string, date_from?: string, date_to?: string, limit?: int }。
-	 * @return array<string,mixed>
-	 */
 	public static function run( $input ): array {
 		if ( ! current_user_can( 'edit_shop_orders' ) ) {
 			return array(

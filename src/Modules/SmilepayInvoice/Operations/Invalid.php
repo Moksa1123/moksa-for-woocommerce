@@ -39,7 +39,7 @@ final class Invalid {
 		}
 
 		$inv_date = (string) $order->get_meta( Keys::SMILEPAY_INVOICE_DATE );
-		// SmilePay invalid 要 YYYY/MM/DD 格式（從 stored 'YYYY-MM-DD HH:MM:SS' 拆出）
+		// 要 YYYY/MM/DD。
 		$inv_date_only = '' !== $inv_date ? str_replace( '-', '/', substr( $inv_date, 0, 10 ) ) : '';
 
 		$args = [

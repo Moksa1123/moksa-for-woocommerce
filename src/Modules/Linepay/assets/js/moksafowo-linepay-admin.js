@@ -2,15 +2,9 @@ jQuery(function ($) {
 	'use strict';
 
 	const { __, _x, _n, _nx } = wp.i18n;
-	/**
-	 * Object to handle LINE Pay admin functions.
-	 */
 	var linepay_admin = {
-		/**
-		 * Initialize.
-		 */
 		init: function () {
-			// 測試／正式欄位的顯示由設定頁的 CSS 依開關決定（Settings\EnvBanner），這裡不處理。
+			// 測試／正式欄位的顯示由設定頁 CSS 處理。
 			$( document ).on( 'click', '.moksafowo-linepay-confirm-btn', function( event ){
 				event.preventDefault();
 				if ( ! window.confirm( moksafowo_linepay.confirm_msg ) ) {

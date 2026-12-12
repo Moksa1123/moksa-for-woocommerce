@@ -9,20 +9,9 @@ use Moksafowo\Modules\Shared\Frontend\Interstitial;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * 後台訂單編輯頁改／選超商門市。
- *
- * 各物流模組透過 moksafowo_cvs_store_editor_providers 註冊描述子：
- *   'ecpay' => [
- *       'label'    => 'ECPay',
- *       'methods'  => [ method_id => title ],   // 只列 CVS 方式
- *       'meta'     => [ 'id' => ..., 'name' => ..., 'address' => ... ],
- *       'open_map' => callable( \WC_Order, string $method_id ): array|\WP_Error,
- *       'sync'     => callable( \WC_Order, array $store ): void,   // optional
- *   ]
- *
- * open_map 回傳 [ 'api_url' => ..., 'form_data' => [...] ]（POST）
- * 或 [ 'url' => ... ]（GET）。地圖開在新視窗，選完由 render_return()
- * 用 postMessage 把門市推回訂單編輯頁，頁面上還沒存的編輯不會被沖掉。
+ * 後台訂單編輯頁改／選超商門市。各物流用 moksafowo_cvs_store_editor_providers 註冊
+ * label、methods、meta(id/name/address)、open_map(order, method_id)、sync(order, store)。
+ * 地圖開新視窗，選完用 postMessage 推回，頁面上未存的編輯不會被沖掉。
  */
 final class CvsStoreEditor {
 
@@ -41,15 +30,7 @@ final class CvsStoreEditor {
 		add_action( 'wp_ajax_moksafowo_cvs_admin_fields', [ __CLASS__, 'ajax_fields' ] );
 	}
 
-	/**
-	 * @return array<string,array<string,mixed>>
-	 */
 	public static function providers(): array {
-		/**
-		 * 各物流模組在此註冊「後台可改門市」的描述子。
-		 *
-		 * @param array<string,array<string,mixed>> $providers Provider descriptors.
-		 */
 		$providers = (array) apply_filters( 'moksafowo_cvs_store_editor_providers', [] );
 		$clean     = [];
 		foreach ( $providers as $key => $p ) {
@@ -61,11 +42,7 @@ final class CvsStoreEditor {
 		return $clean;
 	}
 
-	/**
-	 * 找出這張訂單屬於哪一家的超商取貨；找不到回 null。
-	 *
-	 * @return array{key:string,provider:array<string,mixed>,method_id:string}|null
-	 */
+	/** @return array{key:string,provider:array<string,mixed>,method_id:string}|null */
 	public static function match( \WC_Order $order ): ?array {
 		$providers = self::providers();
 		if ( empty( $providers ) ) {
@@ -86,17 +63,7 @@ final class CvsStoreEditor {
 		return null;
 	}
 
-	/**
-	 * 把門市三欄塞進運送地址的「編輯」面板。
-	 *
-	 * WC 只在 $_POST[ $field['id'] ] 存在時才寫入，而 id 就是 input name，
-	 * 所以這裡直接把 meta key 當 id 用，存檔由 WC 自己完成。
-	 *
-	 * @param array<string,array<string,mixed>> $fields  Shipping fields.
-	 * @param \WC_Order|false                   $order   Order object.
-	 * @param string                            $context view|edit.
-	 * @return array<string,array<string,mixed>>
-	 */
+	/** WC 只在 $_POST[ id ] 存在時寫入，所以直接拿 meta key 當 id，存檔交給 WC。 */
 	public static function add_fields( array $fields, $order = false, string $context = 'edit' ): array {
 		if ( ! $order instanceof \WC_Order ) {
 			return $fields;
@@ -108,16 +75,11 @@ final class CvsStoreEditor {
 		return array_merge( $fields, self::store_fields( $order, $match['provider'] ) );
 	}
 
-	/**
-	 * @param \WC_Order           $order    Order.
-	 * @param array<string,mixed> $provider Provider descriptor.
-	 * @return array<string,array<string,mixed>>
-	 */
 	private static function store_fields( \WC_Order $order, array $provider ): array {
 		$meta   = $provider['meta'];
 		$fields = [];
 
-		// value 一定要自己給 —— WC 的預設值查的是 _shipping_{key}，跟我們的 meta key 不同
+		// WC 預設值查 _shipping_{key}，跟我們的 meta key 不同，value 要自己給。
 		$fields['moksafowo_cvs_store_id'] = [
 			'id'              => $meta['id'],
 			'label'           => __( 'Pickup store number', 'moksa-for-woocommerce' ),
@@ -149,13 +111,7 @@ final class CvsStoreEditor {
 		return $fields;
 	}
 
-	/**
-	 * 門市編號欄。update_callback 取代 WC 的預設寫入，所以進來時 meta 還是舊值 —— 換店的判斷靠這個時間差。
-	 *
-	 * @param string    $field_id Meta key.
-	 * @param string    $value    Sanitized value.
-	 * @param \WC_Order $order    Order.
-	 */
+	/** update_callback 進來時 meta 還是舊值，換店判斷靠這個時間差。 */
 	public static function save_store_id( string $field_id, string $value, \WC_Order $order ): void {
 		$before = (string) $order->get_meta( $field_id );
 		$order->update_meta_data( $field_id, $value );
@@ -177,13 +133,7 @@ final class CvsStoreEditor {
 		}
 	}
 
-	/**
-	 * 地址欄是三欄裡最後被處理的，借它收尾把各家自己的 meta 同步過去。
-	 *
-	 * @param string    $field_id Meta key.
-	 * @param string    $value    Sanitized value.
-	 * @param \WC_Order $order    Order.
-	 */
+	/** 地址欄最後處理，借它收尾同步各家自己的 meta。 */
 	public static function save_address( string $field_id, string $value, \WC_Order $order ): void {
 		$order->update_meta_data( $field_id, $value );
 
@@ -194,13 +144,9 @@ final class CvsStoreEditor {
 	}
 
 	/**
-	 * 從後台表單以外的地方改門市（目前是 AI 助手）用的單一入口。
-	 * 三個欄位一起寫，再跑該家的 sync —— 跟後台存檔走同一組 meta 與同一個 sync callback，
-	 * 兩條路徑不會寫出不一樣的結果。呼叫端負責 capability 與訂單備註。
+	 * 表單以外改門市的單一入口，跟後台存檔走同一組 meta 與 sync；呼叫端負責權限與訂單備註。
 	 *
-	 * @param \WC_Order                                     $order Order.
-	 * @param array{id:string,name?:string,address?:string} $store Store data.
-	 * @return array{id:string,name:string,address:string}|null 寫入後的值；訂單不是超商取貨時回 null。
+	 * @return array{id:string,name:string,address:string}|null
 	 */
 	public static function write_store( \WC_Order $order, array $store ): ?array {
 		$match = self::match( $order );
@@ -226,10 +172,6 @@ final class CvsStoreEditor {
 		];
 	}
 
-	/**
-	 * @param \WC_Order           $order    Order.
-	 * @param array<string,mixed> $provider Provider descriptor.
-	 */
 	private static function run_sync( \WC_Order $order, array $provider ): void {
 		if ( ! isset( $provider['sync'] ) || ! is_callable( $provider['sync'] ) ) {
 			return;
@@ -336,11 +278,7 @@ final class CvsStoreEditor {
 		wp_send_json_success( $result );
 	}
 
-	/**
-	 * 後台把運送方式改成（或改離開）超商取貨時，訂單資料面板是伺服器端畫好的、不會跟著
-	 * 品項面板的 AJAX 重畫。這支負責回傳當下該有的門市欄位，讓前端就地換掉，
-	 * 商家不用先存檔再重新整理才看得到門市欄位。
-	 */
+	/** 訂單資料面板不會跟著 AJAX 重畫，改運送方式時由這支回傳門市欄位給前端就地替換。 */
 	public static function ajax_fields(): void {
 		check_ajax_referer( self::NONCE_ACTION, 'nonce' );
 		if ( ! current_user_can( self::CAPABILITY ) ) {
@@ -383,11 +321,7 @@ final class CvsStoreEditor {
 		);
 	}
 
-	/**
-	 * 選完店的回程頁：把門市 postMessage 回開啟它的訂單編輯頁，然後關掉自己。
-	 *
-	 * @param array{id:string,name?:string,address?:string} $store Store data.
-	 */
+	/** 選完店的回程頁：postMessage 回訂單編輯頁後關掉自己。 */
 	public static function render_return( array $store ): void {
 		$payload = wp_json_encode(
 			[

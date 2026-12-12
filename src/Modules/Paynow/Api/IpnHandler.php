@@ -12,7 +12,6 @@ defined( 'ABSPATH' ) || exit;
 
 final class IpnHandler {
 
-	/** 各付款方式在 PayNow 的 PayType（見各 Gateway 的 pay_type()）。 */
 	private const PAY_TYPES = [
 		'moksafowo_paynow_credit'             => '01',
 		'moksafowo_paynow_webatm'             => '02',
@@ -28,9 +27,7 @@ final class IpnHandler {
 	private const IMMEDIATE_TYPES = [ '01', '02', '09', '11' ];
 
 	public static function handle(): void {
-		// PayNow gateway IPN: no WP nonce possible (external server cannot send one).
-		// Source authenticity verified via PassCode (SHA1 + hash_equals, self::verify_pass_code) on line ~62
-		// before any order state change. All fields sanitized at capture via map_deep + sanitize_text_field.
+		// 外部伺服器帶不了 nonce；改狀態前先驗 PassCode。
 		$post   = Input::all_post();
 		$source = [] !== $post ? $post : Input::all_get();
 
@@ -44,7 +41,7 @@ final class IpnHandler {
 			$source
 		);
 
-		// 驗 PassCode 前只記欄位名稱：任何人都能打這個網址，內容不可信。
+		// 驗 PassCode 前內容不可信，只記欄位名稱。
 		Helper::log( 'callback received', [ 'fields' => array_map( 'sanitize_key', array_keys( $posted ) ) ] );
 
 		$order_no   = self::pick( $posted, [ 'OrderNo' ] );
@@ -73,8 +70,7 @@ final class IpnHandler {
 			self::reply( 404, 'ORDER_NOT_LOADABLE' );
 		}
 
-		// PayType 不在簽章範圍內：取號／失敗通知用的四欄 PassCode 就是付款表單上顧客看得到的值，
-		// 不檢查的話下單的人能自己送一則別種付款方式的取號通知，塞入假的繳費帳號或連結。
+		// PayType 不在簽章範圍，四欄 PassCode 顧客又看得到：不檢查的話可以自己送別種付款方式的取號通知。
 		$expected_type = self::PAY_TYPES[ $order->get_payment_method() ] ?? '';
 		if ( '' === $expected_type || $expected_type !== $pay_type ) {
 			Helper::warn(
@@ -103,7 +99,7 @@ final class IpnHandler {
 		if ( '05' === $pay_type && $is_success ) {
 			$pass_code2 = self::pick( $posted, [ 'PassCode2' ] );
 			$email      = (string) $order->get_billing_email();
-			// PassCode2 為此付款方式的必要驗證,未帶或不符一律拒絕(fail-closed)。
+			// 沒帶或不符一律拒絕。
 			if ( '' === $pass_code2 || '' === $email
 				|| ! Signature::verify( Signature::make_pass_code2( $pass_code, $email ), $pass_code2 ) ) {
 				Helper::warn( 'callback PassCode2 mismatch — rejected', [ 'order_no' => $order_no ] );
@@ -111,7 +107,7 @@ final class IpnHandler {
 			}
 		}
 
-		// 已付款的訂單：晚到的取號／失敗通知只留備註，不改狀態也不覆寫交易資料（退款要用原本那筆）。
+		// 晚到的通知只留備註，不覆寫交易資料（退款要用原本那筆）。
 		if ( $order->is_paid() && ! $is_success ) {
 			$order->add_order_note(
 				sprintf(
@@ -123,7 +119,7 @@ final class IpnHandler {
 			self::reply( 200, 'OK' );
 		}
 
-		// 成功通知的金額要跟訂單一致（取號後訂單被改過金額、顧客照舊金額繳費）。
+		// 取號後訂單金額可能被改過。
 		if ( $is_success && ! $order->is_paid() && (int) $total !== (int) ceil( (float) $order->get_total() ) ) {
 			$order->update_status(
 				'on-hold',
@@ -170,8 +166,7 @@ final class IpnHandler {
 			return Signature::verify( $expected, $actual );
 		}
 
-		// 規格：「成功交易回傳時才加上 TranStatus」，成功通知一定是五欄。四欄的值就是付款表單上
-		// 顧客看得到的 PassCode，成功通知若接受四欄，任何人都能自己送一則「付款成功」。
+		// 成功通知一定是五欄；四欄的值顧客看得到，接受的話任何人都能送「付款成功」。
 		if ( $is_success ) {
 			$with_status = Signature::make( ...array_merge( $base, [ strtoupper( $tran ) ] ) );
 			return Signature::verify( $with_status, $actual );
@@ -295,10 +290,7 @@ final class IpnHandler {
 		}
 	}
 
-	/**
-	 * 繳費帳號、條碼、代碼只能是英數字：取號通知只驗四欄 PassCode（付款表單上顧客看得到），
-	 * 不合格式的值不寫進訂單，也就不會出現在繳費資訊信裡。
-	 */
+	/** 只收英數字：取號通知的 PassCode 顧客看得到，不合格式的值不寫進訂單。 */
 	private static function code( string $value ): string {
 		return 1 === preg_match( '/^[A-Za-z0-9-]{1,30}$/', $value ) ? $value : '';
 	}

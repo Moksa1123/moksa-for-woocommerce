@@ -23,7 +23,7 @@ final class EmailTrackingProvider {
 		}
 		$records = CreateOrder::get_records( $order );
 		if ( empty( $records ) ) {
-			// 超商與單溫層黑貓只寫單鍵；LGS_TYPE 存的是 C2C／B2C，認不出是哪家，要從物流類型推。
+			// LGS_TYPE 存的是 C2C／B2C，認不出哪家，要從物流類型推。
 			$type    = (string) $order->get_meta( Keys::SMILEPAY_SHIPPING_TYPE );
 			$records = [
 				[

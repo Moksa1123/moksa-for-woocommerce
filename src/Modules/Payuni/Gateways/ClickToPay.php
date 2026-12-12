@@ -1,6 +1,6 @@
 <?php
 /**
- * 統一金流 Click to Pay（Mastercard／EMVCo 快速結帳）獨立按鈕。
+ * 統一金流 Click to Pay 獨立按鈕。
  *
  * @package Moksafowo
  */
@@ -13,11 +13,7 @@ use Moksafowo\Modules\Payuni\Api\PaymentRequest;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 付款請求帶 ClickToPay=1（官方 UPP 參數）；商店要先在統一金流後台「支付工具」開 Click to Pay。
- * 回傳 PaymentType=1（信用卡）、AuthType=8，付款結果、請款、退款都走信用卡流程，所以宣告 refunds。
- * 做成獨立按鈕（同 Apple Pay／Google Pay／Samsung Pay），預設不啟用。
- */
+/** 回傳的是信用卡交易，請款、退款都走信用卡流程。 */
 final class ClickToPay extends GatewayBase {
 
 	const GATEWAY_ID = 'moksafowo_payuni_clicktopay';
@@ -73,13 +69,6 @@ final class ClickToPay extends GatewayBase {
 		);
 	}
 
-	/**
-	 * 付款頁只顯示 Click to Pay。
-	 *
-	 * @param array<string,mixed> $args  付款請求。
-	 * @param \WC_Order           $order 訂單。
-	 * @return array<string,mixed>
-	 */
 	public function add_click_to_pay_flag( $args, $order ) {
 		$args['ClickToPay'] = '1';
 		return $args;

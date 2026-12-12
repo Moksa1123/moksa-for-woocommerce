@@ -9,10 +9,7 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 作廢綠界官方外掛或 woomp 開的舊發票。用 Moksa 綠界發票設定的商店帳號送出，
- * 所以兩邊要是同一組綠界帳號；作廢結果記在 Moksa 自己的 meta，舊外掛的資料不改。
- */
+/** 作廢舊外掛開的發票。用 Moksa 綠界發票設定的帳號送出，結果記在自己的 meta。 */
 final class LegacyInvalid {
 
 	public const AJAX_ACTION = 'moksafowo_ecpay_legacy_invoice_void';
@@ -32,14 +29,12 @@ final class LegacyInvalid {
 		if ( ! $order instanceof \WC_Order ) {
 			wp_send_json_error( [ 'message' => __( 'The order could not be found.', 'moksa-for-woocommerce' ) ], 404 );
 		}
-		// 跟開折讓用同一把鎖：折讓與作廢不同時跑。
+		// 跟折讓同一把鎖。
 		$result = LegacyAllowance::locked( $order->get_id(), static fn( \WC_Order $fresh ) => self::run( $fresh, $reason ) );
 		$result['ok'] ? wp_send_json_success( $result ) : wp_send_json_error( $result );
 	}
 
-	/**
-	 * @return array{ok: bool, message: string}
-	 */
+	/** @return array{ok: bool, message: string} */
 	public static function run( \WC_Order $order, string $reason ): array {
 		$legacy = LegacyOrderData::invoice( $order );
 		if ( null === $legacy || ! LegacyOrderData::ecpay_actionable( $legacy ) ) {
@@ -62,7 +57,7 @@ final class LegacyInvalid {
 			];
 		}
 
-		// 綠界要正確的開立日期，錯了就「查無發票」；查不到寧可請店家到綠界後台，不猜日期。
+		// 日期錯就「查無發票」；查不到寧可請店家到綠界後台，不猜日期。
 		$date = LegacyInvoiceDate::resolve( $order, $legacy );
 		if ( '' === $date ) {
 			return [

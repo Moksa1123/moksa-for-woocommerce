@@ -6,12 +6,6 @@ namespace Moksafowo\Modules\OrderLookup;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * WordPress Abilities API — moksa-for-woocommerce/find-order-by-number。
- *
- * 唯讀 ability：用發票 / 物流 / 金流號碼查訂單。供 WP 命令面板、REST、
- * 以及（商家開啟 WC MCP 後）AI 共用。需 WP 6.9+ 核心 Abilities API。
- */
 final class Ability {
 
 	const ABILITY = 'moksa-for-woocommerce/find-order-by-number';
@@ -1346,7 +1340,7 @@ final class Ability {
 						'destructive' => false,
 						'idempotent'  => false,
 					],
-					// 會寫入訂單：不經任何 MCP 公開（本外掛、官方 MCP Adapter、WooCommerce 的都不列），只給站內 AI 助理（要使用者按確認）。
+					// 會寫入訂單：不經任何 MCP 公開，只給站內 AI 助理（需使用者確認）。
 					'mcp'          => [
 						'public' => false,
 						'type'   => 'tool',
@@ -1356,10 +1350,6 @@ final class Ability {
 		);
 	}
 
-	/**
-	 * @param mixed $input { order: string, note: string }。
-	 * @return array<string,mixed>
-	 */
 	public static function execute_add_note( $input ): array {
 		if ( ! current_user_can( 'edit_shop_orders' ) ) {
 			return [
@@ -1383,8 +1373,7 @@ final class Ability {
 				'message' => __( 'The note cannot be empty.', 'moksa-for-woocommerce' ),
 			];
 		}
-		// 記在呼叫者名下並標出來源，不然看起來跟金流、物流的系統備註一模一樣，
-		// 被訂單內容誘導的 AI 就能寫出「已收到款項」之類的假系統備註。
+		// 記在呼叫者名下並標來源，免得被誘導的 AI 寫出像系統備註的假備註。
 		$note_id = $order->add_order_note(
 			/* translators: %s: note text written by the AI assistant */
 			sprintf( __( '[Moksa AI] %s', 'moksa-for-woocommerce' ), $note ),
@@ -1583,74 +1572,36 @@ final class Ability {
 		);
 	}
 
-	/**
-	 * @param mixed $input ability 輸入（{ number: string }）。
-	 * @return array<int, array<string, mixed>>
-	 */
 	public static function execute( $input ): array {
 		$number = is_array( $input ) && isset( $input['number'] ) ? (string) $input['number'] : '';
 		return [ 'orders' => OrderNumberLookup::resolve( $number, 10 ) ];
 	}
 
-	/**
-	 * @param mixed $input ability 輸入（{ order: string }）。
-	 * @return array<string, mixed> 訂單明細，找不到回空陣列。
-	 */
 	public static function execute_details( $input ): array {
 		$order   = is_array( $input ) && isset( $input['order'] ) ? (string) $input['order'] : '';
 		$details = OrderDetails::resolve( $order );
 		return null === $details ? [] : $details;
 	}
 
-	/** @var array<string,bool> 本次請求被隱藏出 MCP 的破壞性能力清單（由 gate_mcp_exposure 填）。 */
 	private static $mcp_hidden = array();
 
-	/**
-	 * 註冊時 gate MCP 暴露：破壞性 moksa-for-woocommerce 能力的 meta.mcp.public 一律設為 false，
-	 * 並記錄供 deprecated WC endpoint 同步排除（不看「暴露破壞性工具」開關）。
-	 *
-	 * **核心不讀 `meta.mcp.public`** —— WP 7.1 的 Abilities API 對 `meta['mcp']` 零引用，
-	 * 核心的 `meta['public']` 只用來 seed `show_in_rest`，而我們每個 ability 都顯式寫了
-	 * `show_in_rest`，所以那條路輪不到它。
-	 *
-	 * **但讀它的不只我們自己。** 官方 MCP Adapter（`WordPress/mcp-adapter`，非核心）的
-	 * `McpAbilityExposure::is_meta_public()` 第一件事就是讀 `meta.mcp.public`，而且它
-	 * **優先於** `meta.public`：`false` 會把一個 public 的能力擋在 MCP 外，`true` 會把
-	 * private 的放進去。也就是說站台一旦裝了官方 adapter，這道 gate 就是唯一擋住那 15 個
-	 * 破壞性能力被暴露出去的東西 —— **不要因為「好像只有自己讀」就把它拿掉**，
-	 * 也別把這個鍵換成核心的 `public`（那會同時廢掉我們自己的 server 與 adapter 兩道）。
-	 * 破壞性能力即使暴露也只會「提議」（execute_callback 一律是 propose-only 的 *prepare），
-	 * 真正變更在非-ability 的 *apply（僅站內確認 REST 可達）。此 gate 為防禦縱深。
-	 *
-	 * @param mixed $args ability 註冊參數。
-	 * @param mixed $name ability 名稱。
-	 * @return mixed
-	 */
+	// 官方 MCP Adapter 會優先讀 meta.mcp.public，這裡是擋住破壞性能力外露的唯一關卡；別拿掉，也別改成核心的 public。
 	public static function gate_mcp_exposure( $args, $name ) {
 		if ( ! is_string( $name ) || 0 !== strpos( $name, 'moksa-for-woocommerce/' ) || ! is_array( $args ) ) {
 			return $args;
 		}
-		// 破壞性能力對第三方 MCP（官方 Adapter、WooCommerce）一律不公開，不看「暴露破壞性工具」
-		// 開關——那個開關只給本外掛自己的 MCP Server 用（暴露時也只預覽、不執行，見 Mcp\Server::abilities()）。
+		// 不看「暴露破壞性工具」開關：那只給本外掛自己的 MCP Server 用。
 		$destructive = ! empty( $args['meta']['annotations']['destructive'] );
 		if ( $destructive ) {
 			$args['meta']['mcp']['public'] = false;
 		}
-		// 註冊時就寫明不公開的（例如會寫入訂單的 add-order-note）也一併從 WooCommerce 的 MCP 排除。
 		if ( $destructive || false === ( $args['meta']['mcp']['public'] ?? null ) ) {
 			self::$mcp_hidden[ $name ] = true;
 		}
 		return $args;
 	}
 
-	/**
-	 * 把本外掛的 ability 納入 WooCommerce 的（deprecated）MCP server（非 woocommerce/ 前綴需明確納入）。
-	 * 與 gate_mcp_exposure 同步：被隱藏的破壞性能力不納入。
-	 *
-	 * @param mixed  $include    WC 是否納入該 ability。
-	 * @param string $ability_id ability id。
-	 * @return mixed
-	 */
+	// WooCommerce（deprecated）MCP server 只自動納入 woocommerce/ 前綴，本外掛的要明確納入。
 	public static function include_in_mcp( $include, $ability_id ) {
 		if ( is_string( $ability_id ) && 0 === strpos( $ability_id, 'moksa-for-woocommerce/' ) ) {
 			return empty( self::$mcp_hidden[ $ability_id ] );

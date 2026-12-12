@@ -7,22 +7,13 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 顧客的訂單頁與信件裡的發票資訊。
- *
- * 區塊結帳的發票欄位是 additional fields，WC 會自己列出來，那種訂單只補發票號碼；
- * 傳統結帳的選項只存在 meta，連顧客自己選的類型與載具都要在這裡列。
- */
+// 區塊結帳的發票欄位 WC 會自己列，只補發票號碼；傳統結帳選項只在 meta，要在這裡列。
 final class CustomerInvoiceInfo {
 
 	private static bool $booted = false;
 
-	/** @var array<string,string> */
 	private static array $carrier_labels = [];
 
-	/**
-	 * @param array<string,string> $carrier_labels 載具代碼 → 顯示名稱（會員載具名稱各家不同）。
-	 */
 	public static function boot( array $carrier_labels ): void {
 		if ( self::$booted ) {
 			return;
@@ -71,9 +62,7 @@ final class CustomerInvoiceInfo {
 		echo '</ul>';
 	}
 
-	/**
-	 * @return array<int, array{0: string, 1: string}>
-	 */
+	/** @return array<int, array{0: string, 1: string}> */
 	public static function rows( \WC_Order $order ): array {
 		$rows    = [];
 		$invoice = InvoiceNumber::of( $order );

@@ -10,11 +10,11 @@ defined( 'ABSPATH' ) || exit;
 
 final class Helper extends AbstractCredentialHelper {
 
-	// PChomePay 沒公開測試帳號 — 商家須自行向支付連申請沙箱憑證。
+	// 沒有公開測試帳號，商家要自己申請沙箱憑證。
 	public const BASE_SANDBOX = 'https://sandbox-api.pchomepay.com.tw';
 	public const BASE_PROD    = 'https://api.pchomepay.com.tw';
 
-	// Notify 來源 IP（合作方必須加白名單）。
+	// 通知來源 IP（要加白名單）。
 	public const NOTIFY_IP = '113.196.231.190';
 
 	public const PATH_TOKEN   = '/v1/token';
@@ -158,13 +158,13 @@ final class Helper extends AbstractCredentialHelper {
 		$decoded = $resp->json();
 		$code    = (string) ( $decoded['code'] ?? ( $decoded['status'] ?? '' ) );
 
-		// Token 錯誤 / 逾期 → 清 transient 重取一次。
+		// Token 錯誤或逾期就重取一次。
 		if ( in_array( $code, [ '10003', '10004' ], true ) && ! $retried ) {
 			self::bust_token();
 			return self::api_post( $url, $body, true );
 		}
 
-		// 成功回應沒有 code 欄位（直接回 payload）；失敗時帶 code + message。
+		// 成功回應沒有 code 欄位。
 		$is_error = isset( $decoded['code'] ) && '' !== (string) $decoded['code'];
 		if ( $is_error ) {
 			self::log(
@@ -200,9 +200,7 @@ final class Helper extends AbstractCredentialHelper {
 		];
 	}
 
-	/**
-	 * 向支付連查單（GET /v1/payment/{order_id}）— webhook 二次確認用的權威狀態來源。
-	 */
+	/** webhook 二次確認用的權威狀態來源。 */
 	public static function api_get_payment( string $pchome_order_id, bool $retried = false ): array {
 		$token = self::get_token( $retried );
 		if ( '' === $token ) {

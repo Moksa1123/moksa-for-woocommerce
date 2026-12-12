@@ -31,7 +31,6 @@ final class Atm extends AbstractNewebpayGateway {
 		return [ 'ExpireDate' => ( new \DateTimeImmutable( 'now', new \DateTimeZone( 'Asia/Taipei' ) ) )->modify( "+{$days} days" )->format( 'Ymd' ) ];
 	}
 
-	// NDNF：限 49,999 元以下
 	protected function max_amount(): int {
 		return 49999;
 	}

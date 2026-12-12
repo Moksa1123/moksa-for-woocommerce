@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Helper extends AbstractCredentialHelper {
 
-	// SLP 無公開測試帳號 — 商家須自行向 SLP 整合團隊申請沙箱憑證。
+	// 沒有公開測試帳號，商家要自己申請沙箱憑證。
 	public const BASE_SANDBOX = 'https://api-sandbox.shoplinepayments.com';
 	public const BASE_PROD    = 'https://api.shoplinepayments.com';
 
@@ -20,14 +20,13 @@ final class Helper extends AbstractCredentialHelper {
 	public const PATH_PAYMENT_GET    = '/api/v1/trade/payment/get';
 	public const PATH_INSTRUMENTS    = '/api/v1/customer/paymentInstrument/query';
 
-	// 內嵌式付款 JS SDK（官方只提供 CDN，不可 vendoring）。
+	// 官方只提供 CDN，不可打包進外掛。
 	public const SDK_URL = 'https://cdn.shoplinepayments.com/sdk/v1/payment-web.js';
 
 	protected static function option_prefix(): string {
 		return 'moksafowo_shopline_payments';
 	}
 
-	/** 付款方式代碼轉成商家看得懂的名稱；對不到的原樣回傳。 */
 	public static function method_label( string $method ): string {
 		return [
 			'CreditCard'     => __( 'Credit card', 'moksa-for-woocommerce' ),
@@ -74,7 +73,6 @@ final class Helper extends AbstractCredentialHelper {
 		return (string) get_option( 'moksafowo_shopline_payments_api_key', '' );
 	}
 
-	/** 內嵌式 SDK 用的 clientKey（後台「設定 → 開發者管理」產生）。 */
 	public static function client_key(): string {
 		if ( self::is_sandbox() ) {
 			return (string) get_option( 'moksafowo_shopline_payments_sandbox_client_key', '' );

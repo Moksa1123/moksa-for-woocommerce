@@ -24,15 +24,11 @@ final class CvsOkmart extends AbstractCvsShippingMethod {
 		return __( 'OK', 'moksa-for-woocommerce' );
 	}
 
-	/** 綠界的 OK 只有店到店（OKMARTC2C），沒有 B2C；B2C 合約時不提供這個選項，以免下了單卻建不了物流單。 */
 	public function logistics_sub_type(): string {
 		return 'OKMARTC2C';
 	}
 
-	/**
-	 * 綠界 OK 超商店到店（OKMARTC2C）2026-07-01 終止服務、規格已移除（developers.ecpay.com.tw/36099）。
-	 * 結帳一律不提供：選了也選不了店、建不了物流單。類別保留註冊，運送區域設定與舊訂單照常顯示。
-	 */
+	/** 綠界已停止 OK 店到店，結帳不提供；類別保留讓舊設定與舊訂單照常顯示。 */
 	public function is_available( $package ): bool {
 		return false;
 	}

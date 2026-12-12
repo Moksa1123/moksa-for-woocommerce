@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.34.5
+Stable tag: 1.34.6
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -165,6 +165,10 @@ With PAYUNi shipping, you can create a 7-ELEVEN return code or book a T-Cat retu
 
 The PAYUNi HashKey/HashIV and the LINE Pay Channel Secret are stored encrypted with a key taken from the security keys in wp-config.php (AUTH_KEY). Many hosts and migration tools generate new security keys, and then those credentials can no longer be decrypted: the plugin treats them as empty, so PAYUNi and LINE Pay stop working until you enter them again, and an error notice in the dashboard lists them. To avoid this, before you move add `define( 'MOKSAFOWO_VAULT_KEY', '...' );` to wp-config.php on the new host, with the AUTH_KEY value from the old host, and keep that line from then on: credentials saved later are encrypted with it too. If you have already moved, enter the credentials again in the settings.
 
+= Can I add my own checks before a NewebPay notice changes an order? =
+
+Yes. After a NewebPay notice has been verified and decrypted, and before it changes anything on the order, the plugin runs the `moksafowo_newebpay_accept_notification` filter with four arguments: `true`, the decrypted notice (array), the order (`WC_Order`) and where it came from (`notify` for the background notice, `customer` for the customer's browser returning after the payment details were issued). Return `false` or a `WP_Error` and the notice is not processed: the order stays as it is, a warning is logged, and a background notice is answered with HTTP 400 so NewebPay sends it again later. Notices whose merchant ID does not match the one in your settings are always rejected.
+
 = What happens to my data when I delete the plugin? =
 
 Deleting the plugin removes its settings, the customer-service messages and the order-number search index. The payment transaction IDs, e-invoice numbers, tracking numbers and pickup stores saved on your orders are kept, because they are part of your trading records. Saved card credentials that could charge a customer again (used for subscriptions) are removed from the orders.
@@ -186,6 +190,12 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 5. Issuing an e-invoice from the order screen, including carrier type and mobile barcode entry.
 
 == Changelog ==
+
+= 1.34.6 - 2026-12-12 =
+* Changed: NewebPay notices are accepted only when their merchant ID matches the one in your settings (letter case does not matter). Make sure the merchant ID in the NewebPay settings is the same as in your NewebPay dashboard, or payment notices will be rejected and orders will stay pending.
+* Changed: When an already paid NewebPay order receives a notice for the same transaction with a different amount, the order is no longer put on hold and its recorded paid amount is not overwritten; the notice is noted on the order and emailed to the site admin to check.
+* Improved: A NewebPay order waiting for an ATM or convenience store payment is no longer marked failed by a failure notice for another transaction, a payment already recorded on a cancelled or refunded order is not processed again, and repeated notices that leave an order unchanged are noted only once.
+* New: The `moksafowo_newebpay_accept_notification` filter lets a site add its own checks before a NewebPay notice changes an order.
 
 = 1.34.5 - 2026-12-10 =
 * Fixed: When TapPay does not reply to a card or wallet payment in time, the order is put on hold and the transaction is looked up at TapPay instead of failing, so customers are not asked to pay twice. Payment notices for an earlier attempt of the same order are matched too.
@@ -400,6 +410,9 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 * PAYUNi uncaptured card payments can be cancelled from the refund screen; refunds work for disabled payment methods; split shipments, PAYUNi printing, cash on delivery limits, checkout phone and invoice checks, SmilePay test mode and email fixes.
 
 == Upgrade Notice ==
+
+= 1.34.6 =
+Stricter checks on NewebPay payment notices. Before updating, make sure the NewebPay merchant ID in your settings matches your NewebPay dashboard, or payment notices will be rejected.
 
 = 1.34.5 =
 Safer TapPay payments when the payment service is slow, no double-recorded payments, and shipping cost formulas that are checked instead of silently charging 0. Recommended for all stores.

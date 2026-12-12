@@ -42,10 +42,7 @@ final class CreateOrderUnified {
 	}
 
 
-	/**
-	 * 預付訂單的 TradeAmt 只是報值，PAYUNi 只收 30~20000（SHIP02025／HOME01035），夾在範圍內；
-	 * 取貨付款是門市實收金額，原樣送出（超出範圍時讓 PAYUNi 回錯，不能改金額）。
-	 */
+	/** 預付單的 TradeAmt 只是報值，夾在 PAYUNi 接受的 30~20000；取貨付款是實收金額，不能改。 */
 	private static function trade_amt( \WC_Order $order, int $amount ): int {
 		if ( 'cod' === (string) $order->get_payment_method() ) {
 			return max( 1, $amount );
@@ -82,8 +79,7 @@ final class CreateOrderUnified {
 			];
 		}
 
-		// 取貨付款每一包都是門市／司機實收，PAYUNi 只收 30~20000。只要有一包超出範圍就整單不建，
-		// 否則只建成一部分，那一包的貨款就沒人收。
+		// 取貨付款有一包超出 30~20000 就整單不建，否則那一包貨款沒人收。
 		if ( 'cod' === (string) $order->get_payment_method() ) {
 			foreach ( $packages as $pkg ) {
 				$amt = (int) round( (float) $pkg['amount'] );
@@ -165,7 +161,7 @@ final class CreateOrderUnified {
 		}
 		$order->update_meta_data( Keys::PAYUNI_SHIPPING_RECORDS, $records );
 
-		// Mirror 最新一筆到 single-key meta（向下相容 OrderMetaBox / Admin UI）
+		// 舊版後台畫面讀單鍵 meta，要同步最新一筆。
 		if ( ! empty( $records ) ) {
 			$last = end( $records );
 			$order->update_meta_data( OrderMeta::ShipTradeNo, (string) $last['ship_trade_no'] );
@@ -235,10 +231,7 @@ final class CreateOrderUnified {
 		return [];
 	}
 
-	/**
-	 * 刪掉一筆記錄（只刪站上的記錄，不會通知 PAYUNi 作廢）。
-	 * 刪完要重新鏡射最新一筆到單鍵，否則 UI 會顯示已經不存在的物流單。
-	 */
+	/** 只刪站上紀錄、不通知 PAYUNi 作廢；刪完要重新同步單鍵，否則 UI 顯示已不存在的單。 */
 	public static function delete_record( \WC_Order $order, string $ship_trade_no ): bool {
 		$records = self::get_records( $order );
 		$kept    = array_values(
@@ -325,8 +318,7 @@ final class CreateOrderUnified {
 			$args['StoreID']          = '';
 			$args['ConsigneeAddress'] = self::get_shipping_address( $order );
 			$args['DeliveryTimeTag']  = PayuniShipping::get_tcat_delivery_time();
-			// 按顯示寬度切（全形算 2），跟金流／物流業者計算長度的方式一致；
-			// mb_substr() 按字數切，中文品名實際長度會超過上限
+			// 按顯示寬度切（全形算 2），跟業者算長度方式一致；mb_substr 會超長。
 			$args['ProdDesc']  = mb_strimwidth( (string) $pkg['goods_name'], 0, 50, '', 'UTF-8' );
 			$args['NotifyURL'] = wc()->api_request_url( 'moksafowo_payuni_shipping_tcat_notify' );
 		}
@@ -341,9 +333,9 @@ final class CreateOrderUnified {
 	}
 
 	private static function get_shipping_address( \WC_Order $order ): string {
-		// shipping_state 可能是英文，走 state_label 轉中文；否則黑貓 HOME01064。
+		// 縣市可能是英文要轉中文，否則黑貓回 HOME01064。
 		$state = \Moksafowo\Modules\Address\TwAddress::state_label( (string) $order->get_shipping_state() );
-		// 鄉鎮市區落地於 shipping_city；city 空才退用 Block 結帳附加欄位
+		// city 空才用區塊結帳的附加欄位。
 		$city = (string) $order->get_shipping_city();
 		if ( '' === $city ) {
 			$city = (string) $order->get_meta( '_wc_shipping/moksafowo/district' );
@@ -415,7 +407,7 @@ final class CreateOrderUnified {
 
 		$status = (string) ( $json['Status'] ?? '' );
 		if ( 'SUCCESS' !== $status ) {
-			// PAYUNi 錯誤原因加密在 EncryptInfo；plaintext Message 通常空
+			// 錯誤原因在 EncryptInfo 裡，明文 Message 通常空。
 			$detail = (string) ( $json['Message'] ?? '' );
 			$enc    = (string) ( $json['EncryptInfo'] ?? '' );
 			if ( '' === $detail && '' !== $enc ) {

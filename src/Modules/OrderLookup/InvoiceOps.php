@@ -21,22 +21,11 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 破壞性操作:電子發票開立 / 作廢。依訂單 INVOICE_PROVIDER 路由到對應 provider 的
- * Operations\Issue / Invalid;空則取啟用中的發票模組(優先序 ecpay > ezpay > smilepay
- * > paynow > amego)。一律走人工確認關卡(prepare 只描述、apply 才呼叫真實 API)。
- *
- * 發票是不可逆稅務文件,CAP 設 manage_woocommerce(比查詢高一階)。
- */
 final class InvoiceOps {
 
 	const CAP = 'manage_woocommerce';
 
-	/**
-	 * provider => [ IssueClass, InvalidClass, 發票號 meta key, 顯示名, AllowanceClass|null ]。
-	 *
-	 * @return array<string, array{0:class-string, 1:class-string, 2:string, 3:string, 4:?class-string}>
-	 */
+	// provider => [ Issue 類, Invalid 類, 發票號 meta key, 顯示名, Allowance 類|null ]
 	private static function providers(): array {
 		return array(
 			'ecpay'    => array( EcpayIssue::class, EcpayInvalid::class, Keys::ECPAY_INVOICE_NUMBER, __( 'ECPay', 'moksa-for-woocommerce' ), EcpayAllowance::class ),
@@ -51,12 +40,6 @@ final class InvoiceOps {
 		return 'yes' === get_option( 'moksafowo_' . $provider . '_invoice_enabled', 'no' );
 	}
 
-	/**
-	 * 決定該訂單用哪家 provider。
-	 *
-	 * @param \WC_Order $order 訂單。
-	 * @return string provider slug,找不到啟用模組回空字串。
-	 */
 	private static function resolve_provider( \WC_Order $order ): string {
 		$map  = self::providers();
 		$meta = (string) $order->get_meta( Keys::INVOICE_PROVIDER );
@@ -71,11 +54,7 @@ final class InvoiceOps {
 		return '';
 	}
 
-	/**
-	 * 給退款連動用：這張單的發票商與作廢、折讓的實作類別。沒有啟用的發票模組回空陣列。
-	 *
-	 * @return array{slug?:string,invalid?:class-string,number_key?:string,label?:string,allowance?:?class-string}
-	 */
+	// 給退款連動用；沒有啟用的發票模組回空陣列。
 	public static function provider_for( \WC_Order $order ): array {
 		$slug = self::resolve_provider( $order );
 		if ( '' === $slug ) {
@@ -107,10 +86,6 @@ final class InvoiceOps {
 		};
 	}
 
-	/**
-	 * @param mixed $args { order: string }。
-	 * @return array<string,mixed>|\WP_Error
-	 */
 	public static function issue_prepare( $args ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
@@ -159,10 +134,6 @@ final class InvoiceOps {
 		);
 	}
 
-	/**
-	 * @param array<string,mixed> $params issue_prepare() 的回傳。
-	 * @return string|\WP_Error
-	 */
 	public static function issue_apply( array $params ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
@@ -174,7 +145,7 @@ final class InvoiceOps {
 			return new \WP_Error( 'moksafowo_ai_no_order', __( 'The order or the invoice service could not be found.', 'moksa-for-woocommerce' ) );
 		}
 
-		// 確認視窗開著的時候，ERP 可能才寫入外部已開立的標記：送出前再擋一次。
+		// 確認視窗開著時 ERP 可能才寫入外部已開立標記，送出前再擋一次。
 		$legacy = \Moksafowo\Modules\Shared\Compat\LegacyOrderData::invoice( $order );
 		if ( null !== $legacy ) {
 			/* translators: 1: invoice number, 2: plugin name */
@@ -195,10 +166,6 @@ final class InvoiceOps {
 		);
 	}
 
-	/**
-	 * @param mixed $args { order: string, reason: string }。
-	 * @return array<string,mixed>|\WP_Error
-	 */
 	public static function void_prepare( $args ) {
 		if ( ! \Moksafowo\Modules\Shared\Caps::user_can( \Moksafowo\Modules\Shared\Caps::INVOICE_VOID ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
@@ -240,10 +207,6 @@ final class InvoiceOps {
 		);
 	}
 
-	/**
-	 * @param array<string,mixed> $params void_prepare() 的回傳。
-	 * @return string|\WP_Error
-	 */
 	public static function void_apply( array $params ) {
 		if ( ! \Moksafowo\Modules\Shared\Caps::user_can( \Moksafowo\Modules\Shared\Caps::INVOICE_VOID ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
@@ -269,10 +232,6 @@ final class InvoiceOps {
 		);
 	}
 
-	/**
-	 * @param mixed $args { order: string, amount: int }。
-	 * @return array<string,mixed>|\WP_Error
-	 */
 	public static function allowance_prepare( $args ) {
 		if ( ! \Moksafowo\Modules\Shared\Caps::user_can( \Moksafowo\Modules\Shared\Caps::INVOICE_ALLOWANCE ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
@@ -329,10 +288,6 @@ final class InvoiceOps {
 		);
 	}
 
-	/**
-	 * @param array<string,mixed> $params allowance_prepare() 的回傳。
-	 * @return string|\WP_Error
-	 */
 	public static function allowance_apply( array $params ) {
 		if ( ! \Moksafowo\Modules\Shared\Caps::user_can( \Moksafowo\Modules\Shared\Caps::INVOICE_ALLOWANCE ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );

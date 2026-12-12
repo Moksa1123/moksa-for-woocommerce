@@ -1,6 +1,6 @@
 <?php
 /**
- * 設定頁的金鑰欄位：不把金鑰印進 HTML，改顯示「已設定」＋「更換」；留空存檔＝不變。
+ * 金鑰欄位不把值印進 HTML，改顯示「已設定」；留空存檔＝不變。
  *
  * @package Moksafowo
  */
@@ -11,19 +11,11 @@ namespace Moksafowo\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * WooCommerce 的 text 欄位會把值原樣印在頁面原始碼裡，所以這裡把 SecretMap 列的金鑰欄位
- * 換成自己的欄位型別（輸出時呼叫 mask()）。存檔由 KitScreen 經 moksa-kit 處理：
- * - 留空 → 不變。
- * - 勾「移除」（<id>__clear）→ 存空字串。
- * - 有填 → 存新值。
- * 下面的 sanitize 篩選留給還經 WC_Admin_Settings::save_fields() 存這些 option 的程式：留空一樣不變。
- */
+/** WC 的 text 欄位會把值印在原始碼裡，所以換成自己的欄位型別。 */
 final class SecretFields {
 
 	public const TYPE = 'moksafowo_secret';
 
-	/** 「清除」勾選框送出的值（跟金鑰欄位同名）。 */
 	public const CLEAR = '__moksafowo_clear__';
 
 	public static function boot(): void {
@@ -33,12 +25,6 @@ final class SecretFields {
 		}
 	}
 
-	/**
-	 * 設定陣列裡的金鑰欄位換成本欄位型別（輸出前呼叫）。
-	 *
-	 * @param array<int,array<string,mixed>> $settings WooCommerce 設定陣列。
-	 * @return array<int,array<string,mixed>>
-	 */
 	public static function mask( array $settings ): array {
 		foreach ( $settings as $i => $field ) {
 			if ( is_array( $field ) && isset( $field['id'], $field['type'] ) && in_array( $field['type'], array( 'text', 'password' ), true ) && SecretMap::has( (string) $field['id'] ) ) {
@@ -48,11 +34,6 @@ final class SecretFields {
 		return $settings;
 	}
 
-	/**
-	 * 輸出欄位：有值只顯示「已設定」，不印值。
-	 *
-	 * @param array<string,mixed> $field 欄位設定。
-	 */
 	public static function render( array $field ): void {
 		$id    = (string) ( $field['id'] ?? '' );
 		$title = (string) ( $field['title'] ?? '' );
@@ -86,14 +67,7 @@ final class SecretFields {
 		<?php
 	}
 
-	/**
-	 * 存檔：留空不變、勾清除存空字串、有填存新值。WooCommerce 已在呼叫前驗過設定頁 nonce。
-	 *
-	 * @param mixed               $value     WooCommerce 清過的值。
-	 * @param array<string,mixed> $option    欄位設定。
-	 * @param mixed               $raw_value 原始輸入。
-	 * @return string|null null＝不存（維持原值）。
-	 */
+	/** @return string|null null＝不存（維持原值）。 */
 	public static function sanitize( $value, $option = array(), $raw_value = null ) {
 		if ( self::CLEAR === ( is_string( $raw_value ) ? $raw_value : '' ) ) {
 			return '';

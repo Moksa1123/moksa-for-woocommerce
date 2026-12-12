@@ -23,11 +23,10 @@
 			alert( cfg.i18n.no_order );
 			return;
 		}
-		// H1 防呆：已有記錄時點「重新建立」先二次確認（伺服端另有 per-temp 冪等保護）
 		if ( $btn.data( 'has-records' ) && ! window.confirm( cfg.i18n.recreate_confirm ) ) {
 			return;
 		}
-		// 先存原始文字再覆寫，否則錯誤路徑還原時 data('orig') 為 undefined → 按鈕文字被清空。
+		// 先存原始文字，失敗時才還原得回來。
 		$btn.prop( 'disabled', true ).data( 'orig', $btn.text() ).text( cfg.i18n.creating );
 		$.post( cfg.ajax_url, {
 			action: 'moksafowo_ecpay_shipping_create_order',
@@ -122,13 +121,11 @@
 			logistics_id: logisticsId,
 		} ).done( function ( resp ) {
 			if ( resp && resp.success && resp.data ) {
-				// 狀態有變就直接重載，讓訂單狀態與備註一起更新。
 				if ( resp.data.status_changed ) {
 					location.reload();
 					return;
 				}
 				alert( cfg.i18n.query_ok + ( resp.data.message ? resp.data.message + ' (' + resp.data.code + ')' : resp.data.code ) );
-				// 卡片上那一包的狀態與更新時間已寫回，重載才看得到。
 				location.reload();
 				return;
 			} else {
@@ -142,7 +139,6 @@
 	} );
 
 	function submitForm( apiUrl, formData ) {
-		// write form HTML 進預先 open 的 window，inline script auto-submit，只開一個 tab。
 		const w = window.open( '', '_blank' );
 		if ( ! w ) {
 			alert( cfg.i18n.popup_blocked );

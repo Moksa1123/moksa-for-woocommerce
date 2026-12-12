@@ -20,7 +20,7 @@ final class Helper extends AbstractCredentialHelper {
 		return 'newebpay-shipping';
 	}
 
-	/** 物流類型的預設值；設定欄位與所有讀取點共用，沒存過設定時兩邊才一致。 */
+	/** 設定欄位與所有讀取點共用，沒存過設定時才一致。 */
 	public const LGS_TYPE_DEFAULT = 'C2C';
 
 	public static function lgs_type(): string {
@@ -30,7 +30,7 @@ final class Helper extends AbstractCredentialHelper {
 	public static function is_sandbox(): bool {
 		$raw = get_option( 'moksafowo_newebpay_shipping_sandbox_enabled', null );
 		if ( null === $raw ) {
-			// 物流設定頁還沒存過：跟隨藍新金流的測試模式（直接讀設定，不需要金流模組有啟用）。
+			// 物流設定沒存過：跟隨藍新金流的測試模式。
 			return 'yes' === get_option( 'moksafowo_newebpay_sandbox_enabled', 'no' );
 		}
 		return 'yes' === $raw;
@@ -48,10 +48,7 @@ final class Helper extends AbstractCredentialHelper {
 		return self::cred( 'hash_iv' );
 	}
 
-	/**
-	 * 物流自己的憑證沒填就沿用藍新金流的；兩邊都依物流的測試開關挑同一組（測試或正式），
-	 * 網址與憑證才會一致。
-	 */
+	/** 物流憑證沒填就沿用金流的；兩邊依物流的測試開關挑同一組，網址與憑證才一致。 */
 	private static function cred( string $field ): string {
 		$sandbox = self::is_sandbox() ? 'sandbox_' : '';
 		$val     = (string) get_option( 'moksafowo_newebpay_shipping_' . $sandbox . $field, '' );
@@ -62,7 +59,7 @@ final class Helper extends AbstractCredentialHelper {
 	}
 
 	public static function verify_trade_sha( string $trade_info, string $trade_sha ): bool {
-		// 空金鑰也算得出簽章，所以金鑰沒填時一律驗章失敗。
+		// 空金鑰也算得出簽章。
 		if ( '' === self::hash_key() || '' === self::hash_iv() ) {
 			return false;
 		}
@@ -97,7 +94,7 @@ final class Helper extends AbstractCredentialHelper {
 
 
 	public static function parse_order_id( string $merchant_order_no ): int {
-		// 建單時已把 MerchantOrderNo 存進訂單，直接用它找最準；解析字串會受前綴與訂單號位數影響。
+		// 用建單時存的 MerchantOrderNo 找最準；解析字串會受前綴與位數影響。
 		$ids = \Moksafowo\Order\Lookup::orders(
 			[
 				'limit'                            => 1,
@@ -113,7 +110,7 @@ final class Helper extends AbstractCredentialHelper {
 		if ( ! empty( $ids ) ) {
 			return (int) $ids[0];
 		}
-		// 物流單號格式是「前綴＋訂單號＋R＋6 碼亂數」，跟金流的前綴設定無關，所以先剝掉物流前綴自己解析。
+		// 物流單號是「物流前綴＋訂單號＋R＋6 碼亂數」，跟金流前綴無關。
 		$prefix = preg_replace( '/[^A-Za-z0-9]/', '', (string) get_option( 'moksafowo_newebpay_shipping_order_prefix', '' ) ) ?? '';
 		$rest   = ( '' !== $prefix && str_starts_with( $merchant_order_no, $prefix ) ) ? substr( $merchant_order_no, strlen( $prefix ) ) : $merchant_order_no;
 		if ( preg_match( '/^(\d+)R[0-9a-f]+$/i', $rest, $m ) ) {
@@ -123,7 +120,6 @@ final class Helper extends AbstractCredentialHelper {
 		if ( null !== $external ) {
 			return (int) $external;
 		}
-		// Fallback parser — NewebPay merchant_order_no 內含 6-digit 訂單 id
 		if ( preg_match( '/(\d{6})R[a-f0-9]+/i', $merchant_order_no, $m ) ) {
 			$id = (int) ltrim( $m[1], '0' );
 			return $id > 0 ? $id : 0;

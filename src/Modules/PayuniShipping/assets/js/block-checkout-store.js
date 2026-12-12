@@ -1,9 +1,6 @@
 /**
- * Block Checkout — PAYUNi CVS 選店 host。
- *
- * 不用 MutationObserver — 會跟 React reconciliation 互踩，把「運送 / 取貨」tab 弄壞。
- * Host 注到 .wp-block-woocommerce-checkout-shipping-method-block 的 next sibling，
- * 在 React 樹外面，不會被 reconcile 掉。
+ * 區塊結帳選店。不用 MutationObserver（會和 React 互踩弄壞「運送／取貨」tab）；
+ * host 放在 React 樹外面，才不會被 reconcile 掉。
  */
 ( function () {
 	'use strict';
@@ -48,7 +45,7 @@
 		if ( isOnPickupTab() ) {
 			return null;
 		}
-		// React 不卸載隱藏區塊，:checked 還在但 offsetParent 為 null
+		// React 不卸載隱藏區塊，要排除 offsetParent 為 null 的。
 		const radios = document.querySelectorAll(
 			'.wc-block-components-shipping-rates-control input[type="radio"]:checked'
 		);
@@ -60,7 +57,6 @@
 		return null;
 	}
 
-	// host 建立 / step content 定位 / escapeHtml / submitForm 全走共用 moksafowoCvsStore helper。
 	const M = window.moksafowoCvsStore;
 
 	function removeHost() {
@@ -76,7 +72,7 @@
 			return;
 		}
 		host.classList.toggle( 'is-selected', !! ( store && store.id ) );
-		// 內容沒變就不重建：顧客正要按「選擇門市」時按鈕被換掉，點擊會落空。
+		// 內容沒變就不重建，否則按鈕被換掉、點擊會落空。
 		const sig = store && store.id ? String( store.id ) : '-';
 		if ( host.getAttribute( 'data-sig' ) === sig && host.querySelector( '.moksafowo-cvs-store__btn' ) ) {
 			return;
@@ -98,7 +94,7 @@
 
 	function onOpenMap( e ) {
 		e.preventDefault();
-		// 伺服器只接受 session 裡已選的運送方式；剛切換的還沒寫回時先等購物車更新完。
+		// 伺服器只認 session 已選的運送方式，先等購物車更新完。
 		M.whenCartIdle( sendOpenMap );
 	}
 
@@ -141,7 +137,7 @@
 	}
 
 	function fetchSelectedStore( cb ) {
-		// PAYUNi callback session 會掉，token 走 transient 跨站接回來
+		// 跨站回來 session 會掉，用 token 取回門市。
 		const token = readUrlToken();
 		if ( token ) {
 			const fd = new FormData();
@@ -176,10 +172,7 @@
 			.catch( function () { cb( null ); } );
 	}
 
-	// 藏起來那幾欄的前端驗證錯誤由共用的超商地址腳本（Shipping 的 cvs-address-fields.js）清掉，
-	// 切回宅配時也由它還原；這裡只切換統一金流自己的畫面 class。
-	// 多個包裹時，每個包裹都選統一金流超商才藏地址：有包裹走宅配就要填地址，
-	// 共用腳本也只在全部是超商時清驗證錯誤，兩邊要一致，否則會卡在看不見的欄位。
+	// 全部包裹都是超商才藏地址，要和共用的 cvs-address-fields.js 一致，否則會卡在看不見的欄位。
 	function allPackagesCvs() {
 		try {
 			const packages = wp.data.select( 'wc/store/cart' ).getShippingRates() || [];
@@ -192,12 +185,11 @@
 				} );
 			} );
 		} catch ( e ) {
-			return true; // 購物車 store 還沒註冊，照單一包裹處理。
+			return true; // 購物車 store 還沒註冊。
 		}
 	}
 
 	function setBodyCvsFlag( on ) {
-		// 物流進階設定關掉「超商取貨隱藏地址欄」時，地址欄照常顯示與驗證。
 		const cvsActive = !! on && 'no' !== cfg.hide_address && allPackagesCvs();
 		document.body.classList.toggle( 'moksafowo-cvs-shipping-active', cvsActive );
 	}
@@ -212,7 +204,7 @@
 			return;
 		}
 		setBodyCvsFlag( true );
-		// 幕前模式門市在統一金流付款頁選：結帳頁只藏地址欄，不顯示選店。
+		// 幕前模式在付款頁選門市，這裡只藏地址欄。
 		if ( cfg.pick_store === 'no' ) {
 			return;
 		}
@@ -274,8 +266,7 @@
 			if ( e.target.closest( '#' + HOST_ID ) ) {
 				return;
 			}
-			// 只有點到「運送／取貨」切換或運費選項時才重畫，不要結帳區任何點擊都重畫
-			// （每次重畫都會打一個 admin-ajax）。
+			// 只在點運送選項時重畫：每次重畫都會打 admin-ajax。
 			if ( e.target.closest( '.wc-block-checkout__shipping-method-option, .wc-block-components-shipping-rates-control' ) ) {
 				scheduleRender( 30 );
 				setTimeout( render, 600 );

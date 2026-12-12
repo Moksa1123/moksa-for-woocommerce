@@ -6,20 +6,7 @@ namespace Moksafowo\Modules\CustomerService;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 前台客服 REST —— 顧客自助查單(未登入可用)。
- *
- * 安全設計（permission_callback 為 __return_true 的理由）：
- * 這四個端點提供顧客自助查單，必須允許未登入訪客存取，因此無法套用 is_user_logged_in()。
- * 替代閘門（每個端點都有各自的閘）：
- *   - /cs/verify：訂單號 + 電話末三碼 + 帳單 email 全對才過；IP 與訂單雙維度節流（Verify::attempt）；
- *                 統一失敗訊息，無法枚舉訂單；完全唯讀。
- *   - /cs/order：必須帶 Verify::attempt 核發的時效 token（以雜湊後的 token 查 transient），否則拒絕；唯讀。
- *   - /cs/message：同上 token 閘；訊息長度上限 2000 字元；只寫入當次訂單對話 thread。
- *   - /cs/messages：同上 token 閘；唯讀輪詢。
- * 所有輸入皆透過 register_rest_route args.sanitize_callback 消毒後才進 callback。
- * 端點不暴露任何可枚舉訂單清單的介面，fail-closed（token 無效 → 200 + ok:false，不洩漏原因）。
- */
+/** 顧客自助查單必須讓未登入訪客存取，所以 permission_callback 為 __return_true；verify 以外的端點都要帶驗證核發的 token。 */
 final class Rest {
 
 	const NS = 'moksa-for-woocommerce/v1';
@@ -109,12 +96,6 @@ final class Rest {
 		);
 	}
 
-	/**
-	 * 顧客留言(驗證後)→ 開 / 取對話 + 寫訊息 + 通知店家。
-	 *
-	 * @param \WP_REST_Request $request 請求。
-	 * @return \WP_REST_Response
-	 */
 	public static function message( \WP_REST_Request $request ): \WP_REST_Response {
 		$token    = sanitize_text_field( (string) $request->get_param( 'token' ) );
 		$order_id = Verify::order_for_token( $token );
@@ -137,7 +118,7 @@ final class Rest {
 				200
 			);
 		}
-		// 每張訂單每小時留言上限：token 有效 30 分鐘，沒有上限就能無限寫入對話並觸發通知信。
+		// token 有效 30 分鐘，沒有上限就能無限寫入對話並觸發通知信。
 		if ( ! RateLimit::take( 'moksafowo_cs_msg_rl_' . $order_id, 30, HOUR_IN_SECONDS ) ) {
 			return new \WP_REST_Response(
 				array(
@@ -163,8 +144,7 @@ final class Rest {
 		if ( null !== $ai ) {
 			Threads::add_message( $thread_id, 'ai', $ai );
 		}
-		// AI 回覆後也要通知：它被要求在不確定時告訴顧客「已轉交專人」，沒通知就沒人會跟進。
-		// 同一訂單 15 分鐘內只寄一封。
+		// AI 會在不確定時說「已轉交專人」，沒通知就沒人跟進。
 		self::notify_staff( $order_id, $ref );
 
 		return new \WP_REST_Response(
@@ -176,12 +156,6 @@ final class Rest {
 		);
 	}
 
-	/**
-	 * 顧客輪詢自己訂單的對話訊息。
-	 *
-	 * @param \WP_REST_Request $request 請求。
-	 * @return \WP_REST_Response
-	 */
 	public static function messages( \WP_REST_Request $request ): \WP_REST_Response {
 		$token    = sanitize_text_field( (string) $request->get_param( 'token' ) );
 		$order_id = Verify::order_for_token( $token );
@@ -203,7 +177,6 @@ final class Rest {
 		if ( '' === $to ) {
 			return;
 		}
-		// 同一張訂單連續留言只通知一次，15 分鐘內不重寄。
 		$sent_key = 'moksafowo_cs_notified_' . $order_id;
 		if ( get_transient( $sent_key ) ) {
 			return;
@@ -224,10 +197,6 @@ final class Rest {
 		wp_mail( $to, $subject, $line );
 	}
 
-	/**
-	 * @param \WP_REST_Request $request 請求。
-	 * @return \WP_REST_Response
-	 */
 	public static function verify( \WP_REST_Request $request ): \WP_REST_Response {
 		$order_ref = sanitize_text_field( (string) $request->get_param( 'order' ) );
 		$phone3    = sanitize_text_field( (string) $request->get_param( 'phone3' ) );
@@ -254,10 +223,6 @@ final class Rest {
 		);
 	}
 
-	/**
-	 * @param \WP_REST_Request $request 請求。
-	 * @return \WP_REST_Response
-	 */
 	public static function order( \WP_REST_Request $request ): \WP_REST_Response {
 		$token    = sanitize_text_field( (string) $request->get_param( 'token' ) );
 		$order_id = Verify::order_for_token( $token );
@@ -294,12 +259,7 @@ final class Rest {
 	private static function ip(): string {
 		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
 		$ip = ( $ip && filter_var( $ip, FILTER_VALIDATE_IP ) ) ? $ip : '0.0.0.0';
-		/**
-		 * 站台在反向代理或 CDN 後面、伺服器沒有把 REMOTE_ADDR 換成訪客 IP 時，用這個 filter 回傳真實 IP。
-		 * 只能信任自己代理加上的標頭。
-		 *
-		 * @param string $ip REMOTE_ADDR。
-		 */
+		/** 站台在反向代理後面時回傳真實 IP；只能信任自己代理加上的標頭。 */
 		$filtered = (string) apply_filters( 'moksafowo_customer_service_client_ip', $ip );
 		return filter_var( $filtered, FILTER_VALIDATE_IP ) ? $filtered : $ip;
 	}

@@ -50,8 +50,7 @@
 	function api( path, body, cb ) {
 		fetch( C.rest + path, {
 			method: 'POST',
-			// 不帶 wp_rest nonce：頁面被快取超過 nonce 效期後，WP 會對帶著過期 nonce 的訪客回 403。
-			// 端點靠查單 token 驗證，不需要登入身分。
+			// 不帶 nonce：頁面快取超過 nonce 效期時 WP 會回 403；端點靠查單 token 驗證。
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify( body )
 		} ).then( function ( r ) {
@@ -68,7 +67,6 @@
 		return r;
 	}
 
-	/* ---- 狀態 1：驗證表單 ---- */
 	function showForm( errMsg ) {
 		stopPoll();
 		bodyEl.innerHTML = '';
@@ -80,7 +78,7 @@
 		var o = el( 'input', 'moksafowo-cs-input' );
 		o.type = 'text';
 		o.placeholder = i.order_label;
-		// placeholder 一輸入就消失，螢幕閱讀器也讀不到，欄位名稱另外放在 aria-label。
+		// placeholder 螢幕閱讀器讀不到，欄位名稱另外放在 aria-label。
 		o.setAttribute( 'aria-label', i.order_label );
 		o.setAttribute( 'autocomplete', 'off' );
 		o.setAttribute( 'inputmode', 'numeric' );
@@ -118,7 +116,6 @@
 		bodyEl.appendChild( f );
 	}
 
-	/* ---- 狀態 2：訂單摘要 ---- */
 	function renderSummary( s ) {
 		stopPoll();
 		bodyEl.innerHTML = '';
@@ -182,7 +179,6 @@
 		bodyEl.appendChild( actions );
 	}
 
-	/* ---- 狀態 3：留言對話（轉真人）---- */
 	function renderMessages( wrap, list ) {
 		wrap.innerHTML = '';
 		if ( ! list || ! list.length ) {
@@ -267,7 +263,6 @@
 		pollTimer = window.setInterval( refresh, 6000 );
 	}
 
-	/* ---- 開關 ---- */
 	function openPanel( panel ) {
 		panel.classList.add( 'moksafowo-cs-open' );
 		if ( token() ) {
@@ -283,7 +278,7 @@
 			} );
 		} else {
 			showForm();
-			// 開啟後把焦點移進面板，鍵盤與螢幕閱讀器使用者才不會停在原地。
+			// 焦點移進面板，鍵盤與螢幕閱讀器使用者才不會停在原地。
 			var first = bodyEl.querySelector( 'input' );
 			if ( first ) {
 				first.focus();

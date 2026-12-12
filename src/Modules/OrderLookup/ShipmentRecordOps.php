@@ -8,23 +8,11 @@ use Moksafowo\Modules\Shipping\Admin\ShipmentRecords;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 物流單記錄的列出（唯讀）與刪除（破壞性）。
- *
- * 刪除只刪站上的記錄，**不會**通知物流商作廢已建立的單 —— 那是各家的作廢 API，
- * 每家規則不同（有的建了就不能撤），所以這裡不假裝做得到。
- * 用途是「改門市／改地址後要重新建單」，得先把舊記錄清掉才建得了新的。
- */
+// 刪除只刪站上記錄，不通知物流商作廢（各家規則不同）；用於改門市／地址後重新建單。
 final class ShipmentRecordOps {
 
 	const CAP = 'manage_woocommerce';
 
-	/**
-	 * 列出訂單的所有物流單記錄（唯讀）。
-	 *
-	 * @param mixed $args { order: string|int }.
-	 * @return array<string,mixed>|\WP_Error
-	 */
 	public static function list_records( $args ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
@@ -56,12 +44,6 @@ final class ShipmentRecordOps {
 		];
 	}
 
-	/**
-	 * 驗證並描述要刪掉哪一筆（不執行）。
-	 *
-	 * @param mixed $args { order: string|int, shipment_number: string }.
-	 * @return array<string,mixed>|\WP_Error
-	 */
 	public static function prepare( $args ) {
 		if ( ! \Moksafowo\Modules\Shared\Caps::user_can( \Moksafowo\Modules\Shared\Caps::SHIPMENT_DELETE ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
@@ -152,12 +134,6 @@ final class ShipmentRecordOps {
 		];
 	}
 
-	/**
-	 * 真正刪除（使用者確認後）。
-	 *
-	 * @param array<string,mixed> $params prepare() 的回傳值。
-	 * @return string|\WP_Error
-	 */
 	public static function apply( array $params ) {
 		if ( ! \Moksafowo\Modules\Shared\Caps::user_can( \Moksafowo\Modules\Shared\Caps::SHIPMENT_DELETE ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
@@ -205,9 +181,6 @@ final class ShipmentRecordOps {
 		);
 	}
 
-	/**
-	 * @return \WC_Order|\WP_Error
-	 */
 	private static function resolve_order( string $ref ) {
 		$id    = absint( preg_replace( '/[^0-9]/', '', $ref ) );
 		$order = $id ? wc_get_order( $id ) : false;

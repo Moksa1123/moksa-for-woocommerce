@@ -10,22 +10,11 @@ use Moksafowo\Order\Meta\Keys;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * 定期定額接 WPSubscription：通知解密、去重與重複委託的處理都在 PeriodHandler，這裡只負責
- * 把結果寫到 WPSubscription 的訂閱與續訂單，以及訂閱狀態變更時改委託。
- *
- * 委託資料存在訂閱（subscrpt_order 文章）的 post meta，key 與 WooCommerce Subscriptions 相同。
- *
- * 扣款日由藍新決定。WPSubscription 的下次扣款日設在藍新扣款日當天 23:00：通知白天先到，
- * 訂閱就不會先被轉成「已過期」、顧客也不會收到過期通知；通知真的沒來，WPSubscription 才在當晚
- * 建待付款的續訂單，之後通知補到時再入帳到那張。
+ * 定期定額接 WPSubscription。下次扣款日設在藍新扣款日當天 23:00，讓白天的通知先到，訂閱不會先被轉成過期。
  */
 final class WpsPeriod {
 
-	/**
-	 * 由這裡改訂閱狀態時，別再回頭呼叫藍新改委託。
-	 *
-	 * @var bool
-	 */
+	// 由這裡改訂閱狀態時，別再回頭呼叫藍新改委託。
 	private static bool $syncing = false;
 
 	public static function boot(): void {
@@ -42,8 +31,7 @@ final class WpsPeriod {
 	}
 
 	/**
-	 * WPSubscription 總覽只認它清單裡的金流，沒有就顯示「尚未啟用任何金流」。只是提示、不影響續扣；
-	 * 藍新定期定額有啟用時把它加進清單。
+	 * 不加進清單的話 WPSubscription 總覽會顯示「尚未啟用任何金流」。
 	 *
 	 * @param mixed $ids 金流 id 清單。
 	 * @return mixed
@@ -68,10 +56,7 @@ final class WpsPeriod {
 			&& '' !== (string) get_post_meta( $subscription_id, Keys::NEWEBPAY_PERIOD_NO, true );
 	}
 
-	/**
-	 * 委託建立完成、首期入帳之前：記下委託與藍新的下一期扣款日。
-	 * 首期已另外付清（$first_is_next）時，委託的第一個扣款日就是下一期。
-	 */
+	/** 首期已另外付清時，委託的第一個扣款日就是下一期。 */
 	public static function on_creation( \WC_Order $order, string $period_no, string $mer_order_no, string $date_array, bool $first_is_next = false ): void {
 		$dates = array_values( array_filter( array_map( 'trim', explode( ',', $date_array ) ) ) );
 		$next  = $dates[ $first_is_next ? 0 : 1 ] ?? '';
@@ -87,12 +72,6 @@ final class WpsPeriod {
 		}
 	}
 
-	/**
-	 * 第 2 期起的授權結果（NPA-N050）。
-	 *
-	 * @param \WC_Order                                                      $order   建立委託的訂單。
-	 * @param array{Status:string,Message:string,Result:array<string,mixed>} $payload 解密後的通知。
-	 */
 	public static function apply_period( \WC_Order $order, array $payload ): void {
 		$result          = $payload['Result'];
 		$times           = (int) ( $result['AlreadyTimes'] ?? 0 );
@@ -153,8 +132,7 @@ final class WpsPeriod {
 		$renewal->save();
 
 		if ( ! $success ) {
-			// 授權失敗後藍新仍會照排程扣下一期，所以不終止委託。標「保留」而不是「失敗」：
-			// WPSubscription 會把失敗的續訂單連帶取消訂閱；保留的這張等藍新下一期扣款成功時入帳。
+			// 標保留不標失敗：WPSubscription 會因失敗的續訂單取消訂閱，但藍新仍會扣下一期。
 			$renewal->update_status(
 				'on-hold',
 				/* translators: 1: payment number, 2: NewebPay message */
@@ -192,14 +170,13 @@ final class WpsPeriod {
 		if ( ! $completed ) {
 			return;
 		}
-		// 首期另外付清的訂閱，委託第 1 次扣款是整個訂閱的第 2 期。
 		$offset = '' !== (string) get_post_meta( $subscription_id, Keys::NEWEBPAY_PERIOD_UPFRONT, true ) ? 1 : 0;
 		$renewal->add_order_note(
 			/* translators: 1: payment number, 2: total payments, 3: NewebPay trade number */
 			sprintf( __( 'NewebPay recurring payment %1$d of %2$d completed — trade number %3$s', 'moksa-for-woocommerce' ), $times + $offset, $total + $offset, $trade_no )
 		);
 
-		// 通知比 WPSubscription 到期早到時訂閱還在啟用中，狀態沒變就不會重算下次扣款日，這裡直接改成藍新的下一期。
+		// 通知早於到期時狀態沒變，WPSubscription 不會重算下次扣款日。
 		$next = (int) get_post_meta( $subscription_id, Keys::NEWEBPAY_PERIOD_NEXT_TS, true );
 		if ( 'active' === WpSubscription::status( $subscription_id ) && $next > time() ) {
 			update_post_meta( $subscription_id, '_subscrpt_next_date', $next );
@@ -218,7 +195,7 @@ final class WpsPeriod {
 		}
 	}
 
-	/** 卡片異動（4.3.4）：非 ACTIVE 時藍新已停扣、委託終止，訂閱在這一期結束後取消。 */
+	/** 非 ACTIVE 時藍新已終止委託。 */
 	public static function apply_card_update( \WC_Order $order, string $card_status ): void {
 		foreach ( WpSubscription::subscription_ids( $order->get_id() ) as $subscription_id ) {
 			if ( 'ACTIVE' === $card_status ) {
@@ -239,10 +216,8 @@ final class WpsPeriod {
 		}
 	}
 
-	/** WPSubscription 到期時建的續訂單：款項由藍新照委託扣，這裡只留說明。 */
 	public static function renewal_created( $renewal, $subscription_id ): void {
 		$subscription_id = (int) $subscription_id;
-		// 收到藍新通知時自己建的續訂單接著就會入帳，不用說明。
 		if ( self::$syncing || ! $renewal instanceof \WC_Order || ! self::is_ours( $subscription_id ) ) {
 			return;
 		}
@@ -253,7 +228,6 @@ final class WpsPeriod {
 		);
 	}
 
-	/** WPSubscription 重算下次扣款日時，藍新付款的訂閱改用藍新的排程。 */
 	public static function next_date( $next, $subscription_id ) {
 		$subscription_id = (int) $subscription_id;
 		if ( CreditPeriod::GATEWAY_ID !== WpSubscription::gateway_of( $subscription_id ) ) {
@@ -270,7 +244,7 @@ final class WpsPeriod {
 		}
 	}
 
-	/** 每期通知只能靠解密確認來源；再用委託單查詢核對已授權期數，查不到就不採信。 */
+	/** 通知只有加密，要查單核對已授權期數。 */
 	private static function confirmed_by_query( int $subscription_id, int $times ): bool {
 		$query = Period::query( (string) get_post_meta( $subscription_id, Keys::NEWEBPAY_PERIOD_ORDER_NO, true ), (string) get_post_meta( $subscription_id, Keys::NEWEBPAY_PERIOD_NO, true ) );
 		return $query['ok'] && (int) ( $query['data']['AlreadyTimes'] ?? 0 ) >= $times;
@@ -280,7 +254,7 @@ final class WpsPeriod {
 		self::alter( (int) $subscription_id, 'terminate' );
 	}
 
-	/** 已取消：扣款失敗連帶取消的不終止（商家手動把續訂單標失敗時才會發生，藍新下一期仍會扣）。 */
+	/** 因扣款失敗連帶取消的不終止，藍新下一期仍會扣。 */
 	public static function terminate_on_cancel( $subscription_id ): void {
 		if ( ! WpSubscription::cancelled_by_failed_payment( (int) $subscription_id ) ) {
 			self::alter( (int) $subscription_id, 'terminate' );
@@ -301,7 +275,6 @@ final class WpsPeriod {
 		}
 	}
 
-	/** 重新啟用：委託已終止就不能維持啟用；本外掛暫停過的委託要啟用回來。 */
 	public static function activated( $subscription_id ): void {
 		$subscription_id = (int) $subscription_id;
 		if ( self::$syncing || ! self::is_ours( $subscription_id ) ) {
@@ -327,7 +300,6 @@ final class WpsPeriod {
 		WpSubscription::note( $subscription_id, __( 'The NewebPay mandate could not be restarted, so the subscription was put back on hold. Restart it in the NewebPay dashboard first.', 'moksa-for-woocommerce' ) );
 	}
 
-	/** @return bool 藍新是否接受這次修改。 */
 	private static function alter( int $subscription_id, string $type, bool $force = false ): bool {
 		if ( ( self::$syncing && ! $force ) || ! self::is_ours( $subscription_id ) ) {
 			return false;
@@ -336,7 +308,7 @@ final class WpsPeriod {
 		if ( '' === $order_no ) {
 			return false;
 		}
-		// 已終止的委託不再重送（待取消 → 已取消會連續觸發兩次）。
+		// 待取消 → 已取消會連續觸發兩次。
 		if ( 'terminate' === $type && '' !== (string) get_post_meta( $subscription_id, Keys::NEWEBPAY_PERIOD_ENDED, true ) ) {
 			return true;
 		}

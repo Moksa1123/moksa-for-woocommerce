@@ -33,7 +33,7 @@ abstract class AbstractPchomepayGateway extends AbstractMowcGateway {
 			throw new \Exception( esc_html__( 'The order could not be found', 'moksa-for-woocommerce' ) );
 		}
 
-		// 訂單若已送過（曾失敗重試），order_id 加 T{time} 後綴避免重複。
+		// 曾送過（失敗重試）時 order_id 加後綴避免重複。
 		$retry           = '' !== (string) $order->get_meta( Keys::PCHOMEPAY_ORDER_ID );
 		$pchome_order_id = Helper::generate_order_id( (int) $order_id, $retry );
 
@@ -108,7 +108,7 @@ abstract class AbstractPchomepayGateway extends AbstractMowcGateway {
 			return new \WP_Error( 'moksafowo_pchomepay_invalid_amount', __( 'The refund amount must be greater than 0.', 'moksa-for-woocommerce' ) );
 		}
 
-		// 全額退限制：超商取貨 / 代碼繳費 / 信用卡分期。
+		// 超商取貨、代碼繳費、信用卡分期只能全額退。
 		$pay_type    = (string) $order->get_meta( Keys::PCHOMEPAY_PAY_TYPE );
 		$full_only   = [ 'IPL7', 'IPLFM', 'IPLHL', 'BCODE' ];
 		$order_total = (int) ceil( (float) $order->get_total() );
@@ -125,7 +125,7 @@ abstract class AbstractPchomepayGateway extends AbstractMowcGateway {
 			}
 		}
 
-		// 信用卡分期只能一次全額退款（50007）。
+		// 分期只能一次全額退（50007）。
 		if ( (int) $order->get_meta( Keys::PCHOMEPAY_INSTALLMENT ) > 1 && $amt < $order_total ) {
 			return new \WP_Error(
 				'moksafowo_pchomepay_full_refund_only',
@@ -133,12 +133,9 @@ abstract class AbstractPchomepayGateway extends AbstractMowcGateway {
 			);
 		}
 
-		// 退款編號由「訂單＋這筆之前已退金額＋這筆金額」組成：逾時後重送同一筆會是同一個編號，
-		// PChomePay 拒收重複編號，不會退兩次（不要用 time()，重試會變新單號）。WC 呼叫這裡時
-		// 這筆退款紀錄已經存了，所以「之前已退」要扣掉這筆。
+		// 退款編號由「訂單＋之前已退＋這筆金額」組成，逾時重送同號會被拒收，不會退兩次（不能用 time()）。WC 此時已存了這筆退款，所以要扣掉。
 		$before = (int) round( (float) $order->get_total_refunded() ) - $amt;
-		// 明確失敗（PChomePay 有回應、拒絕）後同一筆可能被記成用過：失敗次數放進編號，下次換新號；
-		// 連線失敗（結果未知）不加，重送同號才會被拒收而不會退兩次。
+		// 明確被拒後編號可能被記成用過，失敗次數放進編號；連線失敗不加，重送同號才不會退兩次。
 		$retry_key = Keys::PCHOMEPAY_REFUND_RETRY . max( 0, $before ) . '_' . $amt;
 		$retry     = (int) $order->get_meta( $retry_key );
 		$refund_id = 'R' . $order_id . '-' . max( 0, $before ) . '-' . $amt . ( $retry > 0 ? '-' . $retry : '' );

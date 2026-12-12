@@ -11,12 +11,7 @@ use Moksafowo\Modules\PayuniShipping\Utils\ShipType;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 訂單頁的「退貨」卡片：建立 7-11 退貨便、預約黑貓收退件、重新查詢退貨貨態。
- *
- * 只在統一金流出貨的訂單上顯示；兩種退貨各有開關（預設關閉，要先向統一金流申請開通）。
- * 退貨不改訂單狀態，也不自動退款。
- */
+/** 訂單頁「退貨」卡片。兩種退貨各有開關（預設關，要先向統一金流申請）；不改訂單狀態、不自動退款。 */
 final class Admin {
 
 	public const OPTION_C2B  = 'moksafowo_payuni_return_c2b_enabled';
@@ -25,7 +20,7 @@ final class Admin {
 	private const NONCE = 'moksafowo-payuni-return';
 	private const LOCK  = 'moksafowo_payuni_return_lock_';
 
-	/** 鎖的時效要比呼叫統一金流的逾時（45 秒）長。 */
+	/** 要比呼叫統一金流的逾時（45 秒）長。 */
 	private const LOCK_TTL = 120;
 	private const SCRIPT   = 'moksafowo-payuni-returns-admin';
 
@@ -79,11 +74,6 @@ final class Admin {
 		return false;
 	}
 
-	/**
-	 * @param array<int, array<string, mixed>> $cards 訂單頁的資訊卡片。
-	 * @param \WC_Order                        $order 訂單。
-	 * @return array<int, array<string, mixed>>
-	 */
 	public static function add_card( array $cards, \WC_Order $order ): array {
 		if ( ! self::is_payuni_order( $order ) ) {
 			return $cards;
@@ -93,7 +83,7 @@ final class Admin {
 			return $cards;
 		}
 		$html = self::card_html( $order, $records );
-		// 同一個位置只顯示最後一張卡片，所以接在現有的物流卡片後面；沒有物流卡片時自己開一張。
+		// 同一位置只顯示最後一張卡片，所以接在物流卡片後面。
 		foreach ( array_reverse( array_keys( $cards ) ) as $i ) {
 			if ( 'shipping' === ( $cards[ $i ]['slot'] ?? '' ) && '' !== (string) ( $cards[ $i ]['html'] ?? '' ) ) {
 				$heading             = '<p style="margin:12px 0 6px;padding-top:10px;border-top:1px solid #dcdcde;font-weight:600;">' . esc_html__( 'Returns', 'moksa-for-woocommerce' ) . '</p>';
@@ -109,10 +99,6 @@ final class Admin {
 		return $cards;
 	}
 
-	/**
-	 * @param \WC_Order                        $order   訂單。
-	 * @param array<int, array<string, mixed>> $records 退貨紀錄。
-	 */
 	private static function card_html( \WC_Order $order, array $records ): string {
 		$oid = (int) $order->get_id();
 		ob_start();
@@ -137,9 +123,6 @@ final class Admin {
 		return (string) ob_get_clean();
 	}
 
-	/**
-	 * @param array<string, mixed> $record 一筆退貨紀錄。
-	 */
 	private static function record_html( array $record ): void {
 		$is_c2b = Store::TYPE_C2B === ( $record['type'] ?? '' );
 		$rows   = [];
@@ -284,7 +267,7 @@ final class Admin {
 		$result = Store::TYPE_C2B === $type ? self::create_c2b( $order, $input ) : self::create_home( $order, $input );
 
 		if ( is_wp_error( $result ) ) {
-			// 請求可能已經送到統一金流（逾時、回應驗不過）時保留鎖，避免重按又建一張；鎖會自己過期。
+			// 請求可能已送到統一金流時保留鎖，避免重按又建一張；鎖會自己過期。
 			if ( Api::UNCERTAIN === $result->get_error_code() ) {
 				wp_send_json_error( [ 'message' => $result->get_error_message() . ' ' . __( 'PAYUNi may have received the request. Check in the PAYUNi dashboard whether the return was created before trying again in two minutes.', 'moksa-for-woocommerce' ) ] );
 			}
@@ -295,11 +278,7 @@ final class Admin {
 		wp_send_json_success();
 	}
 
-	/**
-	 * 每張訂單同時只能有一個建立退貨的請求（統一金流沒有取消 API）。
-	 * add_option 在資料庫層是原子的：同名已存在時回 false；超過時效的舊鎖清掉再搶一次。
-	 * 名稱以 .lock 結尾，不會被記進解除安裝要清的設定清單。
-	 */
+	/** 統一金流沒有取消 API，每張訂單同時只能一個建立請求；add_option 是原子的。名稱以 .lock 結尾，不會進解除安裝清單。 */
 	private static function acquire_lock( int $order_id ): bool {
 		$name = self::LOCK . $order_id . '.lock';
 		if ( add_option( $name, time(), '', false ) ) {
@@ -338,9 +317,6 @@ final class Admin {
 		wp_send_json_success();
 	}
 
-	/**
-	 * 訂單要存在且是統一金流出貨。
-	 */
 	private static function order_or_fail( int $order_id ): \WC_Order {
 		$order = $order_id ? wc_get_order( $order_id ) : false;
 		if ( ! $order instanceof \WC_Order || ! self::is_payuni_order( $order ) ) {
@@ -349,9 +325,6 @@ final class Admin {
 		return $order;
 	}
 
-	/**
-	 * @return true|\WP_Error
-	 */
 	private static function create_c2b( \WC_Order $order, array $input ) {
 		$service_type = '4' === $input['service_type'] ? 4 : 5;
 		$ship_amt     = absint( $input['ship_amt'] );
@@ -402,7 +375,7 @@ final class Admin {
 			'created_at'    => current_time( 'mysql' ),
 			'created_by'    => get_current_user_id(),
 		];
-		// 等統一金流回應期間可能有通知寫進訂單，重新讀一次再寫，避免蓋掉。
+		// 等回應期間可能有通知寫進訂單，重讀再寫，避免蓋掉。
 		$fresh = wc_get_order( $order->get_id() );
 		$order = $fresh instanceof \WC_Order ? $fresh : $order;
 		Store::add( $order, $record );
@@ -441,9 +414,6 @@ final class Admin {
 		return true;
 	}
 
-	/**
-	 * @return true|\WP_Error
-	 */
 	private static function create_home( \WC_Order $order, array $input ) {
 		$get = static fn( string $k ): string => (string) ( $input[ $k ] ?? '' );
 
@@ -529,7 +499,7 @@ final class Admin {
 			'created_at'   => current_time( 'mysql' ),
 			'created_by'   => get_current_user_id(),
 		];
-		// 等統一金流回應期間可能有通知寫進訂單，重新讀一次再寫，避免蓋掉。
+		// 等回應期間可能有通知寫進訂單，重讀再寫，避免蓋掉。
 		$fresh = wc_get_order( $order->get_id() );
 		$order = $fresh instanceof \WC_Order ? $fresh : $order;
 		Store::add( $order, $record );
@@ -565,11 +535,7 @@ final class Admin {
 		return true;
 	}
 
-	/**
-	 * 可選的取件日：D+1～D+7（台灣時間）；16:25 以後申請最早 D+2。
-	 *
-	 * @return string[] YYYYMMDD
-	 */
+	/** 取件日 D+1～D+7（台灣時間）；16:25 以後最早 D+2。 */
 	public static function pickup_dates(): array {
 		$now   = new \DateTimeImmutable( 'now', new \DateTimeZone( 'Asia/Taipei' ) );
 		$first = $now->format( 'Hi' ) >= '1625' ? 2 : 1;
@@ -580,9 +546,6 @@ final class Admin {
 		return $dates;
 	}
 
-	/**
-	 * @return array<string, string>
-	 */
 	private static function time_tags(): array {
 		return [
 			'01' => __( 'Before 1 pm', 'moksa-for-woocommerce' ),
@@ -591,9 +554,6 @@ final class Admin {
 		];
 	}
 
-	/**
-	 * 7-11 退貨便可以對應的原物流單：統一金流的 7-11 大宗寄倉單。
-	 */
 	private static function original_c2b_shipment( \WC_Order $order ): string {
 		if ( ShipType::SEVEN !== (string) $order->get_meta( OrderMeta::ShipType ) || LgsType::B2C !== (string) $order->get_meta( OrderMeta::LgsType ) ) {
 			return '';
@@ -639,7 +599,7 @@ final class Admin {
 		return trim( $state . $order->get_shipping_city() . $order->get_shipping_address_1() . $order->get_shipping_address_2() );
 	}
 
-	/** 收件人（商店）：統一金流會改用商店開通黑貓時填的聯絡資料，這裡帶設定值當預設。 */
+	/** 統一金流會改用商店開通黑貓時的聯絡資料，這裡只是預設。 */
 	private static function store_name(): string {
 		$name = (string) get_option( 'moksafowo_payuni_shipping_sender_name', '' );
 		return '' !== $name ? $name : (string) get_bloginfo( 'name' );

@@ -9,10 +9,7 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * WooCommerce > 退款待處理（設計 §八）：結果未知的退款、發票待處理或失敗的退款。
- * 每列可「執行發票動作」「略過（填原因）」；結果未知的可標記「已確認」並寫下查到的結果。
- */
+/** WooCommerce > 退款待處理：結果未知、發票待處理或失敗的退款。 */
 final class PendingPage {
 
 	public const SLUG = 'moksafowo-refunds';
@@ -38,9 +35,9 @@ final class PendingPage {
 
 	private const OPEN_OPTION = 'moksafowo_refund_open_orders';
 
-	/** 待處理訂單清單另存一個不自動載入的 option，列表與提示不必用 meta 查詢掃訂單表。 */
+	/** 清單存在不自動載入的 option，不必用 meta 查詢掃訂單表。 */
 	public static function mark( int $order_id, bool $open ): void {
-		// 兩張單同時更新清單會互相蓋掉：先拿清單鎖（最多等約 1 秒）。
+		// 同時更新會互相蓋掉，先拿清單鎖。
 		$tries = 0;
 		$got   = Guard::lock( 0, 'openlist' );
 		while ( ! $got && $tries < 10 ) {
@@ -57,7 +54,6 @@ final class PendingPage {
 		Guard::unlock( 0, 'openlist' );
 	}
 
-	/** @return \WC_Order[] */
 	public static function open_orders( int $limit = 100 ): array {
 		$orders = [];
 		foreach ( array_slice( array_reverse( array_map( 'absint', (array) get_option( self::OPEN_OPTION, [] ) ) ), 0, $limit ) as $id ) {
@@ -69,7 +65,6 @@ final class PendingPage {
 		return $orders;
 	}
 
-	/** 一張單的待處理項目（給頁面與唯讀 Ability 共用）。 */
 	public static function items( \WC_Order $order ): array {
 		$items = [];
 		foreach ( Guard::unknown_list( $order ) as $i => $row ) {
@@ -212,7 +207,7 @@ final class PendingPage {
 			if ( $refund instanceof \WC_Order_Refund ) {
 				if ( 'run' === $do ) {
 					if ( 'failed' === (string) $refund->get_meta( Keys::REFUND_INVOICE_STATE ) ) {
-						// 失敗後店長要重試：照最新的訂單狀態重新決定作廢或折讓。
+						// 照最新訂單狀態重新決定作廢或折讓。
 						$order           = wc_get_order( $refund->get_parent_id() );
 						[ $state, $ref ] = InvoiceSync::plan( $order, $refund );
 						$refund->update_meta_data( Keys::REFUND_INVOICE_STATE, $state );

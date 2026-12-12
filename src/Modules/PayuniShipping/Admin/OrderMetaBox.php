@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 
 class OrderMetaBox {
 
-	/** PAYUNi 物流資訊 — 整合進統一的「金流 / 物流 / 電子發票」metabox（slot=shipping）。 */
+	/** PAYUNi 物流資訊（metabox slot=shipping）。 */
 	public static function add_card( array $cards, \WC_Order $order ): array {
 		$is_payuni = false;
 		foreach ( $order->get_items( 'shipping' ) as $item ) {
@@ -57,7 +57,6 @@ class OrderMetaBox {
 
 		$oid = (int) $order->get_id();
 
-		// 沒有值的欄位不印（還沒建單、還沒收到貨態時整排空白很怪）。
 		$row = static function ( string $label, $value ): void {
 			if ( '' === trim( (string) $value ) ) {
 				return;
@@ -76,7 +75,7 @@ class OrderMetaBox {
 		}
 
 		if ( $ship_type === ShipType::SEVEN ) {
-			// 「門市代號」顯示顧客選的門市，不是 PartnerId（B2C 的廠商代號，已含在物流編號裡）。
+			// 顯示顧客選的門市，不是 PartnerId。
 			$store_id = (string) $order->get_meta( Keys::SHIPPING_CVS_STORE_ID );
 			if ( '' === $store_id ) {
 				$store_id = (string) $order->get_meta( OrderMeta::StoreId );
@@ -114,7 +113,7 @@ class OrderMetaBox {
 			echo '</td></tr>';
 		}
 
-		// 統一方法（混溫）建單時服務類型與金額記在每一包的紀錄裡，單一欄位是空的；依付款方式與各包金額補上。
+		// 混溫建單時服務類型與金額記在各包紀錄裡，單一欄位是空的。
 		if ( '' === (string) $service_type ) {
 			$service_type = 'cod' === $order->get_payment_method() ? ServiceType::COD : ServiceType::NOT_COD;
 		}
@@ -130,7 +129,6 @@ class OrderMetaBox {
 			$row( __( 'Amount to collect', 'moksa-for-woocommerce' ), $trade_amt );
 		}
 
-		// 貨態顯示說明文字，代碼放在括號裡。
 		$row( __( 'Shipping status', 'moksa-for-woocommerce' ), '' !== (string) $ship_status_desc ? $ship_status_desc . ( '' !== (string) $ship_status ? ' (' . $ship_status . ')' : '' ) : $ship_status );
 		$row( __( 'Status updated', 'moksa-for-woocommerce' ), $ship_status_time );
 
@@ -146,7 +144,7 @@ class OrderMetaBox {
 			$label_text   = __( 'Print label', 'moksa-for-woocommerce' );
 		}
 
-		// 依溫層拆成多包時，上面的單一欄位只鏡射最後一包；每一包另外列出來。
+		// 拆成多包時單一欄位只有最後一包，每包另外列。
 		$packages = \Moksafowo\Modules\PayuniShipping\Operations\CreateOrderUnified::get_records( $order );
 		if ( count( $packages ) > 1 ) {
 			echo '<tr><td colspan="2" style="padding-top:8px;"><div style="font-weight:600;margin-bottom:4px;">' . esc_html__( 'Packages', 'moksa-for-woocommerce' ) . '</div>';
@@ -167,9 +165,7 @@ class OrderMetaBox {
 			echo '</td></tr>';
 		}
 
-		// 動作列走整列（colspan=2）+ 標題在上：這張卡片只有 200px 出頭，
-		// 擠在右邊的值欄裡兩顆按鈕放不下，會上下堆疊。按鈕本身包 flex 給間距。
-		// 還沒建物流單時，列印與查詢都無法運作，不顯示。
+		// 卡片太窄，動作列跨整列才放得下兩顆按鈕；還沒建單時不顯示。
 		if ( '' === $ship_trade_no ) {
 			echo '</table>';
 			return (string) ob_get_clean();

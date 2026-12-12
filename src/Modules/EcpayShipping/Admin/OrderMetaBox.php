@@ -111,7 +111,7 @@ final class OrderMetaBox {
 
 		$lines = [];
 
-		// HPOS list table 對此 filter 跑 esc_html()，禁 HTML tag；WC 把 <br/> 換成 ', ' 供列表顯示
+		// 訂單列表會對這裡跑 esc_html()，不能放 HTML。
 		if ( $is_cvs ) {
 			$store_id   = (string) $order->get_meta( Keys::SHIPPING_CVS_STORE_ID );
 			$store_name = (string) $order->get_meta( Keys::SHIPPING_CVS_STORE_NAME );
@@ -180,8 +180,7 @@ final class OrderMetaBox {
 						$type_label = self::subtype_label( $subtype );
 						$is_cvs     = 'CVS' === $type;
 						$show_a6    = in_array( $subtype, $a6_subtypes, true );
-						// 舊 records 沒 temp 欄位：UNIMARTFREEZE → 冷凍，其他 → 常溫
-						$temp = isset( $r['temp'] ) ? (int) $r['temp'] : 0;
+						$temp       = isset( $r['temp'] ) ? (int) $r['temp'] : 0;
 						if ( 0 === $temp ) {
 							$temp = 'UNIMARTFREEZE' === $subtype ? 3 : 1;
 						}
@@ -476,10 +475,6 @@ final class OrderMetaBox {
 		wp_send_json_success( [ 'message' => 'deleted' ] );
 	}
 
-	/**
-	 * 立刻向綠界查這張物流單的貨態。跟每小時的補查排程走同一支 API 與同一條
-	 * StatusMapper，差別只在這裡是商家主動觸發、不必等排程。
-	 */
 	public static function ajax_query_status(): void {
 		check_ajax_referer( self::NONCE_ACTION, 'nonce' );
 		if ( ! current_user_can( self::CAPABILITY ) ) {
@@ -495,7 +490,7 @@ final class OrderMetaBox {
 			wp_send_json_error( [ 'message' => __( 'The shipping ID is missing.', 'moksa-for-woocommerce' ) ], 400 );
 		}
 
-		// 只查這張訂單自己的物流單：別張的查詢結果會被寫進這張訂單，貨態轉換也會套到這張。
+		// 只查這張訂單自己的物流單，否則別張的貨態會套到這張。
 		$subtype = 'UNIMARTC2C';
 		$owned   = (string) $order->get_meta( Keys::ECPAY_LOGISTIC_ID ) === $logistics_id;
 		foreach ( CreateOrder::get_records( $order ) as $r ) {
@@ -548,11 +543,9 @@ final class OrderMetaBox {
 				$code
 			);
 		}
-		// 卡片上每一包讀的是 record 的狀態與更新時間，跟 IPN / 補查一樣要寫回去。
 		CreateOrder::update_record_status( $order, $logistics_id, $code, $msg );
 		$order->save();
 
-		// 走跟 IPN / 補查排程完全相同的對應路徑；狀態有變時由 mapper 寫唯一一則備註。
 		do_action( 'moksafowo_ecpay_shipping_status_received', $order, $code, $msg );
 		if ( ! \Moksafowo\Modules\Shipping\Webhook\AbstractStatusMapper::wrote_note( $order ) ) {
 			$order->add_order_note( $note );

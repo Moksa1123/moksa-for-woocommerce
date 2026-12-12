@@ -5,11 +5,7 @@ namespace Moksafowo\Modules\NewebpayShipping\Operations;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 依 NDNS 1.0.0 p.31-32 RetId 貨態表。
- * 退貨中、異常、待商家處理的碼不轉訂單狀態（退款由商家決定）；買家未取的退回轉「未取件」，
- * 包裹銷毀或判賠才轉失敗。
- */
+/** 退貨中、異常、待處理的碼不轉訂單狀態（退款由商家決定）；包裹銷毀或判賠才轉失敗。 */
 final class StatusMapper {
 
 

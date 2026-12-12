@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 final class IpnHandler {
 
 	public static function handle(): void {
-		// 1. IP 白名單 — 第一道防線（第二道是下方向支付連 API 的權威狀態二次確認）。
+		// IP 白名單是第一道；第二道是下方回頭向支付連查單。
 		$ip      = self::client_ip();
 		$allowed = (array) apply_filters( 'moksafowo_pchomepay_notify_ips', [ Helper::NOTIFY_IP ] );
 		if ( ! in_array( $ip, $allowed, true ) ) {
@@ -22,8 +22,7 @@ final class IpnHandler {
 			exit;
 		}
 
-		// 匿名 webhook 無法帶 WP nonce — 走 PChomePay 固定來源 IP 白名單 + order_id 對應。
-		// notify_message 為 JSON 原文，sanitize 會破壞結構 — decode 後逐欄 sanitize（見下）。
+		// 匿名 webhook 帶不了 nonce；notify_message 是 JSON 原文，decode 後才逐欄 sanitize。
 		$notify_type = sanitize_text_field( Input::post( 'notify_type' ) );
 		$raw_message = Input::post( 'notify_message' );
 
@@ -42,7 +41,6 @@ final class IpnHandler {
 			exit;
 		}
 
-		// json_decode 不做消毒 — 解碼後逐欄 sanitize 才記錄與使用。
 		$message = map_deep( $message, static fn( $v ) => is_string( $v ) ? sanitize_text_field( $v ) : $v );
 
 		Helper::log(
@@ -72,9 +70,7 @@ final class IpnHandler {
 			exit;
 		}
 
-		// 支付連 webhook 無簽章欄位 — IP 白名單之外，付款狀態一律回頭向支付連
-		// API 查權威狀態（GET /v1/payment/{id}）二次確認，不信 notify payload。
-		// 查詢失敗回 503 讓支付連重送（fail-closed）。
+		// 通知沒有簽章：付款狀態一律回頭向支付連查單確認，查詢失敗回 503 讓它重送。
 		$query = Helper::api_get_payment( $pchome_order_id );
 		if ( empty( $query['ok'] ) ) {
 			Helper::log( 'webhook reconfirm query failed — deferred', [ 'order_id' => $pchome_order_id ] );
@@ -85,8 +81,7 @@ final class IpnHandler {
 		$authoritative = map_deep( (array) $query['data'], static fn( $v ) => is_string( $v ) ? sanitize_text_field( $v ) : $v );
 		$api_status    = (string) ( $authoritative['status'] ?? '' );
 
-		// order_confirm 是唯一會 payment_complete 的通知：API 權威狀態必須是 S（交易完成），
-		// 且金額必須與訂單一致（trade_amount 是查詢 API 的必回欄位，沒有就不入帳）。
+		// 只有 order_confirm 會入帳：查詢結果要是 S，且金額要跟訂單一致（沒有金額就不入帳）。
 		if ( 'order_confirm' === $notify_type ) {
 			$api_amount = (string) ( $authoritative['trade_amount'] ?? $authoritative['amount'] ?? '' );
 			if ( 'S' !== $api_status || '' === $api_amount || (int) $api_amount !== (int) ceil( (float) $order->get_total() ) ) {
@@ -103,7 +98,7 @@ final class IpnHandler {
 				exit;
 			}
 		}
-		// 逾時 / 失敗通知不得打在 API 已確認完成付款的訂單上。
+		// 逾時／失敗通知不能打在已確認付款的訂單上。
 		if ( in_array( $notify_type, [ 'order_expired', 'order_failed' ], true ) && 'S' === $api_status ) {
 			Helper::warn( 'webhook expire/fail rejected — API says paid', [ 'order_id' => $pchome_order_id ] );
 			status_header( 409 );
@@ -111,8 +106,7 @@ final class IpnHandler {
 			exit;
 		}
 
-		// 已付款訂單（可能是重試後另一筆付款嘗試成功）收到舊嘗試的逾時／失敗／取號通知：只留備註，
-		// 不改狀態也不覆寫交易資料。
+		// 已付款訂單收到舊嘗試的通知：只留備註，不改狀態也不覆寫交易資料。
 		if ( $order->is_paid() && in_array( $notify_type, [ 'order_expired', 'order_failed', 'order_audit' ], true ) ) {
 			$order->add_order_note(
 				sprintf(
@@ -129,7 +123,7 @@ final class IpnHandler {
 			exit;
 		}
 
-		// meta 以 API 權威回應優先，notify payload 只補 API 未回的欄位。
+		// 以查詢回應優先，通知內容只補沒回的欄位。
 		$message = array_merge( $message, array_filter( $authoritative, static fn( $v ) => null !== $v && '' !== $v ) );
 
 		self::write_common_meta( $order, $message );
@@ -138,7 +132,7 @@ final class IpnHandler {
 
 		\Moksafowo\Modules\Shared\Email\PaymentInfoEmailDispatcher::maybe_dispatch( $order );
 
-		// 3 秒內回純文字 success（不是 JSON）。
+		// 3 秒內回純文字 success。
 		status_header( 200 );
 		header( 'Content-Type: text/plain; charset=utf-8' );
 		echo 'success';
@@ -162,7 +156,7 @@ final class IpnHandler {
 				break;
 
 			case 'order_audit':
-				// ATM 取號 / 超商代碼取條碼 / 超商取貨選好門市 — 尚未付款，留 on-hold。
+				// 已取號或選好門市，還沒付款。
 				$order->update_status(
 					'on-hold',
 					sprintf(
@@ -251,7 +245,7 @@ final class IpnHandler {
 			? $message['payment_info']
 			: $message;
 
-		// 規格欄位是 card_last_number；另兩個名稱保留給舊格式。
+		// 規格欄位是 card_last_number；另兩個給舊格式。
 		$card_last4 = (string) ( $info['card_last_number'] ?? $info['card_last_no'] ?? $info['card_last4'] ?? '' );
 		if ( '' !== $card_last4 ) {
 			$order->update_meta_data( Keys::PCHOMEPAY_CARD_LAST4, $card_last4 );
@@ -262,7 +256,7 @@ final class IpnHandler {
 		if ( isset( $info['virtual_account'] ) ) {
 			$order->update_meta_data( Keys::PCHOMEPAY_VIRTUAL_ACCOUNT, (string) $info['virtual_account'] );
 		}
-		// notify 的 payment_info 用 bank_code；同步 /atmva API 回應才用 bank_id。兩者都讀。
+		// 通知用 bank_code，同步 API 回應用 bank_id。
 		if ( isset( $info['bank_id'] ) || isset( $info['atm_bank'] ) || isset( $info['bank_code'] ) ) {
 			$order->update_meta_data( Keys::PCHOMEPAY_BANK_CODE, (string) ( $info['bank_id'] ?? $info['atm_bank'] ?? $info['bank_code'] ) );
 		}
@@ -287,7 +281,7 @@ final class IpnHandler {
 	}
 
 	private static function client_ip(): string {
-		// PChomePay 直連，不經 proxy — 用 REMOTE_ADDR（不信任 X-Forwarded-For）。
+		// 支付連直連不經 proxy，不信任 X-Forwarded-For。
 		return isset( $_SERVER['REMOTE_ADDR'] ) ? (string) sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
 	}
 

@@ -17,7 +17,7 @@ final class Invalid {
 
 	private const RETRY_MAX = 8;
 
-	/** 排程重試：折讓作廢處理完之前發票作廢會被拒，隔一段時間再試。 */
+	/** 折讓作廢處理完之前發票作廢會被拒，隔一段時間再試。 */
 	public static function retry( int $order_id, string $reason = '', int $attempt = 1 ): void {
 		$order = wc_get_order( $order_id );
 		if ( ! $order instanceof \WC_Order || $order->get_meta( Keys::AMEGO_INVOICE_INVALID_AT ) ) {
@@ -26,7 +26,7 @@ final class Invalid {
 		self::run( $order, $reason, $attempt );
 	}
 
-	/** 排程下一次重試；已到上限就回 null，讓呼叫端照一般失敗處理。 */
+	/** 到上限回 null，呼叫端照一般失敗處理。 */
 	private static function schedule_retry( \WC_Order $order, string $invoice_no, string $reason, int $attempt ): ?array {
 		if ( $attempt >= self::RETRY_MAX || ! function_exists( 'as_schedule_single_action' ) ) {
 			return null;
@@ -72,7 +72,7 @@ final class Invalid {
 			]
 		);
 
-		// 有效的折讓還在時光貿不讓作廢發票（3050141），先把折讓作廢。
+		// 有效折讓還在時不能作廢發票（3050141）。
 		$voided = AllowanceInvalid::void_all( $order, $reason );
 		if ( ! $voided['ok'] ) {
 			return ! empty( $voided['retry'] )
@@ -80,7 +80,6 @@ final class Invalid {
 				: $voided;
 		}
 
-		// f0501 接受 array of {CancelInvoiceNumber}
 		$resp = Request::post(
 			'/json/f0501',
 			[
@@ -88,8 +87,7 @@ final class Invalid {
 			]
 		);
 
-		// 折讓作廢是排隊處理（實測約 1～1.5 小時完成），處理完之前作廢發票回 3050141 已存在折讓單；
-		// 3050131 是發票本身還在開立／作廢處理中。這兩種都晚點再試。
+		// 3050141：折讓作廢還在排隊（約 1～1.5 小時）；3050131：發票還在處理中。都晚點再試。
 		if ( ! $resp['ok'] && in_array( (int) ( $resp['code'] ?? 0 ), [ 3050141, 3050131 ], true ) ) {
 			$pending = self::schedule_retry( $order, $invoice_no, $reason, $attempt );
 			if ( null !== $pending ) {

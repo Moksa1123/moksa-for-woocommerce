@@ -8,17 +8,7 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 向 ezPay 查這張發票目前的狀態（Api/invoice_search，EZP_INVI_1.2.2 第八章）。
- *
- * 站上顯示的發票資料都是開立當下寫進去的。開立時 API 逾時、或發票後來在 ezPay
- * 後台被作廢，站上不會知道 —— 發票要申報，這個落差不能靠猜。
- *
- * 用 SearchType=0（發票號碼 + 隨機碼）：這兩個值開立時都存下來了，比用訂單編號
- * 加金額可靠（金額四捨五入或後續改單都可能對不上）。
- *
- * 只讀不覆蓋本地欄位，避免一次查詢把商家手動修正過的資料蓋掉。
- */
+/** 向 ezPay 查發票狀態，結果不覆蓋本地欄位。用發票號碼＋隨機碼查，比訂單編號加金額可靠。 */
 final class Query {
 
 	public static function run( \WC_Order $order ): array {
@@ -55,7 +45,6 @@ final class Query {
 
 		$d = (array) ( $res['data'] ?? [] );
 
-		// InvoiceStatus：1=已開立 2=已作廢 3=已註銷 4=待開立
 		$status_map = [
 			'1' => __( 'Issued', 'moksa-for-woocommerce' ),
 			'2' => __( 'Voided', 'moksa-for-woocommerce' ),

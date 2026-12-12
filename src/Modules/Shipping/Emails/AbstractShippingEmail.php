@@ -33,11 +33,7 @@ abstract class AbstractShippingEmail extends \WC_Email {
 		add_action( 'moksafowo_shipping_status_' . $slug . '_notification', [ $this, 'trigger' ], 10, 2 );
 	}
 
-	/**
-	 * 這幾封信預設關閉，既有站台升級後才不會突然開始寄信給顧客；
-	 * 要用的商家自己到 WooCommerce → 設定 → 電子郵件裡打開。
-	 * 已自行存過設定的站台不受影響（存過的值優先於 default）。
-	 */
+	/** 預設關閉，既有站台升級後才不會突然寄信給顧客。 */
 	public function init_form_fields() {
 		parent::init_form_fields();
 		if ( isset( $this->form_fields['enabled'] ) ) {
@@ -76,10 +72,7 @@ abstract class AbstractShippingEmail extends \WC_Email {
 		$this->restore_locale();
 	}
 
-	/**
-	 * additional_content 一定要傳。WooCommerce 每封信的設定頁都有「額外內容」欄位，
-	 * 核心範本靠這個變數把它印出來；漏傳的話商家在後台編輯了卻什麼都不會發生。
-	 */
+	/** 一定要傳 additional_content，否則後台填的「額外內容」不會出現在信裡。 */
 	public function get_content_html(): string {
 		return wc_get_template_html(
 			$this->template_html,

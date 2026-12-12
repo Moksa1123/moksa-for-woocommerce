@@ -6,23 +6,14 @@ namespace Moksafowo\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 有「測試模式」開關的模組：開關下方顯示目前讀哪一組金鑰，並只顯示那一組欄位。
- *
- * 提示和欄位的顯示與否都在伺服器端輸出、由 CSS 依開關狀態決定，頁面一出來就是對的畫面，
- * 切換開關也不用等 JS。被隱藏的欄位仍會送出，存檔不會清掉另一組金鑰。
- */
+/** 測試模式開關下顯示目前讀哪組金鑰；由 CSS 隱藏另一組，被隱藏的欄位仍會送出，存檔不會清掉。 */
 final class EnvBanner {
 
 	public const TYPE = 'moksafowo_env_banner';
 
 	private const HANDLE = 'moksafowo-env-banner';
 
-	/**
-	 * 開關 id => 模組名稱、測試欄位、正式欄位。card 為 true 時兩組各是一整張卡片，整張一起藏。
-	 *
-	 * @return array<string,array{label:string,sandbox:string[],live:string[],card?:bool}>
-	 */
+	/** @return array<string,array{label:string,sandbox:string[],live:string[],card?:bool}> */
 	public static function groups(): array {
 		$hash = [ 'merchant_id', 'hash_key', 'hash_iv' ];
 		return [
@@ -52,15 +43,7 @@ final class EnvBanner {
 		];
 	}
 
-	/**
-	 * 測試欄位是 <prefix>sandbox_<key>、正式欄位是 <prefix><key> 的模組。
-	 *
-	 * @param string   $label  模組名稱。
-	 * @param string   $prefix 欄位 id 前綴。
-	 * @param string[] $keys   欄位名稱。
-	 * @param bool     $card   兩組各是一整張卡片。
-	 * @return array{label:string,sandbox:string[],live:string[],card:bool}
-	 */
+	/** @return array{label:string,sandbox:string[],live:string[],card:bool} */
 	private static function group( string $label, string $prefix, array $keys, bool $card = false ): array {
 		return [
 			'label'   => $label,
@@ -70,11 +53,7 @@ final class EnvBanner {
 		];
 	}
 
-	/**
-	 * @param string   $prefix 欄位 id 前綴。
-	 * @param string[] $keys   欄位名稱。
-	 * @return string[]
-	 */
+	/** @return string[] */
 	private static function ids( string $prefix, array $keys ): array {
 		return array_map(
 			static function ( string $key ) use ( $prefix ): string {
@@ -84,13 +63,7 @@ final class EnvBanner {
 		);
 	}
 
-	/**
-	 * 只在輸出時把提示列插在開關後面。插入的欄位沒有 id，WC 存檔會略過。
-	 *
-	 * @param array<int,array<string,mixed>> $settings WC 設定欄位。
-	 * @param array<string,string>           $labels   開關 id => 這一頁要顯示的模組名稱（同一個開關出現在兩個模組時用）。
-	 * @return array<int,array<string,mixed>>
-	 */
+	/** 插入的提示列沒有 id，WC 存檔會略過。$labels 用在同一個開關出現在兩個模組時。 */
 	public static function decorate( array $settings, array $labels = [] ): array {
 		$groups = self::groups();
 		$out    = [];
@@ -111,11 +84,6 @@ final class EnvBanner {
 		return $out;
 	}
 
-	/**
-	 * 兩段文字都輸出，CSS 依開關狀態只顯示其中一段。
-	 *
-	 * @param array<string,mixed> $field 插入的提示欄位。
-	 */
 	public static function render( array $field ): void {
 		$toggle = (string) ( $field['toggle'] ?? '' );
 		if ( ! isset( self::groups()[ $toggle ] ) ) {
@@ -139,11 +107,7 @@ final class EnvBanner {
 		);
 	}
 
-	/**
-	 * WooCommerce 設定頁一律帶這段樣式：選擇器只對頁面上真的有的開關生效，沒有的不影響。
-	 *
-	 * @param string $hook 目前的後台頁面。
-	 */
+	/** LINE Pay、PAYUNi 在自己的分頁，所以每個 WooCommerce 設定頁都帶這段樣式。 */
 	public static function enqueue( string $hook ): void {
 		if ( 'woocommerce_page_wc-settings' !== $hook ) {
 			return;
@@ -153,13 +117,11 @@ final class EnvBanner {
 		wp_add_inline_style( self::HANDLE, self::css() );
 	}
 
-	/** 提示的樣式，以及依開關狀態隱藏不會被讀取的那組欄位與另一段提示。 */
 	public static function css(): string {
 		$hidden = [];
 		foreach ( self::groups() as $toggle => $group ) {
-			$on  = '#mainform:has(#' . $toggle . ':checked)';
-			$off = '#mainform:has(#' . $toggle . ':not(:checked))';
-			// 整張卡片：用卡片裡的第一個欄位認出是哪一張。
+			$on      = '#mainform:has(#' . $toggle . ':checked)';
+			$off     = '#mainform:has(#' . $toggle . ':not(:checked))';
 			$live    = ! empty( $group['card'] ) ? [ $group['live'][0] ] : $group['live'];
 			$sandbox = ! empty( $group['card'] ) ? [ $group['sandbox'][0] ] : $group['sandbox'];
 			$box     = ! empty( $group['card'] ) ? ' .moksafowo-section-card:has(#' : ' tr:has(#';
@@ -173,7 +135,6 @@ final class EnvBanner {
 			$hidden[] = $on . $banner . ' .is-live';
 			$hidden[] = $off . $banner . ' .is-sandbox';
 		}
-		// 測試＝紅（提醒現在是測試），正式＝藍（中性）。
 		return '.moksafowo-env-banner > td { padding: 0 0 8px; }' . "\n"
 			. '.moksafowo-env-banner__msg { padding: 8px 12px; border-left: 4px solid; font-size: 13px; }' . "\n"
 			. '.moksafowo-env-banner__msg span { opacity: .85; }' . "\n"

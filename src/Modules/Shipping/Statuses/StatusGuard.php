@@ -5,11 +5,7 @@ namespace Moksafowo\Modules\Shipping\Statuses;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 物流通知能不能改訂單狀態。各家物流的通知都走這裡，規則才一致：
- * 出貨進度不倒退（晚到或重送的「已出貨」不能把已完成的單打回去），
- * 已退款、已取消、失敗的訂單只能人工改，物流通知只留備註。
- */
+/** 物流通知改狀態的共用規則：進度不倒退，已退款／取消／失敗只留備註。 */
 final class StatusGuard {
 
 	private const PROGRESS = [

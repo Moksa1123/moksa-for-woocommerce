@@ -7,11 +7,7 @@ use Moksafowo\Http\Input;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 商家停用某個付款方式（改顯示模式、從清單取消勾選）後，用它付款的舊訂單仍要能從後台退款。
- * WC 靠「找得到這個 gateway 物件」決定要不要顯示「透過金流退款」，所以在後台訂單頁與退款請求時
- * 把所有付款方式都註冊進來；結帳頁照舊只出現啟用的那些。
- */
+// 停用的付款方式舊訂單仍要能退款：WC 要找得到 gateway 物件才顯示「透過金流退款」，所以後台訂單頁與退款請求時全部註冊。
 final class RefundContext {
 
 	public static function needs_all_gateways(): bool {

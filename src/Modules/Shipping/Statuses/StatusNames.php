@@ -7,14 +7,10 @@ use Moksafowo\Settings\AdvancedSections;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 訂單狀態的顯示名稱：站長可以把 WooCommerce 內建狀態與 Moksa 物流狀態改成自己店裡的叫法
- * （例如「保留」叫「新訂單」）。只換顯示的文字，狀態代碼不變，所以訂單、報表、串接都不受影響。
- * 欄位空白就用原本的名稱。
- */
+/** 訂單狀態改顯示名稱：只換文字、代碼不變，空白就用原名。 */
 final class StatusNames {
 
-	/** 可以改名的狀態（不含 wc- 前綴）。結帳草稿是 WooCommerce 內部用的，不開放。 */
+	/** 結帳草稿是 WC 內部用的，不開放改名。 */
 	public const SLUGS = [
 		'pending',
 		'processing',
@@ -34,17 +30,13 @@ final class StatusNames {
 			return;
 		}
 		add_filter( 'wc_order_statuses', [ __CLASS__, 'rename_list' ], 99 );
-		// 各狀態在 init 註冊（WooCommerce 與 Moksa 都是），排在最後再改已註冊的名稱與計數文字。
+		// 各狀態在 init 註冊，排在最後再改名稱。
 		add_action( 'init', [ __CLASS__, 'rename_registered' ], 99 );
-		// 批次動作「變更狀態為…」也要跟著換名稱（傳統訂單列表與 HPOS 各一個 filter）。
+		// 傳統訂單列表與 HPOS 各一個 filter。
 		add_filter( 'bulk_actions-edit-shop_order', [ __CLASS__, 'rename_bulk_actions' ], 99 );
 		add_filter( 'bulk_actions-woocommerce_page_wc-orders', [ __CLASS__, 'rename_bulk_actions' ], 99 );
 	}
 
-	/**
-	 * @param array<string,string> $actions 批次動作。
-	 * @return array<string,string>
-	 */
 	public static function rename_bulk_actions( array $actions ): array {
 		foreach ( self::SLUGS as $slug ) {
 			$name = self::custom( $slug );
@@ -52,7 +44,7 @@ final class StatusNames {
 				$actions[ 'mark_' . $slug ] = sprintf(
 					/* translators: %s: order status label */
 					__( 'Change status to: %s', 'moksa-for-woocommerce' ),
-					// WP 的批次選單輸出 option 文字時不跳脫。
+					// WP 批次選單輸出 option 文字時不跳脫。
 					esc_html( $name )
 				);
 			}
@@ -64,7 +56,6 @@ final class StatusNames {
 		return 'moksafowo_order_status_name_' . str_replace( '-', '_', $slug );
 	}
 
-	/** 站長填的名稱；沒填或區塊關閉時回空字串。 */
 	public static function custom( string $slug ): string {
 		if ( ! in_array( $slug, self::SLUGS, true ) || ! AdvancedSections::is_on( AdvancedSections::STATUS_NAMES ) ) {
 			return '';
@@ -72,10 +63,6 @@ final class StatusNames {
 		return trim( sanitize_text_field( (string) get_option( self::option( $slug ), '' ) ) );
 	}
 
-	/**
-	 * @param array<string,string> $statuses wc- 前綴 => 名稱。
-	 * @return array<string,string>
-	 */
 	public static function rename_list( array $statuses ): array {
 		foreach ( self::SLUGS as $slug ) {
 			$name = self::custom( $slug );
@@ -99,8 +86,7 @@ final class StatusNames {
 	}
 
 	/**
-	 * 訂單列表上方篩選連結用的「名稱 (數量)」。這段文字會原樣放進連結裡，所以名稱要先跳脫；
-	 * 之後會再經過 sprintf，名稱裡的 % 要寫成 %%。
+	 * 這段文字會原樣放進連結且之後再經 sprintf，名稱要先跳脫、% 寫成 %%。
 	 *
 	 * @return array{0:string,1:string,singular:string,plural:string,context:null,domain:null}
 	 */
@@ -116,11 +102,7 @@ final class StatusNames {
 		];
 	}
 
-	/**
-	 * 設定頁用的原本名稱：暫時拿掉改名的 filter 再讀，欄位提示才會是 WooCommerce／Moksa 的原名。
-	 *
-	 * @return array<string,string> 不含 wc- 前綴 => 原本名稱。
-	 */
+	/** 暫時拿掉改名 filter 再讀，欄位提示才會是原名。 */
 	public static function default_names(): array {
 		$had = has_filter( 'wc_order_statuses', [ __CLASS__, 'rename_list' ] );
 		if ( false !== $had ) {

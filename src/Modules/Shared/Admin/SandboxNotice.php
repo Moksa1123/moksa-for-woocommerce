@@ -7,12 +7,7 @@ use Moksafowo\Settings\SettingsTab;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 金流測試模式開著時，後台顯示警告。
- *
- * 測試模式收到的付款通知不會入帳（見 PaidOrder::complete），店家正式上線後忘了關，
- * 顧客付的錢不會讓訂單變成處理中，要讓店家一眼看到。
- */
+// 測試模式的付款通知不會入帳，上線後忘了關，訂單就不會變處理中。
 final class SandboxNotice {
 
 	/** @var array<string,array{0:string,1:string}> 金流名稱 => [設定頁 section, 付款方式 ID 前綴] */

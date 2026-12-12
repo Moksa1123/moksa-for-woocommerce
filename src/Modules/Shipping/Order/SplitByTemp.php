@@ -54,7 +54,7 @@ final class SplitByTemp {
 			return $packages;
 		}
 
-		// split_shipping_fee：per-temp eval 與 calculate_shipping 邏輯一致，sum = get_shipping_total()
+		// 逐溫層試算與 calculate_shipping 一致，加總等於 get_shipping_total()。
 		if ( $split_shipping_fee && $method instanceof AbstractShippingMethod ) {
 			foreach ( $packages as $i => &$p ) {
 				$fee               = (int) round( $method->evaluate_cost_for_temp( (int) $p['temp'], (int) $p['qty'], (float) $p['weight'] ) );
@@ -65,7 +65,7 @@ final class SplitByTemp {
 			return self::reconcile_with_order_total( $order, $packages );
 		}
 
-		// 整單運費塞給第一包（COD 第一張代收）
+		// 整單運費放第一包（取貨付款由第一張代收）。
 		$shipping_fee = (int) round( (float) $order->get_shipping_total() + (float) $order->get_shipping_tax() );
 		if ( $shipping_fee > 0 ) {
 			$packages[0]['amount']      += $shipping_fee;
@@ -74,15 +74,7 @@ final class SplitByTemp {
 		return self::reconcile_with_order_total( $order, $packages );
 	}
 
-	/**
-	 * 各包金額加總要等於顧客實際應付（訂單總額扣掉已退款）。只加商品與運費會漏掉
-	 * 費用項目（貨到付款手續費、負數折抵）、逐行四捨五入的誤差，以及出貨前的部分退款；
-	 * 取貨付款時門市就會少收或多收。差額併進第一包（已含整單運費、代收主單）。
-	 *
-	 * @param \WC_Order                       $order    訂單。
-	 * @param array<int,array<string,mixed>> $packages 各溫層包裹。
-	 * @return array<int,array<string,mixed>>
-	 */
+	/** 各包加總要等於實付（含費用項目、四捨五入、部分退款），否則取貨付款會多收或少收；差額併進第一包。 */
 	private static function reconcile_with_order_total( \WC_Order $order, array $packages ): array {
 		$target = (int) round( (float) $order->get_total() - (float) $order->get_total_refunded() );
 		$sum    = (int) array_sum( array_column( $packages, 'amount' ) );

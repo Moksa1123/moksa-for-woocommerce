@@ -34,9 +34,7 @@ class Credit extends GatewayBase {
 			$this->method_description = __( 'Pay by credit card. The card details are entered on the checkout page in a PAYUNi form.', 'moksa-for-woocommerce' );
 		}
 
-		// 續扣走信用卡幕後 Token 交易；首期必須經 UPP 實際刷卡才拿得到 CreditHash，
-		// 所以不支援顧客自行換卡（那要另一筆付款），只開放後台改 CreditHash。
-		// 信用卡 Token 與幕後授權要向 PAYUNi 申請並綁 IP，商家打開設定才宣告支援，否則首期收得到、續扣全失敗。
+		// CreditHash 只能靠實際刷卡取得，所以不開放顧客自行換卡；幕後授權要另外申請，商家開了設定才宣告。
 		if ( Subscriptions::active() && 'yes' === get_option( 'moksafowo_payuni_payment_subscriptions_enabled', 'no' ) ) {
 			$this->supports = array_merge(
 				$this->supports,
@@ -62,7 +60,6 @@ class Credit extends GatewayBase {
 		add_filter( 'moksafowo_payuni_transaction_args_' . $this->id, array( $this, 'moksafowo_payuni_payment_credit_transaction_arrgs' ), 10, 2 );
 	}
 
-	/** 卡號欄位嵌在結帳頁（免跳轉）時才要渲染欄位。 */
 	public function payment_fields() {
 		if ( ! Embed::enabled() ) {
 			parent::payment_fields();
@@ -108,7 +105,6 @@ class Credit extends GatewayBase {
 		if ( ! $order instanceof \WC_Order ) {
 			throw new \Exception( esc_html__( 'The order could not be found', 'moksa-for-woocommerce' ) );
 		}
-		// 卡號表單載不出來時，顧客改走統一金流付款頁。
 		if ( '1' === CheckoutInput::post( 'moksafowo_payuni_embed_fallback' ) ) {
 			return parent::process_payment( $order_id );
 		}
@@ -131,10 +127,9 @@ class Credit extends GatewayBase {
 				'Credit' => '1',
 			)
 		);
-		// 訂閱：首期請持卡人約定信用卡（3=強制約定，顧客不能在付款頁取消），之後用 CreditHash 幕後續扣。
-		// CreditToken 用每位會員專屬的隨機識別碼：用可預測的會員編號，兩個站共用同一個 PAYUNi 商店時會對到別人約定的卡。
+		// 用隨機識別碼而非會員編號：兩站共用商店時才不會對到別人的卡。
 		$member_id = Subscriptions::member_id( $order );
-		// WPSubscription 允許訪客買訂閱：沒有會員帳號時每張訂單一組隨機識別碼，續扣只靠回傳的 CreditHash。
+		// WPSubscription 允許訪客買訂閱。
 		if ( '' === $member_id && self::wps_enabled() && WpSubscription::order_has_subscription( $order ) ) {
 			$member_id = 'mowp' . bin2hex( random_bytes( 12 ) );
 		}
@@ -152,7 +147,7 @@ class Credit extends GatewayBase {
 	}
 
 	public function is_available() {
-		// 首期 0 元（試用期）沒有 UPP 交易可以約定信用卡，拿不到續扣用的 CreditHash。
+		// 首期 0 元沒有交易可以約定信用卡。
 		if ( WC()->cart && 0 >= $this->get_order_total() ) {
 			if ( class_exists( 'WC_Subscriptions_Cart' ) && \WC_Subscriptions_Cart::cart_contains_subscription() ) {
 				return false;
@@ -164,7 +159,6 @@ class Credit extends GatewayBase {
 		return parent::is_available();
 	}
 
-	/** 這張訂單要約定信用卡、之後幕後續扣（WooCommerce Subscriptions 或 WPSubscription）。 */
 	public static function renews_subscription( \WC_Order $order ): bool {
 		if ( self::wps_enabled() && WpSubscription::order_has_subscription( $order ) ) {
 			return true;
@@ -173,7 +167,6 @@ class Credit extends GatewayBase {
 		return $gateway instanceof self && $gateway->supports( 'subscriptions' ) && Subscriptions::order_has_subscription( $order );
 	}
 
-	/** WPSubscription 的續扣跟 WooCommerce Subscriptions 共用同一個開關。 */
 	public static function wps_enabled(): bool {
 		return WpSubscription::active() && 'yes' === get_option( 'moksafowo_payuni_payment_subscriptions_enabled', 'no' );
 	}

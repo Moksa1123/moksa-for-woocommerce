@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Helper extends AbstractCredentialHelper {
 
-	// SmilePay 沙箱沒「公開測試帳號」，商家自行去 https://www.smilepay.net 申請
+	// 沒有公開測試帳號，商家要自己申請。
 	public const BASE_SANDBOX = 'https://ssl.smse.com.tw/api_test';
 	public const BASE_PROD    = 'https://ssl.smse.com.tw/api';
 
@@ -115,11 +115,10 @@ final class Helper extends AbstractCredentialHelper {
 			];
 		}
 
-		// SmilePay XML 回應：<Status>0</Status> 為成功，<Desc> 為訊息
+		// Status 0 為成功。
 		$status = (string) ( $xml->Status ?? '' );
 		$desc   = (string) ( $xml->Desc ?? '' );
 
-		// XML → array shallow flatten
 		$data = [];
 		foreach ( $xml->children() as $key => $val ) {
 			$data[ (string) $key ] = (string) $val;
@@ -145,6 +144,4 @@ final class Helper extends AbstractCredentialHelper {
 	public static function is_sandbox(): bool {
 		return 'yes' === get_option( 'moksafowo_smilepay_invoice_sandbox_enabled', 'no' );
 	}
-
-	// log_enabled / log inherited from AbstractCredentialHelper
 }

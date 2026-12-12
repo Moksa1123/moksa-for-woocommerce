@@ -1,11 +1,4 @@
-/**
- * Shopline Payments 顧客自行換卡（我的帳號 → 訂閱 → 查看）。
- *
- *   1. 把 SLP SDK 卡號欄位掛進 #moksafowo-slp-card-change-container（只綁卡，金額 1 元驗卡）。
- *   2. 按下按鈕 → payment.createPayment() 取 paySession → 送到 /wc-api/moksafowo_slp_card_change
- *      建立 1 元驗卡綁卡交易，拿回 nextAction。
- *   3. payment.pay( nextAction ) 完成 3D 驗證後 SDK 導回訂閱頁；結果以 webhook 為準。
- */
+/* Shopline Payments 顧客自行換卡：1 元驗卡綁卡，結果以 webhook 為準。 */
 ( function ( $ ) {
 	'use strict';
 
@@ -78,7 +71,7 @@
 		payment
 			.createPayment()
 			.then( function ( res ) {
-				// 卡號有誤時 SDK 會在欄位下方提示。
+				// 卡號有誤時 SDK 會自己提示。
 				if ( ! res || res.error || ! res.paySession ) {
 					setBusy( false );
 					return;
@@ -109,7 +102,7 @@
 									fail();
 									return;
 								}
-								// 正常情況 SDK 會導到 returnUrl；沒導走就手動回訂閱頁。
+								// SDK 沒導走時才手動回訂閱頁。
 								window.location = r.data.redirect;
 							} )
 							.catch( function () {

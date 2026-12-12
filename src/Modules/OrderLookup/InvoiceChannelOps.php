@@ -6,12 +6,6 @@ namespace Moksafowo\Modules\OrderLookup;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 電子發票「開立方式」的查詢與切換 —— 會員載具 / 手機條碼 / 自然人憑證 / 紙本 / 捐贈 / 統編。
- *
- * 每種開立方式是個別 yes/no option(moksafowo_<p>_invoice_channel_* 或 _invoice_allow_*),
- * 影響前台結帳的發票欄位選項,故切換走人工確認關卡。查詢唯讀。
- */
 final class InvoiceChannelOps {
 
 	const CAP = 'manage_woocommerce';
@@ -37,7 +31,6 @@ final class InvoiceChannelOps {
 		);
 	}
 
-	/** PayNow 無會員載具,其餘五家均支援。 */
 	private static function supported( string $provider ): array {
 		$keys = array( 'mobile', 'cert', 'paper', 'donate', 'b2b' );
 		if ( 'paynow' !== $provider ) {
@@ -81,13 +74,7 @@ final class InvoiceChannelOps {
 		return '';
 	}
 
-	/**
-	 * 把使用者給的開立方式名稱解析成 channel key。
-	 *
-	 * @param string[] $names    名稱。
-	 * @param string[] $supported 該 provider 支援的 key。
-	 * @return array{0:string[], 1:string[]} [ 命中 key[], 未命中名稱[] ]
-	 */
+	/** @return array{0:string[], 1:string[]} [ 命中 key[], 未命中名稱[] ] */
 	private static function resolve_channels( array $names, array $supported ): array {
 		$ch        = self::channels();
 		$matched   = array();
@@ -129,10 +116,6 @@ final class InvoiceChannelOps {
 		return ! in_array( $s, array( '0', 'false', 'no', 'off', 'disable', 'disabled', '停用', '關', '關閉' ), true );
 	}
 
-	/**
-	 * @param mixed $input { provider: string }。
-	 * @return array<string,mixed>
-	 */
 	public static function list_channels( $input ): array {
 		if ( ! current_user_can( self::CAP ) ) {
 			return array( 'channels' => array() );
@@ -159,10 +142,6 @@ final class InvoiceChannelOps {
 		);
 	}
 
-	/**
-	 * @param mixed $args { provider: string, channels: array|string, enable: bool }。
-	 * @return array<string,mixed>|\WP_Error
-	 */
 	public static function toggle_prepare( $args ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
@@ -205,10 +184,6 @@ final class InvoiceChannelOps {
 		);
 	}
 
-	/**
-	 * @param array<string,mixed> $params toggle_prepare() 的回傳。
-	 * @return string|\WP_Error
-	 */
 	public static function toggle_apply( array $params ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_ai_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );

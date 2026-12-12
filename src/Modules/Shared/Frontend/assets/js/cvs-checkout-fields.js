@@ -1,12 +1,4 @@
-/**
- * 超商選店往返時保住結帳already填好的欄位。
- *
- * 選店是整頁導離（表單 POST 到物流商的地圖）再導回結帳頁，回來是全新載入，
- * Classic 結帳表單的姓名／電話／地址全部會空掉 —— 顧客得重打一次，結帳流失就發生在這裡。
- *
- * 做法：離開前把整份表單寫進 sessionStorage（跟著分頁走、關掉自動清），回來再填回去。
- * 存檔由共用的 submitForm() 觸發，所以四家物流商自動都有，不必各自接。
- */
+// 選店會整頁導離再導回，離開前把結帳表單存進 sessionStorage，回來再填回。
 ( function ( window, document ) {
 	'use strict';
 
@@ -14,11 +6,7 @@
 	var restored = false;
 	var attempts = 0;
 
-	// 還原這些會出事，一律不存：
-	// - WC 的各種 nonce：還原成舊值會讓 wp_verify_nonce() 失敗，顧客送單時看到
-	//   「我們無法處理您的訂單」（WC core class-wc-checkout.php）
-	// - 門市欄位：選店流程自己會寫，還原舊值會蓋掉剛選好的門市
-	// - 條款同意 / recaptcha：法遵與安全上都該讓顧客自己再確認一次
+	// 不存：nonce（還原舊值送單會失敗）、門市欄位（會蓋掉剛選的門市）、條款同意／recaptcha。
 	var IGNORE = [
 		'terms',
 		'terms-field',
@@ -33,13 +21,13 @@
 		if ( IGNORE.indexOf( name ) !== -1 ) {
 			return true;
 		}
-		if ( name.charAt( 0 ) === '_' ) {          // _wpnonce / _wp_http_referer
+		if ( name.charAt( 0 ) === '_' ) {
 			return true;
 		}
-		if ( name.indexOf( 'nonce' ) !== -1 ) {    // woocommerce-process-checkout-nonce 等
+		if ( name.indexOf( 'nonce' ) !== -1 ) {
 			return true;
 		}
-		if ( name.indexOf( 'moksafowo_' ) === 0 ) { // 門市欄位由選店流程負責
+		if ( name.indexOf( 'moksafowo_' ) === 0 ) {
 			return true;
 		}
 		return false;
@@ -55,10 +43,7 @@
 		'shipping_first_name', 'shipping_last_name',
 	];
 
-	// ---- 區塊結帳 ----------------------------------------------------------------
-	// 區塊結帳沒有 <form>，欄位存在 WooCommerce 的 wc/store/cart；它是打字後延遲一下才送到伺服器，
-	// 顧客填完馬上按「選擇門市」就整頁導走，伺服器還沒收到 → 回來全空（實測：綠界／速買配／PAYUNi 都會）。
-	// 離開前主動送一次（等它完成，最多 3 秒），另外在分頁暫存一份，回來時補回還是空的欄位。
+	// 區塊結帳欄位延遲才送到伺服器，馬上導走會遺失：離開前主動送一次（最多 3 秒），另存一份分頁暫存。
 	var BLOCK_KEY = 'moksafowo_cvs_block_customer';
 
 	function cartStore() {
@@ -84,7 +69,7 @@
 
 	function saveBlock() {
 		if ( form() ) {
-			return null; // 傳統結帳頁
+			return null;
 		}
 		var data = blockCustomer();
 		if ( ! data ) {
@@ -103,7 +88,7 @@
 		} ).catch( function () {} );
 	}
 
-	// 回到結帳頁：伺服器那份若沒存到（送出失敗、太快），用分頁暫存補回「目前還是空的」欄位，不蓋掉顧客新填的。
+	// 伺服器那份沒存到時，用分頁暫存補回仍空的欄位，不蓋掉顧客新填的。
 	function restoreBlock( tries ) {
 		var raw = null;
 		try {
@@ -157,7 +142,6 @@
 		} catch ( e ) { /* noop */ }
 	}
 
-	// 離開結帳頁去選店：先存（傳統表單同步存；區塊等送到伺服器，最多 3 秒），再執行 go()。
 	function leave( go ) {
 		var done = false;
 		var finish = function () {
@@ -288,9 +272,7 @@
 			return;
 		}
 
-		// 還原成功就把暫存清掉，這份資料只能生效一次。
-		// 不清的話，顧客回來後自己改了欄位，下一次 updated_checkout 會再還原一遍，
-		// 把他剛改的值蓋回舊的。下次要去選店時 submitForm() 會重新存。
+		// 只生效一次：不清的話下次 updated_checkout 會把顧客剛改的值蓋回舊的。
 		clear();
 	}
 
@@ -309,8 +291,7 @@
 		restore();
 		restoreBlock( 0 );
 
-		// WC 重畫結帳區塊後欄位可能被換掉，重試幾次。updated_checkout 是 jQuery 自訂事件，
-		// 只有 jQuery 監聽得到。
+		// WC 重畫後欄位可能被換掉，重試幾次；updated_checkout 只有 jQuery 聽得到。
 		if ( window.jQuery ) {
 			window.jQuery( document.body ).on( 'updated_checkout', function () {
 				if ( stored() && attempts < 3 ) {

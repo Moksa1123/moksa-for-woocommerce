@@ -8,12 +8,10 @@ use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * 作廢折讓（AllowanceInvalid）。開過折讓的發票要先把折讓作廢，發票才作廢得了。
- */
+/** 開過折讓的發票要先作廢折讓，發票才作廢得了。 */
 final class AllowanceInvalid {
 
-	/** 這張發票開過的折讓。有些訂單只存了最後一張的編號，清單是空的時以它補上。 */
+	/** 有些訂單只存了最後一張折讓編號，清單空的時以它補上。 */
 	public static function allowances( \WC_Order $order ): array {
 		$list = $order->get_meta( Keys::ECPAY_INVOICE_ALLOWANCES );
 		if ( is_array( $list ) && ! empty( $list ) ) {
@@ -88,7 +86,7 @@ final class AllowanceInvalid {
 		];
 	}
 
-	/** 作廢發票前先作廢還有效的折讓；任何一張失敗就回傳錯誤，不繼續作廢發票。 */
+	/** 任何一張失敗就回傳錯誤，不繼續作廢發票。 */
 	public static function void_all( \WC_Order $order, string $reason ): array {
 		foreach ( self::allowances( $order ) as $row ) {
 			if ( ! empty( $row['voided'] ) ) {
