@@ -8,8 +8,9 @@ defined( 'ABSPATH' ) || exit;
 
 final class Request {
 
-	public static function post( string $url, array $body, array $headers = [], string $content_type = 'json', int $timeout = 30 ): Response {
-		$args = self::common_args( $headers, $content_type, $timeout );
+	public static function post( string $url, array $body, array $headers = [], string $content_type = 'json', int $timeout = 30, int $redirection = 3 ): Response {
+		$args                = self::common_args( $headers, $content_type, $timeout );
+		$args['redirection'] = $redirection;
 		if ( 'json' === $content_type ) {
 			$args['body'] = wp_json_encode( $body );
 		} else {

@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.34.7
+Stable tag: 1.35.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -15,7 +15,7 @@ A Taiwan e-commerce toolkit for WooCommerce. Bundles Taiwanese payment, shipping
 
 == Description ==
 
-A Taiwan-focused WooCommerce extension. Toggleable modules cover ECPay (綠界), NewebPay (藍新), SmilePay (速買配), LINE Pay, PAYUNi (統一金流), PayNow (立吉富), PChomePay (支付連), TapPay and Shopline Payments for payments; ECPay, NewebPay, SmilePay, PAYUNi and PayNow for convenience-store + home-delivery shipping; ezPay, ECPay, SmilePay, PayNow and AMEGO for Taiwan e-invoicing.
+A Taiwan-focused WooCommerce extension. Toggleable modules cover ECPay (綠界), NewebPay (藍新), SmilePay (速買配), LINE Pay, PAYUNi (統一金流), PayNow (立吉富), PChomePay (支付連), TapPay and Shopline Payments for payments; ECPay, NewebPay, SmilePay, PAYUNi and PayNow for convenience-store + home-delivery shipping, plus Kerry TJ (嘉里大榮) home delivery; ezPay, ECPay, SmilePay, PayNow and AMEGO for Taiwan e-invoicing.
 
 Enable only the providers you need from a single settings page — payment, shipping and invoice modules are fully independent and can be mixed in any combination.
 
@@ -77,6 +77,7 @@ These run when a customer opens the convenience-store map at checkout (the store
 * **NewebPay Logistics (藍新物流)** — CVS / home delivery. Endpoints: core.newebpay.com (test mode: ccore.newebpay.com). Terms: https://www.newebpay.com/website/Page/content/new_service_policy — Privacy: https://www.newebpay.com/website/Page/content/privacy
 * **PAYUNi Logistics (統一物流)** — 7-11 / home delivery (incl. cold chain). Endpoints: api.payuni.com.tw (test mode: sandbox-api.payuni.com.tw). Terms: https://www.payuni.com.tw/terms — Privacy: https://www.payuni.com.tw/privacy
 * **PAYUNi Logistics returns (統一物流退貨)** — optional, off by default. Same endpoints and policies as above. When you create a 7-ELEVEN return code from the order page, the customer's name, the value of the goods, the return fee and (if linked) the original shipment number are sent to PAYUNi. When you book a T-Cat return pickup, the customer's name, mobile number and pickup address, the item description, temperature, parcel size, pickup date and time window, your note for the driver, the original shipment number (if any) and your store's name, phone and address are sent to PAYUNi. Nothing is sent until you click the button on the order page.
+* **Kerry TJ Logistics (嘉里大榮物流)** — home delivery, optional, off by default. When you create, update or print a waybill or a shipment list, or book a return pickup from the order page or the order list, the recipient's name, phone, postcode and address, the number of pieces, ship date, temperature, your note, the order number, the cash-on-delivery amount (pay on delivery only) and your store's customer number, name, phone and address are sent to Kerry TJ. To look up delivery status (once an hour, and when you click "Check delivery status now"), only the waybill numbers are sent. Nothing is sent until you click a button, except the hourly status look-up, which you can turn off. Endpoints: api.kerrytj.com (waybills, labels, return pickups; test mode uses the /EDIEntranceTest path on the same hostname) and KerryTracingEDI.kerrytj.com (delivery status). Terms: https://www.kerrytj.com/zh/leagal.html — Privacy: https://www.kerrytj.com/zh/privacy.html
 * **SmilePay Logistics (速買配物流)** — 7-11 / FamilyMart / home delivery. Endpoints: ssl.smse.com.tw (SmilePay's own API hostname; see the SmilePay entry above — same operator as smilepay.net; test mode uses the /api_test path on the same hostname). Terms: https://www.smilepay.net/em/servicepolicy.asp — Privacy: https://www.smilepay.net/em/servicepolicy.asp (single combined service & personal-data-protection document)
 
 = E-invoice (Taiwan electronic invoicing) =
@@ -190,6 +191,11 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 5. Issuing an e-invoice from the order screen, including carrier type and mobile barcode entry.
 
 == Changelog ==
+
+= 1.35.0 - 2026-12-15 =
+* New: Kerry TJ (嘉里大榮) home delivery. Create, update and void waybills from the order page using your own waybill number range, print 10x10 or A4 labels and the shipment list (one order or many from the order list), and book ambient return pickups. A test-mode switch sends waybills to Kerry TJ's test system.
+* New: Kerry TJ delivery status is checked every hour and can move the order to Shipped and then Completed (you choose the statuses in the settings); exceptions and returns are added as order notes.
+* Changed: A completed cash-on-delivery order whose parcel is returned is no longer cancelled automatically; an order note is added instead. Applies to all shipping providers.
 
 = 1.34.7 - 2026-12-14 =
 * Fixed: PAYUNi T-Cat labels: printing no longer sends the label request a second time, the print and look-up buttons on the order page no longer save the whole order, and orders that already have a T-Cat number show "Download label" on both the order page and the order list.
@@ -415,6 +421,9 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 * PAYUNi uncaptured card payments can be cancelled from the refund screen; refunds work for disabled payment methods; split shipments, PAYUNi printing, cash on delivery limits, checkout phone and invoice checks, SmilePay test mode and email fixes.
 
 == Upgrade Notice ==
+
+= 1.35.0 =
+Adds Kerry TJ (嘉里大榮) home delivery: waybills, labels, shipment lists, return pickups and delivery status. The module is off until you enable it.
 
 = 1.34.7 =
 Fixes PAYUNi T-Cat label printing and accepts shipping notices sent to a notify URL with an extra /wc-api/. Recommended for stores using PAYUNi shipping.

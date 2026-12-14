@@ -43,10 +43,8 @@ final class EmailTrackingSection {
 			$method_id = (string) $m->get_method_id();
 			break;
 		}
-		if ( '' === $method_id ) {
-			return [];
-		}
 
+		// 外部系統寫回單號的訂單可能沒選運送方式，method_id 為空仍要問各物流有沒有單號。
 		$entries = apply_filters( 'moksafowo_shipping_tracking_entries', [], $order, $method_id );
 		return is_array( $entries ) ? $entries : [];
 	}

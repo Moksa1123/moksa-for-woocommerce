@@ -595,6 +595,32 @@ final class KitScreen {
 			'(function(){var f=document.getElementById("mainform");if(f){f.setAttribute("data-moksa-screen",' . wp_json_encode( self::ID ) . ');}}());',
 			'before'
 		);
+		wp_add_inline_script( \Moksa\Kit\Admin\Assets::HANDLE, self::after_save_script(), 'after' );
+	}
+
+	/**
+	 * kit 存檔不換頁，下面兩件事 WooCommerce 原本靠換頁完成，這裡補上：
+	 * - WooCommerce 按下儲存就把按鈕加上 is-busy（轉圈動畫），存完要拿掉。
+	 * - 金鑰欄位存好後 kit 會清空輸入框；改成跟重新載入後一樣，顯示「已設定」，輸入框收進「更換」。
+	 */
+	private static function after_save_script(): string {
+		$labels = wp_json_encode(
+			array(
+				'saved'   => __( 'Saved', 'moksa-for-woocommerce' ),
+				'replace' => __( 'Replace', 'moksa-for-woocommerce' ),
+			)
+		);
+		return '(function(){var f=document.getElementById("mainform");if(!f||!window.MutationObserver){return;}'
+			. 'var L=' . $labels . ',filled=[],was=false;'
+			. 'function secrets(){return Array.prototype.slice.call(f.querySelectorAll("input[type=password]")).filter(function(el){return!el.closest("details");});}'
+			. 'function mark(el){var td=el.parentNode;var ok=document.createElement("span");ok.className="moksafowo-secret-set";ok.style.cssText="display:inline-block;margin-right:12px;color:#007017;font-weight:600;";ok.textContent="✓ "+L.saved;'
+			. 'var d=document.createElement("details");d.style.cssText="display:inline-block;vertical-align:top;margin-right:12px;";var s=document.createElement("summary");s.style.cssText="cursor:pointer;color:#2271b1;";s.textContent=L.replace;d.appendChild(s);'
+			. 'td.insertBefore(ok,el);td.insertBefore(d,el);el.style.marginTop="6px";d.appendChild(el);}'
+			. 'new MutationObserver(function(){var now=f.classList.contains("moksa-is-saving");'
+			. 'if(now&&!was){filled=secrets().filter(function(el){return""!==el.value;});}'
+			. 'if(!now&&was){Array.prototype.forEach.call(f.querySelectorAll(".woocommerce-save-button.is-busy"),function(b){b.classList.remove("is-busy");});'
+			. 'filled.forEach(function(el){if(""===el.value){mark(el);}});filled=[];}'
+			. 'was=now;}).observe(f,{attributes:true,attributeFilter:["class"]});}());';
 	}
 
 	/** kit 不帶可翻譯字串，句子由這裡給。 */

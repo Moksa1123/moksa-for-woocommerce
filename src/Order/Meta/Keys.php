@@ -172,6 +172,20 @@ final class Keys {
 	public const SMILEPAY_SHIPPING_RECORDS    = '_moksafowo_smilepay_shipping_records';
 	public const SMILEPAY_SHIPPING_KEYED      = '_moksafowo_smilepay_shipping_keyed';     // 物流回呼網址帶每單簽章 key（舊單沒有）.
 
+	public const KTJ_BLN         = '_moksafowo_ktj_bln';          // 嘉里大榮託運單號：常溫 11 碼、低溫 10 碼.
+	public const KTJ_TEMPERATURE = '_moksafowo_ktj_temperature';  // 1 常溫、2 冷藏、3 冷凍（同 KTJ Temperature）.
+	public const KTJ_STATUS      = '_moksafowo_ktj_status';       // created／voided.
+	public const KTJ_CREATED_AT  = '_moksafowo_ktj_created_at';   // 開單時間，UTC ISO 8601.
+	public const KTJ_SHIP_DATE   = '_moksafowo_ktj_ship_date';    // 出貨日 yyyyMMdd.
+	public const KTJ_CON         = '_moksafowo_ktj_con';          // 出貨單號.
+	public const KTJ_PIECES      = '_moksafowo_ktj_pieces';       // 件數.
+	public const KTJ_SOURCE      = '_moksafowo_ktj_source';       // external（外部系統回寫）／local（本站開單）.
+	public const KTJ_TRACKING    = '_moksafowo_ktj_tracking';     // 最新貨況 { code, text, type, station, time, checked_at, final }.
+	public const KTJ_HISTORY     = '_moksafowo_ktj_history';      // 作廢過的單號 [ { bln, temperature, voided_at } ].
+	public const KTJ_OPEN        = '_moksafowo_ktj_open';         // 還要查貨況就是 1；送達、作廢即刪除.
+	public const KTJ_PAYLOAD     = '_moksafowo_ktj_payload';      // 本站開單送出的託運資料（標籤、修改沿用）.
+	public const KTJ_RETURNS     = '_moksafowo_ktj_returns';      // 退貨取件 [ { bln, pieces, requested_at } ].
+
 	public const LINEPAY_TRANSACTION_ID        = '_moksafowo_linepay_transaction_id';
 	public const LINEPAY_ORDER_ID              = '_moksafowo_linepay_order_id';            // Merchant order id we sent to LINE Pay.
 	public const LINEPAY_CONFIRMED             = '_moksafowo_linepay_confirmed';           // Mutex flag set BEFORE confirm API call.

@@ -58,6 +58,8 @@ final class SecretMap {
 		'moksafowo_paynow_sandbox_trade_password',
 		'moksafowo_paynow_invoice_mem_password',
 		'moksafowo_paynow_invoice_sandbox_mem_password',
+		// 嘉里大榮物流
+		'moksafowo_ktj_password',
 		// 速買配 金流／物流／發票
 		'moksafowo_smilepay_verify_key',
 		'moksafowo_smilepay_mtmk_send_verify_key',

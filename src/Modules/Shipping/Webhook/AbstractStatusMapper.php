@@ -44,7 +44,8 @@ abstract class AbstractStatusMapper {
 		$packages     = $this->package_codes( $order );
 		$all_returned = count( $packages ) <= 1 || ! array_diff( $packages, $this->returned_to_seller_codes() );
 		// 不看 date_paid：WC 的貨到付款一轉處理中就會填付款日期。
-		if ( $all_returned && \Moksafowo\Modules\Shared\Invoice\PayOnDelivery::is_pay_on_delivery( $order ) ) {
+		// 商家已改成完成的訂單不自動取消，改留備註。
+		if ( $all_returned && 'completed' !== $order->get_status() && \Moksafowo\Modules\Shared\Invoice\PayOnDelivery::is_pay_on_delivery( $order ) ) {
 			self::$noted[ $order->get_id() ] = true;
 			$order->update_status(
 				'cancelled',
@@ -125,6 +126,7 @@ abstract class AbstractStatusMapper {
 		$provider_label_map = [
 			'ecpay'  => __( 'ECPay', 'moksa-for-woocommerce' ),
 			'payuni' => __( 'PAYUNi', 'moksa-for-woocommerce' ),
+			'ktj'    => __( 'Kerry TJ', 'moksa-for-woocommerce' ),
 		];
 		$provider_label     = $provider_label_map[ $provider ] ?? strtoupper( $provider );
 		// 補查與手動查詢拿不到說明文字時，用目標狀態的名稱，不要印出空白。

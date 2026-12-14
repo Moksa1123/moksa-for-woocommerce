@@ -73,7 +73,8 @@ final class CustomerView {
 			$method_id = (string) $method->get_method_id();
 			break;
 		}
-		$entries = '' !== $method_id ? (array) apply_filters( 'moksafowo_shipping_tracking_entries', [], $order, $method_id ) : [];
+		// 外部系統寫回單號的訂單可能沒選運送方式，method_id 為空仍要問各物流有沒有單號。
+		$entries = (array) apply_filters( 'moksafowo_shipping_tracking_entries', [], $order, $method_id );
 		$entry   = is_array( $entries[0] ?? null ) ? $entries[0] : [];
 		if ( '' !== (string) ( $entry['tracking_no'] ?? '' ) ) {
 			$data['shipping_number']  = (string) $entry['tracking_no'];
