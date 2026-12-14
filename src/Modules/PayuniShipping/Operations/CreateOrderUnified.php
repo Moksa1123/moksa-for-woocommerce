@@ -133,6 +133,7 @@ final class CreateOrderUnified {
 				'odno'          => (string) ( $response['data']['Odno'] ?? '' ),
 				'partner_id'    => (string) ( $response['data']['PartnerId'] ?? '' ),
 				'file_no'       => (string) ( $response['data']['FileNo'] ?? '' ),
+				'file_no_at'    => '' !== \Moksafowo\Modules\PayuniShipping\Api\ShippingResponse::filled( $response['data']['FileNo'] ?? '' ) ? (string) time() : '',
 				'validation_no' => (string) ( $response['data']['ValidationNo'] ?? '' ),
 				'temp'          => (string) $temp,
 				'goods_type'    => $method::moksafowo_payuni_goods_type_for_temp( $temp ),
@@ -164,14 +165,7 @@ final class CreateOrderUnified {
 		// 舊版後台畫面讀單鍵 meta，要同步最新一筆。
 		if ( ! empty( $records ) ) {
 			$last = end( $records );
-			$order->update_meta_data( OrderMeta::ShipTradeNo, (string) $last['ship_trade_no'] );
-			$order->update_meta_data( OrderMeta::Odno, (string) $last['odno'] );
-			$order->update_meta_data( OrderMeta::ShipType, (string) $last['ship_type'] );
-			$order->update_meta_data( OrderMeta::LgsType, (string) $last['lgs_type'] );
-			$order->update_meta_data( OrderMeta::GoodsType, (string) $last['goods_type'] );
-			if ( ! empty( $last['file_no'] ) ) {
-				$order->update_meta_data( OrderMeta::FileNo, (string) $last['file_no'] );
-			}
+			self::sync_main( $order, $last );
 		}
 
 		if ( count( $created ) > 1 ) {
@@ -231,6 +225,42 @@ final class CreateOrderUnified {
 		return [];
 	}
 
+	/** 單一欄位跟著主單那筆紀錄；換了主單時，寄件代碼、標籤檔、貨態都改用那筆紀錄的值，紀錄沒有的就清空。 */
+	private static function sync_main( \WC_Order $order, array $rec ): void {
+		$resp = \Moksafowo\Modules\PayuniShipping\Api\ShippingResponse::class;
+		$no   = (string) ( $rec['ship_trade_no'] ?? '' );
+		$odno = $resp::filled( $rec['odno'] ?? '' );
+		$lgs  = (string) ( $rec['lgs_type'] ?? '' );
+
+		if ( (string) $order->get_meta( OrderMeta::ShipTradeNo ) !== $no ) {
+			$partner_id    = $resp::filled( $rec['partner_id'] ?? '' );
+			$validation_no = $resp::filled( $rec['validation_no'] ?? '' );
+			if ( LgsType::HOME === $lgs ) {
+				$ship_no = $odno;
+			} elseif ( '' !== $odno && ( LgsType::C2C === $lgs ? '' !== $validation_no : '' !== $partner_id ) ) {
+				$ship_no = (string) $resp::build_ship_no( $lgs, $partner_id, $odno, $validation_no );
+			} else {
+				$ship_no = '';
+			}
+			$order->update_meta_data( OrderMeta::ShipNo, $ship_no );
+			$order->update_meta_data( OrderMeta::PartnerId, $partner_id );
+			$order->update_meta_data( OrderMeta::ValidationNo, $validation_no );
+			$order->update_meta_data( OrderMeta::PrintDate, '' );
+			$order->update_meta_data( OrderMeta::ShipStatus, (string) ( $rec['ship_status'] ?? '' ) );
+			$order->update_meta_data( OrderMeta::ShipStatusDesc, (string) ( $rec['ship_status_desc'] ?? '' ) );
+			$order->update_meta_data( OrderMeta::ShipStatusTime, (string) ( $rec['ship_status_time'] ?? '' ) );
+			// 標籤檔沿用紀錄裡收到的時間；沒記時間就留 0，下載前會先查一次單。
+			$file_no = $resp::filled( $rec['file_no'] ?? '' );
+			$order->update_meta_data( OrderMeta::FileNo, $file_no );
+			$order->update_meta_data( OrderMeta::FileNoAt, '' !== $file_no ? (string) (int) ( $rec['file_no_at'] ?? 0 ) : '' );
+		}
+		$order->update_meta_data( OrderMeta::ShipTradeNo, $no );
+		$order->update_meta_data( OrderMeta::Odno, $odno );
+		$order->update_meta_data( OrderMeta::ShipType, (string) ( $rec['ship_type'] ?? '' ) );
+		$order->update_meta_data( OrderMeta::LgsType, $lgs );
+		$order->update_meta_data( OrderMeta::GoodsType, (string) ( $rec['goods_type'] ?? '' ) );
+	}
+
 	/** 只刪站上紀錄、不通知 PAYUNi 作廢；刪完要重新同步單鍵，否則 UI 顯示已不存在的單。 */
 	public static function delete_record( \WC_Order $order, string $ship_trade_no ): bool {
 		$records = self::get_records( $order );
@@ -250,19 +280,16 @@ final class CreateOrderUnified {
 				OrderMeta::LgsType,
 				OrderMeta::GoodsType,
 				OrderMeta::FileNo,
+				OrderMeta::FileNoAt,
 				OrderMeta::ValidationNo,
+				OrderMeta::ShipNo,
+				OrderMeta::PrintDate,
 			] as $k ) {
 				$order->delete_meta_data( $k );
 			}
 		} else {
 			$order->update_meta_data( Keys::PAYUNI_SHIPPING_RECORDS, $kept );
-			$latest = end( $kept );
-			$order->update_meta_data( OrderMeta::ShipTradeNo, (string) ( $latest['ship_trade_no'] ?? '' ) );
-			$order->update_meta_data( OrderMeta::Odno, (string) ( $latest['odno'] ?? '' ) );
-			$order->update_meta_data( OrderMeta::ShipType, (string) ( $latest['ship_type'] ?? '' ) );
-			$order->update_meta_data( OrderMeta::LgsType, (string) ( $latest['lgs_type'] ?? '' ) );
-			$order->update_meta_data( OrderMeta::GoodsType, (string) ( $latest['goods_type'] ?? '' ) );
-			$order->update_meta_data( OrderMeta::FileNo, (string) ( $latest['file_no'] ?? '' ) );
+			self::sync_main( $order, end( $kept ) );
 		}
 		$order->add_order_note(
 			sprintf(

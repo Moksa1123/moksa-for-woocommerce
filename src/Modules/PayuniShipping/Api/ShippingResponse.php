@@ -14,6 +14,9 @@ class ShippingResponse {
 
 	use SingletonTrait;
 
+	/** 標籤檔編號的下載期限抓 23 小時，留一小時給時鐘誤差。 */
+	public const FILE_NO_TTL = 82800;
+
 	public static function init() {
 		self::get_instance();
 
@@ -26,14 +29,33 @@ class ShippingResponse {
 		if ( ! has_action( 'woocommerce_api_payuni_shipping_tcat_notify' ) ) {
 			add_action( 'woocommerce_api_payuni_shipping_tcat_notify', array( self::get_instance(), 'moksafowo_payuni_tcat_receive_update' ) );
 		}
+		// 商戶後台常把通知網址多貼一層 /wc-api/，WC 會當成沒人接而回 400；照樣接手，一樣先驗 HashInfo。
+		add_action( 'woocommerce_api_request', array( __CLASS__, 'accept_doubled_path' ) );
+	}
+
+	/** 通知網址多一層以上 /wc-api/ 時，把那個路徑也掛上同一個處理器。 */
+	public static function accept_doubled_path( $api_request ): void {
+		$action = self::doubled_path_handler( is_string( $api_request ) ? $api_request : '' );
+		if ( '' === $action || has_action( 'woocommerce_api_' . $api_request ) ) {
+			return;
+		}
+		add_action( 'woocommerce_api_' . $api_request, array( self::get_instance(), $action ) );
+	}
+
+	/** 回傳該接手的方法名稱；不是多一層 /wc-api/ 的 PAYUNi 物流通知就回空字串。 */
+	public static function doubled_path_handler( string $api_request ): string {
+		if ( ! preg_match( '#^(?:wc-api/)+(?:moksafowo_)?payuni_shipping_(711|tcat)_notify/?$#', strtolower( $api_request ), $m ) ) {
+			return '';
+		}
+		return '711' === $m[1] ? 'moksafowo_payuni_711_receive_update' : 'moksafowo_payuni_tcat_receive_update';
 	}
 
 	public static function moksafowo_payuni_711_receive_update() {
 		// 外部通知無法帶 nonce，解密前先驗 HashInfo。
 		$posted = wc_clean( Input::all_post() );
 
-		$encrypt_info = array_key_exists( 'EncryptInfo', $posted ) ? $posted['EncryptInfo'] : '';
-		$posted_hash  = array_key_exists( 'HashInfo', $posted ) ? $posted['HashInfo'] : '';
+		$encrypt_info = is_string( $posted['EncryptInfo'] ?? null ) ? $posted['EncryptInfo'] : '';
+		$posted_hash  = is_string( $posted['HashInfo'] ?? null ) ? $posted['HashInfo'] : '';
 
 		if ( '' === $encrypt_info || '' === $posted_hash || ! hash_equals( PayuniShipping::hash_info( $encrypt_info ), strtoupper( $posted_hash ) ) ) {
 			PayuniShipping::log( '7-11 notify HashInfo mismatch — rejected.' );
@@ -56,8 +78,8 @@ class ShippingResponse {
 		// 外部通知無法帶 nonce，解密前先驗 HashInfo。
 		$posted = wc_clean( Input::all_post() );
 
-		$encrypt_info = array_key_exists( 'EncryptInfo', $posted ) ? $posted['EncryptInfo'] : '';
-		$posted_hash  = array_key_exists( 'HashInfo', $posted ) ? $posted['HashInfo'] : '';
+		$encrypt_info = is_string( $posted['EncryptInfo'] ?? null ) ? $posted['EncryptInfo'] : '';
+		$posted_hash  = is_string( $posted['HashInfo'] ?? null ) ? $posted['HashInfo'] : '';
 
 		if ( '' === $encrypt_info || '' === $posted_hash || ! hash_equals( PayuniShipping::hash_info( $encrypt_info ), strtoupper( $posted_hash ) ) ) {
 			PayuniShipping::log( 'TCat notify HashInfo mismatch — rejected.' );
@@ -158,6 +180,47 @@ class ShippingResponse {
 		}
 	}
 
+	/** PAYUNi 用「-」表示還沒有值，跟空字串一樣處理。 */
+	public static function filled( $value ): string {
+		$value = is_scalar( $value ) ? trim( (string) $value ) : '';
+		return '-' === $value ? '' : $value;
+	}
+
+	/** PAYUNi 的標籤檔編號只在 24 小時內能下載；換了新編號才重記時間，同一個編號重送不算。 */
+	public static function store_file_no( \WC_Order $order, $file_no ): void {
+		$file_no = self::filled( $file_no );
+		if ( self::filled( $order->get_meta( OrderMeta::FileNo ) ) === $file_no ) {
+			return;
+		}
+		$order->update_meta_data( OrderMeta::FileNo, $file_no );
+		$order->update_meta_data( OrderMeta::FileNoAt, '' === $file_no ? '' : (string) time() );
+	}
+
+	/** 拆單紀錄的標籤檔編號與收到時間；編號沒變就不動，免得重送通知延長期限。 */
+	private static function record_file_fields( \WC_Order $order, string $ship_trade_no, string $file_no ): array {
+		if ( '' === $file_no ) {
+			return [];
+		}
+		foreach ( \Moksafowo\Modules\PayuniShipping\Operations\CreateOrderUnified::get_records( $order ) as $r ) {
+			if ( ( $r['ship_trade_no'] ?? '' ) === $ship_trade_no && self::filled( $r['file_no'] ?? '' ) === $file_no ) {
+				return [];
+			}
+		}
+		return [
+			'file_no'    => $file_no,
+			'file_no_at' => (string) time(),
+		];
+	}
+
+	/** 有標籤檔編號而且還在下載期限內；沒記時間的舊訂單照舊當成可下載。 */
+	public static function label_file_ready( \WC_Order $order ): bool {
+		if ( '' === self::filled( $order->get_meta( OrderMeta::FileNo ) ) ) {
+			return false;
+		}
+		$at = (int) $order->get_meta( OrderMeta::FileNoAt );
+		return 0 === $at || ( time() - $at ) < self::FILE_NO_TTL;
+	}
+
 	/** 只記序號、狀態、訊息；整包含收件人個資不進 log。 */
 	private static function log_summary( array $info ): string {
 		$pick = static fn( string $k ): string => is_scalar( $info[ $k ] ?? null ) ? (string) $info[ $k ] : '';
@@ -183,16 +246,35 @@ class ShippingResponse {
 
 				if ( $order instanceof \WC_Order ) {
 
-					if ( 'ShipStatus' === $decrypted_info['ApiType'] ) {
-						$order->update_meta_data( OrderMeta::ShipNo, (string) ( $decrypted_info['OBTNumber'] ?? '' ) );
+					$ship_trade_no = (string) $decrypted_info['ShipTradeNo'];
+					$obt_number    = self::filled( $decrypted_info['OBTNumber'] ?? '' );
+					$file_no       = self::filled( $decrypted_info['FileNo'] ?? '' );
+
+					// 拆單時單一欄位只放主單那包；其他包只寫拆單紀錄，免得蓋掉主單的單號。
+					if ( $order->get_meta( OrderMeta::ShipTradeNo ) === $ship_trade_no ) {
+						// 有些貨態通知不帶單號，空值不能蓋掉已拿到的黑貓單號。
+						if ( '' !== $obt_number ) {
+							$order->update_meta_data( OrderMeta::ShipNo, $obt_number );
+							$order->update_meta_data( OrderMeta::Odno, $obt_number );
+						}
 						$order->update_meta_data( OrderMeta::ShipStatus, (string) ( $decrypted_info['ShipStatus'] ?? '' ) );
 						$order->update_meta_data( OrderMeta::ShipStatusDesc, (string) ( $decrypted_info['ShipStatusDesc'] ?? '' ) );
 						$order->update_meta_data( OrderMeta::ShipStatusTime, (string) ( $decrypted_info['ShipStatusTime'] ?? '' ) );
+						if ( '' !== $file_no ) {
+							self::store_file_no( $order, $file_no );
+						}
 					}
-
-					if ( array_key_exists( 'FileNo', $decrypted_info ) ) {
-						$order->update_meta_data( OrderMeta::FileNo, $decrypted_info['FileNo'] );
+					$record = [
+						'ship_status'      => (string) ( $decrypted_info['ShipStatus'] ?? '' ),
+						'ship_status_desc' => (string) ( $decrypted_info['ShipStatusDesc'] ?? '' ),
+						'ship_status_time' => (string) ( $decrypted_info['ShipStatusTime'] ?? '' ),
+					];
+					if ( '' !== $obt_number ) {
+						$record['odno'] = $obt_number;
 					}
+					// 拆單紀錄也要記，刪掉其他包時單一欄位會從這裡同步回來。
+					$record += self::record_file_fields( $order, $ship_trade_no, $file_no );
+					self::update_record( $order, $ship_trade_no, $record );
 					$order->save();
 
 					if ( array_key_exists( 'ShipStatus', $decrypted_info ) ) {
@@ -220,8 +302,17 @@ class ShippingResponse {
 					$order         = self::find_order_by_ship_trade_no( $ship_trade_no );
 
 					if ( $order instanceof \WC_Order ) {
-						$order->update_meta_data( OrderMeta::FileNo, (string) ( $print_result['FileNo'] ?? '' ) );
-						$order->update_meta_data( OrderMeta::PrintDate, (string) ( $print_result['PrintDate'] ?? '' ) );
+						$file_no = self::filled( $print_result['FileNo'] ?? '' );
+						if ( $order->get_meta( OrderMeta::ShipTradeNo ) === $ship_trade_no ) {
+							if ( '' !== $file_no ) {
+								self::store_file_no( $order, $file_no );
+							}
+							$order->update_meta_data( OrderMeta::PrintDate, (string) ( $print_result['PrintDate'] ?? '' ) );
+						}
+						$fields = self::record_file_fields( $order, $ship_trade_no, $file_no );
+						if ( ! empty( $fields ) ) {
+							self::update_record( $order, $ship_trade_no, $fields );
+						}
 						$order->save();
 
 						$order->add_order_note(

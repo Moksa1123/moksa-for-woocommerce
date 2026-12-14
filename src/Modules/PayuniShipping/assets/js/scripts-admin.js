@@ -14,41 +14,48 @@
 		return s;
 	}
 
-	// 列印／下載標籤：開新分頁送 PAYUNi。
-	$(document).on('click', '.print-label', function(){
-		var newTab = window.open(ajaxurl + '?' + $.param({
+	// 列印／下載標籤：開新分頁送 PAYUNi，只送一次。
+	// 不可以重新載入那個分頁：重載會再送一次取號，黑貓會重複產單或中斷下載。
+	$(document).on('click', '.print-label', function(event){
+		event.preventDefault();
+		window.open(ajaxurl + '?' + $.param({
 			action: $(this).data('action'),
 			orderids: $(this).data('id'),
 			service: $(this).data('service'),
 			security: moksafowo_payuni_shipping.security
 		}), '_blank');
-		setTimeout(function(){ if (newTab) { newTab.location.reload(); } }, 5000);
 	});
 
 	$(document).on('click', '.update-delivery-status', function(event){
 		event.preventDefault();
-		var post_id = $(this).data('id');
+		var $btn = $(this);
+		if ($btn.prop('disabled')) {
+			return;
+		}
+		$btn.prop('disabled', true);
 		$.ajax({
 			url: moksafowo_payuni_shipping.ajax_url,
 			data: {
 				action: 'moksafowo_payuni_shipping_delivery_status',
-				post_id: post_id,
+				post_id: $btn.data('id'),
 				security: moksafowo_payuni_shipping.security,
 			},
 			dataType: "json",
 			type: 'post',
 			success: function (data) {
-				console.log(data);
-				if (data.success) {
+				if (data && data.success) {
 					window.location.reload();
-				} else {
-					alert(moksafowo_payuni_shipping.translations.shipping_status_update_failed + ' ' + data.result);
+					return;
 				}
-
+				var reason = data ? (typeof data.result === 'string' ? data.result : (typeof data.data === 'string' ? data.data : '')) : '';
+				alert(t('shipping_status_update_failed') + ' ' + reason);
+				// 失敗也可能寫了備註，重新整理才看得到。
 				window.location.reload();
-
 			},
-			always: function () {}
+			error: function () {
+				alert(t('shipping_status_update_failed'));
+				$btn.prop('disabled', false);
+			}
 		});
 
 	});

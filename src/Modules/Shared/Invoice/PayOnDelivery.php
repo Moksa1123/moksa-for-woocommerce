@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 final class PayOnDelivery {
 
 	public static function methods(): array {
-		$methods  = array(
+		$methods = array(
 			'cod',
 			'moksafowo_pchomepay_cvs711',
 			'moksafowo_pchomepay_cvsfamily',

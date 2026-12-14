@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Moksa for WooCommerce 1.34.6\n"
+"Project-Id-Version: Moksa for WooCommerce 1.34.7\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-12T14:37:07+00:00\n"
+"POT-Creation-Date: 2026-12-14T07:23:33+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: moksa-for-woocommerce\n"
@@ -274,7 +274,7 @@ msgstr ""
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:430
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:496
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:559
-#: src/Modules/Shipping/Admin/ListCreateButton.php:68
+#: src/Modules/Shipping/Admin/ListCreateButton.php:70
 #: src/Modules/Shipping/Statuses/LegacyStatuses.php:81
 #: src/Modules/SmilepayShipping/Admin/OrderMetaBox.php:35
 #: src/Modules/SmilepayShipping/Operations/PrintProxy.php:127
@@ -2594,8 +2594,8 @@ msgstr ""
 
 #: src/Modules/AiAssistant/Module.php:77
 #: src/Modules/CustomerService/Module.php:118
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:400
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:455
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:406
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:461
 msgid "Send"
 msgstr ""
 
@@ -3319,7 +3319,7 @@ msgstr ""
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:105
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:285
 #: src/Modules/Payuni/Admin/OrderMetaBoxes.php:127
-#: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:177
+#: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:172
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:166
 msgid "Look up"
 msgstr ""
@@ -3849,13 +3849,13 @@ msgstr ""
 #: src/Modules/OrderLookup/ShipmentRecordOps.php:144
 #: src/Modules/OrderLookup/TrackingLookup.php:56
 #: src/Modules/OrderLookup/UpdateOrderStatus.php:57
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:185
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:188
 #: src/Modules/PayuniShipping/Operations/PrintProxy.php:96
 #: src/Modules/PayuniShipping/Returns/Admin.php:323
 #: src/Modules/Shared/Admin/PaymentQuery.php:61
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:388
 #: src/Modules/Shared/Invoice/OrderListColumn.php:111
-#: src/Modules/Shipping/Admin/ListCreateButton.php:73
+#: src/Modules/Shipping/Admin/ListCreateButton.php:75
 #: src/Modules/SmilepayShipping/Operations/PrintProxy.php:134
 #: src/Refund/Abilities.php:110
 msgid "The order could not be found."
@@ -5831,7 +5831,7 @@ msgid "The browser blocked the new window. Please allow pop-ups for this site."
 msgstr ""
 
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:336
-#: src/Modules/Shipping/Admin/ListCreateButton.php:115
+#: src/Modules/Shipping/Admin/ListCreateButton.php:117
 msgid "Creating…"
 msgstr ""
 
@@ -5994,7 +5994,7 @@ msgstr ""
 #: src/Modules/SmilepayShipping/Frontend/CustomerOrderView.php:94
 #: templates/emails/block/moksa-cvs-arrived.php:34
 #: templates/emails/moksa-cvs-arrived.php:36
-#: templates/emails/plain/moksa-cvs-arrived.php:20
+#: templates/emailslain/moksa-cvs-arrived.php:20
 msgid "Pickup store"
 msgstr ""
 
@@ -6088,7 +6088,7 @@ msgstr ""
 #: src/Modules/NewebpayShipping/Frontend/StoreSelector.php:80
 #: src/Modules/SmilepayShipping/Frontend/StoreSelector.php:97
 #: templates/emails/moksa-cvs-arrived.php:39
-#: templates/emails/plain/moksa-cvs-arrived.php:23
+#: templates/emailslain/moksa-cvs-arrived.php:23
 msgid "Store number"
 msgstr ""
 
@@ -6343,7 +6343,7 @@ msgid "The shipments for this order already exist (%s), so nothing was booked ag
 msgstr ""
 
 #: src/Modules/EcpayShipping/Operations/CreateOrder.php:215
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:149
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:150
 #: src/Modules/SmilepayShipping/Operations/CreateOrder.php:162
 msgid "Could not create the shipment"
 msgstr ""
@@ -6368,7 +6368,7 @@ msgstr ""
 
 #. translators: %s: error messages
 #: src/Modules/EcpayShipping/Operations/CreateOrder.php:276
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:210
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:204
 #: src/Modules/SmilepayShipping/Operations/CreateOrder.php:217
 #, php-format
 msgid "Some temperature zones could not be created: %s"
@@ -6570,8 +6570,8 @@ msgstr ""
 #: src/Modules/Payuni/Api/PaymentResponse.php:82
 #: src/Modules/Payuni/Api/PaymentResponse.php:158
 #: src/Modules/Payuni/Embed/Trade.php:162
-#: src/Modules/PayuniShipping/Api/ShippingResponse.php:273
-#: src/Modules/PayuniShipping/Api/ShippingResponse.php:285
+#: src/Modules/PayuniShipping/Api/ShippingResponse.php:364
+#: src/Modules/PayuniShipping/Api/ShippingResponse.php:376
 #: src/Modules/PayuniShipping/Returns/Notice.php:84
 #: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:136
 msgid "Status code"
@@ -9154,7 +9154,7 @@ msgstr ""
 #: src/Modules/Shipping/Admin/ShipmentCreator.php:21
 #: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:127
 #: src/Settings/SettingsPage.php:203
-#: assets/blocks/build/methods/payuni/index.js:1
+#: assets/blocks/build/methodsayuni/index.js:1
 msgid "PAYUNi"
 msgstr ""
 
@@ -9167,7 +9167,7 @@ msgstr ""
 #: src/Modules/Shared/Invoice/InvoiceNumber.php:70
 #: src/Settings/EnvBanner.php:28
 #: src/Settings/SettingsPage.php:246
-#: assets/blocks/build/methods/paynow/index.js:1
+#: assets/blocks/build/methodsaynow/index.js:1
 msgid "PayNow"
 msgstr ""
 
@@ -9176,7 +9176,7 @@ msgstr ""
 #: src/Modules/Pchomepay/Module.php:21
 #: src/Settings/EnvBanner.php:29
 #: src/Settings/SettingsPage.php:232
-#: assets/blocks/build/methods/pchomepay/index.js:1
+#: assets/blocks/build/methodschomepay/index.js:1
 msgid "PChomePay"
 msgstr ""
 
@@ -11468,8 +11468,8 @@ msgid "Re-Create PAYUNi Shipping Order"
 msgstr ""
 
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:71
-#: src/Modules/PayuniShipping/Api/ShippingResponse.php:272
-#: src/Modules/PayuniShipping/Api/ShippingResponse.php:284
+#: src/Modules/PayuniShipping/Api/ShippingResponse.php:363
+#: src/Modules/PayuniShipping/Api/ShippingResponse.php:375
 #: src/Modules/PayuniShipping/Frontstage.php:292
 #: src/Modules/PayuniShipping/Returns/Notice.php:82
 msgid "Shipping transaction ID"
@@ -11506,7 +11506,7 @@ msgid "Amount to collect"
 msgstr ""
 
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:133
-#: src/Modules/PayuniShipping/Api/ShippingResponse.php:274
+#: src/Modules/PayuniShipping/Api/ShippingResponse.php:365
 #: src/Modules/PayuniShipping/Returns/Admin.php:146
 #: src/Modules/PayuniShipping/Returns/Notice.php:85
 msgid "Status updated"
@@ -11516,21 +11516,20 @@ msgstr ""
 msgid "Printed at"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:141
-msgid "Download label"
-msgstr ""
-
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:144
-#: src/Modules/Shipping/Admin/ListCreateButton.php:54
-msgid "Print label"
-msgstr ""
-
-#: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:150
 msgid "Packages"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:174
+#: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:168
 msgid "Shipment actions"
+msgstr ""
+
+#: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:191
+msgid "Download label"
+msgstr ""
+
+#: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:193
+msgid "Print label"
 msgstr ""
 
 #: src/Modules/PayuniShipping/Api/ShippingRequest.php:105
@@ -11544,40 +11543,40 @@ msgid "PAYUNi could not create the shipment: %1$s (%2$s)"
 msgstr ""
 
 #. translators: %s: PAYUNi ship trade number
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:155
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:158
 #, php-format
 msgid "PAYUNi shipment created, tracking number %s"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:158
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:161
 msgid "PAYUNi could not create the shipment:"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:165
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:168
 #: src/Modules/PayuniShipping/Api/ShippingRequest.php:246
 #: src/Modules/PayuniShipping/Api/ShippingRequest.php:309
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:470
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:476
 #: src/Modules/PayuniShipping/Returns/Admin.php:247
 #: src/Modules/PayuniShipping/Returns/Admin.php:300
 msgid "Permission denied."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:171
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:174
 #: src/Modules/PayuniShipping/Api/ShippingRequest.php:252
 #: src/Modules/PayuniShipping/Returns/Admin.php:250
 #: src/Modules/PayuniShipping/Returns/Admin.php:303
 msgid "Invalid security token sent."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:178
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:181
 #: src/Modules/PayuniShipping/Api/ShippingRequest.php:259
 #: src/Modules/PayuniShipping/Api/ShippingRequest.php:315
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:477
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:483
 msgid "Missing Ajax Parameter."
 msgstr ""
 
 #. translators: 1: status, 2: lgs status code, 3: description
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:207
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:204
 #, php-format
 msgid "PAYUNi tracking result: %1$s — %2$s %3$s"
 msgstr ""
@@ -11603,7 +11602,7 @@ msgid "Package spec updated successfully."
 msgstr ""
 
 #: src/Modules/PayuniShipping/Api/ShippingRequest.php:312
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:473
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:479
 msgid "Invalid security token."
 msgstr ""
 
@@ -11615,55 +11614,61 @@ msgstr ""
 msgid "No such Orders"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:392
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:447
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:398
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:453
 msgid "Sending the print request…"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:485
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:491
 msgid "Unsupported Ship Type"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:494
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:500
 msgid "Cant find Order."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:526
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:551
 msgid "Download shipping label"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:527
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:552
 msgid "Downloading the PAYUNi shipping label…"
 msgstr ""
 
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:577
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:581
+#: src/Modules/PayuniShipping/Returns/Api.php:125
+msgid "PAYUNi returned an unexpected response."
+msgstr ""
+
 #. translators: %s: error message
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:562
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:630
 #, php-format
 msgid "PAYUNi could not create the shipment: %s"
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:597
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:665
 #, php-format
 msgid "The PAYUNi shipment lookup failed: %s"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingResponse.php:265
+#: src/Modules/PayuniShipping/Api/ShippingResponse.php:356
 msgid "Received at the drop-off store"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingResponse.php:266
+#: src/Modules/PayuniShipping/Api/ShippingResponse.php:357
 msgid "Waiting for the parcel to be dropped off"
 msgstr ""
 
 #. translators: %s: shipping status description
-#: src/Modules/PayuniShipping/Api/ShippingResponse.php:270
+#: src/Modules/PayuniShipping/Api/ShippingResponse.php:361
 #, php-format
 msgid "PAYUNi shipping status: %s"
 msgstr ""
 
 #. translators: %s: PAYUNi message
-#: src/Modules/PayuniShipping/Api/ShippingResponse.php:282
+#: src/Modules/PayuniShipping/Api/ShippingResponse.php:373
 #, php-format
 msgid "PAYUNi label print notice: %s"
 msgstr ""
@@ -11740,7 +11745,7 @@ msgstr ""
 #: src/Modules/PayuniShipping/Returns/Admin.php:61
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:56
 #: src/Modules/Shared/Invoice/OrderListColumn.php:75
-#: src/Modules/Shipping/Admin/ListCreateButton.php:116
+#: src/Modules/Shipping/Admin/ListCreateButton.php:118
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:39
 #: src/Modules/SmilepayShipping/Admin/OrderMetaBox.php:196
 msgid "The request failed. Please try again."
@@ -12023,31 +12028,31 @@ msgid "Cash on pickup only works for parcels between NT$30 and NT$20,000, but on
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:150
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:151
 #, php-format
 msgid "None of the PAYUNi shipments could be created: %s"
 msgstr ""
 
 #. translators: 1: temperature zone, 2: PAYUNi shipping ID, 3: sender code
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:182
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:176
 #, php-format
 msgid "%1$s — shipping ID %2$s, sender code %3$s"
 msgstr ""
 
 #. translators: 1: count, 2: list
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:191
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:185
 #, php-format
 msgid "PAYUNi created the T-Cat shipments, split into %1$d parcels by temperature zone: %2$s"
 msgstr ""
 
 #. translators: 1: temp label, 2: PAYUNi ship trade no, 3: pickup no
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:201
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:195
 #, php-format
 msgid "PAYUNi created the T-Cat home delivery shipment — %1$s (shipping ID %2$s, pickup number %3$s)"
 msgstr ""
 
 #. translators: %s: PAYUNi shipment trade number
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:270
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:297
 #, php-format
 msgid "Shipment record #%s was deleted from this site only. PAYUNi is not notified."
 msgstr ""
@@ -12482,10 +12487,6 @@ msgstr ""
 
 #: src/Modules/PayuniShipping/Returns/Api.php:101
 msgid "The request to PAYUNi could not be encrypted. Check the PAYUNi credentials."
-msgstr ""
-
-#: src/Modules/PayuniShipping/Returns/Api.php:125
-msgid "PAYUNi returned an unexpected response."
 msgstr ""
 
 #: src/Modules/PayuniShipping/Returns/Api.php:135
@@ -13290,7 +13291,7 @@ msgid "Card brand:"
 msgstr ""
 
 #: src/Modules/Shared/Admin/LastError.php:31
-#: src/Modules/Shipping/Admin/ListCreateButton.php:92
+#: src/Modules/Shipping/Admin/ListCreateButton.php:94
 msgid "Unknown error"
 msgstr ""
 
@@ -13429,7 +13430,7 @@ msgstr ""
 
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:155
 #: templates/emails/moksa-cvs-arrived.php:42
-#: templates/emails/plain/moksa-cvs-arrived.php:26
+#: templates/emailslain/moksa-cvs-arrived.php:26
 msgid "Store address"
 msgstr ""
 
@@ -14039,19 +14040,19 @@ msgstr ""
 msgid "You can close this window and go back to the order — remember to update the order to keep the change."
 msgstr ""
 
-#: src/Modules/Shipping/Admin/ListCreateButton.php:76
+#: src/Modules/Shipping/Admin/ListCreateButton.php:78
 msgid "This order already has a shipment. Refresh the page to see it."
 msgstr ""
 
-#: src/Modules/Shipping/Admin/ListCreateButton.php:79
+#: src/Modules/Shipping/Admin/ListCreateButton.php:81
 msgid "Shipments can only be created for orders that are processing or on hold."
 msgstr ""
 
-#: src/Modules/Shipping/Admin/ListCreateButton.php:85
+#: src/Modules/Shipping/Admin/ListCreateButton.php:87
 msgid "A shipment is already being created for this order. Please wait a moment."
 msgstr ""
 
-#: src/Modules/Shipping/Admin/ListCreateButton.php:96
+#: src/Modules/Shipping/Admin/ListCreateButton.php:98
 msgid "Created — awaiting tracking number"
 msgstr ""
 
@@ -17121,22 +17122,22 @@ msgstr ""
 #: templates/emails/moksa-cvs-arrived.php:27
 #: templates/emails/moksa-shipped.php:23
 #: templates/emails/moksa-store-closed.php:16
-#: templates/emails/plain/moksa-cvs-arrived.php:16
-#: templates/emails/plain/moksa-shipped.php:12
-#: templates/emails/plain/moksa-store-closed.php:14
+#: templates/emailslain/moksa-cvs-arrived.php:16
+#: templates/emailslain/moksa-shipped.php:12
+#: templates/emailslain/moksa-store-closed.php:14
 #, php-format
 msgid "Hi %s,"
 msgstr ""
 
 #: templates/emails/block/moksa-cvs-arrived.php:30
 #: templates/emails/moksa-cvs-arrived.php:31
-#: templates/emails/plain/moksa-cvs-arrived.php:17
+#: templates/emailslain/moksa-cvs-arrived.php:17
 msgid "Your parcel has arrived at the pickup store. Please bring your ID and collect it within 7 days."
 msgstr ""
 
 #: templates/emails/block/moksa-cvs-arrived.php:38
 #: templates/emails/moksa-cvs-arrived.php:47
-#: templates/emails/plain/moksa-cvs-arrived.php:29
+#: templates/emailslain/moksa-cvs-arrived.php:29
 msgid "Parcels not collected in time are returned to the distribution center, and a return shipping fee may apply."
 msgstr ""
 
@@ -17150,7 +17151,7 @@ msgstr ""
 
 #: templates/emails/block/moksa-shipped.php:30
 #: templates/emails/moksa-shipped.php:27
-#: templates/emails/plain/moksa-shipped.php:13
+#: templates/emailslain/moksa-shipped.php:13
 msgid "Your order has shipped and is on its way. The tracking number and shipping status are below."
 msgstr ""
 
@@ -17159,14 +17160,14 @@ msgstr ""
 #. translators: %s: convenience store name
 #: templates/emails/block/moksa-store-closed.php:32
 #: templates/emails/moksa-store-closed.php:21
-#: templates/emails/plain/moksa-store-closed.php:17
+#: templates/emailslain/moksa-store-closed.php:17
 #, php-format
 msgid "The pickup store you chose (%s) is temporarily closed for renovation, relocation or a change of store number. Please choose another pickup store as soon as possible."
 msgstr ""
 
 #: templates/emails/block/moksa-store-closed.php:37
 #: templates/emails/moksa-store-closed.php:25
-#: templates/emails/plain/moksa-store-closed.php:20
+#: templates/emailslain/moksa-store-closed.php:20
 msgid "If no new store is chosen in time, the parcel will be returned to the distribution center. Please reply to this email or contact us to choose another store."
 msgstr ""
 
@@ -17182,7 +17183,7 @@ msgstr ""
 
 #. translators: %s: link to the order in the customer account
 #: templates/emails/moksa-shipped.php:32
-#: templates/emails/plain/moksa-shipped.php:17
+#: templates/emailslain/moksa-shipped.php:17
 #, php-format
 msgid "You can also check the shipping status in your account: %s"
 msgstr ""
@@ -17194,7 +17195,7 @@ msgstr ""
 
 #. translators: %s: store name
 #: templates/emails/moksa-store-closed.php:21
-#: templates/emails/plain/moksa-store-closed.php:18
+#: templates/emailslain/moksa-store-closed.php:18
 msgid "Unknown store"
 msgstr ""
 

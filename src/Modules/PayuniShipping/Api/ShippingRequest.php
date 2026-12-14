@@ -148,6 +148,9 @@ class ShippingRequest {
 				$order->update_meta_data( OrderMeta::PartnerId, '' );
 				$order->update_meta_data( OrderMeta::Odno, '' );
 				$order->update_meta_data( OrderMeta::ValidationNo, '' );
+				// 舊單的黑貓標籤檔不屬於新單，留著會讓按鈕變成下載舊標籤。
+				ShippingResponse::store_file_no( $order, '' );
+				$order->update_meta_data( OrderMeta::PrintDate, '' );
 			}
 			$order->save();
 
@@ -185,21 +188,15 @@ class ShippingRequest {
 			wp_send_json_error( __( 'The order could not be found.', 'moksa-for-woocommerce' ), 404 );
 		}
 
-		$response = self::query_order( $order );
-
-		if ( is_wp_error( $response ) ) {
-			$return = array(
-				'success' => false,
-				'result'  => $response->get_error_message(),
+		$resp_info = self::fetch_query_result( $order );
+		if ( is_wp_error( $resp_info ) ) {
+			wp_send_json(
+				array(
+					'success' => false,
+					'result'  => $resp_info->get_error_message(),
+				)
 			);
-			wp_send_json( $return );
-			wp_die();
 		}
-
-		$resp_obj = json_decode( wp_remote_retrieve_body( $response ) );
-
-		$resp_info = PayuniShipping::decrypt( $resp_obj->EncryptInfo );
-		PayuniShipping::log( 'PAYUNi QUERY shipping order ' . $order->get_id() . ' response decrypted:' . wc_print_r( $resp_info, true ) );
 
 		$order->add_order_note(
 			sprintf(
@@ -211,7 +208,10 @@ class ShippingRequest {
 			)
 		);
 
-		self::update_order_logistic_meta( $order, $resp_info );
+		// 查詢失敗的回應沒有物流編號，寫進去會把訂單上的物流單號清掉。
+		if ( 'SUCCESS' === (string) ( $resp_info['Status'] ?? '' ) ) {
+			self::update_order_logistic_meta( $order, $resp_info );
+		}
 
 		// 貨態要走 StatusMapper 同步訂單狀態，否則 metabox 和訂單狀態會矛盾。
 		$ship_status = (string) ( $resp_info['ShipStatus'] ?? '' );
@@ -224,10 +224,10 @@ class ShippingRequest {
 			);
 		}
 
-		if ( 'SUCCESS' !== $resp_info['Status'] ) {
+		if ( 'SUCCESS' !== (string) ( $resp_info['Status'] ?? '' ) ) {
 			$return = array(
 				'success' => false,
-				'result'  => $resp_info['Message'],
+				'result'  => (string) ( $resp_info['Message'] ?? '' ),
 			);
 			wp_send_json( $return );
 			wp_die();
@@ -337,6 +337,12 @@ class ShippingRequest {
 		if ( empty( $orders ) ) {
 			esc_html_e( 'No such Orders', 'moksa-for-woocommerce' );
 			wp_die();
+		}
+
+		// 黑貓單張訂單的標籤檔還在下載期限內就改走下載，重送取號會被 PAYUNi 擋或重複取號。
+		if ( ShipType::TCAT === $service && 1 === count( $orders ) && ShippingResponse::label_file_ready( $orders[0] ) ) {
+			wp_safe_redirect( self::label_url( 'moksafowo_payuni_shipping_download_label', (int) $orders[0]->get_id() ) );
+			exit;
 		}
 
 		$ship_trade_nos = array();
@@ -488,15 +494,34 @@ class ShippingRequest {
 
 		$api_url = PayuniShipping::$api_url . '/home_delivery/download_pdf';
 
-		$order = wc_get_order( $order_ids_param );
+		$order = wc_get_order( absint( $order_ids_param ) );
 
-		if ( ! $order ) {
+		if ( ! $order instanceof \WC_Order ) {
 			esc_html_e( 'Cant find Order.', 'moksa-for-woocommerce' );
 			wp_die();
 		}
 
-		$ship_trade_no = $order->get_meta( OrderMeta::ShipTradeNo );
-		$file_no       = $order->get_meta( OrderMeta::FileNo );
+		$ship_trade_no = (string) $order->get_meta( OrderMeta::ShipTradeNo );
+
+		// 沒有標籤檔編號、已過下載期限或不知道何時收到：先向 PAYUNi 查單，有新的編號才用。只補編號，貨態留給查詢按鈕和通知。
+		$file_at_known = 0 !== (int) $order->get_meta( OrderMeta::FileNoAt );
+		if ( ( ! ShippingResponse::label_file_ready( $order ) || ! $file_at_known ) && '' !== $ship_trade_no ) {
+			$resp_info = self::fetch_query_result( $order );
+			if ( is_array( $resp_info ) && 'SUCCESS' === (string) ( $resp_info['Status'] ?? '' ) ) {
+				ShippingResponse::store_numbers( $order, $resp_info );
+				$fresh = ShippingResponse::filled( $resp_info['FileNo'] ?? '' );
+				if ( '' !== $fresh ) {
+					ShippingResponse::store_file_no( $order, $fresh );
+				}
+				$order->save();
+			}
+		}
+		// 還是沒有能下載的檔案：改走列印重新取標籤，不送空的或過期的編號。
+		if ( ! ShippingResponse::label_file_ready( $order ) ) {
+			wp_safe_redirect( self::label_url( 'moksafowo_payuni_shipping_print_label', (int) $order->get_id() ) );
+			exit;
+		}
+		$file_no = ShippingResponse::filled( $order->get_meta( OrderMeta::FileNo ) );
 
 		$download_request_args = array(
 			'MerID'       => PayuniShipping::get_mer_id(),
@@ -530,6 +555,49 @@ class ShippingRequest {
 			'document.getElementById("moksafowo-payuni-print-label-form").submit();'
 		);
 			wp_die();
+	}
+
+	/**
+	 * 查單並解密；連線失敗、回應不是 PAYUNi 格式都回 WP_Error，不讓 AJAX 變成 500。
+	 *
+	 * @return array|\WP_Error
+	 */
+	private static function fetch_query_result( \WC_Order $order ) {
+		try {
+			$response = self::query_order( $order );
+		} catch ( \Throwable $e ) {
+			return new \WP_Error( 'moksafowo_payuni_query_failed', $e->getMessage() );
+		}
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+		$resp_obj = json_decode( wp_remote_retrieve_body( $response ) );
+		if ( ! is_object( $resp_obj ) || empty( $resp_obj->EncryptInfo ) || ! is_string( $resp_obj->EncryptInfo ) ) {
+			PayuniShipping::log( 'PAYUNi QUERY shipping order ' . $order->get_id() . ' unexpected response, HTTP ' . wp_remote_retrieve_response_code( $response ) );
+			return new \WP_Error( 'moksafowo_payuni_query_failed', __( 'PAYUNi returned an unexpected response.', 'moksa-for-woocommerce' ) );
+		}
+		$resp_info = PayuniShipping::decrypt( $resp_obj->EncryptInfo );
+		if ( ! is_array( $resp_info ) || empty( $resp_info ) ) {
+			return new \WP_Error( 'moksafowo_payuni_query_failed', __( 'PAYUNi returned an unexpected response.', 'moksa-for-woocommerce' ) );
+		}
+		$resp_info = map_deep( $resp_info, static fn( $v ) => is_string( $v ) ? sanitize_text_field( $v ) : $v );
+		// 查單回應含收件人地址，log 只記序號與狀態。
+		$pick = static fn( string $k ): string => is_scalar( $resp_info[ $k ] ?? null ) ? (string) $resp_info[ $k ] : '';
+		PayuniShipping::log( sprintf( 'PAYUNi QUERY shipping order %d: ShipTradeNo=%s Status=%s ShipStatus=%s Message=%s', $order->get_id(), $pick( 'ShipTradeNo' ), $pick( 'Status' ), $pick( 'ShipStatus' ), $pick( 'Message' ) ) );
+		return $resp_info;
+	}
+
+	/** 列印／下載標籤的 AJAX 網址（開在新分頁）。 */
+	private static function label_url( string $action, int $order_id ): string {
+		return add_query_arg(
+			array(
+				'action'   => $action,
+				'orderids' => $order_id,
+				'service'  => ShipType::TCAT,
+				'security' => wp_create_nonce( 'moksafowo-payuni-shipping-order' ),
+			),
+			admin_url( 'admin-ajax.php' )
+		);
 	}
 
 	public static function create_order( $order ) {
@@ -647,31 +715,44 @@ class ShippingRequest {
 
 	public static function update_order_logistic_meta( $order, $resp_obj ) {
 
-		$order->update_meta_data( OrderMeta::ShipTradeNo, $resp_obj['ShipTradeNo'] );
+		$resp_obj      = (array) $resp_obj;
+		$value         = static fn( string $key ): string => self::filled_value( $resp_obj, $key );
+		$odno          = $value( 'Odno' );
+		$partner_id    = $value( 'PartnerId' );
+		$validation_no = $value( 'ValidationNo' );
+		$lgs_type      = $value( 'LgsType' );
 
-		if ( array_key_exists( 'Odno', $resp_obj ) && '-' !== $resp_obj['Odno'] ) {
-			$order->update_meta_data( OrderMeta::Odno, $resp_obj['Odno'] );
+		// 查詢回應沒帶物流單號時不能把訂單上的清掉，否則訂單頁的動作按鈕會消失。
+		if ( '' !== $value( 'ShipTradeNo' ) ) {
+			$order->update_meta_data( OrderMeta::ShipTradeNo, $value( 'ShipTradeNo' ) );
 		}
 
-		if ( array_key_exists( 'PartnerId', $resp_obj ) && '-' !== $resp_obj['PartnerId'] ) {
-			$order->update_meta_data( OrderMeta::PartnerId, $resp_obj['PartnerId'] );
+		if ( '' !== $odno ) {
+			$order->update_meta_data( OrderMeta::Odno, $odno );
 		}
 
-		if ( $resp_obj['LgsType'] === LgsType::C2C ) {
-			if ( array_key_exists( 'ValidationNo', $resp_obj ) && '-' !== $resp_obj['ValidationNo'] ) {
-				$order->update_meta_data( OrderMeta::ValidationNo, $resp_obj['ValidationNo'] );
-				$order->update_meta_data( OrderMeta::ShipNo, $resp_obj['Odno'] . $resp_obj['ValidationNo'] );
+		if ( '' !== $partner_id ) {
+			$order->update_meta_data( OrderMeta::PartnerId, $partner_id );
+		}
+
+		// 還沒印單時 PAYUNi 回「-」，湊出來的寄件代碼會變成「--」被當成已印。
+		if ( LgsType::C2C === $lgs_type ) {
+			if ( '' !== $validation_no && '' !== $odno ) {
+				$order->update_meta_data( OrderMeta::ValidationNo, $validation_no );
+				$order->update_meta_data( OrderMeta::ShipNo, $odno . $validation_no );
 			}
-		} elseif ( $resp_obj['LgsType'] === LgsType::B2C ) {
-			$order->update_meta_data( OrderMeta::ShipNo, $resp_obj['PartnerId'] . $resp_obj['Odno'] );
+		} elseif ( LgsType::B2C === $lgs_type ) {
+			if ( '' !== $partner_id && '' !== $odno ) {
+				$order->update_meta_data( OrderMeta::ShipNo, $partner_id . $odno );
+			}
 		}
 
-		if ( array_key_exists( 'ShipType', $resp_obj ) && ShipType::TCAT === $resp_obj['ShipType'] ) {
-			if ( array_key_exists( 'Odno', $resp_obj ) && '-' !== $resp_obj['Odno'] ) {
-				$order->update_meta_data( OrderMeta::ShipNo, $resp_obj['Odno'] );
+		if ( ShipType::TCAT === $value( 'ShipType' ) || LgsType::HOME === $lgs_type ) {
+			if ( '' !== $odno ) {
+				$order->update_meta_data( OrderMeta::ShipNo, $odno );
 			}
-			if ( array_key_exists( 'FileNo', $resp_obj ) && '-' !== $resp_obj['FileNo'] ) {
-				$order->update_meta_data( OrderMeta::FileNo, $resp_obj['FileNo'] );
+			if ( '' !== $value( 'FileNo' ) ) {
+				ShippingResponse::store_file_no( $order, $value( 'FileNo' ) );
 			}
 		}
 
@@ -691,6 +772,12 @@ class ShippingRequest {
 		ShippingResponse::store_numbers( $order, (array) $resp_obj );
 
 		$order->save();
+	}
+
+	/** PAYUNi 用「-」表示還沒有值，跟空字串一樣處理。 */
+	private static function filled_value( array $data, string $key ): string {
+		$v = is_scalar( $data[ $key ] ?? null ) ? trim( (string) $data[ $key ] ) : '';
+		return '-' === $v ? '' : $v;
 	}
 
 	public static function moksafowo_payuni_get_api_order_address( $order ) {

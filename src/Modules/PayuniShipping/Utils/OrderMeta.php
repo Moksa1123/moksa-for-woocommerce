@@ -22,6 +22,7 @@ class OrderMeta {
 	const ServiceType = '_moksafowo_payuni_shipping_service_type'; // 物流服務類型. 1=取貨付款，3=取貨不付款
 
 	const FileNo       = '_moksafowo_payuni_shipping_file_no'; // 黑貓標籤檔案編號.
+	const FileNoAt     = '_moksafowo_payuni_shipping_file_no_at'; // 本站收到這個標籤檔編號的時間（Unix 秒）；PAYUNi 的檔案編號只在 24 小時內能下載.
 	const PrintDate    = '_moksafowo_payuni_shipping_print_date'; // 標籤列印日期.
 	const PartnerId    = '_moksafowo_payuni_shipping_partnerId';
 	const ValidationNo = '_moksafowo_payuni_shipping_validation_no'; // 物流商驗證碼如需使用 IboN 列印請搭配 paymentno 使用.

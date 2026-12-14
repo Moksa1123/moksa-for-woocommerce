@@ -136,13 +136,7 @@ class OrderMetaBox {
 			$row( __( 'Printed at', 'moksa-for-woocommerce' ), $print_date );
 		}
 
-		if ( ! empty( $shipping_no ) && $ship_type === ShipType::TCAT ) {
-			$label_action = 'moksafowo_payuni_shipping_download_label';
-			$label_text   = __( 'Download label', 'moksa-for-woocommerce' );
-		} else {
-			$label_action = 'moksafowo_payuni_shipping_print_label';
-			$label_text   = __( 'Print label', 'moksa-for-woocommerce' );
-		}
+		[ $label_action, $label_text ] = self::label_button( $order );
 
 		// 拆成多包時單一欄位只有最後一包，每包另外列。
 		$packages = \Moksafowo\Modules\PayuniShipping\Operations\CreateOrderUnified::get_records( $order );
@@ -173,12 +167,30 @@ class OrderMetaBox {
 		echo '<tr id="moksafowo-payuni-action"><td colspan="2" style="padding-top:10px;">'
 			. '<div style="font-weight:600;margin-bottom:6px;">' . esc_html__( 'Shipment actions', 'moksa-for-woocommerce' ) . '</div>'
 			. '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">'
-			. '<button class="button print-label" data-id="' . esc_attr( (string) $oid ) . '" data-service="' . esc_attr( (string) $ship_type ) . '" data-action="' . esc_attr( $label_action ) . '">' . esc_html( $label_text ) . '</button>'
-			. '<button class="button update-delivery-status" data-id="' . esc_attr( (string) $oid ) . '">' . esc_html__( 'Look up', 'moksa-for-woocommerce' ) . '</button>'
+			// 卡片在訂單編輯表單裡，按鈕不寫 type 會變成送出整張訂單。
+			. '<button type="button" class="button print-label" data-id="' . esc_attr( (string) $oid ) . '" data-service="' . esc_attr( (string) $ship_type ) . '" data-action="' . esc_attr( $label_action ) . '">' . esc_html( $label_text ) . '</button>'
+			. '<button type="button" class="button update-delivery-status" data-id="' . esc_attr( (string) $oid ) . '">' . esc_html__( 'Look up', 'moksa-for-woocommerce' ) . '</button>'
 			. '</div></td></tr>';
 		echo '</table>';
 
 		return (string) ob_get_clean();
+	}
+
+	/**
+	 * 黑貓拿到單號或標籤檔後只能下載，再送取號會重複產單；超商可以重印。
+	 *
+	 * @return array{0:string,1:string} AJAX action 與按鈕文字。
+	 */
+	public static function label_button( \WC_Order $order ): array {
+		$is_tcat = ShipType::TCAT === (string) $order->get_meta( OrderMeta::ShipType );
+		// 建單回應的 Odno 可能是「-」或還沒印的值，只認標籤檔編號和黑貓單號；
+		// 標籤檔過期或只有單號時，下載會先查單，查不到新檔案就自動改走列印。
+		$has_number = \Moksafowo\Modules\PayuniShipping\Api\ShippingResponse::label_file_ready( $order )
+			|| '' !== \Moksafowo\Modules\PayuniShipping\Api\ShippingResponse::filled( $order->get_meta( OrderMeta::ShipNo ) );
+		if ( $is_tcat && $has_number ) {
+			return [ 'moksafowo_payuni_shipping_download_label', __( 'Download label', 'moksa-for-woocommerce' ) ];
+		}
+		return [ 'moksafowo_payuni_shipping_print_label', __( 'Print label', 'moksa-for-woocommerce' ) ];
 	}
 
 	private static function get_package_spec_options( $goods_type ) {

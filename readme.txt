@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.34.6
+Stable tag: 1.34.7
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -190,6 +190,11 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 5. Issuing an e-invoice from the order screen, including carrier type and mobile barcode entry.
 
 == Changelog ==
+
+= 1.34.7 - 2026-12-14 =
+* Fixed: PAYUNi T-Cat labels: printing no longer sends the label request a second time, the print and look-up buttons on the order page no longer save the whole order, and orders that already have a T-Cat number show "Download label" on both the order page and the order list.
+* Fixed: PAYUNi shipping notices sent to a notify URL with an extra `/wc-api/` (for example `/wc-api/wc-api/payuni_shipping_tcat_notify`) are now accepted. The correct URLs are shown in the PAYUNi shipping settings.
+* Fixed: A failed PAYUNi shipment look-up no longer clears the shipment number on the order, and T-Cat status notices without a number no longer clear the stored T-Cat number.
 
 = 1.34.6 - 2026-12-12 =
 * Changed: NewebPay notices are accepted only when their merchant ID matches the one in your settings (letter case does not matter). Make sure the merchant ID in the NewebPay settings is the same as in your NewebPay dashboard, or payment notices will be rejected and orders will stay pending.
@@ -410,6 +415,9 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 * PAYUNi uncaptured card payments can be cancelled from the refund screen; refunds work for disabled payment methods; split shipments, PAYUNi printing, cash on delivery limits, checkout phone and invoice checks, SmilePay test mode and email fixes.
 
 == Upgrade Notice ==
+
+= 1.34.7 =
+Fixes PAYUNi T-Cat label printing and accepts shipping notices sent to a notify URL with an extra /wc-api/. Recommended for stores using PAYUNi shipping.
 
 = 1.34.6 =
 Stricter checks on NewebPay payment notices. Before updating, make sure the NewebPay merchant ID in your settings matches your NewebPay dashboard, or payment notices will be rejected.

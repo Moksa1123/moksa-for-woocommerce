@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Moksa for WooCommerce\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
-"PO-Revision-Date: 2026-12-12 00:00+0800\n"
+"PO-Revision-Date: 2026-12-14 00:00+0800\n"
 "Last-Translator: Moksa <support@moksaweb.com>\n"
 "Language-Team: Traditional Chinese (Taiwan)\n"
 "Language: zh_TW\n"
@@ -275,7 +275,7 @@ msgstr "僅預覽：透過此連線不會做任何變更。"
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:430
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:496
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:559
-#: src/Modules/Shipping/Admin/ListCreateButton.php:68
+#: src/Modules/Shipping/Admin/ListCreateButton.php:70
 #: src/Modules/Shipping/Statuses/LegacyStatuses.php:81
 #: src/Modules/SmilepayShipping/Admin/OrderMetaBox.php:35
 #: src/Modules/SmilepayShipping/Operations/PrintProxy.php:127
@@ -2595,8 +2595,8 @@ msgstr "例如：待出貨有幾筆?"
 
 #: src/Modules/AiAssistant/Module.php:77
 #: src/Modules/CustomerService/Module.php:118
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:400
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:455
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:406
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:461
 msgid "Send"
 msgstr "送出"
 
@@ -3320,7 +3320,7 @@ msgstr "帳單 email"
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:105
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:285
 #: src/Modules/Payuni/Admin/OrderMetaBoxes.php:127
-#: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:177
+#: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:172
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:166
 msgid "Look up"
 msgstr "查詢"
@@ -3850,13 +3850,13 @@ msgstr "%s 訂單"
 #: src/Modules/OrderLookup/ShipmentRecordOps.php:144
 #: src/Modules/OrderLookup/TrackingLookup.php:56
 #: src/Modules/OrderLookup/UpdateOrderStatus.php:57
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:185
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:188
 #: src/Modules/PayuniShipping/Operations/PrintProxy.php:96
 #: src/Modules/PayuniShipping/Returns/Admin.php:323
 #: src/Modules/Shared/Admin/PaymentQuery.php:61
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:388
 #: src/Modules/Shared/Invoice/OrderListColumn.php:111
-#: src/Modules/Shipping/Admin/ListCreateButton.php:73
+#: src/Modules/Shipping/Admin/ListCreateButton.php:75
 #: src/Modules/SmilepayShipping/Operations/PrintProxy.php:134
 #: src/Refund/Abilities.php:110
 msgid "The order could not be found."
@@ -5832,7 +5832,7 @@ msgid "The browser blocked the new window. Please allow pop-ups for this site."
 msgstr "瀏覽器封鎖了新視窗，請允許本站開啟彈出視窗。"
 
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:336
-#: src/Modules/Shipping/Admin/ListCreateButton.php:115
+#: src/Modules/Shipping/Admin/ListCreateButton.php:117
 msgid "Creating…"
 msgstr "建立中…"
 
@@ -5995,7 +5995,7 @@ msgstr "查詢到的綠界物流狀態：狀態碼 %s"
 #: src/Modules/SmilepayShipping/Frontend/CustomerOrderView.php:94
 #: templates/emails/block/moksa-cvs-arrived.php:34
 #: templates/emails/moksa-cvs-arrived.php:36
-#: templates/emails/plain/moksa-cvs-arrived.php:20
+#: templates/emailslain/moksa-cvs-arrived.php:20
 msgid "Pickup store"
 msgstr "取貨門市"
 
@@ -6089,7 +6089,7 @@ msgstr "尚未選擇門市"
 #: src/Modules/NewebpayShipping/Frontend/StoreSelector.php:80
 #: src/Modules/SmilepayShipping/Frontend/StoreSelector.php:97
 #: templates/emails/moksa-cvs-arrived.php:39
-#: templates/emails/plain/moksa-cvs-arrived.php:23
+#: templates/emailslain/moksa-cvs-arrived.php:23
 msgid "Store number"
 msgstr "門市代號"
 
@@ -6344,7 +6344,7 @@ msgid "The shipments for this order already exist (%s), so nothing was booked ag
 msgstr "此訂單物流單已建立（%s），未重複下單。如需整批重建，請先刪除既有記錄後再建立。"
 
 #: src/Modules/EcpayShipping/Operations/CreateOrder.php:215
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:149
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:150
 #: src/Modules/SmilepayShipping/Operations/CreateOrder.php:162
 msgid "Could not create the shipment"
 msgstr "建單失敗"
@@ -6369,7 +6369,7 @@ msgstr "綠界物流單建立成功 — 物流編號 %1$s（%2$s）"
 
 #. translators: %s: error messages
 #: src/Modules/EcpayShipping/Operations/CreateOrder.php:276
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:210
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:204
 #: src/Modules/SmilepayShipping/Operations/CreateOrder.php:217
 #, php-format
 msgid "Some temperature zones could not be created: %s"
@@ -6571,8 +6571,8 @@ msgstr "綠界物流編號"
 #: src/Modules/Payuni/Api/PaymentResponse.php:82
 #: src/Modules/Payuni/Api/PaymentResponse.php:158
 #: src/Modules/Payuni/Embed/Trade.php:162
-#: src/Modules/PayuniShipping/Api/ShippingResponse.php:273
-#: src/Modules/PayuniShipping/Api/ShippingResponse.php:285
+#: src/Modules/PayuniShipping/Api/ShippingResponse.php:364
+#: src/Modules/PayuniShipping/Api/ShippingResponse.php:376
 #: src/Modules/PayuniShipping/Returns/Notice.php:84
 #: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:136
 msgid "Status code"
@@ -9153,7 +9153,7 @@ msgstr "速買配金流"
 #: src/Modules/Shipping/Admin/ShipmentCreator.php:21
 #: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:127
 #: src/Settings/SettingsPage.php:203
-#: assets/blocks/build/methods/payuni/index.js:1
+#: assets/blocks/build/methodsayuni/index.js:1
 msgid "PAYUNi"
 msgstr "PAYUNi 付款"
 
@@ -9166,7 +9166,7 @@ msgstr "PAYUNi 付款"
 #: src/Modules/Shared/Invoice/InvoiceNumber.php:70
 #: src/Settings/EnvBanner.php:28
 #: src/Settings/SettingsPage.php:246
-#: assets/blocks/build/methods/paynow/index.js:1
+#: assets/blocks/build/methodsaynow/index.js:1
 msgid "PayNow"
 msgstr "立吉富付款"
 
@@ -9175,7 +9175,7 @@ msgstr "立吉富付款"
 #: src/Modules/Pchomepay/Module.php:21
 #: src/Settings/EnvBanner.php:29
 #: src/Settings/SettingsPage.php:232
-#: assets/blocks/build/methods/pchomepay/index.js:1
+#: assets/blocks/build/methodschomepay/index.js:1
 msgid "PChomePay"
 msgstr "支付連付款"
 
@@ -11467,8 +11467,8 @@ msgid "Re-Create PAYUNi Shipping Order"
 msgstr "重新建立 PAYUNi 物流訂單"
 
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:71
-#: src/Modules/PayuniShipping/Api/ShippingResponse.php:272
-#: src/Modules/PayuniShipping/Api/ShippingResponse.php:284
+#: src/Modules/PayuniShipping/Api/ShippingResponse.php:363
+#: src/Modules/PayuniShipping/Api/ShippingResponse.php:375
 #: src/Modules/PayuniShipping/Frontstage.php:292
 #: src/Modules/PayuniShipping/Returns/Notice.php:82
 msgid "Shipping transaction ID"
@@ -11505,7 +11505,7 @@ msgid "Amount to collect"
 msgstr "代收金額"
 
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:133
-#: src/Modules/PayuniShipping/Api/ShippingResponse.php:274
+#: src/Modules/PayuniShipping/Api/ShippingResponse.php:365
 #: src/Modules/PayuniShipping/Returns/Admin.php:146
 #: src/Modules/PayuniShipping/Returns/Notice.php:85
 msgid "Status updated"
@@ -11515,22 +11515,21 @@ msgstr "狀態時間"
 msgid "Printed at"
 msgstr "列印時間"
 
-#: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:141
-msgid "Download label"
-msgstr "下載標籤"
-
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:144
-#: src/Modules/Shipping/Admin/ListCreateButton.php:54
-msgid "Print label"
-msgstr "列印標籤"
-
-#: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:150
 msgid "Packages"
 msgstr "包裹"
 
-#: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:174
+#: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:168
 msgid "Shipment actions"
 msgstr "物流單動作"
+
+#: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:191
+msgid "Download label"
+msgstr "下載標籤"
+
+#: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:193
+msgid "Print label"
+msgstr "列印標籤"
 
 #: src/Modules/PayuniShipping/Api/ShippingRequest.php:105
 msgid "The PAYUNi shipping type is not set"
@@ -11543,40 +11542,40 @@ msgid "PAYUNi could not create the shipment: %1$s (%2$s)"
 msgstr "PAYUNi 建立物流單失敗：%1$s（%2$s）"
 
 #. translators: %s: PAYUNi ship trade number
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:155
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:158
 #, php-format
 msgid "PAYUNi shipment created, tracking number %s"
 msgstr "PAYUNi 物流單建立成功（物流單號 %s）"
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:158
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:161
 msgid "PAYUNi could not create the shipment:"
 msgstr "PAYUNi 建立物流單失敗："
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:165
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:168
 #: src/Modules/PayuniShipping/Api/ShippingRequest.php:246
 #: src/Modules/PayuniShipping/Api/ShippingRequest.php:309
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:470
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:476
 #: src/Modules/PayuniShipping/Returns/Admin.php:247
 #: src/Modules/PayuniShipping/Returns/Admin.php:300
 msgid "Permission denied."
 msgstr "權限不足。"
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:171
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:174
 #: src/Modules/PayuniShipping/Api/ShippingRequest.php:252
 #: src/Modules/PayuniShipping/Returns/Admin.php:250
 #: src/Modules/PayuniShipping/Returns/Admin.php:303
 msgid "Invalid security token sent."
 msgstr "送出的安全權杖無效。"
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:178
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:181
 #: src/Modules/PayuniShipping/Api/ShippingRequest.php:259
 #: src/Modules/PayuniShipping/Api/ShippingRequest.php:315
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:477
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:483
 msgid "Missing Ajax Parameter."
 msgstr "缺少 AJAX 參數。"
 
 #. translators: 1: status, 2: lgs status code, 3: description
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:207
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:204
 #, php-format
 msgid "PAYUNi tracking result: %1$s — %2$s %3$s"
 msgstr "PAYUNi 物流貨態查詢結果：%1$s — %2$s %3$s"
@@ -11602,7 +11601,7 @@ msgid "Package spec updated successfully."
 msgstr "包裝規格更新成功。"
 
 #: src/Modules/PayuniShipping/Api/ShippingRequest.php:312
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:473
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:479
 msgid "Invalid security token."
 msgstr "安全權杖無效。"
 
@@ -11614,55 +11613,61 @@ msgstr "不支援的物流服務。"
 msgid "No such Orders"
 msgstr "找不到該訂單"
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:392
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:447
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:398
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:453
 msgid "Sending the print request…"
 msgstr "正在送出列印請求…"
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:485
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:491
 msgid "Unsupported Ship Type"
 msgstr "不支援的物流類型"
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:494
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:500
 msgid "Cant find Order."
 msgstr "找不到訂單。"
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:526
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:551
 msgid "Download shipping label"
 msgstr "下載物流標籤"
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:527
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:552
 msgid "Downloading the PAYUNi shipping label…"
 msgstr "正在下載 PAYUNi 物流標籤…"
 
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:577
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:581
+#: src/Modules/PayuniShipping/Returns/Api.php:125
+msgid "PAYUNi returned an unexpected response."
+msgstr "統一金流回傳的內容無法辨識。"
+
 #. translators: %s: error message
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:562
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:630
 #, php-format
 msgid "PAYUNi could not create the shipment: %s"
 msgstr "PAYUNi 建立物流單失敗：%s"
 
 #. translators: %s: error message
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:597
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:665
 #, php-format
 msgid "The PAYUNi shipment lookup failed: %s"
 msgstr "PAYUNi 物流單查詢失敗：%s"
 
-#: src/Modules/PayuniShipping/Api/ShippingResponse.php:265
+#: src/Modules/PayuniShipping/Api/ShippingResponse.php:356
 msgid "Received at the drop-off store"
 msgstr "門市已收件"
 
-#: src/Modules/PayuniShipping/Api/ShippingResponse.php:266
+#: src/Modules/PayuniShipping/Api/ShippingResponse.php:357
 msgid "Waiting for the parcel to be dropped off"
 msgstr "等待商店寄貨"
 
 #. translators: %s: shipping status description
-#: src/Modules/PayuniShipping/Api/ShippingResponse.php:270
+#: src/Modules/PayuniShipping/Api/ShippingResponse.php:361
 #, php-format
 msgid "PAYUNi shipping status: %s"
 msgstr "PAYUNi 貨態：%s"
 
 #. translators: %s: PAYUNi message
-#: src/Modules/PayuniShipping/Api/ShippingResponse.php:282
+#: src/Modules/PayuniShipping/Api/ShippingResponse.php:373
 #, php-format
 msgid "PAYUNi label print notice: %s"
 msgstr "PAYUNi 列印通知：%s"
@@ -11739,7 +11744,7 @@ msgstr "更新失敗"
 #: src/Modules/PayuniShipping/Returns/Admin.php:61
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:56
 #: src/Modules/Shared/Invoice/OrderListColumn.php:75
-#: src/Modules/Shipping/Admin/ListCreateButton.php:116
+#: src/Modules/Shipping/Admin/ListCreateButton.php:118
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:39
 #: src/Modules/SmilepayShipping/Admin/OrderMetaBox.php:196
 msgid "The request failed. Please try again."
@@ -12022,31 +12027,31 @@ msgid "Cash on pickup only works for parcels between NT$30 and NT$20,000, but on
 msgstr "取貨付款每一包的金額須介於 NT$30 至 NT$20,000，這張訂單有一包為 NT$%s。請更改付款或運送方式，或改用手動建單。"
 
 #. translators: %s: error message
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:150
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:151
 #, php-format
 msgid "None of the PAYUNi shipments could be created: %s"
 msgstr "PAYUNi 物流單全數建立失敗：%s"
 
 #. translators: 1: temperature zone, 2: PAYUNi shipping ID, 3: sender code
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:182
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:176
 #, php-format
 msgid "%1$s — shipping ID %2$s, sender code %3$s"
 msgstr "%1$s — 物流交易編號 %2$s，寄件代碼 %3$s"
 
 #. translators: 1: count, 2: list
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:191
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:185
 #, php-format
 msgid "PAYUNi created the T-Cat shipments, split into %1$d parcels by temperature zone: %2$s"
 msgstr "PAYUNi 黑貓建單成功（多溫層拆 %1$d 包）：%2$s"
 
 #. translators: 1: temp label, 2: PAYUNi ship trade no, 3: pickup no
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:201
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:195
 #, php-format
 msgid "PAYUNi created the T-Cat home delivery shipment — %1$s (shipping ID %2$s, pickup number %3$s)"
 msgstr "PAYUNi 黑貓宅配建單成功 — %1$s（物流序號 %2$s 取件編號 %3$s）"
 
 #. translators: %s: PAYUNi shipment trade number
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:270
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:297
 #, php-format
 msgid "Shipment record #%s was deleted from this site only. PAYUNi is not notified."
 msgstr "已刪除本站的物流單紀錄 #%s，不會通知 PAYUNi。"
@@ -12482,10 +12487,6 @@ msgstr "還沒設定統一金流商店代號。"
 #: src/Modules/PayuniShipping/Returns/Api.php:101
 msgid "The request to PAYUNi could not be encrypted. Check the PAYUNi credentials."
 msgstr "送給統一金流的資料無法加密，請檢查統一金流的金鑰設定。"
-
-#: src/Modules/PayuniShipping/Returns/Api.php:125
-msgid "PAYUNi returned an unexpected response."
-msgstr "統一金流回傳的內容無法辨識。"
 
 #: src/Modules/PayuniShipping/Returns/Api.php:135
 msgid "The PAYUNi response could not be verified."
@@ -13288,7 +13289,7 @@ msgid "Card brand:"
 msgstr "卡別："
 
 #: src/Modules/Shared/Admin/LastError.php:31
-#: src/Modules/Shipping/Admin/ListCreateButton.php:92
+#: src/Modules/Shipping/Admin/ListCreateButton.php:94
 msgid "Unknown error"
 msgstr "未知錯誤"
 
@@ -13427,7 +13428,7 @@ msgstr "作廢這張發票"
 
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:155
 #: templates/emails/moksa-cvs-arrived.php:42
-#: templates/emails/plain/moksa-cvs-arrived.php:26
+#: templates/emailslain/moksa-cvs-arrived.php:26
 msgid "Store address"
 msgstr "門市地址"
 
@@ -14034,19 +14035,19 @@ msgstr "門市：%1$s %2$s"
 msgid "You can close this window and go back to the order — remember to update the order to keep the change."
 msgstr "可以關閉這個視窗回到訂單了，記得按更新訂單才會存檔。"
 
-#: src/Modules/Shipping/Admin/ListCreateButton.php:76
+#: src/Modules/Shipping/Admin/ListCreateButton.php:78
 msgid "This order already has a shipment. Refresh the page to see it."
 msgstr "這張訂單已經建過物流單，重新整理頁面就看得到。"
 
-#: src/Modules/Shipping/Admin/ListCreateButton.php:79
+#: src/Modules/Shipping/Admin/ListCreateButton.php:81
 msgid "Shipments can only be created for orders that are processing or on hold."
 msgstr "只有「處理中」或「保留」的訂單可以建立物流單。"
 
-#: src/Modules/Shipping/Admin/ListCreateButton.php:85
+#: src/Modules/Shipping/Admin/ListCreateButton.php:87
 msgid "A shipment is already being created for this order. Please wait a moment."
 msgstr "這張訂單正在建立物流單，請稍候。"
 
-#: src/Modules/Shipping/Admin/ListCreateButton.php:96
+#: src/Modules/Shipping/Admin/ListCreateButton.php:98
 msgid "Created — awaiting tracking number"
 msgstr "已建單，等待物流編號"
 
@@ -17101,22 +17102,22 @@ msgstr "重新輸入之前，這些金鑰會被當成空白，需要它們的付
 #: templates/emails/moksa-cvs-arrived.php:27
 #: templates/emails/moksa-shipped.php:23
 #: templates/emails/moksa-store-closed.php:16
-#: templates/emails/plain/moksa-cvs-arrived.php:16
-#: templates/emails/plain/moksa-shipped.php:12
-#: templates/emails/plain/moksa-store-closed.php:14
+#: templates/emailslain/moksa-cvs-arrived.php:16
+#: templates/emailslain/moksa-shipped.php:12
+#: templates/emailslain/moksa-store-closed.php:14
 #, php-format
 msgid "Hi %s,"
 msgstr "%s 您好，"
 
 #: templates/emails/block/moksa-cvs-arrived.php:30
 #: templates/emails/moksa-cvs-arrived.php:31
-#: templates/emails/plain/moksa-cvs-arrived.php:17
+#: templates/emailslain/moksa-cvs-arrived.php:17
 msgid "Your parcel has arrived at the pickup store. Please bring your ID and collect it within 7 days."
 msgstr "您的包裹已送達取件門市，請於 7 天內持證件至門市取貨。"
 
 #: templates/emails/block/moksa-cvs-arrived.php:38
 #: templates/emails/moksa-cvs-arrived.php:47
-#: templates/emails/plain/moksa-cvs-arrived.php:29
+#: templates/emailslain/moksa-cvs-arrived.php:29
 msgid "Parcels not collected in time are returned to the distribution center, and a return shipping fee may apply."
 msgstr "逾期未取件，包裹將退回物流中心，並可能產生退運費用。"
 
@@ -17130,7 +17131,7 @@ msgstr "訂單有任何問題，請透過 %s 與我們聯絡。"
 
 #: templates/emails/block/moksa-shipped.php:30
 #: templates/emails/moksa-shipped.php:27
-#: templates/emails/plain/moksa-shipped.php:13
+#: templates/emailslain/moksa-shipped.php:13
 msgid "Your order has shipped and is on its way. The tracking number and shipping status are below."
 msgstr "您的訂單已出貨，正在配送途中。物流單號與貨態如下。"
 
@@ -17139,14 +17140,14 @@ msgstr "您的訂單已出貨，正在配送途中。物流單號與貨態如下
 #. translators: %s: convenience store name
 #: templates/emails/block/moksa-store-closed.php:32
 #: templates/emails/moksa-store-closed.php:21
-#: templates/emails/plain/moksa-store-closed.php:17
+#: templates/emailslain/moksa-store-closed.php:17
 #, php-format
 msgid "The pickup store you chose (%s) is temporarily closed for renovation, relocation or a change of store number. Please choose another pickup store as soon as possible."
 msgstr "您原先選擇的取件門市「%s」目前暫停服務（門市裝修／搬遷／改店號），請儘速重新選擇可配達的取件門市。"
 
 #: templates/emails/block/moksa-store-closed.php:37
 #: templates/emails/moksa-store-closed.php:25
-#: templates/emails/plain/moksa-store-closed.php:20
+#: templates/emailslain/moksa-store-closed.php:20
 msgid "If no new store is chosen in time, the parcel will be returned to the distribution center. Please reply to this email or contact us to choose another store."
 msgstr "如果沒有及時改選門市，包裹會退回物流中心。請回覆這封信或與我們聯絡，告訴我們新的取貨門市。"
 
@@ -17162,7 +17163,7 @@ msgstr "付款有任何問題，請透過 %s 與我們聯絡。"
 
 #. translators: %s: link to the order in the customer account
 #: templates/emails/moksa-shipped.php:32
-#: templates/emails/plain/moksa-shipped.php:17
+#: templates/emailslain/moksa-shipped.php:17
 #, php-format
 msgid "You can also check the shipping status in your account: %s"
 msgstr "也可以到您的帳號查看物流狀態：%s"
@@ -17174,7 +17175,7 @@ msgstr "查看訂單"
 
 #. translators: %s: store name
 #: templates/emails/moksa-store-closed.php:21
-#: templates/emails/plain/moksa-store-closed.php:18
+#: templates/emailslain/moksa-store-closed.php:18
 msgid "Unknown store"
 msgstr "未知門市"
 

@@ -42,16 +42,18 @@ final class ListCreateButton {
 		return $html;
 	}
 
-	/** PAYUNi 7-11 要先印標籤才會回傳寄件代碼，這段期間改放「列印標籤」。 */
+	/** PAYUNi 7-11 要先印標籤才會回傳寄件代碼，這段期間放「列印標籤」；黑貓取號後改放「下載標籤」。 */
 	public static function render_print_cell( \WC_Order $order ): string {
 		if ( 'payuni' !== ShipmentCreator::provider_for( $order ) || '' === ShipmentCreator::shipment_ref( $order ) || ! current_user_can( self::CAPABILITY ) ) {
 			return '';
 		}
+		[ $action, $label ] = \Moksafowo\Modules\PayuniShipping\Admin\OrderMetaBox::label_button( $order );
 		return sprintf(
-			'<button type="button" class="button button-small print-label" data-id="%1$d" data-service="%2$s" data-action="moksafowo_payuni_shipping_print_label">%3$s</button>',
+			'<button type="button" class="button button-small print-label" data-id="%1$d" data-service="%2$s" data-action="%3$s">%4$s</button>',
 			(int) $order->get_id(),
 			esc_attr( (string) $order->get_meta( Keys::PAYUNI_SHIPPING_SHIP_TYPE ) ),
-			esc_html__( 'Print label', 'moksa-for-woocommerce' )
+			esc_attr( $action ),
+			esc_html( $label )
 		);
 	}
 
