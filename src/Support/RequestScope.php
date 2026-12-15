@@ -59,31 +59,6 @@ final class RequestScope {
 	}
 
 	/**
-	 * 後台頁面以外都啟動；後台頁面只在訂單畫面或指定畫面啟動。
-	 * 用在結帳欄位這類前台、REST、排程、寄信都要用，但一般後台頁用不到的類別。
-	 *
-	 * @param string[]                        $extra_screens 訂單畫面以外也要啟動的 screen id 片段。
-	 * @param array{0:class-string,1:string} $init          啟動方法（類別名、方法名）。
-	 */
-	public static function outside_admin_or_screens( array $extra_screens, array $init ): void {
-		if ( ! self::is_admin_page() || self::is_admin_post() ) {
-			$init();
-			return;
-		}
-		$parts = array_merge( self::ORDER_SCREENS, $extra_screens );
-		$run   = static function ( $screen ) use ( $parts, $init ): void {
-			if ( self::screen_matches( $screen, $parts ) ) {
-				$init();
-			}
-		};
-		if ( did_action( 'current_screen' ) ) {
-			$run( function_exists( 'get_current_screen' ) ? get_current_screen() : null );
-			return;
-		}
-		add_action( 'current_screen', $run, 0 );
-	}
-
-	/**
 	 * 結帳欄位這類類別（結帳、訂單資料、寄信都要用）：
 	 * - 後台頁面：訂單畫面與 WC 設定（信件預覽）啟動；其他後台頁遇到下面的保險 hook（寄信、訂單狀態變更等）才啟動。
 	 * - REST、Store API、AJAX、wc-ajax（傳統結帳）、wc-api（金流回呼）、排程、WP-CLI：一開始就啟動。

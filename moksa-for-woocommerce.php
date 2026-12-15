@@ -3,12 +3,12 @@
  * Plugin Name:        Moksa for WooCommerce
  * Plugin URI:         https://github.com/Moksa1123/moksa-for-woocommerce
  * Description:        Taiwan payment, shipping and e-invoice toolkit for WooCommerce. Enable the provider modules you need (ECPay, NewebPay, PAYUNi, SmilePay, LINE Pay, PayNow, PChomePay, TapPay, Shopline Payments, ezPay, AMEGO). HPOS-ready, Block Checkout-ready.
- * Version:            1.35.2
+ * Version:            1.35.3
  * Requires at least:  7.0
  * Requires PHP:       8.2
  * Requires Plugins:   woocommerce
  * WC requires at least: 9.9
- * WC tested up to:    11.1
+ * WC tested up to:    11.3
  * Author:             MoksaWeb
  * Author URI:         https://moksaweb.com/
  * License:            GPLv3
@@ -23,7 +23,7 @@ declare( strict_types=1 );
 
 defined( 'ABSPATH' ) || exit;
 
-const MOKSAFOWO_VERSION    = '1.35.2';
+const MOKSAFOWO_VERSION    = '1.35.3';
 const MOKSAFOWO_MIN_PHP    = '8.2';
 const MOKSAFOWO_MIN_WP     = '7.0';
 const MOKSAFOWO_MIN_WC     = '9.9';
