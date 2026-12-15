@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.35.0
+Stable tag: 1.35.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -191,6 +191,10 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 5. Issuing an e-invoice from the order screen, including carrier type and mobile barcode entry.
 
 == Changelog ==
+
+= 1.35.1 - 2026-12-15 =
+* Changed: Fewer database queries on every page. Settings that are read on most requests are loaded together in one query, and settings read many times in one request are remembered.
+* New: Kerry TJ waybill numbers that timed out but were received by Kerry TJ can be registered to the order from the order page; numbers already issued are never issued again, even after the range is changed.
 
 = 1.35.0 - 2026-12-15 =
 * New: Kerry TJ (嘉里大榮) home delivery. Create, update and void waybills from the order page using your own waybill number range, print 10x10 or A4 labels and the shipment list (one order or many from the order list), and book ambient return pickups. A test-mode switch sends waybills to Kerry TJ's test system.
@@ -421,6 +425,9 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 * PAYUNi uncaptured card payments can be cancelled from the refund screen; refunds work for disabled payment methods; split shipments, PAYUNi printing, cash on delivery limits, checkout phone and invoice checks, SmilePay test mode and email fixes.
 
 == Upgrade Notice ==
+
+= 1.35.1 =
+Faster pages: far fewer database queries for this plugin's settings. Kerry TJ: register timed-out waybill numbers to the order.
 
 = 1.35.0 =
 Adds Kerry TJ (嘉里大榮) home delivery: waybills, labels, shipment lists, return pickups and delivery status. The module is off until you enable it.

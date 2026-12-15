@@ -165,7 +165,7 @@ final class SettingsTab {
 				'id'      => 'moksafowo_ktj_sandbox',
 				'type'    => 'checkbox',
 				'default' => 'no',
-				'desc'    => __( 'Create waybills and labels on the Kerry TJ test system. Use the test account and test range while this is on; turn it off before shipping real parcels. Delivery status is always looked up on the live system.', 'moksa-for-woocommerce' ),
+				'desc'    => __( 'Create waybills and labels on the Kerry TJ test system. Use the test account and test range while this is on; turn it off before shipping real parcels. Before creating real waybills on this site for the first time, create, print and void one waybill here in the test environment to check your account, range and sender details. Delivery status is always looked up on the live system.', 'moksa-for-woocommerce' ),
 			],
 			[
 				'type' => 'sectionend',

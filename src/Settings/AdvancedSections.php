@@ -32,7 +32,7 @@ final class AdvancedSections {
 
 	public static function is_on( string $section ): bool {
 		$default = self::DEFAULTS[ $section ] ?? 'yes';
-		return 'yes' === get_option( self::option( $section ), $default );
+		return 'yes' === Memo::get( self::option( $section ), $default );
 	}
 
 	/** @return array<string,mixed> */

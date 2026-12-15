@@ -217,6 +217,23 @@ namespace Moksafowo\Tests\Unit {
 			self::assertSame( '', Range::pick_next( [ '45100014960' ], '45100020000', '45100020099' ) );
 		}
 
+		public function test_used_numbers_are_never_issued_again(): void {
+			$map = [ '45100014900-45100014999' => '45100014950' ];
+			// 迄號改到已發號碼以下：整段都發過，算用完（迄號＋1）。
+			$next = Range::resolve_next( $map, '45100014900', '45100014920' );
+			self::assertSame( '45100014921', $next );
+			self::assertSame( 'used_up', Range::evaluate( '45100014900', '45100014920', $next, Range::AMBIENT )['error'] ?? '' );
+			// 迄號改小但還在已發號碼之後：接著下一號。
+			self::assertSame( '45100014950', Range::resolve_next( $map, '45100014900', '45100014960' ) );
+			// 起號改到已發號碼中間：跳過已發的。
+			self::assertSame( '45100014950', Range::resolve_next( $map, '45100014930', '45100014999' ) );
+			// 新區間和舊區間部分重疊，新區間自己也發過幾號：兩段都跳過。
+			$map['45100014940-45100015100'] = '45100014942';
+			self::assertSame( '45100014950', Range::resolve_next( $map, '45100014940', '45100015100' ) );
+			// 完全沒碰到已發號碼：從起號開始。
+			self::assertSame( '', Range::resolve_next( $map, '45100020000', '45100020099' ) );
+		}
+
 		public function test_reissued_waybill_gets_new_dispatch_reference(): void {
 			$r = Waybill::compose( self::RECEIVER, self::SENDER, '45100014900', self::INPUT, 0, 'ABCDEFGHIJKLMN', 1 );
 			self::assertSame( 'ABCDEFGHIJ-2', $r['row']['CON'] );

@@ -185,6 +185,7 @@ final class Keys {
 	public const KTJ_OPEN        = '_moksafowo_ktj_open';         // 還要查貨況就是 1；送達、作廢即刪除.
 	public const KTJ_PAYLOAD     = '_moksafowo_ktj_payload';      // 本站開單送出的託運資料（標籤、修改沿用）.
 	public const KTJ_RETURNS     = '_moksafowo_ktj_returns';      // 退貨取件 [ { bln, pieces, requested_at } ].
+	public const KTJ_UNCERTAIN   = '_moksafowo_ktj_uncertain';    // 送出後沒收到回應的單號 [ { bln, kind, at, input, row } ]，確認後可登記回訂單.
 
 	public const LINEPAY_TRANSACTION_ID        = '_moksafowo_linepay_transaction_id';
 	public const LINEPAY_ORDER_ID              = '_moksafowo_linepay_order_id';            // Merchant order id we sent to LINE Pay.

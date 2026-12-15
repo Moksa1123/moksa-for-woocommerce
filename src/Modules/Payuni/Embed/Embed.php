@@ -43,7 +43,7 @@ final class Embed {
 
 	/** 合併顯示只有一個跳轉按鈕，不能嵌入。 */
 	public static function enabled(): bool {
-		return 'yes' === get_option( self::OPTION, 'no' ) && 'multi' === get_option( 'moksafowo_payuni_display_mode', 'multi' );
+		return 'yes' === get_option( self::OPTION, 'no' ) && 'multi' === \Moksafowo\Settings\Memo::get( 'moksafowo_payuni_display_mode', 'multi' );
 	}
 
 	public static function sdk_url(): string {

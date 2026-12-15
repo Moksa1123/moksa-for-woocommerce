@@ -4,6 +4,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Modules\Shipping\Statuses;
 
 use Moksafowo\Settings\AdvancedSections;
+use Moksafowo\Settings\Memo;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -60,7 +61,7 @@ final class StatusNames {
 		if ( ! in_array( $slug, self::SLUGS, true ) || ! AdvancedSections::is_on( AdvancedSections::STATUS_NAMES ) ) {
 			return '';
 		}
-		return trim( sanitize_text_field( (string) get_option( self::option( $slug ), '' ) ) );
+		return trim( sanitize_text_field( (string) Memo::get( self::option( $slug ), '' ) ) );
 	}
 
 	public static function rename_list( array $statuses ): array {

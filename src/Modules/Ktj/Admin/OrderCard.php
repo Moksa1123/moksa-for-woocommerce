@@ -143,6 +143,24 @@ final class OrderCard {
 			<?php endif; ?>
 
 			<?php
+			$waiting = $local ? array_filter( Actions::uncertain( $order ), static fn( array $u ): bool => 'return' === $u['kind'] || ! $active ) : [];
+			if ( [] !== $waiting ) :
+				?>
+				<div style="margin-top:8px;padding:8px 10px;background:#fff8e5;border:1px solid #f0c33c;border-radius:4px;font-size:12px;">
+					<strong><?php esc_html_e( 'Waiting for confirmation', 'moksa-for-woocommerce' ); ?></strong>
+					<p style="margin:4px 0;"><?php esc_html_e( 'Kerry TJ did not answer when these were sent. If you find the number in the Kerry TJ system, register it here instead of creating a new one.', 'moksa-for-woocommerce' ); ?></p>
+					<?php foreach ( array_reverse( $waiting ) as $u ) : ?>
+						<p style="margin:4px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+							<span style="font-family:monospace;"><?php echo esc_html( $u['bln'] ); ?></span>
+							<span><?php echo esc_html( 'return' === $u['kind'] ? __( 'Return pickup', 'moksa-for-woocommerce' ) : __( 'Waybill', 'moksa-for-woocommerce' ) ); ?></span>
+							<span style="color:#64748b;"><?php echo esc_html( View::local_time( $u['at'] ) ); ?></span>
+							<button type="button" class="button button-small moksafowo-ktj-register" data-bln="<?php echo esc_attr( $u['bln'] ); ?>"><?php esc_html_e( 'Register to this order', 'moksa-for-woocommerce' ); ?></button>
+						</p>
+					<?php endforeach; ?>
+				</div>
+			<?php endif; ?>
+
+			<?php
 			$returns = $order->get_meta( Keys::KTJ_RETURNS );
 			if ( is_array( $returns ) && [] !== $returns ) :
 				?>
@@ -247,11 +265,12 @@ final class OrderCard {
 		wp_register_script( 'moksafowo-ktj-admin', false, [ 'jquery' ], MOKSAFOWO_VERSION, true );
 		wp_enqueue_script( 'moksafowo-ktj-admin' );
 		$strings = [
-			'network'    => __( 'The request failed. Please try again.', 'moksa-for-woocommerce' ),
-			'voidAsk'    => __( 'Void this waybill? Kerry TJ has no void API: do not hand the parcel to the driver, and throw away its label. The number will not be used again.', 'moksa-for-woocommerce' ),
-			'remarkLong' => __( 'The label can only print about 20 characters of the note. Please shorten it.', 'moksa-for-woocommerce' ),
-			'popup'      => __( 'Allow pop-ups for this site to open the label.', 'moksa-for-woocommerce' ),
-			'returnAsk'  => __( 'Ask Kerry TJ to pick this parcel up from the customer and bring it back? This uses one number from your ambient range.', 'moksa-for-woocommerce' ),
+			'network'     => __( 'The request failed. Please try again.', 'moksa-for-woocommerce' ),
+			'voidAsk'     => __( 'Void this waybill? Kerry TJ has no void API: do not hand the parcel to the driver, and throw away its label. The number will not be used again.', 'moksa-for-woocommerce' ),
+			'remarkLong'  => __( 'The label can only print about 20 characters of the note. Please shorten it.', 'moksa-for-woocommerce' ),
+			'popup'       => __( 'Allow pop-ups for this site to open the label.', 'moksa-for-woocommerce' ),
+			'returnAsk'   => __( 'Ask Kerry TJ to pick this parcel up from the customer and bring it back? This uses one number from your ambient range.', 'moksa-for-woocommerce' ),
+			'registerAsk' => __( 'Register this number to the order? Only do this after you have found it in the Kerry TJ system.', 'moksa-for-woocommerce' ),
 		];
 		wp_add_inline_script( 'moksafowo-ktj-admin', 'var MKKTJ=' . wp_json_encode( $strings ) . ';' . self::inline_js() );
 	}
@@ -332,6 +351,13 @@ final class OrderCard {
       pieces: $f.find('[name=return_pieces]').val(),
       remark: $f.find('[name=return_remark]').val()
     });
+  });
+
+  $(document).on('click', '.moksafowo-ktj-card .moksafowo-ktj-register', function(e){
+    e.preventDefault();
+    if (!window.confirm(MKKTJ.registerAsk)) { return; }
+    var $btn = $(this), $wrap = $btn.closest('.moksafowo-ktj-card');
+    send($btn, { action: 'moksafowo_ktj_register', order_id: $wrap.data('order-id'), _wpnonce: $wrap.data('local-nonce'), bln: String($btn.data('bln')) });
   });
 
   $(document).on('click', '.moksafowo-ktj-card .moksafowo-ktj-label', function(e){

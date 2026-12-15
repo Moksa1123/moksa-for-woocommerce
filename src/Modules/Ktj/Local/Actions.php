@@ -47,6 +47,7 @@ final class Actions {
 		add_action( 'wp_ajax_moksafowo_ktj_label', [ __CLASS__, 'label' ] );
 		add_action( 'wp_ajax_moksafowo_ktj_return', [ __CLASS__, 'ajax_return' ] );
 		add_action( 'wp_ajax_moksafowo_ktj_batch', [ __CLASS__, 'batch' ] );
+		add_action( 'wp_ajax_moksafowo_ktj_register', [ __CLASS__, 'ajax_register' ] );
 	}
 
 	/**
@@ -105,7 +106,7 @@ final class Actions {
 			}
 			$last_error = (string) ( $resp['error'] ?? '' );
 			if ( ! empty( $resp['uncertain'] ) ) {
-				self::note_uncertain( $order, $bln );
+				self::note_uncertain( $order, $bln, 'return', $input, (array) ( $built['row'] ?? [] ) );
 				wp_send_json_error( [ 'message' => self::uncertain_message( $bln ) ] );
 			}
 			if ( empty( $resp['duplicate'] ) ) {
@@ -229,7 +230,7 @@ final class Actions {
 			}
 			$last_error = (string) ( $resp['error'] ?? '' );
 			if ( ! empty( $resp['uncertain'] ) ) {
-				self::note_uncertain( $order, $bln );
+				self::note_uncertain( $order, $bln, 'create', $input, $row );
 				wp_send_json_error( [ 'message' => self::uncertain_message( $bln ) ] );
 			}
 			// 單號已經被用過（例如區間有一部分在別的系統開過）就換下一號；其他錯誤不重試。
@@ -405,8 +406,26 @@ final class Actions {
 		return $fresh instanceof \WC_Order ? $fresh : $order;
 	}
 
-	/** 沒收到回應時，對方可能已經收下：把試過的號碼記在訂單上，方便對帳。 */
-	private static function note_uncertain( \WC_Order $order, string $bln ): void {
+	/**
+	 * 沒收到回應時，對方可能已經收下：把試過的號碼和送出的資料記在訂單上，確認後可以登記回訂單。
+	 *
+	 * @param \WC_Order                                                           $order 訂單。
+	 * @param string                                                              $bln   託運單號。
+	 * @param string                                                              $kind  create（開單）或 return（退貨取件）。
+	 * @param array{temperature:string,pieces:int,remark:string,ship_date:string} $input 表單。
+	 * @param array<string,mixed>                                                 $row   送出的資料。
+	 */
+	private static function note_uncertain( \WC_Order $order, string $bln, string $kind, array $input, array $row ): void {
+		$list   = self::uncertain( $order );
+		$list[] = [
+			'bln'   => $bln,
+			'kind'  => $kind,
+			'at'    => gmdate( 'Y-m-d\TH:i:s\Z' ),
+			'input' => $input,
+			'row'   => $row,
+		];
+		$order->update_meta_data( Keys::KTJ_UNCERTAIN, array_slice( $list, -10 ) );
+		$order->save();
 		$order->add_order_note(
 			sprintf(
 				/* translators: %s: waybill number */
@@ -414,6 +433,118 @@ final class Actions {
 				$bln
 			)
 		);
+	}
+
+	/**
+	 * 訂單上等確認的單號。
+	 *
+	 * @param \WC_Order $order 訂單。
+	 * @return array<int,array{bln:string,kind:string,at:string,input:array<string,mixed>,row:array<string,mixed>}>
+	 */
+	public static function uncertain( \WC_Order $order ): array {
+		$list = $order->get_meta( Keys::KTJ_UNCERTAIN );
+		$out  = [];
+		foreach ( is_array( $list ) ? $list : [] as $item ) {
+			if ( is_array( $item ) && isset( $item['bln'], $item['kind'] ) && in_array( $item['kind'], [ 'create', 'return' ], true ) ) {
+				$out[] = [
+					'bln'   => (string) $item['bln'],
+					'kind'  => (string) $item['kind'],
+					'at'    => (string) ( $item['at'] ?? '' ),
+					'input' => is_array( $item['input'] ?? null ) ? $item['input'] : [],
+					'row'   => is_array( $item['row'] ?? null ) ? $item['row'] : [],
+				];
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * 清掉等確認的單號：給了單號只清那一筆（退貨可能好幾筆都被收下）；沒給就清掉同一種全部（開單已經有有效託運單）。
+	 *
+	 * @param \WC_Order $order 訂單。
+	 * @param string    $kind  create 或 return。
+	 * @param string    $bln   只清這個單號；空白就清同一種全部。
+	 */
+	private static function clear_uncertain( \WC_Order $order, string $kind, string $bln = '' ): void {
+		$left = array_values(
+			array_filter(
+				self::uncertain( $order ),
+				static fn( array $u ): bool => $u['kind'] !== $kind || ( '' !== $bln && $u['bln'] !== $bln )
+			)
+		);
+		if ( $left ) {
+			$order->update_meta_data( Keys::KTJ_UNCERTAIN, $left );
+		} else {
+			$order->delete_meta_data( Keys::KTJ_UNCERTAIN );
+		}
+	}
+
+	/**
+	 * 店家在嘉里大榮系統確認逾時那次其實有收下，把那個號碼登記回訂單：開單就當作這張訂單的託運單，退貨就記進退貨取件。
+	 * 只收訂單上記過的號碼，資料用當時送出的那份。
+	 */
+	public static function ajax_register(): void {
+		check_ajax_referer( self::NONCE_ACTION );
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			wp_send_json_error( [ 'message' => __( 'You do not have permission to do this.', 'moksa-for-woocommerce' ) ] );
+		}
+		if ( Module::MODE_LOCAL !== Module::mode() ) {
+			wp_send_json_error( [ 'message' => __( 'Waybills are created by an external system on this store.', 'moksa-for-woocommerce' ) ] );
+		}
+		$order_id = isset( $_POST['order_id'] ) ? absint( wp_unslash( $_POST['order_id'] ) ) : 0;
+		$bln      = isset( $_POST['bln'] ) ? (string) preg_replace( '/\D/', '', sanitize_text_field( wp_unslash( $_POST['bln'] ) ) ) : '';
+		$order    = $order_id ? wc_get_order( $order_id ) : null;
+		if ( ! $order instanceof \WC_Order ) {
+			wp_send_json_error( [ 'message' => __( 'Order not found.', 'moksa-for-woocommerce' ) ] );
+		}
+		$order = self::lock_order( $order );
+		$item  = null;
+		foreach ( self::uncertain( $order ) as $u ) {
+			if ( '' !== $bln && hash_equals( $u['bln'], $bln ) ) {
+				$item = $u;
+			}
+		}
+		if ( null === $item ) {
+			wp_send_json_error( [ 'message' => __( 'This waybill number is not waiting for confirmation on this order.', 'moksa-for-woocommerce' ) ] );
+		}
+
+		if ( 'return' === $item['kind'] ) {
+			$returns   = $order->get_meta( Keys::KTJ_RETURNS );
+			$returns   = is_array( $returns ) ? $returns : [];
+			$returns[] = [
+				'bln'          => $bln,
+				'pieces'       => absint( $item['input']['pieces'] ?? 1 ),
+				'requested_at' => $item['at'],
+			];
+			$order->update_meta_data( Keys::KTJ_RETURNS, $returns );
+			self::clear_uncertain( $order, 'return', $bln );
+			$order->save();
+			$order->add_order_note(
+				sprintf(
+					/* translators: %s: waybill number */
+					__( 'Return pickup waybill %s was confirmed in the Kerry TJ system and registered to this order.', 'moksa-for-woocommerce' ),
+					$bln
+				)
+			);
+			wp_send_json_success( [ 'message' => __( 'Registered to this order.', 'moksa-for-woocommerce' ) ] );
+		}
+
+		if ( Shipment::has_active( $order ) ) {
+			wp_send_json_error( [ 'message' => __( 'This order already has an active waybill. Void it first to register another one.', 'moksa-for-woocommerce' ) ] );
+		}
+		$input = $item['input'];
+		self::store_created(
+			$order,
+			$bln,
+			[
+				'temperature' => Bln::is_temperature( (string) ( $input['temperature'] ?? '' ) ) ? (string) $input['temperature'] : Waybill::default_temperature( $order ),
+				'pieces'      => max( 1, absint( $input['pieces'] ?? 1 ) ),
+				'remark'      => sanitize_text_field( (string) ( $input['remark'] ?? '' ) ),
+				'ship_date'   => (string) preg_replace( '/\D/', '', (string) ( $input['ship_date'] ?? '' ) ),
+			],
+			array_map( static fn( $v ): string => is_scalar( $v ) ? (string) $v : '', $item['row'] )
+		);
+		wp_send_json_success( [ 'message' => __( 'Registered to this order.', 'moksa-for-woocommerce' ) ] );
 	}
 
 	private static function uncertain_message( string $bln ): string {
@@ -453,6 +584,7 @@ final class Actions {
 			$now
 		);
 		$order->update_meta_data( Keys::KTJ_PAYLOAD, $row );
+		self::clear_uncertain( $order, 'create' );
 		$order->save();
 		$order->add_order_note(
 			sprintf(

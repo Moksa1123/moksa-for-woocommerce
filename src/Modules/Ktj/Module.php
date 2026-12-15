@@ -66,6 +66,7 @@ final class Module extends AbstractModule {
 			foreach ( Support\Range::setting_ids() as $id ) {
 				add_filter( 'woocommerce_admin_settings_sanitize_option_' . $id, [ Support\Range::class, 'sanitize_setting' ], 10, 2 );
 			}
+			add_action( 'woocommerce_settings_saved', [ Support\Range::class, 'after_save' ] );
 		}
 		add_action( 'update_option_moksafowo_ktj_tracking_enabled', [ Tracking\Tracker::class, 'reset_check' ] );
 		add_action( 'update_option_moksafowo_ktj_tracking_enabled', [ Tracking\Tracker::class, 'schedule' ] );

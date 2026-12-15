@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Moksa for WooCommerce\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
-"PO-Revision-Date: 2026-12-14 00:00+0800\n"
+"PO-Revision-Date: 2026-12-15 00:00+0800\n"
 "Last-Translator: Moksa <support@moksaweb.com>\n"
 "Language-Team: Traditional Chinese (Taiwan)\n"
 "Language: zh_TW\n"
@@ -256,9 +256,10 @@ msgstr "僅預覽：透過此連線不會做任何變更。"
 #: src/Modules/EcpayShipping/Operations/PrintProxy.php:142
 #: src/Modules/EcpayShipping/Operations/PrintProxy.php:215
 #: src/Modules/Ktj/Admin/OrderCard.php:37
-#: src/Modules/Ktj/Local/Actions.php:133
-#: src/Modules/Ktj/Local/Actions.php:323
-#: src/Modules/Ktj/Local/Actions.php:464
+#: src/Modules/Ktj/Local/Actions.php:135
+#: src/Modules/Ktj/Local/Actions.php:330
+#: src/Modules/Ktj/Local/Actions.php:479
+#: src/Modules/Ktj/Local/Actions.php:597
 #: src/Modules/Ktj/Rest/OrderField.php:142
 #: src/Modules/Linepay/LinePay.php:79
 #: src/Modules/NewebpayShipping/Module.php:144
@@ -6835,17 +6836,17 @@ msgid "Kerry TJ: print shipment list"
 msgstr "嘉里大榮：列印託運明細表"
 
 #: src/Modules/Ktj/Admin/BulkPrint.php:67
-#: src/Modules/Ktj/Local/Actions.php:140
+#: src/Modules/Ktj/Local/Actions.php:142
 msgid "Select the orders to print first."
 msgstr "請先勾選要列印的訂單。"
 
 #: src/Modules/Ktj/Admin/BulkPrint.php:68
-#: src/Modules/Ktj/Admin/OrderCard.php:253
+#: src/Modules/Ktj/Admin/OrderCard.php:271
 msgid "Allow pop-ups for this site to open the label."
 msgstr "請允許這個網站開啟彈出視窗，才能開啟標籤。"
 
 #: src/Modules/Ktj/Admin/BulkPrint.php:69
-#: src/Modules/Ktj/Admin/OrderCard.php:250
+#: src/Modules/Ktj/Admin/OrderCard.php:268
 #: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:61
 #: src/Modules/PayuniShipping/Returns/Admin.php:61
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:56
@@ -6871,7 +6872,7 @@ msgid "Skipped (no active waybill created on this site): %s"
 msgstr "已略過（沒有本站開的有效託運單）：%s"
 
 #: src/Modules/Ktj/Admin/OrderCard.php:42
-#: src/Modules/Ktj/Local/Actions.php:59
+#: src/Modules/Ktj/Local/Actions.php:60
 msgid "This order has no active Kerry TJ waybill."
 msgstr "這張訂單沒有有效的嘉里大榮託運單號。"
 
@@ -6896,7 +6897,7 @@ msgid "Created"
 msgstr "開單時間"
 
 #: src/Modules/Ktj/Admin/OrderCard.php:84
-#: src/Modules/Ktj/Admin/OrderCard.php:221
+#: src/Modules/Ktj/Admin/OrderCard.php:239
 msgid "Ship date"
 msgstr "出貨日"
 
@@ -6906,7 +6907,7 @@ msgstr "出貨單號"
 
 #: src/Modules/Ktj/Admin/OrderCard.php:86
 #: src/Modules/Ktj/Admin/OrderCard.php:124
-#: src/Modules/Ktj/Admin/OrderCard.php:219
+#: src/Modules/Ktj/Admin/OrderCard.php:237
 msgid "Pieces"
 msgstr "件數"
 
@@ -6969,46 +6970,70 @@ msgid "Create waybill"
 msgstr "建立託運單"
 
 #: src/Modules/Ktj/Admin/OrderCard.php:150
+msgid "Waiting for confirmation"
+msgstr "等待確認"
+
+#: src/Modules/Ktj/Admin/OrderCard.php:151
+msgid "Kerry TJ did not answer when these were sent. If you find the number in the Kerry TJ system, register it here instead of creating a new one."
+msgstr "下面這些送出時嘉里大榮沒有回應。如果在嘉里大榮系統查得到這個單號，請在這裡登記，不要再開一張新的。"
+
+#: src/Modules/Ktj/Admin/OrderCard.php:155
+msgid "Return pickup"
+msgstr "退貨取件"
+
+#: src/Modules/Ktj/Admin/OrderCard.php:155
+msgid "Waybill"
+msgstr "託運單"
+
+#: src/Modules/Ktj/Admin/OrderCard.php:157
+msgid "Register to this order"
+msgstr "登記到這張訂單"
+
+#: src/Modules/Ktj/Admin/OrderCard.php:168
 msgid "Return pickups"
 msgstr "退貨取件"
 
-#: src/Modules/Ktj/Admin/OrderCard.php:164
+#: src/Modules/Ktj/Admin/OrderCard.php:182
 msgid "Voided waybills"
 msgstr "已作廢的託運單"
 
-#: src/Modules/Ktj/Admin/OrderCard.php:180
+#: src/Modules/Ktj/Admin/OrderCard.php:198
 #: src/Modules/Ktj/Module.php:29
 #: src/Settings/SettingsPage.php:225
 msgid "Kerry TJ Logistics"
 msgstr "嘉里大榮物流"
 
-#: src/Modules/Ktj/Admin/OrderCard.php:213
+#: src/Modules/Ktj/Admin/OrderCard.php:231
 #: src/Modules/PayuniShipping/Returns/Admin.php:217
 msgid "Temperature"
 msgstr "溫層"
 
-#: src/Modules/Ktj/Admin/OrderCard.php:223
+#: src/Modules/Ktj/Admin/OrderCard.php:241
 msgid "Note on the label"
 msgstr "標籤備註"
 
 #. translators: %s: amount
-#: src/Modules/Ktj/Admin/OrderCard.php:232
+#: src/Modules/Ktj/Admin/OrderCard.php:250
 #, php-format
 msgid "Kerry TJ collects %s on delivery (pay on delivery)."
 msgstr "貨到付款：嘉里大榮會代收 %s。"
 
-#: src/Modules/Ktj/Admin/OrderCard.php:251
+#: src/Modules/Ktj/Admin/OrderCard.php:269
 msgid "Void this waybill? Kerry TJ has no void API: do not hand the parcel to the driver, and throw away its label. The number will not be used again."
 msgstr "要作廢這張託運單嗎？嘉里大榮沒有作廢的 API：這件貨請不要交給司機，標籤也請丟掉。這個號碼之後不會再用。"
 
-#: src/Modules/Ktj/Admin/OrderCard.php:252
+#: src/Modules/Ktj/Admin/OrderCard.php:270
 #: src/Modules/Ktj/Local/Waybill.php:100
 msgid "The label can only print about 20 characters of the note. Please shorten it."
 msgstr "標籤的備註欄只印得出約 20 字，請縮短。"
 
-#: src/Modules/Ktj/Admin/OrderCard.php:254
+#: src/Modules/Ktj/Admin/OrderCard.php:272
 msgid "Ask Kerry TJ to pick this parcel up from the customer and bring it back? This uses one number from your ambient range."
 msgstr "要請嘉里大榮到顧客那裡取回這件貨嗎？會用掉常溫區間的一個號碼。"
+
+#: src/Modules/Ktj/Admin/OrderCard.php:273
+msgid "Register this number to the order? Only do this after you have found it in the Kerry TJ system."
+msgstr "要把這個單號登記到這張訂單嗎？請先在嘉里大榮系統確認查得到這個單號。"
 
 #: src/Modules/Ktj/Api/Client.php:197
 #: src/Modules/Ktj/Api/Client.php:232
@@ -7047,145 +7072,166 @@ msgstr "託運單號"
 msgid "Delivery status"
 msgstr "貨況"
 
-#: src/Modules/Ktj/Local/Actions.php:62
+#: src/Modules/Ktj/Local/Actions.php:63
 #: src/Modules/Ktj/Local/Waybill.php:174
 msgid "Kerry TJ only picks up ambient parcels for returns."
 msgstr "嘉里大榮退貨取件只收常溫貨件。"
 
 #. translators: %s: waybill number
-#: src/Modules/Ktj/Local/Actions.php:92
+#: src/Modules/Ktj/Local/Actions.php:94
 #, php-format
 msgid "Kerry TJ return pickup requested, waybill %s. The driver collects the parcel from the shipping address (requests after 12:00 are dispatched the next day)."
 msgstr "已向嘉里大榮申請退貨取件，託運單號 %s。司機會到配送地址取貨（中午 12 點後申請的隔天派車）。"
 
 #. translators: %s: waybill number
-#: src/Modules/Ktj/Local/Actions.php:100
+#: src/Modules/Ktj/Local/Actions.php:102
 #, php-format
 msgid "Return pickup requested, waybill %s."
 msgstr "已申請退貨取件，託運單號 %s。"
 
 #. translators: %s: error from Kerry TJ
-#: src/Modules/Ktj/Local/Actions.php:119
+#: src/Modules/Ktj/Local/Actions.php:121
 #, php-format
 msgid "Kerry TJ did not accept the return pickup: %s"
 msgstr "嘉里大榮沒有受理退貨取件：%s"
 
 #. translators: %d: maximum number of orders
-#: src/Modules/Ktj/Local/Actions.php:147
+#: src/Modules/Ktj/Local/Actions.php:149
 #, php-format
 msgid "Select at most %d orders at a time."
 msgstr "一次最多選 %d 張訂單。"
 
-#: src/Modules/Ktj/Local/Actions.php:165
+#: src/Modules/Ktj/Local/Actions.php:167
 msgid "None of the selected orders has an active waybill created on this site."
 msgstr "勾選的訂單都沒有本站開的有效託運單。"
 
 #. translators: %s: error from Kerry TJ
-#: src/Modules/Ktj/Local/Actions.php:175
+#: src/Modules/Ktj/Local/Actions.php:177
 #, php-format
 msgid "Kerry TJ could not produce the PDF: %s"
 msgstr "嘉里大榮無法產生 PDF：%s"
 
-#: src/Modules/Ktj/Local/Actions.php:199
+#: src/Modules/Ktj/Local/Actions.php:201
 msgid "This order already has an active waybill. Void it first to create a new one."
 msgstr "這張訂單已經有有效的託運單，要重開請先作廢。"
 
 #. translators: %s: waybill number
-#: src/Modules/Ktj/Local/Actions.php:223
+#: src/Modules/Ktj/Local/Actions.php:225
 #, php-format
 msgid "Waybill %s has been created."
 msgstr "已建立託運單 %s。"
 
 #. translators: %s: error from Kerry TJ
-#: src/Modules/Ktj/Local/Actions.php:244
+#: src/Modules/Ktj/Local/Actions.php:246
 #, php-format
 msgid "Kerry TJ did not accept the waybill: %s"
 msgstr "嘉里大榮沒有接受這張託運單：%s"
 
-#: src/Modules/Ktj/Local/Actions.php:255
+#: src/Modules/Ktj/Local/Actions.php:257
 msgid "Only waybills created on this site can be changed here."
 msgstr "這裡只能修改本站開的託運單。"
 
 #. translators: %s: error from Kerry TJ
-#: src/Modules/Ktj/Local/Actions.php:270
+#: src/Modules/Ktj/Local/Actions.php:277
 #, php-format
 msgid "Kerry TJ did not accept the change (it can only be changed before the driver picks the parcel up): %s"
 msgstr "嘉里大榮沒有接受修改（司機收貨前才能改）：%s"
 
 #. translators: %s: waybill number
-#: src/Modules/Ktj/Local/Actions.php:283
+#: src/Modules/Ktj/Local/Actions.php:290
 #, php-format
 msgid "Kerry TJ waybill %s was updated with the current order details."
 msgstr "已用目前的訂單資料更新嘉里大榮託運單 %s。"
 
-#: src/Modules/Ktj/Local/Actions.php:289
+#: src/Modules/Ktj/Local/Actions.php:296
 msgid "The waybill has been updated."
 msgstr "託運單已更新。"
 
-#: src/Modules/Ktj/Local/Actions.php:299
+#: src/Modules/Ktj/Local/Actions.php:306
 msgid "Only waybills created on this site can be voided here."
 msgstr "這裡只能作廢本站開的託運單。"
 
-#: src/Modules/Ktj/Local/Actions.php:302
+#: src/Modules/Ktj/Local/Actions.php:309
 msgid "Kerry TJ already has this parcel (there is a delivery status), so the waybill cannot be voided here. Contact Kerry TJ if the parcel should not be delivered."
 msgstr "嘉里大榮已經收到這件貨（已有貨況），這裡不能作廢。如果不要配送，請聯絡嘉里大榮。"
 
 #. translators: %s: waybill number
-#: src/Modules/Ktj/Local/Actions.php:310
+#: src/Modules/Ktj/Local/Actions.php:317
 #, php-format
 msgid "Kerry TJ waybill %s was voided on this site. Kerry TJ has no void API: do not hand this parcel to the driver, and throw away its label. The number will not be used again."
 msgstr "嘉里大榮託運單 %s 已在本站作廢。嘉里大榮沒有作廢的 API：這件貨請不要交給司機，標籤也請丟掉。這個號碼之後不會再用。"
 
-#: src/Modules/Ktj/Local/Actions.php:314
+#: src/Modules/Ktj/Local/Actions.php:321
 msgid "The waybill has been voided."
 msgstr "託運單已作廢。"
 
-#: src/Modules/Ktj/Local/Actions.php:330
+#: src/Modules/Ktj/Local/Actions.php:337
 msgid "Choose one order for a 10x10 label, or up to 6 orders for an A4 sheet."
 msgstr "10x10 標籤一次一張訂單；A4 一張最多 6 張訂單。"
 
-#: src/Modules/Ktj/Local/Actions.php:337
+#: src/Modules/Ktj/Local/Actions.php:344
 msgid "Labels can only be printed for orders with an active waybill created on this site."
 msgstr "只有本站開的、還有效的託運單才能印標籤。"
 
 #. translators: %s: error from Kerry TJ
-#: src/Modules/Ktj/Local/Actions.php:347
+#: src/Modules/Ktj/Local/Actions.php:354
 #, php-format
 msgid "Kerry TJ could not produce the label: %s"
 msgstr "嘉里大榮產生不出標籤：%s"
 
-#: src/Modules/Ktj/Local/Actions.php:390
+#: src/Modules/Ktj/Local/Actions.php:403
 msgid "This order is being processed in another window. Please wait a moment and reload the page."
 msgstr "這張訂單正在另一個視窗處理中，請稍候再重新整理頁面。"
 
 #. translators: %s: waybill number
-#: src/Modules/Ktj/Local/Actions.php:402
+#: src/Modules/Ktj/Local/Actions.php:433
 #, php-format
 msgid "Kerry TJ did not answer when waybill %s was sent. Check in the Kerry TJ system whether it was received before trying again."
 msgstr "送出託運單 %s 時嘉里大榮沒有回應。請先到嘉里大榮系統確認有沒有收到，再重試。"
 
-#. translators: %s: waybill number
-#: src/Modules/Ktj/Local/Actions.php:411
-#, php-format
-msgid "Kerry TJ did not answer, so it is not known whether waybill %s was received. It has been noted on the order; check in the Kerry TJ system before trying again."
-msgstr "嘉里大榮沒有回應，不確定託運單 %s 有沒有收到。已記在訂單備註；請先到嘉里大榮系統確認再重試。"
-
-#. translators: 1: waybill number, 2: temperature
-#: src/Modules/Ktj/Local/Actions.php:449
-#, php-format
-msgid "Kerry TJ waybill %1$s (%2$s) was created on this site."
-msgstr "已在本站建立嘉里大榮託運單 %1$s（%2$s）。"
-
-#: src/Modules/Ktj/Local/Actions.php:467
+#: src/Modules/Ktj/Local/Actions.php:482
+#: src/Modules/Ktj/Local/Actions.php:600
 msgid "Waybills are created by an external system on this store."
 msgstr "這個商店的託運單由外部系統開立。"
 
-#: src/Modules/Ktj/Local/Actions.php:472
+#: src/Modules/Ktj/Local/Actions.php:488
+#: src/Modules/Ktj/Local/Actions.php:605
 #: src/Modules/PayuniShipping/Api/ShippingRequest.php:268
 #: src/Modules/Shipping/Admin/CvsStoreEditor.php:262
 #: src/Modules/Shipping/Admin/CvsStoreEditor.php:291
 msgid "Order not found."
 msgstr "找不到訂單。"
+
+#: src/Modules/Ktj/Local/Actions.php:498
+msgid "This waybill number is not waiting for confirmation on this order."
+msgstr "這個託運單號不在這張訂單的待確認清單裡。"
+
+#. translators: %s: waybill number
+#: src/Modules/Ktj/Local/Actions.php:515
+#, php-format
+msgid "Return pickup waybill %s was confirmed in the Kerry TJ system and registered to this order."
+msgstr "退貨取件單號 %s 已在嘉里大榮系統確認，登記到這張訂單。"
+
+#: src/Modules/Ktj/Local/Actions.php:519
+#: src/Modules/Ktj/Local/Actions.php:537
+msgid "Registered to this order."
+msgstr "已登記到這張訂單。"
+
+#: src/Modules/Ktj/Local/Actions.php:523
+msgid "This order already has an active waybill. Void it first to register another one."
+msgstr "這張訂單已經有有效的託運單，要先作廢才能登記另一張。"
+
+#. translators: %s: waybill number
+#: src/Modules/Ktj/Local/Actions.php:543
+#, php-format
+msgid "Kerry TJ did not answer, so it is not known whether waybill %s was received. It has been noted on the order; check in the Kerry TJ system before trying again."
+msgstr "嘉里大榮沒有回應，不確定託運單 %s 有沒有收到。已記在訂單備註；請先到嘉里大榮系統確認再重試。"
+
+#. translators: 1: waybill number, 2: temperature
+#: src/Modules/Ktj/Local/Actions.php:582
+#, php-format
+msgid "Kerry TJ waybill %1$s (%2$s) was created on this site."
+msgstr "已在本站建立嘉里大榮託運單 %1$s（%2$s）。"
 
 #: src/Modules/Ktj/Local/Waybill.php:82
 #: src/Modules/Ktj/Local/Waybill.php:167
@@ -7263,7 +7309,7 @@ msgstr "建立託運單與列印標籤"
 msgid "Delivery status lookup"
 msgstr "貨況查詢"
 
-#: src/Modules/Ktj/Module.php:93
+#: src/Modules/Ktj/Module.php:95
 msgid "Ambient, chilled and frozen items are shipped separately. Please place a separate order for each temperature."
 msgstr "常溫、冷藏、冷凍商品要分開寄送，請依溫層分開下單。"
 
@@ -7397,8 +7443,8 @@ msgid "Test environment"
 msgstr "測試環境"
 
 #: src/Modules/Ktj/Settings/SettingsTab.php:168
-msgid "Create waybills and labels on the Kerry TJ test system. Use the test account and test range while this is on; turn it off before shipping real parcels. Delivery status is always looked up on the live system."
-msgstr "開單和標籤改送嘉里大榮的測試系統。開著時請用測試帳號和測試區間；真的要寄貨前請關掉。貨況一律查正式系統。"
+msgid "Create waybills and labels on the Kerry TJ test system. Use the test account and test range while this is on; turn it off before shipping real parcels. Before creating real waybills on this site for the first time, create, print and void one waybill here in the test environment to check your account, range and sender details. Delivery status is always looked up on the live system."
+msgstr "託運單和標籤改到嘉里大榮的測試系統開。開著時請用測試帳號和測試區間，正式出貨前要關掉。第一次在本站正式開單前，請先在測試環境開一張、印標籤、再作廢，確認帳號、區間和寄件人資料都正確。貨況一律查正式系統。"
 
 #: src/Modules/Ktj/Settings/SettingsTab.php:181
 msgid "Look up the delivery status automatically"
@@ -7472,39 +7518,39 @@ msgstr "created_at 必須是含時區的 ISO 8601，例如 2026-12-11T14:30:00+0
 msgid "con must be letters, digits, \"-\" or \"_\", at most %d characters."
 msgstr "con 只能是英文字母、數字、\"-\" 或 \"_\"，最多 %d 個字元。"
 
-#: src/Modules/Ktj/Support/Range.php:122
+#: src/Modules/Ktj/Support/Range.php:176
 msgid "Another waybill is being created right now. Please try again in a moment."
 msgstr "另一張託運單正在建立，請稍後再試。"
 
-#: src/Modules/Ktj/Support/Range.php:147
+#: src/Modules/Ktj/Support/Range.php:201
 msgid "The chilled/frozen waybill range is used up. Apply for a new range with Kerry TJ and enter it in the settings."
 msgstr "低溫託運單號區間已經用完，請向嘉里大榮申請新區間並填進設定。"
 
-#: src/Modules/Ktj/Support/Range.php:148
+#: src/Modules/Ktj/Support/Range.php:202
 msgid "The ambient waybill range is used up. Apply for a new range with Kerry TJ and enter it in the settings."
 msgstr "常溫託運單號區間已經用完，請向嘉里大榮申請新區間並填進設定。"
 
-#: src/Modules/Ktj/Support/Range.php:152
+#: src/Modules/Ktj/Support/Range.php:206
 msgid "The chilled/frozen waybill range in the settings is not valid: enter 9-digit numbers, the first one not larger than the last."
 msgstr "設定裡的低溫區間不對：請填 9 碼數字，起號不能大於迄號。"
 
-#: src/Modules/Ktj/Support/Range.php:153
+#: src/Modules/Ktj/Support/Range.php:207
 msgid "The ambient waybill range in the settings is not valid: enter 11-digit numbers, the first one not larger than the last."
 msgstr "設定裡的常溫區間不對：請填 11 碼數字，起號不能大於迄號。"
 
-#: src/Modules/Ktj/Support/Range.php:156
+#: src/Modules/Ktj/Support/Range.php:210
 msgid "Enter the chilled/frozen waybill range from Kerry TJ in the settings before creating chilled or frozen waybills."
 msgstr "要開冷藏、冷凍託運單，請先在設定裡填嘉里大榮給你的低溫區間。"
 
-#: src/Modules/Ktj/Support/Range.php:157
+#: src/Modules/Ktj/Support/Range.php:211
 msgid "Enter the ambient waybill range from Kerry TJ in the settings before creating waybills."
 msgstr "開託運單前，請先在設定裡填嘉里大榮給你的常溫區間。"
 
-#: src/Modules/Ktj/Support/Range.php:178
+#: src/Modules/Ktj/Support/Range.php:234
 msgid "Chilled/frozen waybill numbers must be 9 digits (without the check digit). The old value was kept."
 msgstr "低溫託運單號要填 9 碼（不含檢查碼），已保留原本的值。"
 
-#: src/Modules/Ktj/Support/Range.php:179
+#: src/Modules/Ktj/Support/Range.php:235
 msgid "Ambient waybill numbers must be 11 digits. The old value was kept."
 msgstr "常溫託運單號要填 11 碼，已保留原本的值。"
 
@@ -7529,7 +7575,7 @@ msgid "%1$s (%2$s)"
 msgstr "%1$s（%2$s）"
 
 #. translators: 1: delivery status text from Kerry TJ, 2: status code
-#: src/Modules/Ktj/Tracking/Tracker.php:245
+#: src/Modules/Ktj/Tracking/Tracker.php:248
 #, php-format
 msgid "Kerry TJ delivery status: %1$s (code %2$s)"
 msgstr "嘉里大榮貨況：%1$s（代碼 %2$s）"
@@ -15284,7 +15330,7 @@ msgstr[0] "已出貨 <span class=\"count\">(%s)</span>"
 
 #. translators: %s: order status label
 #: src/Modules/Shipping/Statuses/Registrar.php:311
-#: src/Modules/Shipping/Statuses/StatusNames.php:46
+#: src/Modules/Shipping/Statuses/StatusNames.php:47
 #, php-format
 msgid "Change status to: %s"
 msgstr "變更狀態為：%s"

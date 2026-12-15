@@ -61,12 +61,49 @@ final class Range {
 	}
 
 	/**
-	 * 記過的「下一號」裡，落在這個區間（起號～迄號＋1）的最大值。
-	 * 換回用過的區間、延長或修改迄號，都會接著這段已經發過的號碼，不會重發。
+	 * 這個區間接下來要發的號碼。換回用過的區間、改起號或迄號，都會跳過已經發過的號碼，不會重發。
 	 */
 	private static function stored_next( string $option, string $start, string $end ): string {
 		$value = get_option( $option, [] );
-		return self::pick_next( is_array( $value ) ? array_values( $value ) : [ $value ], $start, $end );
+		return self::resolve_next( is_array( $value ) ? $value : [ $value ], $start, $end );
+	}
+
+	/**
+	 * 純計算，單元測試直接測。
+	 *
+	 * 記錄的鍵是「起號-迄號」、值是那段發到的下一號，所以每筆記錄代表一段已發號碼（起號～下一號－1）。
+	 * 從起號開始，碰到落在已發號碼裡的就跳到那段的下一號，一直到沒發過為止；超過迄號就回傳迄號＋1（用完）。
+	 * 沒有鍵的舊資料只當「下一號」候選。
+	 *
+	 * @param array<int|string,mixed> $map 記過的下一號。
+	 */
+	public static function resolve_next( array $map, string $start, string $end ): string {
+		if ( 1 !== preg_match( '/^[0-9]{1,12}$/', $start ) || 1 !== preg_match( '/^[0-9]{1,12}$/', $end ) ) {
+			return '';
+		}
+		$used = [];
+		foreach ( $map as $key => $next ) {
+			$next = trim( (string) $next );
+			if ( 1 === preg_match( '/^([0-9]{1,12})-[0-9]{1,12}$/', (string) $key, $m ) && 1 === preg_match( '/^[0-9]{1,12}$/', $next ) && (int) $next > (int) $m[1] ) {
+				$used[] = [ (int) $m[1], (int) $next - 1 ];
+			}
+		}
+		$picked    = self::pick_next( array_values( $map ), $start, $end );
+		$candidate = '' !== $picked ? (int) $picked : (int) $start;
+		do {
+			$moved = false;
+			foreach ( $used as [ $from, $to ] ) {
+				if ( $candidate >= $from && $candidate <= $to ) {
+					$candidate = $to + 1;
+					$moved     = true;
+				}
+			}
+		} while ( $moved && $candidate <= (int) $end );
+		if ( $candidate <= (int) $start ) {
+			return '';
+		}
+		$width = max( strlen( $start ), strlen( $end ) );
+		return str_pad( (string) min( $candidate, (int) $end + 1 ), $width, '0', STR_PAD_LEFT );
 	}
 
 	/**
@@ -183,6 +220,8 @@ final class Range {
 	 * @return mixed
 	 */
 	public static function sanitize_setting( $value, $option ) {
+		self::$saving = true;
+
 		$id    = (string) ( $option['id'] ?? '' );
 		$kind  = str_contains( $id, '_cold_' ) ? self::COLD : self::AMBIENT;
 		$value = preg_replace( '/\s+/', '', (string) $value ) ?? '';
@@ -197,6 +236,25 @@ final class Range {
 			);
 		}
 		return (string) get_option( $id, '' );
+	}
+
+	/** @var bool 這次存檔有沒有送出區間欄位。 */
+	private static bool $saving = false;
+
+	/**
+	 * 區間存好後，號碼已經全部發過（例如迄號改到已發號碼以下）就馬上在設定頁說，不等開單才發現。
+	 * 已發過的號碼一律不會再發。
+	 */
+	public static function after_save(): void {
+		if ( ! self::$saving || ! class_exists( '\WC_Admin_Settings' ) ) {
+			return;
+		}
+		foreach ( array_keys( self::OPTIONS ) as $kind ) {
+			$status = self::status( $kind );
+			if ( 'used_up' === ( $status['error'] ?? '' ) ) {
+				\WC_Admin_Settings::add_error( self::error_message( $kind, 'used_up' ) );
+			}
+		}
 	}
 
 	/** @return array<int,string> 設定欄位 id。 */

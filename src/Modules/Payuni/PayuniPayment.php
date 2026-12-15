@@ -159,7 +159,7 @@ class PayuniPayment {
 
 
 	public static function should_register_gateway( string $id ): bool {
-		$mode    = get_option( 'moksafowo_payuni_display_mode', 'multi' );
+		$mode    = \Moksafowo\Settings\Memo::get( 'moksafowo_payuni_display_mode', 'multi' );
 		$unified = Gateways\Unified::GATEWAY_ID;
 
 		if ( 'single' === $mode ) {
@@ -174,7 +174,7 @@ class PayuniPayment {
 			return true;
 		}
 
-		$allowlist = (array) get_option( 'moksafowo_payuni_enabled_methods', array() );
+		$allowlist = (array) \Moksafowo\Settings\Memo::get( 'moksafowo_payuni_enabled_methods', array() );
 		return in_array( $id, $allowlist, true );
 	}
 

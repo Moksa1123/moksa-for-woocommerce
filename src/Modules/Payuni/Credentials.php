@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 final class Credentials {
 
 	public static function test_mode_enabled(): bool {
-		return (bool) wc_string_to_bool( (string) get_option( 'moksafowo_payuni_payment_testmode_enabled', 'no' ) );
+		return (bool) wc_string_to_bool( (string) \Moksafowo\Settings\Memo::get( 'moksafowo_payuni_payment_testmode_enabled', 'no' ) );
 	}
 
 	public static function hashkey(): string {

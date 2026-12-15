@@ -187,7 +187,7 @@ JS;
 	}
 
 	public static function is_status_enabled( string $slug ): bool {
-		return 'yes' === get_option( 'moksafowo_shipping_status_' . str_replace( '-', '_', $slug ) . '_enabled', 'yes' );
+		return 'yes' === \Moksafowo\Settings\Memo::get( 'moksafowo_shipping_status_' . str_replace( '-', '_', $slug ) . '_enabled', 'yes' );
 	}
 
 	/** 用字面字串讓 i18n 解析器抽得到。 */
@@ -387,6 +387,13 @@ JS;
 			'moksa-store-closed' => 'moksafowo_status_color_moksa_store_closed',
 			'moksa-unclaimed'    => 'moksafowo_status_color_moksa_unclaimed',
 		];
+
+		$names = [];
+		foreach ( array_unique( $option_keys ) as $key ) {
+			$names[] = $key . '_bg';
+			$names[] = $key . '_fg';
+		}
+		\Moksafowo\Settings\Preload::prime( $names );
 
 		$palette = [];
 		foreach ( $defaults as $slug => $defaultColors ) {

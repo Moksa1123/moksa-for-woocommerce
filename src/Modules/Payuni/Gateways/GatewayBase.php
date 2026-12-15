@@ -226,7 +226,7 @@ abstract class GatewayBase extends \WC_Payment_Gateway {
 		}
 
 		if ( $is_available ) {
-			$mode = get_option( 'moksafowo_payuni_display_mode', 'multi' );
+			$mode = \Moksafowo\Settings\Memo::get( 'moksafowo_payuni_display_mode', 'multi' );
 			if ( 'single' === $mode && Unified::GATEWAY_ID !== $this->id ) {
 				$is_available = false;
 			} elseif ( 'multi' === $mode && Unified::GATEWAY_ID === $this->id ) {

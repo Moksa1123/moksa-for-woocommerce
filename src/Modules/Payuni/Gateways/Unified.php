@@ -90,7 +90,7 @@ final class Unified extends GatewayBase {
 	}
 
 	public function is_available() {
-		if ( 'single' !== get_option( 'moksafowo_payuni_display_mode', 'multi' ) ) {
+		if ( 'single' !== \Moksafowo\Settings\Memo::get( 'moksafowo_payuni_display_mode', 'multi' ) ) {
 			return false;
 		}
 		return parent::is_available();
@@ -98,7 +98,7 @@ final class Unified extends GatewayBase {
 
 	public function inject_enabled_methods( $args, $order ) {
 		// 整合模式下商家在 WC 改不到個別付款方式，改看設定頁；都沒勾就交給 PAYUNi 後台。
-		$enabled = (array) get_option( 'moksafowo_payuni_enabled_methods', array() );
+		$enabled = (array) \Moksafowo\Settings\Memo::get( 'moksafowo_payuni_enabled_methods', array() );
 		foreach ( self::METHOD_MAP as $moksafowo_id => $pay_flag ) {
 			if ( in_array( $moksafowo_id, $enabled, true ) ) {
 				$args[ $pay_flag ] = '1';
