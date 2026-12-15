@@ -117,7 +117,10 @@ final class Module extends AbstractGatewayModule {
 	}
 
 	protected function boot_extras(): void {
-		SubscriptionRenewal::boot();
+		// 沒裝 WooCommerce Subscriptions 就不必載入續扣類別。
+		if ( class_exists( 'WC_Subscriptions' ) ) {
+			SubscriptionRenewal::boot();
+		}
 		if ( is_admin() && Helper::is_sandbox() ) {
 			\Moksafowo\Modules\Shared\Admin\SandboxNotice::add( __( 'TapPay', 'moksa-for-woocommerce' ), $this->settings_section(), 'moksafowo_tappay' );
 		}

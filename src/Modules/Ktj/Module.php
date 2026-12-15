@@ -52,17 +52,18 @@ final class Module extends AbstractModule {
 
 	public function boot(): void {
 		Vault::wrap_option( 'moksafowo_ktj_password' );
-		Rest\OrderField::init();
+		add_action( 'rest_api_init', [ Rest\OrderField::class, 'register' ] );
+		add_filter( 'woocommerce_rest_pre_insert_shop_order_object', [ Rest\OrderField::class, 'pre_insert' ], 10, 3 );
 		Tracking\Tracker::init();
-		Frontend\CustomerOrderView::init();
-		Emails\EmailTrackingProvider::init();
+		\Moksafowo\Support\RequestScope::front( [ Frontend\CustomerOrderView::class, 'init' ] );
+		add_filter( 'moksafowo_shipping_tracking_entries', [ Emails\EmailTrackingProvider::class, 'maybe_provide' ], 10, 2 );
 		add_filter( 'woocommerce_shipping_methods', [ __CLASS__, 'register_methods' ] );
 		add_filter( 'woocommerce_no_shipping_available_html', [ __CLASS__, 'mixed_temperature_hint' ] );
 		add_filter( 'woocommerce_cart_no_shipping_available_html', [ __CLASS__, 'mixed_temperature_hint' ] );
 		if ( is_admin() ) {
-			Admin\OrderCard::init();
+			\Moksafowo\Support\RequestScope::order_screen( [ Admin\OrderCard::class, 'init' ] );
 			Admin\BulkPrint::init();
-			Local\Actions::init();
+			\Moksafowo\Support\RequestScope::front( [ Local\Actions::class, 'init' ] );
 			foreach ( Support\Range::setting_ids() as $id ) {
 				add_filter( 'woocommerce_admin_settings_sanitize_option_' . $id, [ Support\Range::class, 'sanitize_setting' ], 10, 2 );
 			}

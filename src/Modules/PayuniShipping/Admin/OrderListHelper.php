@@ -11,9 +11,6 @@ defined( 'ABSPATH' ) || exit;
 
 final class OrderListHelper {
 
-	public static function init(): void {
-		add_filter( 'woocommerce_order_get_formatted_shipping_address', [ __CLASS__, 'inject_address' ], 10, 3 );
-	}
 
 	public static function inject_address( string $address, $raw_address, \WC_Order $order ): string {
 		$method_id = '';

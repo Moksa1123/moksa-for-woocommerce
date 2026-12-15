@@ -51,9 +51,10 @@ final class Module extends AbstractModule {
 	public const ASYNC_ISSUE_HOOK = 'moksafowo_smilepay_invoice_async_issue';
 
 	public function boot(): void {
-		Frontend\CheckoutFields::init();
+		// 結帳欄位：只在會出現結帳、訂單資料或寄信的請求啟動（規則見 RequestScope::checkout_fields()）。
+		\Moksafowo\Support\RequestScope::checkout_fields( [ Frontend\CheckoutFields::class, 'init' ] );
 		if ( is_admin() ) {
-			Admin\OrderMetaBox::init();
+			\Moksafowo\Support\RequestScope::order_screen( [ Admin\OrderMetaBox::class, 'init' ] );
 			\Moksafowo\Modules\Shared\Invoice\OrderListColumn::init();
 			\Moksafowo\Modules\Shared\Invoice\OrderListColumn::register_manual_issuer( 'smilepay', 'moksafowo_smilepay_invoice_issue_when', [ Operations\Issue::class, 'run' ] );
 		}

@@ -12,11 +12,6 @@ final class CartTempLabel {
 	// 試算每輪都會呼叫，不快取會重複查資料庫。
 	private static array $zone_method_cache = [];
 
-	public static function init(): void {
-		add_filter( 'woocommerce_package_rates', [ __CLASS__, 'filter_unsupported_temp_methods' ], 100, 2 );
-		add_filter( 'woocommerce_package_rates', [ __CLASS__, 'append_breakdown_to_rates' ], 110, 2 );
-	}
-
 	public static function filter_unsupported_temp_methods( array $rates, array $package ): array {
 		$cart_temps = ProductTemp::temps_in_package( $package );
 		if ( count( $cart_temps ) === 1 && (int) $cart_temps[0] === ProductTemp::NORMAL ) {

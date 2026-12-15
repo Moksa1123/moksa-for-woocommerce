@@ -86,10 +86,6 @@ final class StatusMapper extends AbstractStatusMapper {
 		'5002' => 'failed',             // 遺失
 	];
 
-	public static function init(): void {
-		add_action( 'moksafowo_ecpay_shipping_status_received', [ __CLASS__, 'handle_legacy_action' ], 20, 3 );
-		add_action( 'moksafowo_shipping_status_received_ecpay_4444', [ __CLASS__, 'note_create_failed' ], 10, 2 );
-	}
 
 	/** 4444＝建單失敗，沒有對應狀態，只留備註請店家重建。 */
 	public static function note_create_failed( \WC_Order $order, string $desc = '' ): void {

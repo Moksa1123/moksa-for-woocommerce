@@ -22,11 +22,6 @@ final class StatusReconciler {
 
 	private const STUCK_STATUSES = [ 'processing', 'moksa-shipped', 'moksa-cvs-arrived' ];
 
-	public static function init(): void {
-		add_action( self::HOOK, [ __CLASS__, 'run' ] );
-		add_action( 'init', [ __CLASS__, 'maybe_schedule' ] );
-	}
-
 	public static function enabled(): bool {
 		return 'yes' === get_option( self::OPT_ON, 'yes' );
 	}

@@ -7,11 +7,6 @@ defined( 'ABSPATH' ) || exit;
 
 final class EmailTrackingSection {
 
-	public static function init(): void {
-		add_action( 'moksafowo_shipping_email_tracking_info', [ __CLASS__, 'render' ], 10, 2 );
-		// 區塊信件編輯器不跑我們的範本，要掛在它的擴充點，否則信裡少了貨態。
-		add_action( 'woocommerce_email_general_block_content', [ __CLASS__, 'render_for_block_email' ], 10, 3 );
-	}
 
 	public static function render_for_block_email( $sent_to_admin, $plain_text, $email ): void {
 		if ( ! $email instanceof AbstractShippingEmail ) {

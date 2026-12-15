@@ -95,20 +95,20 @@ class PayuniShipping {
 
 
 	public static $cvs_methods = array(
-		C2CNormal::ID          => C2CNormal::class,
-		C2CFrozen::ID          => C2CFrozen::class,
-		B2CNormal::ID          => B2CNormal::class,
-		B2CFrozen::ID          => B2CFrozen::class,
-		Seven711C2CUnified::ID => Seven711C2CUnified::class,
-		Seven711B2CUnified::ID => Seven711B2CUnified::class,
+		'moksafowo_payuni_shipping_711_c2c_normal' => C2CNormal::class,
+		'moksafowo_payuni_shipping_711_c2c_frozen' => C2CFrozen::class,
+		'moksafowo_payuni_shipping_711_b2c_normal' => B2CNormal::class,
+		'moksafowo_payuni_shipping_711_b2c_frozen' => B2CFrozen::class,
+		'moksafowo_payuni_shipping_711_c2c'        => Seven711C2CUnified::class,
+		'moksafowo_payuni_shipping_711_b2c'        => Seven711B2CUnified::class,
 	);
 
 
 	public static $hd_methods = array(
-		HDNormal::ID       => HDNormal::class,
-		HDFrozen::ID       => HDFrozen::class,
-		HDRefrigerated::ID => HDRefrigerated::class,
-		HDUnified::ID      => HDUnified::class,
+		'moksafowo_payuni_shipping_tcat_normal'       => HDNormal::class,
+		'moksafowo_payuni_shipping_tcat_frozen'       => HDFrozen::class,
+		'moksafowo_payuni_shipping_tcat_refrigerated' => HDRefrigerated::class,
+		'moksafowo_payuni_shipping_tcat'              => HDUnified::class,
 	);
 
 
@@ -156,7 +156,7 @@ class PayuniShipping {
 		add_filter( 'woocommerce_formatted_address_replacements', array( self::get_instance(), 'moksafowo_payuni_shipping_address_replacements' ), 10, 2 );
 		add_filter( 'woocommerce_shipping_address_map_url_parts', array( self::get_instance(), 'moksafowo_payuni_shipping_address_map' ), 10, 2 );
 
-		Frontend\CustomerOrderView::init();
+		\Moksafowo\Support\RequestScope::front( [ Frontend\CustomerOrderView::class, 'init' ] );
 
 		add_action( 'admin_enqueue_scripts', array( self::get_instance(), 'moksafowo_payuni_enqueue_admin_script' ) );
 		add_action( 'woocommerce_saved_order_items', array( self::get_instance(), 'moksafowo_payuni_saved_order_items' ), 10, 2 );
@@ -164,15 +164,15 @@ class PayuniShipping {
 
 		ShippingRequest::init();
 		ShippingResponse::init();
-		Webhook\StatusMapper::init();
+		add_action( 'moksafowo_payuni_update_shipping_order_status', [ Webhook\StatusMapper::class, 'handle_legacy_action' ], 20, 3 );
 		Webhook\Reconciler::init();
-		OrderEdit::init();
-		StoreSelector::init();
+		\Moksafowo\Support\RequestScope::order_screen( [ OrderEdit::class, 'init' ] );
+		\Moksafowo\Support\RequestScope::front( [ StoreSelector::class, 'init' ] );
 		Frontstage::init();
-		Admin\OrderListHelper::init();
+		add_filter( 'woocommerce_order_get_formatted_shipping_address', [ Admin\OrderListHelper::class, 'inject_address' ], 10, 3 );
 		Operations\PrintProxy::init();
-		Returns\Admin::init();
-		Returns\CustomerView::init();
+		\Moksafowo\Support\RequestScope::order_screen( [ Returns\Admin::class, 'init' ] );
+		\Moksafowo\Support\RequestScope::front( [ Returns\CustomerView::class, 'init' ] );
 
 		add_filter( 'moksafowo_shipping_batch_print_providers', [ __CLASS__, 'register_batch_print' ] );
 		// 分溫層的 7-11 方式沒繼承共用超商類別，要另外登記「超商不需要鄉鎮」。
@@ -184,7 +184,7 @@ class PayuniShipping {
 		if ( ! CreateMode::is_frontend() ) {
 			add_filter( \Moksafowo\Modules\Shipping\Admin\CvsStoreEditor::PROVIDERS_FILTER, [ __CLASS__, 'register_cvs_store_editor' ] );
 		}
-		Emails\EmailTrackingProvider::init();
+		add_filter( 'moksafowo_shipping_tracking_entries', [ Emails\EmailTrackingProvider::class, 'maybe_provide' ], 10, 3 );
 	}
 
 	public static function register_cvs_store_editor( array $providers ): array {
@@ -304,16 +304,16 @@ class PayuniShipping {
 
 
 	public function moksafowo_payuni_add_shipping_methods( $methods ) {
-		$methods[ C2CNormal::ID ]          = C2CNormal::class;
-		$methods[ C2CFrozen::ID ]          = C2CFrozen::class;
-		$methods[ B2CNormal::ID ]          = B2CNormal::class;
-		$methods[ B2CFrozen::ID ]          = B2CFrozen::class;
-		$methods[ HDNormal::ID ]           = HDNormal::class;
-		$methods[ HDFrozen::ID ]           = HDFrozen::class;
-		$methods[ HDRefrigerated::ID ]     = HDRefrigerated::class;
-		$methods[ Seven711C2CUnified::ID ] = Seven711C2CUnified::class;
-		$methods[ Seven711B2CUnified::ID ] = Seven711B2CUnified::class;
-		$methods[ HDUnified::ID ]          = HDUnified::class;
+		$methods['moksafowo_payuni_shipping_711_c2c_normal']    = C2CNormal::class;
+		$methods['moksafowo_payuni_shipping_711_c2c_frozen']    = C2CFrozen::class;
+		$methods['moksafowo_payuni_shipping_711_b2c_normal']    = B2CNormal::class;
+		$methods['moksafowo_payuni_shipping_711_b2c_frozen']    = B2CFrozen::class;
+		$methods['moksafowo_payuni_shipping_tcat_normal']       = HDNormal::class;
+		$methods['moksafowo_payuni_shipping_tcat_frozen']       = HDFrozen::class;
+		$methods['moksafowo_payuni_shipping_tcat_refrigerated'] = HDRefrigerated::class;
+		$methods['moksafowo_payuni_shipping_711_c2c']           = Seven711C2CUnified::class;
+		$methods['moksafowo_payuni_shipping_711_b2c']           = Seven711B2CUnified::class;
+		$methods['moksafowo_payuni_shipping_tcat']              = HDUnified::class;
 		return $methods;
 	}
 

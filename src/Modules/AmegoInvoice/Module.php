@@ -51,9 +51,10 @@ final class Module extends AbstractModule {
 	}
 
 	public function boot(): void {
-		Frontend\CheckoutFields::init();
+		// 結帳欄位：只在會出現結帳、訂單資料或寄信的請求啟動（規則見 RequestScope::checkout_fields()）。
+		\Moksafowo\Support\RequestScope::checkout_fields( [ Frontend\CheckoutFields::class, 'init' ] );
 		if ( is_admin() ) {
-			Admin\OrderMetaBox::init();
+			\Moksafowo\Support\RequestScope::order_screen( [ Admin\OrderMetaBox::class, 'init' ] );
 			\Moksafowo\Modules\Shared\Invoice\OrderListColumn::init();
 			\Moksafowo\Modules\Shared\Invoice\OrderListColumn::register_manual_issuer( 'amego', 'moksafowo_amego_invoice_issue_when', [ Operations\Issue::class, 'run' ] );
 		}

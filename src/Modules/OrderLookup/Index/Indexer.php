@@ -10,14 +10,6 @@ defined( 'ABSPATH' ) || exit;
 
 final class Indexer {
 
-	public static function boot(): void {
-		add_action( 'woocommerce_after_order_object_save', [ self::class, 'on_save' ], 20, 1 );
-		add_action( 'woocommerce_delete_order', [ self::class, 'on_delete' ], 20, 1 );
-		add_action( 'woocommerce_trash_order', [ self::class, 'on_delete' ], 20, 1 );
-		// 傳統文章表：後台直接 wp_trash_post／wp_delete_post 時 WC 不會發上面那兩個 hook。
-		add_action( 'trashed_post', [ self::class, 'on_post_removed' ], 20, 1 );
-		add_action( 'deleted_post', [ self::class, 'on_post_removed' ], 20, 1 );
-	}
 
 	public static function on_post_removed( $post_id ): void {
 		if ( 'shop_order' === get_post_type( absint( $post_id ) ) ) {

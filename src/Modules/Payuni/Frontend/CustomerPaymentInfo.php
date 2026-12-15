@@ -6,16 +6,11 @@ namespace Moksafowo\Modules\Payuni\Frontend;
 use Moksafowo\Modules\Payuni\PayuniPayment;
 use Moksafowo\Modules\Payuni\Utils\BankType;
 use Moksafowo\Modules\Payuni\Utils\OrderMeta;
-use Moksafowo\Modules\Shared\Frontend\PaymentInfoBox;
 
 defined( 'ABSPATH' ) || exit;
 
 /** 依訂單存的付款類型判斷、不看 gateway，商家改了顯示模式後舊訂單照樣顯示。 */
 final class CustomerPaymentInfo {
-
-	public static function init(): void {
-		PaymentInfoBox::register( [ __CLASS__, 'resolve' ] );
-	}
 
 	public static function resolve( \WC_Order $order ): array {
 		if ( $order->is_paid() || ! str_starts_with( (string) $order->get_payment_method(), 'moksafowo_payuni' ) ) {

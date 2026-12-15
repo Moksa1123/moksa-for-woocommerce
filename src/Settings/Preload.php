@@ -12,6 +12,10 @@ defined( 'ABSPATH' ) || exit;
  * 沒存過的設定不在自動載入的那批裡，WordPress 每讀一個就要查一次資料庫才知道它不存在；
  * 一次預載後，存在的進快取、不存在的記成不存在，之後再讀都不查資料庫。
  * 只列前台和一般後台頁都會讀的；只有設定頁或單一頁面才讀的不放，免得每個請求都多載。
+ *
+ * LINE Pay 的設定（moksafowo_linepay_*）不放：較早安裝的站，資料庫裡的名稱是大小寫混用的
+ * （Moksafowo_LinePay_*）。資料庫比對名稱不分大小寫，單筆讀取找得到；批次預載回來的鍵卻對不上
+ * 小寫名稱，會把它們記成不存在，LINE Pay 就讀不到設定。
  */
 final class Preload {
 
@@ -46,13 +50,6 @@ final class Preload {
 		'moksafowo_ecpay_methods_seeded',
 		'moksafowo_ecpay_sandbox_enabled',
 		'moksafowo_ezpay_invoice_enabled',
-		'moksafowo_linepay_channel_id',
-		'moksafowo_linepay_debug_log_enabled',
-		'moksafowo_linepay_detail_status_note_enabled',
-		'moksafowo_linepay_display_logo_enabled',
-		'moksafowo_linepay_payment_fail_order_status',
-		'moksafowo_linepay_sandbox_channel_id',
-		'moksafowo_linepay_sandboxmode_enabled',
 		'moksafowo_myaccount_hide_downloads',
 		'moksafowo_newebpay_enabled',
 		'moksafowo_option_keys_migrated_189',
@@ -90,7 +87,9 @@ final class Preload {
 		'moksafowo_payuni_shipping_tcat_delivery_time',
 		'moksafowo_pchomepay_enabled',
 		'moksafowo_refund_open_orders',
+		'moksafowo_shipping_broken_costs',
 		'moksafowo_shipping_bulk_print_mode_advanced',
+		'moksafowo_shipping_cost_scan_version',
 		'moksafowo_shipping_reconcile_enabled',
 		'moksafowo_shipping_status_moksa_cvs_arrived_enabled',
 		'moksafowo_shipping_status_moksa_shipped_enabled',

@@ -13,20 +13,12 @@ final class AdminAddressDisplay {
 
 	private const COLUMN = 'moksafowo_phone';
 
-	public static function init(): void {
-		if ( ! is_admin() ) {
-			return;
-		}
-		if ( 'yes' === get_option( self::OPTION_PHONE, 'no' ) ) {
-			add_filter( 'manage_woocommerce_page_wc-orders_columns', [ __CLASS__, 'add_column' ], 20 );
-			add_filter( 'manage_edit-shop_order_columns', [ __CLASS__, 'add_column' ], 20 );
-			add_action( 'manage_woocommerce_page_wc-orders_custom_column', [ __CLASS__, 'render_column' ], 10, 2 );
-			add_action( 'manage_shop_order_posts_custom_column', [ __CLASS__, 'render_column' ], 10, 2 );
-		}
-		if ( 'yes' === get_option( self::OPTION_ONE_LINE, 'no' ) ) {
-			add_filter( 'woocommerce_order_get_formatted_billing_address', [ __CLASS__, 'one_line' ], 20, 3 );
-			add_filter( 'woocommerce_order_get_formatted_shipping_address', [ __CLASS__, 'one_line' ], 20, 3 );
-		}
+	/** 訂單列表的電話欄。設定開關由 TwAddress 判斷（設定鍵 OPTION_PHONE）。 */
+	public static function init_list_column(): void {
+		add_filter( 'manage_woocommerce_page_wc-orders_columns', [ __CLASS__, 'add_column' ], 20 );
+		add_filter( 'manage_edit-shop_order_columns', [ __CLASS__, 'add_column' ], 20 );
+		add_action( 'manage_woocommerce_page_wc-orders_custom_column', [ __CLASS__, 'render_column' ], 10, 2 );
+		add_action( 'manage_shop_order_posts_custom_column', [ __CLASS__, 'render_column' ], 10, 2 );
 	}
 
 	public static function add_column( array $columns ): array {

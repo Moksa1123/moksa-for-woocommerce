@@ -17,18 +17,6 @@ final class Lookup {
 	// 條件有沒有真的被轉換（filter 被別的外掛拿掉時為 false）。
 	private static bool $translated = false;
 
-	public static function register(): void {
-		if ( false === has_filter( 'woocommerce_order_query_args', [ self::class, 'translate' ] ) ) {
-			add_filter( 'woocommerce_order_query_args', [ self::class, 'translate' ] );
-		}
-		if ( false === has_filter( 'woocommerce_order_data_store_cpt_get_orders_query', [ self::class, 'translate_cpt' ] ) ) {
-			add_filter( 'woocommerce_order_data_store_cpt_get_orders_query', [ self::class, 'translate_cpt' ], 10, 2 );
-		}
-		if ( false === has_action( 'pre_get_posts', [ self::class, 'translate_posts' ] ) ) {
-			add_action( 'pre_get_posts', [ self::class, 'translate_posts' ] );
-		}
-	}
-
 	/** WP_Query 版（其他外掛的自訂文章類型）。 */
 	public static function translate_posts( \WP_Query $query ): void {
 		$clause = $query->get( self::QUERY_VAR );
@@ -41,6 +29,22 @@ final class Lookup {
 		$query->set( 'meta_query', $meta );
 		self::$translated = true;
 		$query->set( self::QUERY_VAR, '' );
+	}
+
+	/**
+	 * 查詢前確保轉換 filter 都在（外掛啟動時已登記訂單查詢的兩個；WP_Query 的 pre_get_posts
+	 * 只有 posts() 用得到，在這裡才登記，免得每個 WP_Query 都載入這個類別）。
+	 */
+	public static function register(): void {
+		if ( false === has_filter( 'woocommerce_order_query_args', [ self::class, 'translate' ] ) ) {
+			add_filter( 'woocommerce_order_query_args', [ self::class, 'translate' ] );
+		}
+		if ( false === has_filter( 'woocommerce_order_data_store_cpt_get_orders_query', [ self::class, 'translate_cpt' ] ) ) {
+			add_filter( 'woocommerce_order_data_store_cpt_get_orders_query', [ self::class, 'translate_cpt' ], 10, 2 );
+		}
+		if ( false === has_action( 'pre_get_posts', [ self::class, 'translate_posts' ] ) ) {
+			add_action( 'pre_get_posts', [ self::class, 'translate_posts' ] );
+		}
 	}
 
 	public static function posts( array $args ): array {

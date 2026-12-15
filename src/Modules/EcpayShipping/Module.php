@@ -49,19 +49,40 @@ final class Module extends AbstractModule {
 		add_filter( 'woocommerce_available_payment_gateways', [ __CLASS__, 'hide_cod_for_post' ] );
 
 		add_action( 'woocommerce_api_moksafowo_ecpay_shipping_status', [ Webhook\IpnHandler::class, 'handle' ] );
-		Webhook\StatusMapper::init();
-		Webhook\Reconciler::init();
-		Frontend\StoreSelector::init();
-		Frontend\CustomerOrderView::init();
+		add_action( 'moksafowo_ecpay_shipping_status_received', [ Webhook\StatusMapper::class, 'handle_legacy_action' ], 20, 3 );
+		add_action( 'moksafowo_shipping_status_received_ecpay_4444', [ Webhook\StatusMapper::class, 'note_create_failed' ], 10, 2 );
+		add_filter( 'moksafowo_shipping_reconcilers', [ Webhook\Reconciler::class, 'add_reconciler' ] );
+		add_filter( 'moksafowo_shipping_reconcile_meta_keys', [ Webhook\Reconciler::class, 'add_meta_keys' ] );
+		\Moksafowo\Support\RequestScope::front( [ Frontend\StoreSelector::class, 'init' ] );
+		if ( ! \Moksafowo\Support\RequestScope::is_admin_page() ) {
+			add_action( 'woocommerce_order_details_before_order_table', [ Frontend\CustomerOrderView::class, 'render' ], 5, 1 );
+			// 物流卡片只在我的帳號與感謝頁出現；先判斷頁面，其他頁不載入類別。
+			add_action(
+				'wp_enqueue_scripts',
+				static function (): void {
+					if ( function_exists( 'is_account_page' ) && ( is_account_page() || is_order_received_page() ) ) {
+						Frontend\CustomerOrderView::enqueue_copy_script();
+					}
+				},
+				20
+			);
+		}
+		// 後台（訂單列表「運送至」、訂單編輯的運送項目、訂單預覽 AJAX）把綠界物流名稱換成完整的物流商名稱。
+		// 只在後台生效（CustomerOrderView::should_relabel），所以前台不登記；不整列覆寫「運送」：會吃掉運費金額，也會影響非綠界訂單。
+		if ( is_admin() ) {
+			add_filter( 'woocommerce_order_item_name', [ Frontend\CustomerOrderView::class, 'filter_item_name' ], 10, 2 );
+			add_filter( 'woocommerce_order_shipping_method', [ Frontend\CustomerOrderView::class, 'filter_shipping_method_string' ], 10, 2 );
+		}
 		add_filter( 'woocommerce_order_get_formatted_shipping_address', [ Admin\OrderMetaBox::class, 'inject_cvs_shipping_address' ], 10, 3 );
 		add_filter( 'woocommerce_get_order_address', [ Admin\OrderMetaBox::class, 'inject_cvs_address_fields' ], 10, 3 );
 		if ( is_admin() ) {
-			Admin\OrderMetaBox::init();
-			Operations\PrintProxy::init();
+			\Moksafowo\Support\RequestScope::order_screen( [ Admin\OrderMetaBox::class, 'init' ] );
+			\Moksafowo\Support\RequestScope::order_screen( [ Operations\PrintProxy::class, 'init' ] );
 		}
 		add_filter( 'moksafowo_shipping_batch_print_providers', [ __CLASS__, 'register_batch_print' ] );
-		add_filter( \Moksafowo\Modules\Shipping\Admin\CvsStoreEditor::PROVIDERS_FILTER, [ __CLASS__, 'register_cvs_store_editor' ] );
-		Emails\EmailTrackingProvider::init();
+		// 字串和 Shipping\Admin\CvsStoreEditor::PROVIDERS_FILTER 相同（tests/Unit/HookNameLiteralTest.php 會比對）；讀常數會載入整個類別。
+		add_filter( 'moksafowo_cvs_store_editor_providers', [ __CLASS__, 'register_cvs_store_editor' ] );
+		add_filter( 'moksafowo_shipping_tracking_entries', [ Emails\EmailTrackingProvider::class, 'maybe_provide' ], 10, 3 );
 	}
 
 	public static function register_cvs_store_editor( array $providers ): array {

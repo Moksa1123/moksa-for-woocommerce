@@ -18,11 +18,21 @@ final class SecretFields {
 
 	public const CLEAR = '__moksafowo_clear__';
 
-	public static function boot(): void {
-		add_action( 'woocommerce_admin_field_' . self::TYPE, array( self::class, 'render' ) );
-		foreach ( SecretMap::OPTIONS as $option ) {
-			add_filter( 'woocommerce_admin_settings_sanitize_option_' . $option, array( self::class, 'sanitize' ), 10, 3 );
+	/**
+	 * 掛在 WC 存設定時每個欄位都會跑的 woocommerce_admin_settings_sanitize_option：
+	 * 只有存設定的請求才會載入這個類別，不必在每個請求替每個金鑰各掛一個 filter。
+	 *
+	 * @param mixed $value     消毒後的值。
+	 * @param mixed $option    欄位設定。
+	 * @param mixed $raw_value 送出的原始值。
+	 * @return mixed
+	 */
+	public static function sanitize_any( $value, $option = array(), $raw_value = null ) {
+		$id = is_array( $option ) ? (string) ( $option['id'] ?? '' ) : '';
+		if ( '' === $id || ! SecretMap::has( $id ) ) {
+			return $value;
 		}
+		return self::sanitize( $value, $option, $raw_value );
 	}
 
 	public static function mask( array $settings ): array {

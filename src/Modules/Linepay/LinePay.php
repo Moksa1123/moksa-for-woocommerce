@@ -19,6 +19,10 @@ final class LinePay {
 	/** 都是未付款狀態。 */
 	public const FAIL_STATUSES = [ 'wc-failed', 'wc-cancelled', 'wc-pending', 'wc-on-hold' ];
 
+	/*
+	 * 下面這些設定值第一次用到時才讀進來（load_settings）；外掛內部用，
+	 * 要讀請用 fail_order_status()、detail_note_enabled()、env_status()、get_channel_info()。
+	 */
 	public static $fail_order_status;
 	public static $detail_payment_status_note_enabled;
 	public static $log_enabled = false;
@@ -29,9 +33,22 @@ final class LinePay {
 	public static $channel_info;
 	public static $currency_scales;
 
-	public static function init(): void {
+	/**
+	 * 設定讀過沒有。
+	 *
+	 * @var bool
+	 */
+	private static bool $settings_loaded = false;
 
-		self::get_instance();
+	/**
+	 * LINE Pay 的設定只有付款、退款、記錄與後台卡片用得到，第一次用到時才一次讀進來，
+	 * 一般頁面不必為它查資料庫。
+	 */
+	public static function load_settings(): void {
+		if ( self::$settings_loaded ) {
+			return;
+		}
+		self::$settings_loaded = true;
 
 		self::$fail_order_status = (string) get_option( 'moksafowo_linepay_payment_fail_order_status', 'wc-failed' );
 		if ( ! in_array( self::$fail_order_status, self::FAIL_STATUSES, true ) ) {
@@ -52,6 +69,26 @@ final class LinePay {
 				'channel_secret' => get_option( 'moksafowo_linepay_sandbox_channel_secret' ),
 			),
 		);
+	}
+
+	public static function fail_order_status(): string {
+		self::load_settings();
+		return (string) self::$fail_order_status;
+	}
+
+	public static function detail_note_enabled(): bool {
+		self::load_settings();
+		return (bool) self::$detail_payment_status_note_enabled;
+	}
+
+	public static function env_status(): string {
+		self::load_settings();
+		return (string) self::$env_status;
+	}
+
+	public static function init(): void {
+
+		self::get_instance();
 
 		self::$currency_scales = array(
 			'TWD' => 0,
@@ -61,8 +98,8 @@ final class LinePay {
 			'moksafowo-linepay' => Credit::class,
 		);
 
-		PaymentResponse::init();
-		OrderMetaBox::init();
+		\Moksafowo\Support\RequestScope::front( [ PaymentResponse::class, 'init' ] );
+		\Moksafowo\Support\RequestScope::order_screen( [ OrderMetaBox::class, 'init' ] );
 
 		add_filter( 'woocommerce_payment_gateways', array( self::get_instance(), 'add_moksafowo_linepay_payment_gateway' ) );
 		add_action( 'wp_enqueue_scripts', array( self::get_instance(), 'enqueue_scripts' ), 9 );
@@ -120,6 +157,7 @@ final class LinePay {
 	}
 
 	public static function get_channel_info(): array {
+		self::load_settings();
 		return self::$channel_info[ self::$env_status ];
 	}
 
@@ -156,6 +194,7 @@ final class LinePay {
 	}
 
 	public static function log( $message, string $level = 'info' ): void {
+		self::load_settings();
 		if ( ! self::$log_enabled ) {
 			return;
 		}

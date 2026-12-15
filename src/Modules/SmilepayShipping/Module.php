@@ -50,11 +50,11 @@ final class Module extends AbstractModule {
 		add_filter( 'woocommerce_default_address_fields', [ __CLASS__, 'relax_cvs_required_fields' ] );
 		add_filter( 'moksafowo_shipping_batch_print_providers', [ __CLASS__, 'register_batch_print' ] );
 		add_filter( \Moksafowo\Modules\Shipping\Admin\CvsStoreEditor::PROVIDERS_FILTER, [ __CLASS__, 'register_cvs_store_editor' ] );
-		Frontend\StoreSelector::init();
-		Frontend\CustomerOrderView::init();
+		\Moksafowo\Support\RequestScope::front( [ Frontend\StoreSelector::class, 'init' ] );
+		\Moksafowo\Support\RequestScope::front( [ Frontend\CustomerOrderView::class, 'init' ] );
 		add_filter( 'woocommerce_order_get_formatted_shipping_address', [ __CLASS__, 'store_as_shipping_address' ], 10, 3 );
 		if ( is_admin() ) {
-			Admin\OrderMetaBox::init();
+			\Moksafowo\Support\RequestScope::order_screen( [ Admin\OrderMetaBox::class, 'init' ] );
 			Operations\PrintProxy::init();
 		}
 		Emails\EmailTrackingProvider::init();

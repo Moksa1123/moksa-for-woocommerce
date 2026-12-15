@@ -64,20 +64,43 @@ final class Plugin {
 			return;
 		}
 
+		/*
+		 * 以下回呼都用「類別名＋方法名」登記：類別要等 hook 觸發才載入，
+		 * 沒用到這些功能的頁面就不會讀這些檔。
+		 */
 		// 要在 woocommerce_init 之前掛：前台顧客物件在那之前就建好了。
-		Modules\Address\SingleCountryDefault::init();
-		// 要在 WC 載入 session 之前掛。
-		Modules\Shared\Frontend\StoreCallbackSession::init();
+		if ( 'yes' === get_option( 'moksafowo_single_country_default', 'yes' ) ) {
+			add_filter( 'woocommerce_customer_default_location_array', [ Modules\Address\SingleCountryDefault::class, 'fill_country' ], 20 );
+		}
+		// 要在 WC 載入 session 之前掛。選門市的回呼只會打到前台網址。
+		if ( ! is_admin() ) {
+			Modules\Shared\Frontend\StoreCallbackSession::init();
+		}
 
-		Order\Lookup::register();
+		add_filter( 'woocommerce_order_query_args', [ Order\Lookup::class, 'translate' ] );
+		add_filter( 'woocommerce_order_data_store_cpt_get_orders_query', [ Order\Lookup::class, 'translate_cpt' ], 10, 2 );
 		// Action Scheduler 在背景執行，不能只在模組啟用時掛。
-		Modules\Shared\Gateways\PaidOrder::init();
+		add_action( 'moksafowo_paid_order_retry', [ Modules\Shared\Gateways\PaidOrder::class, 'retry' ], 10, 2 );
 		// 要在 WC 建帳號、換掉目前使用者之前驗 nonce。
 		add_action( 'woocommerce_checkout_process', [ Http\CheckoutInput::class, 'prime' ], 0 );
 		// WP 沒有依前綴刪 option 的 API，解除安裝時照表刪。
-		Settings\OptionRegistry::boot();
-		Settings\SecretFields::boot();
-		Settings\VaultNotice::boot();
+		add_action( 'added_option', [ Settings\OptionRegistry::class, 'track' ] );
+		if ( is_admin() && 'yes' !== get_option( 'moksafowo_option_registry_backfilled' ) ) {
+			add_action( 'init', [ Settings\OptionRegistry::class, 'maybe_backfill' ], 20 );
+		}
+		add_action( 'woocommerce_admin_field_moksafowo_secret', [ Settings\SecretFields::class, 'render' ] );
+		add_filter( 'woocommerce_admin_settings_sanitize_option', [ Settings\SecretFields::class, 'sanitize_any' ], 10, 3 );
+		// 解不開的金鑰清單是空的就不必載入提醒類別。清單可能在這個請求中途才寫入，所以到印通知時才看。
+		if ( is_admin() ) {
+			add_action(
+				'admin_notices',
+				static function (): void {
+					if ( ! empty( get_option( 'moksafowo_vault_unreadable', [] ) ) ) {
+						Settings\VaultNotice::render();
+					}
+				}
+			);
+		}
 		add_action( 'woocommerce_init', [ $this, 'on_woocommerce_init' ] );
 		add_filter( 'plugin_action_links_' . MOKSAFOWO_PLUGIN_BASENAME, [ $this, 'plugin_action_links' ] );
 		add_filter( 'plugin_row_meta', [ $this, 'plugin_row_meta' ], 10, 2 );
@@ -108,36 +131,77 @@ final class Plugin {
 	public function on_woocommerce_init(): void {
 		self::migrate_ai_master_switch();
 		self::migrate_option_key_mismatches();
-		Settings\SettingsTab::register();
-		add_action( 'admin_init', [ Settings\KitScreen::class, 'register_admin' ] );
+		add_filter( 'woocommerce_get_settings_pages', [ Settings\SettingsTab::class, 'add_page' ] );
+		// 設定畫面（moksa-kit）只在 WC 設定頁登記；REST 另外在 rest_api_init 登記。
+		\Moksafowo\Support\RequestScope::screen_hook( [ 'wc-settings' ], 'current_screen', [ Settings\KitScreen::class, 'register_admin' ] );
 		add_action( 'rest_api_init', [ Settings\KitScreen::class, 'register_rest' ], 5 );
 		Modules\Shipping\Module::boot();
 		Modules\Address\TwAddress::init();
-		Refund\Guard::init();
-		Refund\InvoiceSync::init();
-		Refund\PendingPage::init();
-		Settings\MyAccountMenu::init();
-		// 無條件掛：模組沒開時標籤回空字串。
-		Modules\Shared\Email\PersonalizationTags::init();
-		Compatibility\Subscriptions::init();
-		Compatibility\WpSubscription::init();
+		add_action( 'wp_ajax_woocommerce_refund_line_items', [ Refund\Guard::class, 'before_refund' ], 1 );
+		add_action( 'wp_ajax_moksafowo_refund_token', [ Refund\Guard::class, 'ajax_new_token' ] );
+		add_action( 'woocommerce_order_refunded', [ Refund\Guard::class, 'after_refund' ], 5, 2 );
+		add_action( 'moksafowo_refund_token_cleanup', [ Refund\Guard::class, 'cleanup_token' ] );
+		add_action( 'woocommerce_create_refund', [ Refund\Guard::class, 'before_create_refund' ], 1, 2 );
+		\Moksafowo\Support\RequestScope::order_screen_hook( 'admin_enqueue_scripts', [ Refund\Guard::class, 'enqueue' ] );
+		add_action( 'moksafowo_refund_invoice', [ Refund\InvoiceSync::class, 'run' ], 10, 1 );
 		if ( is_admin() ) {
-			Modules\Shared\Admin\CardRenderers::boot();
-			Modules\Shared\Admin\PaymentQuery::boot();
-			Modules\Shared\Compat\LegacyOrderCards::init();
-			// 一律 boot：沒有路由時點舊連結會得到誤導的權限錯誤。
-			Modules\AiAssistant\Admin\Hub::boot();
+			Refund\PendingPage::init();
+		}
+		if ( 'yes' === get_option( 'moksafowo_myaccount_hide_downloads', 'no' ) ) {
+			if ( ! \Moksafowo\Support\RequestScope::is_admin_page() ) {
+				add_filter( 'woocommerce_account_menu_items', [ Settings\MyAccountMenu::class, 'remove_downloads' ], 20 );
+			}
+			// 後台「選單」頁列出的我的帳號端點也要拿掉下載。
+			\Moksafowo\Support\RequestScope::screen_hook( [ 'nav-menus' ], 'woocommerce_account_menu_items', [ Settings\MyAccountMenu::class, 'remove_downloads' ], 20 );
+		}
+		// 無條件掛：模組沒開時標籤回空字串。
+		add_filter( 'woocommerce_email_editor_register_personalization_tags', [ Modules\Shared\Email\PersonalizationTags::class, 'register' ] );
+		// 沒裝訂閱外掛就不必載入相容類別。
+		if ( class_exists( 'WC_Subscriptions' ) ) {
+			Compatibility\Subscriptions::init();
+		}
+		if ( class_exists( 'SpringDevs\Subscription\Illuminate\Helper' ) ) {
+			Compatibility\WpSubscription::init();
+		}
+		if ( is_admin() ) {
+			\Moksafowo\Support\RequestScope::order_screen( [ Modules\Shared\Admin\CardRenderers::class, 'boot' ] );
+			add_action( 'wp_ajax_moksafowo_payment_query', [ Modules\Shared\Admin\PaymentQuery::class, 'handle' ] );
+			\Moksafowo\Support\RequestScope::order_screen_hook( 'admin_enqueue_scripts', [ Modules\Shared\Admin\PaymentQuery::class, 'enqueue' ] );
+			\Moksafowo\Support\RequestScope::order_screen( [ Modules\Shared\Compat\LegacyOrderCards::class, 'init' ] );
+			// 一律登記選單：沒有路由時點舊連結會得到誤導的權限錯誤。
+			// 兩個 AI 模組都關著時只登記隱藏頁（和 Hub::menu() 的隱藏分支相同），不必載入 Hub 算未讀數。
+			if ( $this->modules->is_enabled( 'ai_assistant' ) || $this->modules->is_enabled( 'customer_service' ) ) {
+				add_action( 'admin_menu', [ Modules\AiAssistant\Admin\Hub::class, 'menu' ] );
+			} else {
+				add_action(
+					'admin_menu',
+					static function (): void {
+						add_submenu_page( null, 'Moksa AI', 'Moksa AI', 'edit_shop_orders', 'moksafowo-ai', [ Modules\AiAssistant\Admin\Hub::class, 'render' ] );
+					}
+				);
+			}
+			\Moksafowo\Support\RequestScope::screen_hook( [ 'moksafowo-ai' ], 'admin_enqueue_scripts', [ Modules\AiAssistant\Admin\Hub::class, 'enqueue_assets' ] );
+			add_action( 'admin_post_moksafowo_cs_reply', [ Modules\CustomerService\Admin\Inbox::class, 'handle_reply' ] );
+			add_action( 'admin_post_moksafowo_cs_close', [ Modules\CustomerService\Admin\Inbox::class, 'handle_close' ] );
 		}
 		add_action( 'rest_api_init', [ Mcp\Server::class, 'register' ] );
-		add_action( 'updated_option', [ Mcp\Server::class, 'bump_tools_generation' ] );
-		add_action( 'added_option', [ Mcp\Server::class, 'bump_tools_generation' ] );
-		add_action( 'deleted_option', [ Mcp\Server::class, 'bump_tools_generation' ] );
+		// 每次改任何 option 都會觸發：先比對名稱，只有模組／付款方式開關才載入 MCP 類別。
+		$bump = static function ( $option ): void {
+			$option = (string) $option;
+			if ( str_starts_with( $option, 'moksafowo_' ) && str_ends_with( $option, '_enabled' ) ) {
+				Mcp\Server::bump_tools_generation( $option );
+			}
+		};
+		add_action( 'updated_option', $bump );
+		add_action( 'added_option', $bump );
+		add_action( 'deleted_option', $bump );
 		$this->modules->boot();
 	}
 
 	/** 一次性搬遷：物流狀態開關的舊 key；郵遞區號自動帶入統一為 yes（舊值從未被讀過）。 */
 	private static function migrate_option_key_mismatches(): void {
-		if ( 'done' === Support\FreshOption::get( 'moksafowo_option_keys_migrated_189', '' ) ) {
+		// 快取裡已是 done 就不必載入 FreshOption（它也是先看快取）。
+		if ( 'done' === get_option( 'moksafowo_option_keys_migrated_189' ) || 'done' === Support\FreshOption::get( 'moksafowo_option_keys_migrated_189', '' ) ) {
 			return;
 		}
 		foreach ( [ 'shipped', 'cvs_arrived', 'store_closed' ] as $x ) {
@@ -152,7 +216,7 @@ final class Plugin {
 	}
 
 	private static function migrate_ai_master_switch(): void {
-		if ( 'done' === Support\FreshOption::get( 'moksafowo_ai_master_migrated', '' ) ) {
+		if ( 'done' === get_option( 'moksafowo_ai_master_migrated' ) || 'done' === Support\FreshOption::get( 'moksafowo_ai_master_migrated', '' ) ) {
 			return;
 		}
 		$old = get_option( 'moksafowo_ai_enabled', null );

@@ -57,7 +57,11 @@ final class Module extends AbstractModule {
 		add_action( 'admin_enqueue_scripts', [ self::class, 'enqueue_command_palette' ] );
 
 		Backfill::boot();
-		Indexer::boot();
+		add_action( 'woocommerce_after_order_object_save', [ Indexer::class, 'on_save' ], 20, 1 );
+		add_action( 'woocommerce_delete_order', [ Indexer::class, 'on_delete' ], 20, 1 );
+		add_action( 'woocommerce_trash_order', [ Indexer::class, 'on_delete' ], 20, 1 );
+		add_action( 'trashed_post', [ Indexer::class, 'on_post_removed' ], 20, 1 );
+		add_action( 'deleted_post', [ Indexer::class, 'on_post_removed' ], 20, 1 );
 		TermIndex::boot();
 		// woocommerce_init 時 Action Scheduler 還沒準備好，等它好了再排。
 		\Moksafowo\Modules\Shared\Scheduler::when_ready( [ self::class, 'maybe_start_index_build' ] );

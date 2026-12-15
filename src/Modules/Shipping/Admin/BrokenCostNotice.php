@@ -15,10 +15,6 @@ final class BrokenCostNotice {
 	private const OPTION       = 'moksafowo_shipping_broken_costs';
 	private const SCAN_VERSION = 'moksafowo_shipping_cost_scan_version';
 
-	public static function init(): void {
-		add_action( 'admin_init', [ self::class, 'maybe_scan' ] );
-		add_action( 'admin_notices', [ self::class, 'render' ] );
-	}
 
 	/** 清單有變才寫資料庫；log 每個運送方式一天一次。 */
 	public static function report( int $instance_id, string $formula ): void {

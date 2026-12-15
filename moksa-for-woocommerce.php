@@ -3,7 +3,7 @@
  * Plugin Name:        Moksa for WooCommerce
  * Plugin URI:         https://github.com/Moksa1123/moksa-for-woocommerce
  * Description:        Taiwan payment, shipping and e-invoice toolkit for WooCommerce. Enable the provider modules you need (ECPay, NewebPay, PAYUNi, SmilePay, LINE Pay, PayNow, PChomePay, TapPay, Shopline Payments, ezPay, AMEGO). HPOS-ready, Block Checkout-ready.
- * Version:            1.35.1
+ * Version:            1.35.2
  * Requires at least:  7.0
  * Requires PHP:       8.2
  * Requires Plugins:   woocommerce
@@ -23,7 +23,7 @@ declare( strict_types=1 );
 
 defined( 'ABSPATH' ) || exit;
 
-const MOKSAFOWO_VERSION    = '1.35.1';
+const MOKSAFOWO_VERSION    = '1.35.2';
 const MOKSAFOWO_MIN_PHP    = '8.2';
 const MOKSAFOWO_MIN_WP     = '7.0';
 const MOKSAFOWO_MIN_WC     = '9.9';
@@ -34,19 +34,26 @@ define( 'MOKSAFOWO_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MOKSAFOWO_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'MOKSAFOWO_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 
-$moksafowo_autoload = MOKSAFOWO_PLUGIN_DIR . 'vendor/autoload.php';
-if ( ! file_exists( $moksafowo_autoload ) ) {
-	add_action(
-		'admin_notices',
-		static function (): void {
-			echo '<div class="notice notice-error is-dismissible"><p>';
-			echo esc_html__( 'MO ECtools: composer autoload missing. Run `composer install` in the plugin directory.', 'moksa-for-woocommerce' );
-			echo '</p></div>';
+/*
+ * 類別載入：外掛自己的類別與綠界 SDK 都是 PSR-4，直接對應到檔案，不載入 Composer 的自動載入
+ * （它每個請求要多讀好幾個檔）。綠界 SDK 只有驗綠界簽章時才用得到，用到才載入。
+ */
+spl_autoload_register(
+	static function ( string $class_name ): void {
+		foreach ( [
+			'Moksafowo\\'  => MOKSAFOWO_PLUGIN_DIR . 'src/',
+			'Ecpay\\Sdk\\' => MOKSAFOWO_PLUGIN_DIR . 'vendor/ecpay/sdk/src/',
+		] as $prefix => $dir ) {
+			if ( str_starts_with( $class_name, $prefix ) ) {
+				$path = $dir . str_replace( '\\', '/', substr( $class_name, strlen( $prefix ) ) ) . '.php';
+				if ( is_readable( $path ) ) {
+					require_once $path;
+				}
+				return;
+			}
 		}
-	);
-	return;
-}
-require_once $moksafowo_autoload;
+	}
+);
 
 /* 共用層：每個 Moksa 外掛都帶一份，全站只執行版本最高的那份；不宣告類別或常數。 */
 require_once MOKSAFOWO_PLUGIN_DIR . 'lib/moksa-ai/moksa-ai.php';

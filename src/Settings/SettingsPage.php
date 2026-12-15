@@ -22,7 +22,7 @@ final class SettingsPage extends \WC_Settings_Page {
 
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_assets' ] );
 		// LINE Pay、PAYUNi 在自己的分頁，所以每個 WooCommerce 設定頁都帶。
-		add_action( 'admin_enqueue_scripts', [ EnvBanner::class, 'enqueue' ] );
+		\Moksafowo\Support\RequestScope::screen_hook( [ 'wc-settings' ], 'admin_enqueue_scripts', [ EnvBanner::class, 'enqueue' ] );
 		add_action( 'woocommerce_admin_field_moksafowo_order_index_status', [ $this, 'render_index_status' ] );
 	}
 

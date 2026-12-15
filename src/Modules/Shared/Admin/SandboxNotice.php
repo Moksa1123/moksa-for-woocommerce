@@ -27,12 +27,7 @@ final class SandboxNotice {
 		if ( [] === self::$providers || ! current_user_can( 'manage_woocommerce' ) || ! function_exists( 'WC' ) ) {
 			return;
 		}
-		$enabled = array_keys(
-			array_filter(
-				WC()->payment_gateways()->payment_gateways(),
-				static fn( $g ): bool => $g instanceof \WC_Payment_Gateway && 'yes' === $g->enabled
-			)
-		);
+		$enabled = self::enabled_gateway_ids();
 		foreach ( self::$providers as $label => [ $section, $prefix ] ) {
 			// 只有至少一個這家的付款方式開著才提醒；模組開了但付款方式都關著，測試模式不會收到付款。
 			$active = array_filter( $enabled, static fn( $id ): bool => str_starts_with( (string) $id, $prefix ) );
@@ -53,6 +48,28 @@ final class SandboxNotice {
 				esc_html__( 'Payment settings', 'moksa-for-woocommerce' )
 			);
 		}
+	}
+
+	/**
+	 * 開著的付款方式 ID。讀 WooCommerce 存的付款方式設定（自動載入的設定，已在記憶體裡），
+	 * 不建立付款方式物件：每個後台頁都會跑這裡，建立物件會把每家金流的類別檔都載進來。
+	 *
+	 * @return string[]
+	 */
+	public static function enabled_gateway_ids(): array {
+		$ids = [];
+		foreach ( array_keys( wp_load_alloptions() ) as $name ) {
+			// 付款方式 ID 有底線也有連字號（moksafowo-linepay），前綴只比到 moksafowo。
+			if ( ! str_starts_with( (string) $name, 'woocommerce_moksafowo' ) || ! str_ends_with( (string) $name, '_settings' ) ) {
+				continue;
+			}
+			// 自動載入的設定已在記憶體裡，get_option 不查資料庫，也照 WordPress 的方式還原陣列。
+			$settings = get_option( (string) $name );
+			if ( is_array( $settings ) && 'yes' === ( $settings['enabled'] ?? 'no' ) ) {
+				$ids[] = substr( (string) $name, strlen( 'woocommerce_' ), -strlen( '_settings' ) );
+			}
+		}
+		return $ids;
 	}
 
 	private function __construct() {}

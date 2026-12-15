@@ -17,13 +17,6 @@ final class Hub {
 	const PAGE = 'moksafowo-ai';
 	const CAP  = Config::CAP;
 
-	public static function boot(): void {
-		add_action( 'admin_menu', array( self::class, 'menu' ) );
-		add_action( 'admin_enqueue_scripts', array( self::class, 'enqueue_assets' ) );
-		add_action( 'admin_post_moksafowo_cs_reply', array( Inbox::class, 'handle_reply' ) );
-		add_action( 'admin_post_moksafowo_cs_close', array( Inbox::class, 'handle_close' ) );
-	}
-
 	public static function enqueue_assets(): void {
 		$screen = get_current_screen();
 		if ( null === $screen || 'woocommerce_page_' . self::PAGE !== $screen->id ) {

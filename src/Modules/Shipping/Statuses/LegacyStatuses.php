@@ -61,7 +61,7 @@ final class LegacyStatuses {
 			add_filter( 'bulk_actions-edit-shop_order', [ __CLASS__, 'add_bulk_action' ], 30 );
 			add_filter( 'handle_bulk_actions-woocommerce_page_wc-orders', [ __CLASS__, 'handle_bulk_action' ], 10, 3 );
 			add_filter( 'handle_bulk_actions-edit-shop_order', [ __CLASS__, 'handle_bulk_action' ], 10, 3 );
-			add_action( 'admin_notices', [ __CLASS__, 'notice' ] );
+			\Moksafowo\Support\RequestScope::order_screen_hook( 'admin_notices', [ __CLASS__, 'notice' ] );
 		}
 	}
 

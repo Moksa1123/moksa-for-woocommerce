@@ -3,17 +3,12 @@ declare( strict_types=1 );
 
 namespace Moksafowo\Modules\Newebpay\Frontend;
 
-use Moksafowo\Modules\Shared\Frontend\PaymentInfoBox;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
 
 final class CustomerPaymentInfo {
-
-	public static function init(): void {
-		PaymentInfoBox::register( [ __CLASS__, 'resolve' ] );
-	}
 
 
 	public static function resolve( \WC_Order $order ): array {

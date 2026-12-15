@@ -12,15 +12,49 @@ final class TwAddress {
 
 	private static ?array $cities_cache = null;
 
-	public static function init(): void {
-		// init() 一定要跑（裡面有設定頁的欄位渲染），區塊開關在 FieldManager 內判斷。
-		FieldManager::init();
+	/**
+	 * FieldManager 的 hook 用類別回呼登記：類別等 hook 觸發才載入。
+	 * 舊的排序勾選還在才需要搬遷（要載入 FieldManager）。
+	 */
+	private static function init_field_manager(): void {
+		add_action( 'woocommerce_admin_field_moksafowo_field_manager', [ FieldManager::class, 'render_field' ] );
+		\Moksafowo\Support\RequestScope::screen_hook( [ 'wc-settings' ], 'admin_enqueue_scripts', [ FieldManager::class, 'enqueue_admin_assets' ] );
+		add_action( 'wp_enqueue_scripts', [ FieldManager::class, 'enqueue_pairing_script' ] );
+		if ( null !== get_option( 'moksafowo_tw_address_reorder_fields', null ) ) {
+			FieldManager::migrate_legacy_toggle();
+		}
+		if ( \Moksafowo\Settings\AdvancedSections::is_on( \Moksafowo\Settings\AdvancedSections::TW_FIELD_LAYOUT ) ) {
+			add_filter( 'woocommerce_default_address_fields', [ FieldManager::class, 'apply_to_default_fields' ], 20 );
+			add_filter( 'woocommerce_billing_fields', [ FieldManager::class, 'apply_to_billing_fields' ], 20 );
+			add_filter( 'woocommerce_shipping_fields', [ FieldManager::class, 'apply_to_shipping_fields' ], 20 );
 
-		// 電話格式不跟地址工具的區塊開關連動。
-		if ( PhoneRule::enabled() ) {
+			// 區塊結帳不讀 fields filter，要改 WC 的 visibility option 才同步。
+			add_filter( 'option_woocommerce_checkout_company_field', [ FieldManager::class, 'override_wc_company_visibility' ] );
+			add_filter( 'option_woocommerce_checkout_address_2_field', [ FieldManager::class, 'override_wc_address_2_visibility' ] );
+			add_filter( 'option_woocommerce_checkout_phone_field', [ FieldManager::class, 'override_wc_phone_visibility' ] );
+		}
+	}
+
+	/** 後台限定：訂單列表電話欄只在訂單畫面登記；一行地址在後台（含 AJAX）都套。 */
+	private static function init_admin_display(): void {
+		if ( is_admin() && 'yes' === get_option( 'moksafowo_admin_order_list_phone', 'no' ) ) {
+			\Moksafowo\Support\RequestScope::order_screen( [ AdminAddressDisplay::class, 'init_list_column' ] );
+		}
+		if ( is_admin() && 'yes' === get_option( 'moksafowo_admin_order_one_line_address', 'no' ) ) {
+			add_filter( 'woocommerce_order_get_formatted_billing_address', [ AdminAddressDisplay::class, 'one_line' ], 20, 3 );
+			add_filter( 'woocommerce_order_get_formatted_shipping_address', [ AdminAddressDisplay::class, 'one_line' ], 20, 3 );
+		}
+	}
+
+	public static function init(): void {
+		// 欄位排序：設定頁欄位渲染一定要登記；區塊開關只管排序本身。
+		self::init_field_manager();
+
+		// 電話格式不跟地址工具的區塊開關連動。與 PhoneRule::enabled() 同一個設定。
+		if ( 'yes' === get_option( 'moksafowo_tw_address_phone_validate', 'no' ) ) {
 			PhoneValidator::init();
 		}
-		AdminAddressDisplay::init();
+		self::init_admin_display();
 
 		// 欄位順序是另一區，不能被 TW_ADDRESS 的早退擋掉。
 		$layout_on = self::field_layout_on();
@@ -95,9 +129,9 @@ final class TwAddress {
 		return $replacements;
 	}
 
-	/** 閘門必須跟 FieldManager::init() 一樣，古典與區塊結帳才一致。 */
+	/** 閘門必須跟 FieldManager::layout_enabled() 一樣，古典與區塊結帳才一致。 */
 	private static function field_layout_on(): bool {
-		return FieldManager::layout_enabled();
+		return \Moksafowo\Settings\AdvancedSections::is_on( \Moksafowo\Settings\AdvancedSections::TW_FIELD_LAYOUT );
 	}
 
 	private static function any_toggle_on(): bool {

@@ -49,25 +49,25 @@ final class Module extends AbstractGatewayModule {
 
 	public static function gateway_map(): array {
 		return [
-			Gateways\Unified::GATEWAY_ID => Gateways\Unified::class,
-			'moksafowo_ecpay_credit'     => Gateways\Credit::class,
-			'moksafowo_ecpay_credit_3'   => Gateways\CreditInstallment3::class,
-			'moksafowo_ecpay_credit_6'   => Gateways\CreditInstallment6::class,
-			'moksafowo_ecpay_credit_12'  => Gateways\CreditInstallment12::class,
-			'moksafowo_ecpay_credit_18'  => Gateways\CreditInstallment18::class,
-			'moksafowo_ecpay_credit_24'  => Gateways\CreditInstallment24::class,
-			'moksafowo_ecpay_atm'        => Gateways\Atm::class,
-			'moksafowo_ecpay_cvs'        => Gateways\Cvs::class,
-			'moksafowo_ecpay_barcode'    => Gateways\Barcode::class,
-			'moksafowo_ecpay_webatm'     => Gateways\Webatm::class,
-			'moksafowo_ecpay_applepay'   => Gateways\ApplePay::class,
-			'moksafowo_ecpay_twqr'       => Gateways\Twqr::class,
-			'moksafowo_ecpay_bnpl'       => Gateways\Bnpl::class,
-			'moksafowo_ecpay_weixin'     => Gateways\Weixin::class,
-			'moksafowo_ecpay_jkopay'     => Gateways\Jkopay::class,
-			'moksafowo_ecpay_ipass'      => Gateways\Ipass::class,
+			'moksafowo_ecpay_unified'   => Gateways\Unified::class,
+			'moksafowo_ecpay_credit'    => Gateways\Credit::class,
+			'moksafowo_ecpay_credit_3'  => Gateways\CreditInstallment3::class,
+			'moksafowo_ecpay_credit_6'  => Gateways\CreditInstallment6::class,
+			'moksafowo_ecpay_credit_12' => Gateways\CreditInstallment12::class,
+			'moksafowo_ecpay_credit_18' => Gateways\CreditInstallment18::class,
+			'moksafowo_ecpay_credit_24' => Gateways\CreditInstallment24::class,
+			'moksafowo_ecpay_atm'       => Gateways\Atm::class,
+			'moksafowo_ecpay_cvs'       => Gateways\Cvs::class,
+			'moksafowo_ecpay_barcode'   => Gateways\Barcode::class,
+			'moksafowo_ecpay_webatm'    => Gateways\Webatm::class,
+			'moksafowo_ecpay_applepay'  => Gateways\ApplePay::class,
+			'moksafowo_ecpay_twqr'      => Gateways\Twqr::class,
+			'moksafowo_ecpay_bnpl'      => Gateways\Bnpl::class,
+			'moksafowo_ecpay_weixin'    => Gateways\Weixin::class,
+			'moksafowo_ecpay_jkopay'    => Gateways\Jkopay::class,
+			'moksafowo_ecpay_ipass'     => Gateways\Ipass::class,
 		] + [
-			Gateways\CreditBind::GATEWAY_ID => Gateways\CreditBind::class,
+			'moksafowo_ecpay_credit_bind' => Gateways\CreditBind::class,
 		];
 	}
 
@@ -76,7 +76,7 @@ final class Module extends AbstractGatewayModule {
 	}
 
 	protected static function unified_gateway_id(): ?string {
-		return Gateways\Unified::GATEWAY_ID;
+		return 'moksafowo_ecpay_unified';
 	}
 
 	protected function register_webhooks(): void {
@@ -88,7 +88,7 @@ final class Module extends AbstractGatewayModule {
 
 	/** 綁卡不屬於 Unified 能代替的範圍，單一入口模式也要能勾。 */
 	public static function should_register_gateway( string $id, ?string $mode = null, ?array $allowlist = null ): bool {
-		if ( Gateways\CreditBind::GATEWAY_ID === $id ) {
+		if ( 'moksafowo_ecpay_credit_bind' === $id ) {
 			return parent::should_register_gateway( $id, 'multi', $allowlist );
 		}
 		return parent::should_register_gateway( $id, $mode, $allowlist );
@@ -97,15 +97,19 @@ final class Module extends AbstractGatewayModule {
 	protected function boot_extras(): void {
 		add_filter( 'woocommerce_order_get_payment_method_title', [ __CLASS__, 'rebrand_legacy_payment_title' ], 10, 2 );
 
-		Frontend\CustomerPaymentInfo::init();
-		SubscriptionRenewal::boot();
+		\Moksafowo\Modules\Shared\Frontend\PaymentInfoBox::register( [ Frontend\CustomerPaymentInfo::class, 'resolve' ] );
+		// 沒裝 WooCommerce Subscriptions 就不必載入續扣類別。
+		if ( class_exists( 'WC_Subscriptions' ) ) {
+			SubscriptionRenewal::boot();
+		}
 
 		if ( is_admin() ) {
-			if ( Api\Helper::is_sandbox() ) {
+			// 和 Api\Helper::is_sandbox() 同一個設定；直接讀，不必為了判斷載入 API 類別。
+			if ( 'yes' === get_option( 'moksafowo_ecpay_sandbox_enabled', 'yes' ) ) {
 				\Moksafowo\Modules\Shared\Admin\SandboxNotice::add( __( 'ECPay', 'moksa-for-woocommerce' ), $this->settings_section(), 'moksafowo_ecpay' );
 			}
-			Admin\OrderMetaBox::init();
-			Admin\CreditLifecycleBox::init();
+			\Moksafowo\Support\RequestScope::order_screen( [ Admin\OrderMetaBox::class, 'init' ] );
+			\Moksafowo\Support\RequestScope::order_screen( [ Admin\CreditLifecycleBox::class, 'init' ] );
 		}
 	}
 
@@ -135,7 +139,7 @@ final class Module extends AbstractGatewayModule {
 			}
 		}
 
-		if ( Gateways\Unified::GATEWAY_ID === $method ) {
+		if ( 'moksafowo_ecpay_unified' === $method ) {
 			$pay_type = (string) $order->get_meta( \Moksafowo\Order\Meta\Keys::ECPAY_PAYMENT_TYPE );
 			if ( '' !== $pay_type ) {
 				$sub = Admin\OrderMetaBox::pay_type_label( $pay_type );

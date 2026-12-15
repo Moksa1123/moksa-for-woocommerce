@@ -11,9 +11,6 @@ defined( 'ABSPATH' ) || exit;
  */
 final class CodAmountLimit {
 
-	public static function init(): void {
-		add_filter( 'woocommerce_available_payment_gateways', [ __CLASS__, 'filter' ], 20 );
-	}
 
 	/** @return array<string,array{0:int,1:int}> 運送方式 ID 前綴 => [下限, 上限] */
 	private static function limits(): array {

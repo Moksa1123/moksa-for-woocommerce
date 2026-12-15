@@ -59,7 +59,10 @@ final class Module extends AbstractGatewayModule {
 	}
 
 	protected function boot_extras(): void {
-		SubscriptionRenewal::boot();
+		// 沒裝 WooCommerce Subscriptions 就不必載入續扣類別。
+		if ( class_exists( 'WC_Subscriptions' ) ) {
+			SubscriptionRenewal::boot();
+		}
 		add_action( 'wp_enqueue_scripts', [ self::class, 'enqueue_card_assets' ], 20 );
 		add_filter(
 			'moksafowo_payment_query_handlers',

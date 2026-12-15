@@ -129,32 +129,13 @@ final class FieldManager {
 		];
 	}
 
-	public static function init(): void {
-		add_action( 'woocommerce_admin_field_moksafowo_field_manager', [ __CLASS__, 'render_field' ] );
-		add_action( 'admin_enqueue_scripts', [ __CLASS__, 'enqueue_admin_assets' ] );
-		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'enqueue_pairing_script' ] );
-
-			// 上面兩個是設定頁欄位渲染，不能被區塊開關關掉，否則那一區存不回去。
-		self::migrate_legacy_toggle();
-		if ( self::layout_enabled() ) {
-			add_filter( 'woocommerce_default_address_fields', [ __CLASS__, 'apply_to_default_fields' ], 20 );
-			add_filter( 'woocommerce_billing_fields', [ __CLASS__, 'apply_to_billing_fields' ], 20 );
-			add_filter( 'woocommerce_shipping_fields', [ __CLASS__, 'apply_to_shipping_fields' ], 20 );
-
-			// 區塊結帳不讀 fields filter，要改 WC 的 visibility option 才同步。
-			add_filter( 'option_woocommerce_checkout_company_field', [ __CLASS__, 'override_wc_company_visibility' ] );
-			add_filter( 'option_woocommerce_checkout_address_2_field', [ __CLASS__, 'override_wc_address_2_visibility' ] );
-			add_filter( 'option_woocommerce_checkout_phone_field', [ __CLASS__, 'override_wc_phone_visibility' ] );
-		}
-	}
-
 	/** 只有一個開關，不要再加第二層：放在別區的開關商家找不到。 */
 	public static function layout_enabled(): bool {
 		return \Moksafowo\Settings\AdvancedSections::is_on( \Moksafowo\Settings\AdvancedSections::TW_FIELD_LAYOUT );
 	}
 
 	/** 舊勾選搬到區塊開關上，免得從沒用過排序的站突然被套上排序。 */
-	private static function migrate_legacy_toggle(): void {
+	public static function migrate_legacy_toggle(): void {
 		$legacy = get_option( self::LEGACY_TOGGLE, null );
 		if ( null === $legacy ) {
 			return;

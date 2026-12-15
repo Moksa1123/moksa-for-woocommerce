@@ -87,37 +87,37 @@ class PayuniPayment {
 		self::$einvoice_enabled = 'yes' === get_option( 'moksafowo_payuni_payment_einvoice_enabled', 'no' );
 
 		OrderList::init();
-		OrderMetaBoxes::init();
-		PaymentResponse::init();
+		\Moksafowo\Support\RequestScope::order_screen( [ OrderMetaBoxes::class, 'init' ] );
+		\Moksafowo\Support\RequestScope::front( [ PaymentResponse::class, 'init' ] );
 
 		self::$allowed_payments = array(
-			Unified::GATEWAY_ID             => '\Moksafowo\Modules\Payuni\Gateways\Unified',
-			Credit::GATEWAY_ID              => '\Moksafowo\Modules\Payuni\Gateways\Credit',
-			Cvs::GATEWAY_ID                 => '\Moksafowo\Modules\Payuni\Gateways\Cvs',
-			Atm::GATEWAY_ID                 => '\Moksafowo\Modules\Payuni\Gateways\Atm',
-			Aftee::GATEWAY_ID               => '\Moksafowo\Modules\Payuni\Gateways\Aftee',
-			ApplePay::GATEWAY_ID            => '\Moksafowo\Modules\Payuni\Gateways\ApplePay',
-			GooglePay::GATEWAY_ID           => '\Moksafowo\Modules\Payuni\Gateways\GooglePay',
-			SamsungPay::GATEWAY_ID          => '\Moksafowo\Modules\Payuni\Gateways\SamsungPay',
-			LinePay::GATEWAY_ID             => '\Moksafowo\Modules\Payuni\Gateways\LinePay',
-			CreditUnionPay::GATEWAY_ID      => '\Moksafowo\Modules\Payuni\Gateways\CreditUnionPay',
-			ICash::GATEWAY_ID               => '\Moksafowo\Modules\Payuni\Gateways\ICash',
-			JKoPay::GATEWAY_ID              => '\Moksafowo\Modules\Payuni\Gateways\JKoPay',
-			CreditRed::GATEWAY_ID           => '\Moksafowo\Modules\Payuni\Gateways\CreditRed',
-			Gateways\PickupPay::GATEWAY_ID  => '\Moksafowo\Modules\Payuni\Gateways\PickupPay',
-			Gateways\ClickToPay::GATEWAY_ID => '\Moksafowo\Modules\Payuni\Gateways\ClickToPay',
+			'moksafowo_payuni_unified'    => '\Moksafowo\Modules\Payuni\Gateways\Unified',
+			'moksafowo_payuni_credit'     => '\Moksafowo\Modules\Payuni\Gateways\Credit',
+			'moksafowo_payuni_cvs'        => '\Moksafowo\Modules\Payuni\Gateways\Cvs',
+			'moksafowo_payuni_atm'        => '\Moksafowo\Modules\Payuni\Gateways\Atm',
+			'moksafowo_payuni_aftee'      => '\Moksafowo\Modules\Payuni\Gateways\Aftee',
+			'moksafowo_payuni_applepay'   => '\Moksafowo\Modules\Payuni\Gateways\ApplePay',
+			'moksafowo_payuni_googlepay'  => '\Moksafowo\Modules\Payuni\Gateways\GooglePay',
+			'moksafowo_payuni_samsungpay' => '\Moksafowo\Modules\Payuni\Gateways\SamsungPay',
+			'moksafowo_payuni_linepay'    => '\Moksafowo\Modules\Payuni\Gateways\LinePay',
+			'moksafowo_payuni_unionpay'   => '\Moksafowo\Modules\Payuni\Gateways\CreditUnionPay',
+			'moksafowo_payuni_icash'      => '\Moksafowo\Modules\Payuni\Gateways\ICash',
+			'moksafowo_payuni_jkopay'     => '\Moksafowo\Modules\Payuni\Gateways\JKoPay',
+			'moksafowo_payuni_credit_red' => '\Moksafowo\Modules\Payuni\Gateways\CreditRed',
+			'moksafowo_payuni_pickup_pay' => '\Moksafowo\Modules\Payuni\Gateways\PickupPay',
+			'moksafowo_payuni_clicktopay' => '\Moksafowo\Modules\Payuni\Gateways\ClickToPay',
 		);
 
 		$number_of_payments = get_option( 'moksafowo_payuni_payment_installment_number_of_payments', array() );
 
 		self::$available_installments = array(
-			CreditInstallment3::GATEWAY_ID  => '\Moksafowo\Modules\Payuni\Gateways\CreditInstallment3',
-			CreditInstallment6::GATEWAY_ID  => '\Moksafowo\Modules\Payuni\Gateways\CreditInstallment6',
-			CreditInstallment9::GATEWAY_ID  => '\Moksafowo\Modules\Payuni\Gateways\CreditInstallment9',
-			CreditInstallment12::GATEWAY_ID => '\Moksafowo\Modules\Payuni\Gateways\CreditInstallment12',
-			CreditInstallment18::GATEWAY_ID => '\Moksafowo\Modules\Payuni\Gateways\CreditInstallment18',
-			CreditInstallment24::GATEWAY_ID => '\Moksafowo\Modules\Payuni\Gateways\CreditInstallment24',
-			CreditInstallment30::GATEWAY_ID => '\Moksafowo\Modules\Payuni\Gateways\CreditInstallment30',
+			'moksafowo_payuni_installment_3'  => '\Moksafowo\Modules\Payuni\Gateways\CreditInstallment3',
+			'moksafowo_payuni_installment_6'  => '\Moksafowo\Modules\Payuni\Gateways\CreditInstallment6',
+			'moksafowo_payuni_installment_9'  => '\Moksafowo\Modules\Payuni\Gateways\CreditInstallment9',
+			'moksafowo_payuni_installment_12' => '\Moksafowo\Modules\Payuni\Gateways\CreditInstallment12',
+			'moksafowo_payuni_installment_18' => '\Moksafowo\Modules\Payuni\Gateways\CreditInstallment18',
+			'moksafowo_payuni_installment_24' => '\Moksafowo\Modules\Payuni\Gateways\CreditInstallment24',
+			'moksafowo_payuni_installment_30' => '\Moksafowo\Modules\Payuni\Gateways\CreditInstallment30',
 		);
 
 		foreach ( self::$available_installments as $key => $installment ) {

@@ -31,18 +31,6 @@ final class CvsAddressFields {
 	/** @var int 這次請求下了超商單的會員 ID，寫回會員資料時要保留原地址。 */
 	private static int $keep_customer_id = 0;
 
-	public static function init(): void {
-		add_filter( 'woocommerce_checkout_fields', [ __CLASS__, 'classic_fields' ], 120 );
-		add_action( 'woocommerce_after_checkout_validation', [ __CLASS__, 'validate_classic_method' ], 10, 2 );
-		add_action( 'woocommerce_checkout_update_customer', [ __CLASS__, 'keep_customer_address' ], 10, 2 );
-		add_action( 'woocommerce_checkout_create_order', [ __CLASS__, 'clear_classic_order_address' ], 110, 2 );
-		add_filter( 'woocommerce_get_country_locale', [ __CLASS__, 'relax_locale' ], 210 );
-		add_filter( 'woocommerce_get_country_locale_default', [ __CLASS__, 'relax_locale_default' ], 210 );
-		add_action( 'woocommerce_store_api_checkout_update_order_from_request', [ __CLASS__, 'clear_block_order_address' ], 110 );
-		add_action( 'woocommerce_before_customer_object_save', [ __CLASS__, 'keep_block_customer_address' ] );
-		add_action( 'woocommerce_store_api_checkout_order_processed', [ __CLASS__, 'stop_keeping_customer_address' ] );
-		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'enqueue' ] );
-	}
 
 	/** 預設看後台設定，可用 moksafowo_cvs_hide_address_fields 覆寫。 */
 	public static function enabled(): bool {

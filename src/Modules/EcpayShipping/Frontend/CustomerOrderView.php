@@ -13,14 +13,6 @@ defined( 'ABSPATH' ) || exit;
 
 final class CustomerOrderView {
 
-	public static function init(): void {
-		add_action( 'woocommerce_order_details_before_order_table', [ __CLASS__, 'render' ], 5, 1 );
-		// 不整列覆寫「運送」：會吃掉運費金額，也會影響非綠界訂單。
-		add_filter( 'woocommerce_order_item_name', [ __CLASS__, 'filter_item_name' ], 10, 2 );
-		add_filter( 'woocommerce_order_shipping_method', [ __CLASS__, 'filter_shipping_method_string' ], 10, 2 ); // HPOS 訂單列表「運送至」column
-		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'enqueue_copy_script' ], 20 ); // priority 20 確保 register 先跑
-	}
-
 	public static function enqueue_copy_script(): void {
 		if ( ! function_exists( 'is_account_page' ) || ! ( is_account_page() || is_order_received_page() ) ) { // 感謝頁也會顯示物流卡片
 			return;

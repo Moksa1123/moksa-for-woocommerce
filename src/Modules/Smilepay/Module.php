@@ -63,6 +63,6 @@ final class Module extends AbstractGatewayModule {
 	}
 
 	protected function boot_extras(): void {
-		Frontend\CustomerPaymentInfo::init();
+		\Moksafowo\Modules\Shared\Frontend\PaymentInfoBox::register( [ Frontend\CustomerPaymentInfo::class, 'resolve' ] );
 	}
 }

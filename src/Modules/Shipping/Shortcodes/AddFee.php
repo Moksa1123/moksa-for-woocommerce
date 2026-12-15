@@ -7,10 +7,6 @@ defined( 'ABSPATH' ) || exit;
 
 final class AddFee {
 
-	public static function init(): void {
-		add_shortcode( 'moksafowo_addfee', [ self::class, 'render' ] );
-	}
-
 	public static function render( $atts ): string {
 		$atts = shortcode_atts(
 			[

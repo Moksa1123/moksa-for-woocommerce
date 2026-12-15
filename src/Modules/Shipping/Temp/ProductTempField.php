@@ -10,35 +10,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class ProductTempField {
 
-	public static function init(): void {
-		add_action( 'woocommerce_product_options_shipping', [ __CLASS__, 'render_simple_field' ] );
-		add_action( 'woocommerce_admin_process_product_object', [ __CLASS__, 'save_simple_field' ] );
-		add_action( 'woocommerce_variation_options', [ __CLASS__, 'render_variation_field' ], 10, 3 );
-		add_action( 'woocommerce_save_product_variation', [ __CLASS__, 'save_variation_field' ], 10, 2 );
-		add_filter( 'manage_edit-product_columns', [ __CLASS__, 'add_list_column' ], 20 );
-		add_action( 'manage_product_posts_custom_column', [ __CLASS__, 'render_list_column' ], 10, 2 );
-		add_action( 'admin_enqueue_scripts', [ __CLASS__, 'list_column_styles' ] );
-		add_action( 'restrict_manage_posts', [ __CLASS__, 'render_list_filter' ] );
-		add_filter( 'parse_query', [ __CLASS__, 'apply_list_filter' ] );
-		// WP core 的 quick_edit_custom_box 在商品列表會跑版，改走 WC hook。
-		add_action( 'woocommerce_product_quick_edit_end', [ __CLASS__, 'render_wc_quick_edit_field' ] );
-		add_action( 'woocommerce_product_bulk_edit_end', [ __CLASS__, 'render_wc_bulk_edit_field' ] );
-		add_action( 'woocommerce_product_quick_edit_save', [ __CLASS__, 'save_wc_quick_edit' ] );
-		add_action( 'woocommerce_product_bulk_edit_save', [ __CLASS__, 'save_wc_bulk_edit' ] );
-		// WC 不會預填自訂欄位，由 JS 從列上的 data 屬性帶入。
-		add_action( 'admin_enqueue_scripts', [ __CLASS__, 'inline_quick_edit_js' ] );
-	}
 
-
-	public static function init_csv_hooks(): void {
-		add_filter( 'woocommerce_product_export_column_names', [ __CLASS__, 'csv_add_column' ] );
-		add_filter( 'woocommerce_product_export_product_default_columns', [ __CLASS__, 'csv_add_column' ] );
-		add_filter( 'woocommerce_product_export_product_column_moksafowo_product_temp', [ __CLASS__, 'csv_export_value' ], 10, 2 );
-		add_filter( 'woocommerce_csv_product_import_mapping_options', [ __CLASS__, 'csv_import_mapping_options' ] );
-		add_filter( 'woocommerce_csv_product_import_mapping_default_columns', [ __CLASS__, 'csv_import_mapping_defaults' ] );
-		add_filter( 'woocommerce_product_importer_parsed_data', [ __CLASS__, 'csv_import_parse_value' ], 10, 2 );
-		add_action( 'woocommerce_product_import_inserted_product_object', [ __CLASS__, 'csv_import_save_value' ], 10, 2 );
-	}
 
 	public static function list_column_styles(): void {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;

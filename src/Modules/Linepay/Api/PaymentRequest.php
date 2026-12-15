@@ -290,13 +290,13 @@ final class PaymentRequest {
 			} elseif ( StatusCode::CANCELLED_EXPIRED === $check_code ) {
 				$order->update_meta_data( '_moksafowo_linepay_payment_status', Constants::PAYMENT_STATUS_CANCELLED );
 				$order->save();
-				$order->update_status( LinePay::$fail_order_status );
+				$order->update_status( LinePay::fail_order_status() );
 				$order->add_order_note( __( 'The LINE Pay payment was cancelled or has expired', 'moksa-for-woocommerce' ) );
 
 			} elseif ( StatusCode::FAILED === $check_code ) {
 				$order->update_meta_data( '_moksafowo_linepay_payment_status', Constants::PAYMENT_STATUS_FAILED );
 				$order->save();
-				$order->update_status( LinePay::$fail_order_status );
+				$order->update_status( LinePay::fail_order_status() );
 				$order->add_order_note( __( 'The LINE Pay transaction failed', 'moksa-for-woocommerce' ) );
 
 			} else {
@@ -733,7 +733,7 @@ final class PaymentRequest {
 	}
 
 	private function check_payment_and_update_order_note( $order, $context ): void {
-		if ( LinePay::$detail_payment_status_note_enabled || apply_filters( 'moksafowo_linepay_enable_detail_note', false ) ) {
+		if ( LinePay::detail_note_enabled() || apply_filters( 'moksafowo_linepay_enable_detail_note', false ) ) {
 			$check_status = $this->check( $order );
 			$check_code   = $check_status->returnCode;
 			$check_msg    = $check_status->returnMessage;

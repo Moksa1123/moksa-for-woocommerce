@@ -29,10 +29,6 @@ final class OrderField {
 	/** @var \WeakMap<\WP_REST_Request,true>|null 已在存檔前處理過本欄位的請求（批次的每個子請求各自一個物件）。 */
 	private static ?\WeakMap $applied = null;
 
-	public static function init(): void {
-		add_action( 'rest_api_init', [ __CLASS__, 'register' ] );
-		add_filter( 'woocommerce_rest_pre_insert_shop_order_object', [ __CLASS__, 'pre_insert' ], 10, 3 );
-	}
 
 	public static function register(): void {
 		register_rest_field(

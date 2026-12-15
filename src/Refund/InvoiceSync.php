@@ -43,10 +43,6 @@ final class InvoiceSync {
 		'amego'    => Keys::AMEGO_INVOICE_INVALID_AT,
 	];
 
-	public static function init(): void {
-		add_action( self::HOOK, [ __CLASS__, 'run' ], 10, 1 );
-	}
-
 	public static function start( \WC_Order_Refund $refund ): void {
 		$order = wc_get_order( $refund->get_parent_id() );
 		if ( ! $order instanceof \WC_Order ) {

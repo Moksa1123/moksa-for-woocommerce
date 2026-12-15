@@ -65,8 +65,11 @@ final class Module extends AbstractModule {
 		}
 
 		PayuniPayment::init();
-		Frontend\CustomerPaymentInfo::init();
-		SubscriptionRenewal::boot();
+		\Moksafowo\Modules\Shared\Frontend\PaymentInfoBox::register( [ Frontend\CustomerPaymentInfo::class, 'resolve' ] );
+		// 續扣支援 WooCommerce Subscriptions 與 WP Subscription；兩個都沒裝就不必載入續扣類別。
+		if ( class_exists( 'WC_Subscriptions' ) || class_exists( 'SpringDevs\Subscription\Illuminate\Helper' ) ) {
+			SubscriptionRenewal::boot();
+		}
 		Embed\Embed::init();
 
 		$ids = is_array( PayuniPayment::$allowed_payments ) ? array_keys( PayuniPayment::$allowed_payments ) : [];

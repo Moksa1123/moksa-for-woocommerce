@@ -14,12 +14,6 @@ defined( 'ABSPATH' ) || exit;
  */
 final class CvsStoreRequired {
 
-	public static function init(): void {
-		add_action( 'woocommerce_checkout_process', [ __CLASS__, 'validate_classic' ] );
-		// 一定要在各家 save_to_order（20）之後，否則讀不到門市。
-		add_action( 'woocommerce_store_api_checkout_update_order_from_request', [ __CLASS__, 'validate_block' ], 30, 2 );
-	}
-
 	public static function validate_classic(): void {
 		// 跟 WC core 驗同一顆 nonce。
 		if ( ! isset( $_POST['woocommerce-process-checkout-nonce'] )

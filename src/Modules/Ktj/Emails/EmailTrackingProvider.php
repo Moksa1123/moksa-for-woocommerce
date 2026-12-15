@@ -17,9 +17,6 @@ final class EmailTrackingProvider {
 
 	public const TRACKING_URL = 'https://www.kerrytj.com/zh/checking';
 
-	public static function init(): void {
-		add_filter( 'moksafowo_shipping_tracking_entries', [ __CLASS__, 'maybe_provide' ], 10, 2 );
-	}
 
 	/**
 	 * @param array<int,array<string,string>> $entries 其他物流已提供的列。

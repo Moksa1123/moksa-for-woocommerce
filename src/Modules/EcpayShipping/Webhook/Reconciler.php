@@ -12,22 +12,17 @@ defined( 'ABSPATH' ) || exit;
 final class Reconciler {
 
 
-	public static function init(): void {
-		add_filter(
-			'moksafowo_shipping_reconcilers',
-			static function ( array $r ): array {
-				$r['ecpay'] = [ __CLASS__, 'reconcile' ];
-				return $r;
-			}
-		);
-		add_filter(
-			'moksafowo_shipping_reconcile_meta_keys',
-			static function ( array $keys ): array {
-				$keys[] = \Moksafowo\Order\Meta\Keys::ECPAY_LOGISTIC_RECORDS;
-				$keys[] = \Moksafowo\Order\Meta\Keys::ECPAY_LOGISTIC_ID;
-				return $keys;
-			}
-		);
+	/** 掛在 moksafowo_shipping_reconcilers：登記綠界的狀態對帳。 */
+	public static function add_reconciler( array $r ): array {
+		$r['ecpay'] = [ __CLASS__, 'reconcile' ];
+		return $r;
+	}
+
+	/** 掛在 moksafowo_shipping_reconcile_meta_keys：有這些 meta 的訂單才要對帳。 */
+	public static function add_meta_keys( array $keys ): array {
+		$keys[] = Keys::ECPAY_LOGISTIC_RECORDS;
+		$keys[] = Keys::ECPAY_LOGISTIC_ID;
+		return $keys;
 	}
 
 	/** @return bool 有送出查詢就 true，上層就不再問別家。 */

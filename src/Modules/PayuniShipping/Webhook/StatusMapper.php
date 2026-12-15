@@ -32,9 +32,6 @@ final class StatusMapper extends AbstractStatusMapper {
 		'81'    => 'moksa-store-closed', // 門市暫歇
 	];
 
-	public static function init(): void {
-		add_action( 'moksafowo_payuni_update_shipping_order_status', [ __CLASS__, 'handle_legacy_action' ], 20, 3 );
-	}
 
 	public static function handle_legacy_action( \WC_Order $order, string $code, string $desc ): void {
 		if ( '92' === (string) $code && str_contains( (string) $desc, 'AOL' ) ) {

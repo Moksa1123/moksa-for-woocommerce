@@ -14,7 +14,7 @@ final class Url {
 	}
 
 	public static function request_host(): string {
-		switch ( \Moksafowo\Modules\Linepay\LinePay::$env_status ) {
+		switch ( \Moksafowo\Modules\Linepay\LinePay::env_status() ) {
 			case Constants::ENV_SANDBOX:
 				return Constants::HOST_SANDBOX;
 			case Constants::ENV_REAL:

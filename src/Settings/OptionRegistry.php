@@ -17,11 +17,6 @@ final class OptionRegistry {
 	private const PREFIXES    = [ 'moksafowo_', 'Moksafowo_', 'Mo_LinePay_', 'woocommerce_moksafowo_', 'woocommerce_moksafowo-' ];
 	private const SKIP_PREFIX = [ 'moksafowo_lock_', 'moksafowo_cs_lock_', 'moksafowo_cs_rl_lock_' ];
 
-	public static function boot(): void {
-		add_action( 'added_option', [ self::class, 'track' ] );
-		add_action( 'init', [ self::class, 'maybe_backfill' ], 20 );
-	}
-
 	public static function track( $name ): void {
 		if ( is_string( $name ) && self::ours( $name ) ) {
 			self::add( [ $name ] );

@@ -12,11 +12,6 @@ final class PaymentQuery {
 	public const NONCE      = 'moksafowo_payment_query';
 	public const CAPABILITY = 'edit_shop_orders';
 
-	public static function boot(): void {
-		add_action( 'wp_ajax_' . self::ACTION, [ __CLASS__, 'handle' ] );
-		add_action( 'admin_enqueue_scripts', [ __CLASS__, 'enqueue' ] );
-	}
-
 	/** @return array<string,callable> payment_method 前綴 => 查詢 callable */
 	public static function handlers(): array {
 		$out = [];

@@ -14,7 +14,12 @@ final class PaymentInfoBox {
 	private static bool $email_registered = false;
 
 
-	public static function register( callable $resolver ): void {
+	/**
+	 * 登記一家金流的付款資訊來源。
+	 *
+	 * @param array{0:class-string,1:string} $resolver 回呼（類別名、方法名）；不宣告 callable，PHP 檢查 callable 時就會載入類別。
+	 */
+	public static function register( array $resolver ): void {
 		self::$resolvers[] = $resolver;
 
 		if ( ! self::$email_registered ) {

@@ -39,15 +39,6 @@ final class Guard {
 	// 這個請求裡金流已自己 flag() 的訂單，finish() 不再重記。
 	private static array $flagged = [];
 
-	public static function init(): void {
-		add_action( 'wp_ajax_woocommerce_refund_line_items', [ __CLASS__, 'before_refund' ], 1 );
-		add_action( 'wp_ajax_' . self::AJAX_TOKEN, [ __CLASS__, 'ajax_new_token' ] );
-		add_action( 'woocommerce_order_refunded', [ __CLASS__, 'after_refund' ], 5, 2 );
-		add_action( 'admin_enqueue_scripts', [ __CLASS__, 'enqueue' ] );
-		add_action( 'moksafowo_refund_token_cleanup', [ __CLASS__, 'cleanup_token' ] );
-		add_action( 'woocommerce_create_refund', [ __CLASS__, 'before_create_refund' ], 1, 2 );
-	}
-
 	public static function last4( \WC_Order $order ): string {
 		$number = (string) $order->get_order_number();
 		return function_exists( 'mb_substr' ) ? mb_substr( $number, -4 ) : substr( $number, -4 );

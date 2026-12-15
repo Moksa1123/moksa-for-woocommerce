@@ -11,13 +11,6 @@ final class SingleCountryDefault {
 
 	public const OPTION = 'moksafowo_single_country_default';
 
-	public static function init(): void {
-		if ( 'yes' !== get_option( self::OPTION, 'yes' ) ) {
-			return;
-		}
-		add_filter( 'woocommerce_customer_default_location_array', [ __CLASS__, 'fill_country' ], 20 );
-	}
-
 	public static function fill_country( $location ) {
 		if ( ! is_array( $location ) || ! empty( $location['country'] ) ) {
 			return $location;

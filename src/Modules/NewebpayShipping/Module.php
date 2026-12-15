@@ -55,14 +55,15 @@ final class Module extends AbstractModule {
 		add_action( 'wp_ajax_moksafowo_newebpay_shipping_create', [ __CLASS__, 'ajax_create_shipment' ] );
 		add_action( 'wp_ajax_moksafowo_newebpay_shipping_query', [ __CLASS__, 'ajax_query_shipment' ] );
 		add_action( 'wp_ajax_moksafowo_newebpay_shipping_trace', [ __CLASS__, 'ajax_trace_shipment' ] );
-		Frontend\StoreSelector::init();
-		Frontend\CustomerOrderView::init();
+		\Moksafowo\Support\RequestScope::front( [ Frontend\StoreSelector::class, 'init' ] );
+		\Moksafowo\Support\RequestScope::front( [ Frontend\CustomerOrderView::class, 'init' ] );
 		add_filter( 'woocommerce_order_get_formatted_shipping_address', [ __CLASS__, 'store_as_shipping_address' ], 10, 3 );
-		Emails\EmailTrackingProvider::init();
-		add_filter( \Moksafowo\Modules\Shipping\Admin\CvsStoreEditor::PROVIDERS_FILTER, [ __CLASS__, 'register_cvs_store_editor' ] );
+		add_filter( 'moksafowo_shipping_tracking_entries', [ Emails\EmailTrackingProvider::class, 'maybe_provide' ], 10, 3 );
+		// 字串和 Shipping\Admin\CvsStoreEditor::PROVIDERS_FILTER 相同（tests/Unit/HookNameLiteralTest.php 會比對）；讀常數會載入整個類別。
+		add_filter( 'moksafowo_cvs_store_editor_providers', [ __CLASS__, 'register_cvs_store_editor' ] );
 
 		if ( is_admin() ) {
-			Admin\OrderMetaBox::init();
+			\Moksafowo\Support\RequestScope::order_screen( [ Admin\OrderMetaBox::class, 'init' ] );
 		}
 	}
 

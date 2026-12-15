@@ -44,10 +44,6 @@ final class PaidOrder {
 
 	public const RETRY_HOOK = 'moksafowo_paid_order_retry';
 
-	public static function init(): void {
-		add_action( self::RETRY_HOOK, [ self::class, 'retry' ], 10, 2 );
-	}
-
 	private static function schedule_retry( int $order_id, string $transaction_id ): void {
 		if ( ! function_exists( 'as_schedule_single_action' ) ) {
 			return;

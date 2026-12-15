@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.35.1
+Stable tag: 1.35.2
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -191,6 +191,10 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 5. Issuing an e-invoice from the order screen, including carrier type and mobile barcode entry.
 
 == Changelog ==
+
+= 1.35.2 - 2026-12-15 =
+* Changed: Each page now loads only the parts of the plugin it needs, so pages that don't use payments, shipping or invoices load far less code and make one extra database query at most.
+* Changed: LINE Pay settings are read only when a LINE Pay payment needs them; settings saved by older versions keep working as before.
 
 = 1.35.1 - 2026-12-15 =
 * Changed: Fewer database queries on every page. Settings that are read on most requests are loaded together in one query, and settings read many times in one request are remembered.
@@ -425,6 +429,9 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 * PAYUNi uncaptured card payments can be cancelled from the refund screen; refunds work for disabled payment methods; split shipments, PAYUNi printing, cash on delivery limits, checkout phone and invoice checks, SmilePay test mode and email fixes.
 
 == Upgrade Notice ==
+
+= 1.35.2 =
+Lighter pages: each page loads only the parts of the plugin it needs.
 
 = 1.35.1 =
 Faster pages: far fewer database queries for this plugin's settings. Kerry TJ: register timed-out waybill numbers to the order.

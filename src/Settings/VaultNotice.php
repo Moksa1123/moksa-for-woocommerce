@@ -22,10 +22,6 @@ final class VaultNotice {
 		'moksafowo_sf_express_' => array( 'SF Express', 'moksafowo-sf-express' ),
 	);
 
-	public static function boot(): void {
-		add_action( 'admin_notices', array( self::class, 'render' ) );
-	}
-
 	public static function render(): void {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
 			return;

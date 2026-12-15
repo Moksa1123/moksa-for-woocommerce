@@ -50,14 +50,12 @@ final class Module extends AbstractModule {
 	}
 
 	public function boot(): void {
-		Frontend\CheckoutFields::init();
+		// 結帳欄位：只在會出現結帳、訂單資料或寄信的請求啟動（規則見 RequestScope::checkout_fields()）。
+		\Moksafowo\Support\RequestScope::checkout_fields( [ Frontend\CheckoutFields::class, 'init' ] );
 
 		if ( is_admin() ) {
-			Admin\OrderMetaBox::init();
-			\Moksafowo\Modules\Shared\Invoice\OrderListColumn::init();
-			\Moksafowo\Modules\Shared\Invoice\OrderListColumn::register_manual_issuer( 'ecpay', 'moksafowo_ecpay_invoice_issue_when', [ Operations\Issue::class, 'run' ] );
-			Operations\LegacyInvalid::init();
-			Operations\LegacyAllowance::init();
+			\Moksafowo\Support\RequestScope::order_screen( [ Admin\OrderMetaBox::class, 'init' ] );
+			\Moksafowo\Support\RequestScope::order_screen( [ __CLASS__, 'boot_order_list' ] );
 		}
 
 		$when = (string) get_option( 'moksafowo_ecpay_invoice_issue_when', 'paid' );
@@ -76,7 +74,16 @@ final class Module extends AbstractModule {
 			add_action( 'woocommerce_order_status_refunded', [ Operations\AutoInvalid::class, 'schedule' ] );
 			add_action( 'woocommerce_order_status_failed', [ Operations\AutoInvalid::class, 'schedule' ] );
 		}
-		add_action( Operations\AutoInvalid::HOOK, [ Operations\AutoInvalid::class, 'run' ], 10, 1 );
+		// 字串和 Operations\AutoInvalid::HOOK 相同（tests/Unit/HookNameLiteralTest.php 會比對）。
+		add_action( 'moksafowo_ecpay_invoice_auto_invalid', [ Operations\AutoInvalid::class, 'run' ], 10, 1 );
+	}
+
+	/** 訂單列表的發票欄、手動開立與舊版作廢／折讓（訂單畫面、AJAX）。 */
+	public static function boot_order_list(): void {
+		\Moksafowo\Modules\Shared\Invoice\OrderListColumn::init();
+		\Moksafowo\Modules\Shared\Invoice\OrderListColumn::register_manual_issuer( 'ecpay', 'moksafowo_ecpay_invoice_issue_when', [ Operations\Issue::class, 'run' ] );
+		Operations\LegacyInvalid::init();
+		Operations\LegacyAllowance::init();
 	}
 
 	public static function maybe_issue( int $order_id ): void {

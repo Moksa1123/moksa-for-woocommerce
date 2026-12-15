@@ -34,7 +34,8 @@ abstract class AbstractGatewayModule extends AbstractModule {
 	}
 
 	public function boot(): void {
-		if ( static::uses_allowlist() ) {
+		// 只在第一次啟用時帶入：已經帶過就不必算付款方式清單（會載入付款方式類別）。
+		if ( static::uses_allowlist() && 'yes' !== get_option( 'moksafowo_' . $this->slug() . '_methods_seeded' ) ) {
 			$unified      = static::unified_gateway_id();
 			$seed_methods = null !== $unified
 				? array_values( array_filter( array_keys( static::gateway_map() ), static fn( string $id ): bool => $id !== $unified ) )
@@ -82,7 +83,9 @@ abstract class AbstractGatewayModule extends AbstractModule {
 	public static function register_gateways( array $gateways ): array {
 		// 試算每次 cart update 都會跑 gateway 迴圈，兩個 option 在這裡一次讀好傳下去。
 		[ $mode, $allowlist ] = static::fetch_gateway_options();
-		$all                  = \Moksafowo\Modules\Shared\Admin\RefundContext::needs_all_gateways();
+		// 退款時要列出全部付款方式；只可能發生在 AJAX、admin.php（HPOS 訂單）、post.php（舊版訂單），其他頁不必載入判斷類別。
+		$all = is_admin() && ( wp_doing_ajax() || in_array( $GLOBALS['pagenow'] ?? '', [ 'admin.php', 'post.php' ], true ) )
+			&& \Moksafowo\Modules\Shared\Admin\RefundContext::needs_all_gateways();
 		foreach ( static::gateway_map() as $id => $class ) {
 			if ( $all || static::should_register_gateway( (string) $id, $mode, $allowlist ) ) {
 				$gateways[] = $class;

@@ -16,9 +16,6 @@ final class PersonalizationTags {
 	// 對齊 WC Internal\EmailEditor\Integration::EMAIL_POST_TYPE；不直接引用，Internal 隨時可能改。
 	private const EMAIL_POST_TYPE = 'woo_email';
 
-	public static function init(): void {
-		add_filter( 'woocommerce_email_editor_register_personalization_tags', [ __CLASS__, 'register' ] );
-	}
 
 	public static function register( $registry ) {
 		$tag_class = '\Automattic\WooCommerce\EmailEditor\Engine\PersonalizationTags\Personalization_Tag';
