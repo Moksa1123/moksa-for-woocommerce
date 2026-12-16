@@ -128,6 +128,34 @@ namespace Moksafowo\Tests\Unit {
 			self::assertStringNotContainsString( 'MOWPv1:', $log );
 		}
 
+		public function test_callbacks_registered_without_wrap_option_are_listed_once_read(): void {
+			Vault::reset_request_state();
+			$cipher = self::foreign( 'old-secret-0123456789abcdef0123' );
+			self::assertSame( '', Vault::on_read( $cipher, 'moksafowo_sf_app_secret' ) );
+			self::assertSame( array( 'moksafowo_sf_app_secret' ), Vault::unreadable() );
+		}
+
+		public function test_sf_secrets_are_encrypted_on_first_save_and_read_back(): void {
+			foreach ( \Moksafowo\Modules\Sf\Module::SECRET_OPTIONS as $option ) {
+				unset( $GLOBALS['moksafowo_test_filters'][ 'pre_update_option_' . $option ], $GLOBALS['moksafowo_test_filters'][ 'option_' . $option ] );
+			}
+			\Moksafowo\Modules\Sf\Module::wrap_secrets();
+			foreach ( \Moksafowo\Modules\Sf\Module::SECRET_OPTIONS as $option ) {
+				$save = $GLOBALS['moksafowo_test_filters'][ 'pre_update_option_' . $option ] ?? array();
+				self::assertCount( 1, $save, $option );
+				// 登記的是類別名稱字串：Vault 不必先載入，存值時才由 autoload 載入。
+				self::assertSame( array( Vault::class, 'on_update' ), $save[0][0] );
+				self::assertSame( 3, $save[0][1] );
+
+				$stored = call_user_func( $save[0][0], 'secret-for-' . $option, '', $option );
+				self::assertStringStartsWith( 'MOWPv1:', $stored, $option . ' 第一次存值就要加密' );
+				self::assertStringNotContainsString( 'secret-for-', $stored );
+
+				$GLOBALS['moksafowo_test_options'][ $option ] = $stored;
+				self::assertSame( 'secret-for-' . $option, get_option( $option ) );
+			}
+		}
+
 		public function test_resaving_clears_the_list(): void {
 			$GLOBALS['moksafowo_test_options'][ self::KEY ] = self::foreign( 'old-secret-0123456789abcdef0123' );
 			get_option( self::KEY );

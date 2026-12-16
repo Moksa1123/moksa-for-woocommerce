@@ -2,46 +2,42 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Moksa for WooCommerce 1.35.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/p\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-15T02:35:46+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-16T11:45:08+00:00\n"
+"Project-Id-Version: Moksa for WooCommerce 1.35.3\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
 "X-Domain: moksa-for-woocommerce\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: moksa-for-woocommerce.php
+#: moksa-for-woocommerce.php:3
 #: src/Modules/OrderLookup/Ability.php:23
 msgid "Moksa for WooCommerce"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: moksa-for-woocommerce.php
+#: moksa-for-woocommerce.php:4
 msgid "https://github.com/Moksa1123/moksa-for-woocommerce"
 msgstr ""
 
 #. Description of the plugin
-#: moksa-for-woocommerce.php
+#: moksa-for-woocommerce.php:5
 msgid "Taiwan payment, shipping and e-invoice toolkit for WooCommerce. Enable the provider modules you need (ECPay, NewebPay, PAYUNi, SmilePay, LINE Pay, PayNow, PChomePay, TapPay, Shopline Payments, ezPay, AMEGO). HPOS-ready, Block Checkout-ready."
 msgstr ""
 
 #. Author of the plugin
-#: moksa-for-woocommerce.php
+#: moksa-for-woocommerce.php:12
 msgid "MoksaWeb"
 msgstr ""
 
 #. Author URI of the plugin
-#: moksa-for-woocommerce.php
+#: moksa-for-woocommerce.php:13
 msgid "https://moksaweb.com/"
-msgstr ""
-
-#: moksa-for-woocommerce.php:43
-msgid "MO ECtools: composer autoload missing. Run `composer install` in the plugin directory."
 msgstr ""
 
 #. translators: 1: required PHP, 2: current PHP.
@@ -255,22 +251,23 @@ msgstr ""
 #: src/Modules/EcpayShipping/Operations/PrintProxy.php:142
 #: src/Modules/EcpayShipping/Operations/PrintProxy.php:215
 #: src/Modules/Ktj/Admin/OrderCard.php:37
-#: src/Modules/Ktj/Local/Actions.php:135
-#: src/Modules/Ktj/Local/Actions.php:330
-#: src/Modules/Ktj/Local/Actions.php:479
-#: src/Modules/Ktj/Local/Actions.php:597
-#: src/Modules/Ktj/Rest/OrderField.php:142
-#: src/Modules/Linepay/LinePay.php:79
-#: src/Modules/NewebpayShipping/Module.php:144
-#: src/Modules/NewebpayShipping/Module.php:169
-#: src/Modules/NewebpayShipping/Module.php:223
+#: src/Modules/Ktj/Local/Actions.php:134
+#: src/Modules/Ktj/Local/Actions.php:329
+#: src/Modules/Ktj/Local/Actions.php:489
+#: src/Modules/Ktj/Local/Actions.php:607
+#: src/Modules/Ktj/Rest/OrderField.php:138
+#: src/Modules/Linepay/LinePay.php:116
+#: src/Modules/NewebpayShipping/Module.php:145
+#: src/Modules/NewebpayShipping/Module.php:170
+#: src/Modules/NewebpayShipping/Module.php:224
 #: src/Modules/NewebpayShipping/Operations/PickupNotice.php:43
 #: src/Modules/OrderLookup/Ability.php:1357
 #: src/Modules/OrderLookup/AddOrderNote.php:16
 #: src/Modules/Payuni/Embed/Embed.php:395
 #: src/Modules/Payuni/PayuniPayment.php:217
 #: src/Modules/PayuniShipping/Operations/PrintProxy.php:89
-#: src/Modules/Shared/Admin/PaymentQuery.php:56
+#: src/Modules/Sf/Admin/OrderCard.php:241
+#: src/Modules/Shared/Admin/PaymentQuery.php:51
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:328
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:339
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:381
@@ -296,8 +293,8 @@ msgstr ""
 msgid "Nothing was changed. Over MCP this tool only previews the change. To apply it, ask Moksa AI in the WordPress admin and confirm there."
 msgstr ""
 
-#: src/Modules/Address/AdminAddressDisplay.php:37
-#: src/Modules/Address/AdminAddressDisplay.php:41
+#: src/Modules/Address/AdminAddressDisplay.php:29
+#: src/Modules/Address/AdminAddressDisplay.php:33
 #: src/Modules/Address/FieldManager.php:101
 #: src/Modules/Address/FieldManager.php:122
 #: src/Modules/EcpayShipping/Settings/SettingsTab.php:145
@@ -306,13 +303,13 @@ msgid "Phone"
 msgstr ""
 
 #. translators: %s: phone number
-#: src/Modules/Address/AdminAddressDisplay.php:63
+#: src/Modules/Address/AdminAddressDisplay.php:55
 #, php-format
 msgid "Billing: %s"
 msgstr ""
 
 #. translators: %s: phone number
-#: src/Modules/Address/AdminAddressDisplay.php:67
+#: src/Modules/Address/AdminAddressDisplay.php:59
 #, php-format
 msgid "Shipping: %s"
 msgstr ""
@@ -328,8 +325,8 @@ msgstr ""
 
 #: src/Modules/Address/BlockField.php:360
 #: src/Modules/Address/BlockField.php:464
-#: src/Modules/Address/TwAddress.php:196
-#: src/Modules/Address/TwAddress.php:241
+#: src/Modules/Address/TwAddress.php:230
+#: src/Modules/Address/TwAddress.php:275
 msgid "Select…"
 msgstr ""
 
@@ -2370,215 +2367,215 @@ msgstr ""
 msgid "Enter a Taiwanese mobile number: 10 digits starting with 09 (for example 0912345678)."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:87
+#: src/Modules/AiAssistant/Admin/Hub.php:80
 msgid "Moksa AI and Storefront support are both switched off, so there is nothing to configure here yet."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:89
+#: src/Modules/AiAssistant/Admin/Hub.php:82
 msgid "Go to the module list"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:107
+#: src/Modules/AiAssistant/Admin/Hub.php:100
 #: src/Settings/KitScreen.php:629
 msgid "Settings saved."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:124
-#: src/Plugin.php:90
+#: src/Modules/AiAssistant/Admin/Hub.php:117
+#: src/Plugin.php:113
 msgid "Settings"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:131
+#: src/Modules/AiAssistant/Admin/Hub.php:124
 msgid "Support messages"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:147
+#: src/Modules/AiAssistant/Admin/Hub.php:140
 msgid "The WordPress 7.0 AI Client was found"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:148
+#: src/Modules/AiAssistant/Admin/Hub.php:141
 msgid "The WordPress 7.0 AI Client was not found"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:151
+#: src/Modules/AiAssistant/Admin/Hub.php:144
 msgid "About Moksa AI"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:153
+#: src/Modules/AiAssistant/Admin/Hub.php:146
 msgid "The admin AI assistant and the automatic replies on the storefront both need the AI Client built into <strong>WordPress 7.0</strong>. Upgrade to 7.0, then add an OpenAI, Anthropic or Google key under Settings → Connectors. Usage is billed to your own key. Order lookup and messaging on the storefront work without a key."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:161
+#: src/Modules/AiAssistant/Admin/Hub.php:154
 msgid "Save settings"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:172
+#: src/Modules/AiAssistant/Admin/Hub.php:165
 msgid "Connecting over MCP"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:173
+#: src/Modules/AiAssistant/Admin/Hub.php:166
 msgid "External AI tools such as mcp-remote, Claude and other standard MCP clients can connect straight to the endpoint below. No bridge is needed, and the endpoint is stateless so there is no session to manage:"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:176
+#: src/Modules/AiAssistant/Admin/Hub.php:169
 msgid "Use an account that can edit orders — ideally a <strong>dedicated, limited account rather than an administrator</strong> — and create a password under Users → Profile → Application Passwords."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:177
+#: src/Modules/AiAssistant/Admin/Hub.php:170
 msgid "Base64-encode “username:application password” with the spaces removed, and send it as an <code>Authorization: Basic &lt;base64&gt;</code> header."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:178
+#: src/Modules/AiAssistant/Admin/Hub.php:171
 msgid "Enter that endpoint and header in the MCP client and the tools will be listed."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:180
+#: src/Modules/AiAssistant/Admin/Hub.php:173
 msgid "Only <strong>read-only</strong> tools are exposed by default: order lookups, reports and a settings summary. Turning on “Allow external AI to make changes” above also lists tools such as changing an order status or issuing an invoice, but over MCP they only preview the change — nothing is applied. To make the change, ask Moksa AI in the admin and confirm it there."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:187
+#: src/Modules/AiAssistant/Admin/Hub.php:180
 msgid "Admin AI assistant"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:189
+#: src/Modules/AiAssistant/Admin/Hub.php:182
 msgid "A floating chat window in the bottom-right of the admin, where one sentence gets you an order, a count or a status. Requires WordPress 7.0."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:193
+#: src/Modules/AiAssistant/Admin/Hub.php:186
 msgid "Enable the admin AI assistant"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:197
+#: src/Modules/AiAssistant/Admin/Hub.php:190
 msgid "Show the Moksa AI chat window in the admin."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:200
+#: src/Modules/AiAssistant/Admin/Hub.php:193
 msgid "Greeting"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:204
+#: src/Modules/AiAssistant/Admin/Hub.php:197
 #: src/Modules/AiAssistant/Module.php:75
 msgid "Hi, I'm Moksa AI. Ask me things like how many orders are awaiting shipment, or look up an invoice or tracking number."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:205
+#: src/Modules/AiAssistant/Admin/Hub.php:198
 msgid "The first thing shown when the chat window opens."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:208
+#: src/Modules/AiAssistant/Admin/Hub.php:201
 msgid "Example questions"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:212
+#: src/Modules/AiAssistant/Admin/Hub.php:205
 #: src/Modules/AiAssistant/Module.php:68
 msgid "How many orders are awaiting shipment?,Order counts by status"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:213
+#: src/Modules/AiAssistant/Admin/Hub.php:206
 msgid "Shortcut questions shown under the chat window, separated by commas."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:217
+#: src/Modules/AiAssistant/Admin/Hub.php:210
 msgid "Enable the MCP server"
 msgstr ""
 
 #. translators: %s: MCP 端點網址
-#: src/Modules/AiAssistant/Admin/Hub.php:223
+#: src/Modules/AiAssistant/Admin/Hub.php:216
 #, php-format
 msgid "Lets external AI tools connect over MCP to look up orders and reports. They sign in with a WordPress application password and get the same permissions as editing orders. Endpoint: %s"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:228
+#: src/Modules/AiAssistant/Admin/Hub.php:221
 msgid "Allow external AI to make changes (MCP)"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:232
+#: src/Modules/AiAssistant/Admin/Hub.php:225
 msgid "External AI can only read by default. Turn this on to also list actions such as changing an order status or issuing an invoice. Over MCP these only preview the change; to apply it, ask Moksa AI in the admin and confirm there."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:240
+#: src/Modules/AiAssistant/Admin/Hub.php:233
 msgid "Storefront support (customer self-service)"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:242
+#: src/Modules/AiAssistant/Admin/Hub.php:235
 msgid "A floating window on the storefront where customers look up their order with an order number, the last three digits of their billing phone and their billing email, and leave a message. It follows fixed rules and needs no AI key."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:246
+#: src/Modules/AiAssistant/Admin/Hub.php:239
 msgid "Enable the storefront support window"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:250
+#: src/Modules/AiAssistant/Admin/Hub.php:243
 msgid "Show the floating order lookup window on the storefront."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:253
+#: src/Modules/AiAssistant/Admin/Hub.php:246
 msgid "Window title"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:256
+#: src/Modules/AiAssistant/Admin/Hub.php:249
 #: src/Modules/CustomerService/Module.php:92
 #: src/Modules/CustomerService/Module.php:94
 msgid "Order lookup"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:259
+#: src/Modules/AiAssistant/Admin/Hub.php:252
 msgid "Maximum verification attempts"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:263
+#: src/Modules/AiAssistant/Admin/Hub.php:256
 msgid "After this many failures from the same order and IP address, lookups are locked for a while, so the last three digits cannot be guessed by brute force."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:267
+#: src/Modules/AiAssistant/Admin/Hub.php:260
 msgid "Lockout time (minutes)"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:274
+#: src/Modules/AiAssistant/Admin/Hub.php:267
 msgid "Where to show it"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:279
+#: src/Modules/AiAssistant/Admin/Hub.php:272
 msgid "Every page"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:280
+#: src/Modules/AiAssistant/Admin/Hub.php:273
 msgid "Only the listed pages"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:281
+#: src/Modules/AiAssistant/Admin/Hub.php:274
 msgid "Every page except the listed ones"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:285
+#: src/Modules/AiAssistant/Admin/Hub.php:278
 msgid "Page IDs"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:289
+#: src/Modules/AiAssistant/Admin/Hub.php:282
 msgid "Page or post IDs separated by commas, used with the setting above."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:292
+#: src/Modules/AiAssistant/Admin/Hub.php:285
 msgid "Enable automatic AI replies on the storefront"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:296
+#: src/Modules/AiAssistant/Admin/Hub.php:289
 msgid "When a customer leaves a message, the AI answers straight away using that order and the FAQ below, and hands over to a person whenever it cannot. Requires WordPress 7.0. With this off, messages are simply passed on."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:299
+#: src/Modules/AiAssistant/Admin/Hub.php:292
 msgid "Frequently asked questions"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:304
+#: src/Modules/AiAssistant/Admin/Hub.php:297
 msgid "What the AI draws on when answering customers — dispatch times, returns and shipping rules, for example. One per line."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:307
+#: src/Modules/AiAssistant/Admin/Hub.php:300
 msgid "AI replies per hour"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:311
+#: src/Modules/AiAssistant/Admin/Hub.php:304
 msgid "Keeps usage and cost in check. Once the limit is reached, messages are simply passed on."
 msgstr ""
 
@@ -2789,10 +2786,10 @@ msgstr ""
 msgid "Void invoice"
 msgstr ""
 
-#: src/Modules/AmegoInvoice/Module.php:131
-#: src/Modules/EzpayInvoice/Module.php:126
-#: src/Modules/PaynowInvoice/Module.php:128
-#: src/Modules/SmilepayInvoice/Module.php:128
+#: src/Modules/AmegoInvoice/Module.php:132
+#: src/Modules/EzpayInvoice/Module.php:127
+#: src/Modules/PaynowInvoice/Module.php:129
+#: src/Modules/SmilepayInvoice/Module.php:129
 msgid "The invoice was not issued because the order was cancelled, refunded or failed before it was due."
 msgstr ""
 
@@ -3163,6 +3160,7 @@ msgstr ""
 #: src/Modules/Payuni/Settings/SettingsTab.php:58
 #: src/Modules/PayuniShipping/Settings/SettingsTab.php:63
 #: src/Modules/Pchomepay/Settings/SettingsTab.php:87
+#: src/Modules/Sf/Settings/SettingsTab.php:199
 #: src/Modules/ShoplinePayments/Settings/SettingsTab.php:126
 #: src/Modules/Smilepay/Settings/SettingsTab.php:112
 #: src/Modules/SmilepayInvoice/Settings/SettingsTab.php:131
@@ -3393,10 +3391,10 @@ msgstr ""
 #: src/Modules/Pchomepay/PaymentTypeCatalog.php:15
 #: src/Modules/Pchomepay/Settings/SettingsTab.php:113
 #: src/Modules/Shared/Admin/CardRenderers.php:477
-#: src/Modules/Shared/Email/PersonalizationTags.php:80
+#: src/Modules/Shared/Email/PersonalizationTags.php:77
 #: src/Modules/Smilepay/Module.php:32
 #: src/Modules/Smilepay/Settings/SettingsTab.php:138
-#: src/Settings/SettingsPage.php:727
+#: src/Settings/SettingsPage.php:734
 msgid "ATM virtual account"
 msgstr ""
 
@@ -3404,9 +3402,9 @@ msgstr ""
 #: src/Modules/OrderLookup/SearchableKeys.php:178
 #: src/Modules/OrderLookup/SearchableKeys.php:184
 #: src/Modules/OrderLookup/SearchableKeys.php:238
-#: src/Modules/Pchomepay/Frontend/CustomerPaymentInfo.php:52
-#: src/Modules/Shared/Email/PersonalizationTags.php:81
-#: src/Settings/SettingsPage.php:734
+#: src/Modules/Pchomepay/Frontend/CustomerPaymentInfo.php:47
+#: src/Modules/Shared/Email/PersonalizationTags.php:78
+#: src/Settings/SettingsPage.php:741
 msgid "Convenience store payment code"
 msgstr ""
 
@@ -3419,7 +3417,7 @@ msgid "Shipping method"
 msgstr ""
 
 #: src/Modules/CustomerService/Module.php:110
-#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:193
+#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:185
 #: src/Modules/NewebpayShipping/Api/IpnHandler.php:117
 #: src/Modules/OrderLookup/SearchableKeys.php:88
 #: src/Modules/OrderLookup/SearchableKeys.php:94
@@ -3429,9 +3427,9 @@ msgstr ""
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:74
 #: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:73
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:145
-#: src/Modules/Shared/Email/PersonalizationTags.php:38
-#: src/Modules/Shipping/Emails/EmailTrackingSection.php:57
-#: src/Settings/SettingsPage.php:706
+#: src/Modules/Shared/Email/PersonalizationTags.php:35
+#: src/Modules/Shipping/Emails/EmailTrackingSection.php:52
+#: src/Settings/SettingsPage.php:713
 msgid "Tracking number"
 msgstr ""
 
@@ -3440,8 +3438,8 @@ msgid "Shipment reference"
 msgstr ""
 
 #: src/Modules/CustomerService/Module.php:112
-#: src/Modules/Shipping/Emails/EmailTrackingSection.php:53
-#: src/Modules/Shipping/Emails/EmailTrackingSection.php:77
+#: src/Modules/Shipping/Emails/EmailTrackingSection.php:48
+#: src/Modules/Shipping/Emails/EmailTrackingSection.php:72
 msgid "Track shipment"
 msgstr ""
 
@@ -3859,7 +3857,7 @@ msgstr ""
 #: src/Modules/PayuniShipping/Api/ShippingRequest.php:188
 #: src/Modules/PayuniShipping/Operations/PrintProxy.php:96
 #: src/Modules/PayuniShipping/Returns/Admin.php:323
-#: src/Modules/Shared/Admin/PaymentQuery.php:61
+#: src/Modules/Shared/Admin/PaymentQuery.php:56
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:388
 #: src/Modules/Shared/Invoice/OrderListColumn.php:111
 #: src/Modules/Shipping/Admin/ListCreateButton.php:75
@@ -3893,7 +3891,7 @@ msgstr ""
 #: src/Modules/Newebpay/Api/PeriodHandler.php:76
 #: src/Modules/Newebpay/Api/SignupMandate.php:92
 #: src/Modules/ShoplinePayments/Blocks/ShoplinePaymentsBlocksMethod.php:49
-#: src/Modules/ShoplinePayments/Module.php:107
+#: src/Modules/ShoplinePayments/Module.php:110
 msgid "The card payment did not go through. Please check the card and try again."
 msgstr ""
 
@@ -4069,55 +4067,55 @@ msgstr ""
 msgid "ECPay payment failed: %1$s (status code %2$s)"
 msgstr ""
 
-#: src/Modules/Ecpay/Frontend/CustomerPaymentInfo.php:34
-#: src/Modules/Newebpay/Frontend/CustomerPaymentInfo.php:34
-#: src/Modules/Paynow/Frontend/CustomerPaymentInfo.php:36
-#: src/Modules/Payuni/Frontend/CustomerPaymentInfo.php:34
+#: src/Modules/Ecpay/Frontend/CustomerPaymentInfo.php:29
+#: src/Modules/Newebpay/Frontend/CustomerPaymentInfo.php:29
+#: src/Modules/Paynow/Frontend/CustomerPaymentInfo.php:31
+#: src/Modules/Payuni/Frontend/CustomerPaymentInfo.php:29
 #: src/Modules/Payuni/Gateways/Atm.php:55
-#: src/Modules/Pchomepay/Frontend/CustomerPaymentInfo.php:34
-#: src/Modules/Shared/Email/PersonalizationTags.php:79
-#: src/Modules/Smilepay/Frontend/CustomerPaymentInfo.php:35
+#: src/Modules/Pchomepay/Frontend/CustomerPaymentInfo.php:29
+#: src/Modules/Shared/Email/PersonalizationTags.php:76
+#: src/Modules/Smilepay/Frontend/CustomerPaymentInfo.php:30
 msgid "Bank code"
 msgstr ""
 
-#: src/Modules/Ecpay/Frontend/CustomerPaymentInfo.php:40
-#: src/Modules/Newebpay/Frontend/CustomerPaymentInfo.php:40
-#: src/Modules/Paynow/Frontend/CustomerPaymentInfo.php:42
-#: src/Modules/Payuni/Frontend/CustomerPaymentInfo.php:40
+#: src/Modules/Ecpay/Frontend/CustomerPaymentInfo.php:35
+#: src/Modules/Newebpay/Frontend/CustomerPaymentInfo.php:35
+#: src/Modules/Paynow/Frontend/CustomerPaymentInfo.php:37
+#: src/Modules/Payuni/Frontend/CustomerPaymentInfo.php:35
 #: src/Modules/Payuni/Gateways/Atm.php:54
-#: src/Modules/Pchomepay/Frontend/CustomerPaymentInfo.php:40
-#: src/Modules/Smilepay/Frontend/CustomerPaymentInfo.php:41
+#: src/Modules/Pchomepay/Frontend/CustomerPaymentInfo.php:35
+#: src/Modules/Smilepay/Frontend/CustomerPaymentInfo.php:36
 msgid "Virtual account"
 msgstr ""
 
-#: src/Modules/Ecpay/Frontend/CustomerPaymentInfo.php:47
-#: src/Modules/Ecpay/Frontend/CustomerPaymentInfo.php:66
-#: src/Modules/Ecpay/Frontend/CustomerPaymentInfo.php:90
-#: src/Modules/Newebpay/Frontend/CustomerPaymentInfo.php:47
-#: src/Modules/Newebpay/Frontend/CustomerPaymentInfo.php:66
-#: src/Modules/Newebpay/Frontend/CustomerPaymentInfo.php:90
-#: src/Modules/Paynow/Frontend/CustomerPaymentInfo.php:103
-#: src/Modules/Payuni/Frontend/CustomerPaymentInfo.php:64
+#: src/Modules/Ecpay/Frontend/CustomerPaymentInfo.php:42
+#: src/Modules/Ecpay/Frontend/CustomerPaymentInfo.php:61
+#: src/Modules/Ecpay/Frontend/CustomerPaymentInfo.php:85
+#: src/Modules/Newebpay/Frontend/CustomerPaymentInfo.php:42
+#: src/Modules/Newebpay/Frontend/CustomerPaymentInfo.php:61
+#: src/Modules/Newebpay/Frontend/CustomerPaymentInfo.php:85
+#: src/Modules/Paynow/Frontend/CustomerPaymentInfo.php:98
+#: src/Modules/Payuni/Frontend/CustomerPaymentInfo.php:59
 #: src/Modules/Payuni/Gateways/Atm.php:56
 #: src/Modules/Payuni/Gateways/Cvs.php:56
-#: src/Modules/Pchomepay/Frontend/CustomerPaymentInfo.php:89
-#: src/Modules/Smilepay/Frontend/CustomerPaymentInfo.php:98
+#: src/Modules/Pchomepay/Frontend/CustomerPaymentInfo.php:84
+#: src/Modules/Smilepay/Frontend/CustomerPaymentInfo.php:93
 msgid "Pay before"
 msgstr ""
 
-#: src/Modules/Ecpay/Frontend/CustomerPaymentInfo.php:58
-#: src/Modules/Newebpay/Frontend/CustomerPaymentInfo.php:58
-#: src/Modules/Payuni/Frontend/CustomerPaymentInfo.php:50
+#: src/Modules/Ecpay/Frontend/CustomerPaymentInfo.php:53
+#: src/Modules/Newebpay/Frontend/CustomerPaymentInfo.php:53
+#: src/Modules/Payuni/Frontend/CustomerPaymentInfo.php:45
 #: src/Modules/Payuni/Gateways/Cvs.php:54
 msgid "Payment code"
 msgstr ""
 
 #. translators: %d: barcode segment index
-#: src/Modules/Ecpay/Frontend/CustomerPaymentInfo.php:81
-#: src/Modules/Newebpay/Frontend/CustomerPaymentInfo.php:81
-#: src/Modules/Paynow/Frontend/CustomerPaymentInfo.php:56
-#: src/Modules/Pchomepay/Frontend/CustomerPaymentInfo.php:67
-#: src/Modules/Smilepay/Frontend/CustomerPaymentInfo.php:79
+#: src/Modules/Ecpay/Frontend/CustomerPaymentInfo.php:76
+#: src/Modules/Newebpay/Frontend/CustomerPaymentInfo.php:76
+#: src/Modules/Paynow/Frontend/CustomerPaymentInfo.php:51
+#: src/Modules/Pchomepay/Frontend/CustomerPaymentInfo.php:62
+#: src/Modules/Smilepay/Frontend/CustomerPaymentInfo.php:74
 #, php-format
 msgid "Barcode segment %d"
 msgstr ""
@@ -4253,7 +4251,7 @@ msgstr ""
 #: src/Modules/Ecpay/Gateways/CreditBind.php:241
 #: src/Modules/ShoplinePayments/Blocks/ShoplinePaymentsBlocksMethod.php:48
 #: src/Modules/ShoplinePayments/Gateways/CardGateway.php:307
-#: src/Modules/ShoplinePayments/Module.php:106
+#: src/Modules/ShoplinePayments/Module.php:109
 msgid "The card form could not be loaded. Please refresh the page or choose another payment method."
 msgstr ""
 
@@ -4354,7 +4352,7 @@ msgid "Scan to pay with a TWQR wallet such as Taiwan Pay or E.SUN Wallet."
 msgstr ""
 
 #: src/Modules/Ecpay/Gateways/Unified.php:22
-#: src/Modules/Ecpay/Module.php:105
+#: src/Modules/Ecpay/Module.php:109
 #: src/Modules/Ecpay/PaymentTypeCatalog.php:13
 #: src/Modules/EcpayInvoice/Operations/AutoInvalid.php:20
 #: src/Modules/OrderLookup/InvoiceOps.php:31
@@ -4970,7 +4968,6 @@ msgstr ""
 msgid "The saved card was deleted from ECPay because no subscription uses it any more."
 msgstr ""
 
-#. translators: %s: ECPay message
 #: src/Modules/Ecpay/SubscriptionRenewal.php:178
 #, php-format
 msgid "The saved card could not be deleted from ECPay: %s"
@@ -5254,7 +5251,7 @@ msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:216
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:346
-#: src/Modules/Shared/Admin/PaymentQuery.php:115
+#: src/Modules/Shared/Admin/PaymentQuery.php:110
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:280
 msgid "Looking up…"
 msgstr ""
@@ -5376,12 +5373,12 @@ msgid "Allowance"
 msgstr ""
 
 #. translators: %d: delay days
-#: src/Modules/EcpayInvoice/Module.php:128
+#: src/Modules/EcpayInvoice/Module.php:135
 #, php-format
 msgid "The ECPay invoice is scheduled to be issued in %d days."
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Module.php:145
+#: src/Modules/EcpayInvoice/Module.php:152
 msgid "The scheduled ECPay invoice was cancelled because the order was cancelled, refunded or failed."
 msgstr ""
 
@@ -5557,10 +5554,10 @@ msgstr ""
 #: src/Modules/Payuni/Api/PaymentResponse.php:81
 #: src/Modules/Payuni/Gateways/GatewayBase.php:120
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:92
-#: src/Modules/Shared/Email/PersonalizationTags.php:61
+#: src/Modules/Shared/Email/PersonalizationTags.php:58
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:71
 #: src/Modules/Shared/Invoice/OrderListColumn.php:133
-#: src/Settings/SettingsPage.php:699
+#: src/Settings/SettingsPage.php:706
 msgid "Invoice number"
 msgstr ""
 
@@ -5714,7 +5711,6 @@ msgstr ""
 msgid "NT$%d (cash on delivery)"
 msgstr ""
 
-#. translators: %d: cash-on-delivery amount in TWD
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:195
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:142
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:209
@@ -5722,7 +5718,7 @@ msgid "No"
 msgstr ""
 
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:214
-#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:208
+#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:200
 #: src/Modules/SmilepayShipping/Admin/OrderMetaBox.php:140
 msgid "Shipping number:"
 msgstr ""
@@ -5738,7 +5734,6 @@ msgstr ""
 msgid "Declared value:"
 msgstr ""
 
-#. translators: %d: declared value amount in TWD
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:223
 #: src/Modules/Shipping/Admin/ShippingCardSection.php:170
 #, php-format
@@ -5818,8 +5813,8 @@ msgid "Recreate shipment"
 msgstr ""
 
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:309
-#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:110
-#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:114
+#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:102
+#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:106
 #: src/Modules/Ktj/Frontend/CustomerOrderView.php:36
 #: src/Modules/Ktj/Frontend/CustomerOrderView.php:39
 #: src/Modules/NewebpayShipping/Frontend/CustomerOrderView.php:63
@@ -5885,10 +5880,10 @@ msgid "The status could not be looked up: "
 msgstr ""
 
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:350
-#: src/Modules/Linepay/LinePay.php:153
+#: src/Modules/Linepay/LinePay.php:191
 #: src/Modules/Payuni/Embed/Embed.php:381
 #: src/Modules/Payuni/PayuniPayment.php:209
-#: src/Modules/Shared/Admin/PaymentQuery.php:118
+#: src/Modules/Shared/Admin/PaymentQuery.php:113
 msgid "Connection error. Please try again later."
 msgstr ""
 
@@ -5992,7 +5987,7 @@ msgstr ""
 msgid "ECPay shipping status looked up: status code %s"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:131
+#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:123
 #: src/Modules/NewebpayShipping/Api/IpnHandler.php:118
 #: src/Modules/NewebpayShipping/Frontend/CustomerOrderView.php:78
 #: src/Modules/NewebpayShipping/Operations/PickupNotice.php:157
@@ -6003,68 +5998,69 @@ msgstr ""
 #: src/Modules/SmilepayShipping/Frontend/CustomerOrderView.php:94
 #: templates/emails/block/moksa-cvs-arrived.php:34
 #: templates/emails/moksa-cvs-arrived.php:36
-#: templates/emailslain/moksa-cvs-arrived.php:20
+#: templates/emails/plain/moksa-cvs-arrived.php:20
 msgid "Pickup store"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:153
+#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:145
 #: src/Modules/NewebpayShipping/Operations/PickupNotice.php:154
 #: src/Modules/PayuniShipping/Frontend/CustomerOrderView.php:132
 #: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:69
+#: src/Modules/Sf/Api/Payloads.php:118
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:226
 #: src/Modules/SmilepayShipping/Frontend/CustomerOrderView.php:116
 msgid "Recipient"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:161
+#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:153
 #: src/Modules/PayuniShipping/Frontend/CustomerOrderView.php:140
 #: src/Modules/SmilepayShipping/Frontend/CustomerOrderView.php:124
 msgid "Delivery address"
 msgstr ""
 
 #. translators: %d: package count
-#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:174
+#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:166
 #: src/Modules/PayuniShipping/Frontend/CustomerOrderView.php:153
 #: src/Modules/SmilepayShipping/Frontend/CustomerOrderView.php:137
 #, php-format
 msgid "This order is split into %d shipments by temperature zone"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:231
+#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:223
 #: src/Modules/EcpayShipping/Methods/Cvs711.php:15
 msgid "ECPay — 7-ELEVEN pickup"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:232
+#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:224
 msgid "ECPay — 7-ELEVEN frozen pickup"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:233
+#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:225
 #: src/Modules/EcpayShipping/Methods/CvsFamily.php:14
 msgid "ECPay — FamilyMart pickup"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:234
+#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:226
 #: src/Modules/EcpayShipping/Methods/CvsHilife.php:14
 msgid "ECPay — Hi-Life pickup"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:235
+#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:227
 #: src/Modules/EcpayShipping/Methods/CvsOkmart.php:14
 msgid "ECPay — OK Mart pickup"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:236
+#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:228
 #: src/Modules/EcpayShipping/Methods/HomeTcat.php:14
 msgid "ECPay — T-Cat home delivery"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:237
+#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:229
 #: src/Modules/EcpayShipping/Methods/HomePost.php:14
 msgid "ECPay — Chunghwa Post"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:239
+#: src/Modules/EcpayShipping/Frontend/CustomerOrderView.php:231
 #: src/Modules/EcpayShipping/Module.php:25
 #: src/Modules/OrderLookup/ChannelOps.php:53
 #: src/Settings/EnvBanner.php:22
@@ -6097,7 +6093,7 @@ msgstr ""
 #: src/Modules/NewebpayShipping/Frontend/StoreSelector.php:80
 #: src/Modules/SmilepayShipping/Frontend/StoreSelector.php:97
 #: templates/emails/moksa-cvs-arrived.php:39
-#: templates/emailslain/moksa-cvs-arrived.php:23
+#: templates/emails/plain/moksa-cvs-arrived.php:23
 msgid "Store number"
 msgstr ""
 
@@ -6137,6 +6133,7 @@ msgstr ""
 #: src/Modules/PayuniShipping/Providers/SevenEleven/C2CUnified.php:63
 #: src/Modules/PayuniShipping/Providers/TCat/HDUnified.php:64
 #: src/Modules/PayuniShipping/Utils/GoodsType.php:16
+#: src/Modules/Sf/Methods/Home.php:39
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:247
 #: src/Modules/Shipping/Methods/AbstractShippingMethod.php:66
 #: src/Modules/Shipping/Temp/ProductTemp.php:104
@@ -6269,43 +6266,43 @@ msgstr ""
 msgid "7-ELEVEN, FamilyMart, Hi-Life and OK Mart pickup, plus T-Cat and post office delivery"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Module.php:78
+#: src/Modules/EcpayShipping/Module.php:99
 msgid "ECPay convenience store pickup"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Module.php:93
+#: src/Modules/EcpayShipping/Module.php:114
 msgid "ECPay 7-ELEVEN pickup"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Module.php:94
+#: src/Modules/EcpayShipping/Module.php:115
 msgid "ECPay 7-ELEVEN B2C frozen"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Module.php:95
+#: src/Modules/EcpayShipping/Module.php:116
 msgid "ECPay FamilyMart pickup"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Module.php:96
+#: src/Modules/EcpayShipping/Module.php:117
 msgid "ECPay Hi-Life pickup"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Module.php:97
+#: src/Modules/EcpayShipping/Module.php:118
 msgid "ECPay OK Mart pickup"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Module.php:98
+#: src/Modules/EcpayShipping/Module.php:119
 msgid "ECPay T-Cat home delivery"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Module.php:99
+#: src/Modules/EcpayShipping/Module.php:120
 msgid "ECPay Chunghwa Post"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Module.php:148
+#: src/Modules/EcpayShipping/Module.php:169
 msgid "ECPay convenience store labels"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Module.php:162
+#: src/Modules/EcpayShipping/Module.php:183
 msgid "ECPay home delivery labels"
 msgstr ""
 
@@ -6508,6 +6505,7 @@ msgstr ""
 #: src/Modules/Ktj/Settings/SettingsTab.php:107
 #: src/Modules/NewebpayShipping/Settings/SettingsTab.php:121
 #: src/Modules/PayuniShipping/Settings/SettingsTab.php:115
+#: src/Modules/Sf/Settings/SettingsTab.php:125
 #: src/Modules/SmilepayShipping/Settings/SettingsTab.php:76
 msgid "Sender details"
 msgstr ""
@@ -6544,6 +6542,7 @@ msgstr ""
 
 #: src/Modules/EcpayShipping/Settings/SettingsTab.php:162
 #: src/Modules/Ktj/Settings/SettingsTab.php:124
+#: src/Modules/Sf/Settings/SettingsTab.php:147
 msgid "Sender postcode"
 msgstr ""
 
@@ -6554,6 +6553,7 @@ msgstr ""
 #: src/Modules/EcpayShipping/Settings/SettingsTab.php:168
 #: src/Modules/Ktj/Settings/SettingsTab.php:129
 #: src/Modules/NewebpayShipping/Operations/PickupNotice.php:152
+#: src/Modules/Sf/Settings/SettingsTab.php:152
 #: src/Modules/SmilepayShipping/Settings/SettingsTab.php:99
 msgid "Sender address"
 msgstr ""
@@ -6571,10 +6571,10 @@ msgid "ECPay shipping status update"
 msgstr ""
 
 #: src/Modules/EcpayShipping/Webhook/IpnHandler.php:100
-#: src/Modules/EcpayShipping/Webhook/StatusMapper.php:99
+#: src/Modules/EcpayShipping/Webhook/StatusMapper.php:95
 #: src/Modules/NewebpayShipping/Api/IpnHandler.php:116
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:132
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:137
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:138
 msgid "Shipping status"
 msgstr ""
 
@@ -6594,23 +6594,23 @@ msgstr ""
 #: src/Modules/PayuniShipping/Api/ShippingResponse.php:364
 #: src/Modules/PayuniShipping/Api/ShippingResponse.php:376
 #: src/Modules/PayuniShipping/Returns/Notice.php:84
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:138
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:139
 msgid "Status code"
 msgstr ""
 
 #. translators: 1: status message, 2: status code
-#: src/Modules/EcpayShipping/Webhook/Reconciler.php:73
+#: src/Modules/EcpayShipping/Webhook/Reconciler.php:68
 #, php-format
 msgid "ECPay shipping status found by follow-up check: %1$s (status code %2$s)"
 msgstr ""
 
 #. translators: %s: status code
-#: src/Modules/EcpayShipping/Webhook/Reconciler.php:81
+#: src/Modules/EcpayShipping/Webhook/Reconciler.php:76
 #, php-format
 msgid "ECPay shipping status found by follow-up check: status code %s"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Webhook/StatusMapper.php:98
+#: src/Modules/EcpayShipping/Webhook/StatusMapper.php:94
 msgid "ECPay could not create this shipment (status code 4444). Please create the shipment again."
 msgstr ""
 
@@ -6835,12 +6835,13 @@ msgid "Kerry TJ: print shipment list"
 msgstr ""
 
 #: src/Modules/Ktj/Admin/BulkPrint.php:67
-#: src/Modules/Ktj/Local/Actions.php:142
+#: src/Modules/Ktj/Local/Actions.php:141
 msgid "Select the orders to print first."
 msgstr ""
 
 #: src/Modules/Ktj/Admin/BulkPrint.php:68
 #: src/Modules/Ktj/Admin/OrderCard.php:271
+#: src/Modules/Sf/Admin/OrderCard.php:282
 msgid "Allow pop-ups for this site to open the label."
 msgstr ""
 
@@ -6848,6 +6849,7 @@ msgstr ""
 #: src/Modules/Ktj/Admin/OrderCard.php:268
 #: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:61
 #: src/Modules/PayuniShipping/Returns/Admin.php:61
+#: src/Modules/Sf/Admin/OrderCard.php:280
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:56
 #: src/Modules/Shared/Invoice/OrderListColumn.php:75
 #: src/Modules/Shipping/Admin/ListCreateButton.php:118
@@ -6880,10 +6882,12 @@ msgid "Kerry TJ could not be reached, or the API account is wrong. Please check 
 msgstr ""
 
 #: src/Modules/Ktj/Admin/OrderCard.php:51
+#: src/Modules/Sf/Admin/OrderCard.php:95
 msgid "The delivery status has been updated."
 msgstr ""
 
 #: src/Modules/Ktj/Admin/OrderCard.php:52
+#: src/Modules/Sf/Admin/OrderCard.php:96
 msgid "No new delivery status yet."
 msgstr ""
 
@@ -6892,6 +6896,7 @@ msgid "Created by an external system"
 msgstr ""
 
 #: src/Modules/Ktj/Admin/OrderCard.php:83
+#: src/Modules/Sf/Admin/OrderCard.php:123
 msgid "Created"
 msgstr ""
 
@@ -6911,10 +6916,12 @@ msgid "Pieces"
 msgstr ""
 
 #: src/Modules/Ktj/Admin/OrderCard.php:97
+#: src/Modules/Sf/Admin/OrderCard.php:136
 msgid "Delivery status:"
 msgstr ""
 
 #: src/Modules/Ktj/Admin/OrderCard.php:101
+#: src/Modules/Sf/Admin/OrderCard.php:141
 msgid "Check delivery status now"
 msgstr ""
 
@@ -6948,6 +6955,7 @@ msgstr ""
 
 #: src/Modules/Ktj/Admin/OrderCard.php:126
 #: src/Modules/Payuni/Api/PaymentRequest.php:351
+#: src/Modules/Sf/Admin/OrderCard.php:167
 msgid "Note"
 msgstr ""
 
@@ -6965,10 +6973,12 @@ msgid "The Kerry TJ waybill of this order has been voided."
 msgstr ""
 
 #: src/Modules/Ktj/Admin/OrderCard.php:139
+#: src/Modules/Sf/Admin/OrderCard.php:170
 msgid "Create waybill"
 msgstr ""
 
 #: src/Modules/Ktj/Admin/OrderCard.php:150
+#: src/Modules/Sf/Admin/OrderCard.php:146
 msgid "Waiting for confirmation"
 msgstr ""
 
@@ -7043,13 +7053,12 @@ msgstr ""
 msgid "Kerry TJ rejected the API account or password."
 msgstr ""
 
-#. translators: %d: HTTP status code
 #: src/Modules/Ktj/Api/Client.php:284
 #, php-format
 msgid "Kerry TJ did not accept the waybill (HTTP %d)."
 msgstr ""
 
-#: src/Modules/Ktj/Emails/EmailTrackingProvider.php:46
+#: src/Modules/Ktj/Emails/EmailTrackingProvider.php:43
 #: src/Modules/Ktj/Methods/Home.php:23
 #: src/Modules/Ktj/Methods/Home.php:33
 #: src/Modules/Ktj/Module.php:38
@@ -7068,6 +7077,7 @@ msgstr ""
 
 #: src/Modules/Ktj/Frontend/CustomerOrderView.php:54
 #: src/Modules/Ktj/Settings/SettingsTab.php:176
+#: src/Modules/Sf/Settings/SettingsTab.php:162
 msgid "Delivery status"
 msgstr ""
 
@@ -7077,157 +7087,159 @@ msgid "Kerry TJ only picks up ambient parcels for returns."
 msgstr ""
 
 #. translators: %s: waybill number
-#: src/Modules/Ktj/Local/Actions.php:94
+#: src/Modules/Ktj/Local/Actions.php:93
 #, php-format
 msgid "Kerry TJ return pickup requested, waybill %s. The driver collects the parcel from the shipping address (requests after 12:00 are dispatched the next day)."
 msgstr ""
 
 #. translators: %s: waybill number
-#: src/Modules/Ktj/Local/Actions.php:102
+#: src/Modules/Ktj/Local/Actions.php:101
 #, php-format
 msgid "Return pickup requested, waybill %s."
 msgstr ""
 
 #. translators: %s: error from Kerry TJ
-#: src/Modules/Ktj/Local/Actions.php:121
+#: src/Modules/Ktj/Local/Actions.php:120
 #, php-format
 msgid "Kerry TJ did not accept the return pickup: %s"
 msgstr ""
 
 #. translators: %d: maximum number of orders
-#: src/Modules/Ktj/Local/Actions.php:149
+#: src/Modules/Ktj/Local/Actions.php:148
 #, php-format
 msgid "Select at most %d orders at a time."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Actions.php:167
+#: src/Modules/Ktj/Local/Actions.php:166
 msgid "None of the selected orders has an active waybill created on this site."
 msgstr ""
 
 #. translators: %s: error from Kerry TJ
-#: src/Modules/Ktj/Local/Actions.php:177
+#: src/Modules/Ktj/Local/Actions.php:176
 #, php-format
 msgid "Kerry TJ could not produce the PDF: %s"
 msgstr ""
 
-#: src/Modules/Ktj/Local/Actions.php:201
+#: src/Modules/Ktj/Local/Actions.php:200
 msgid "This order already has an active waybill. Void it first to create a new one."
 msgstr ""
 
 #. translators: %s: waybill number
-#: src/Modules/Ktj/Local/Actions.php:225
+#: src/Modules/Ktj/Local/Actions.php:224
 #, php-format
 msgid "Waybill %s has been created."
 msgstr ""
 
 #. translators: %s: error from Kerry TJ
-#: src/Modules/Ktj/Local/Actions.php:246
+#: src/Modules/Ktj/Local/Actions.php:245
 #, php-format
 msgid "Kerry TJ did not accept the waybill: %s"
 msgstr ""
 
-#: src/Modules/Ktj/Local/Actions.php:257
+#: src/Modules/Ktj/Local/Actions.php:256
 msgid "Only waybills created on this site can be changed here."
 msgstr ""
 
 #. translators: %s: error from Kerry TJ
-#: src/Modules/Ktj/Local/Actions.php:277
+#: src/Modules/Ktj/Local/Actions.php:276
 #, php-format
 msgid "Kerry TJ did not accept the change (it can only be changed before the driver picks the parcel up): %s"
 msgstr ""
 
 #. translators: %s: waybill number
-#: src/Modules/Ktj/Local/Actions.php:290
+#: src/Modules/Ktj/Local/Actions.php:289
 #, php-format
 msgid "Kerry TJ waybill %s was updated with the current order details."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Actions.php:296
+#: src/Modules/Ktj/Local/Actions.php:295
 msgid "The waybill has been updated."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Actions.php:306
+#: src/Modules/Ktj/Local/Actions.php:305
 msgid "Only waybills created on this site can be voided here."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Actions.php:309
+#: src/Modules/Ktj/Local/Actions.php:308
 msgid "Kerry TJ already has this parcel (there is a delivery status), so the waybill cannot be voided here. Contact Kerry TJ if the parcel should not be delivered."
 msgstr ""
 
 #. translators: %s: waybill number
-#: src/Modules/Ktj/Local/Actions.php:317
+#: src/Modules/Ktj/Local/Actions.php:316
 #, php-format
 msgid "Kerry TJ waybill %s was voided on this site. Kerry TJ has no void API: do not hand this parcel to the driver, and throw away its label. The number will not be used again."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Actions.php:321
+#: src/Modules/Ktj/Local/Actions.php:320
 msgid "The waybill has been voided."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Actions.php:337
+#: src/Modules/Ktj/Local/Actions.php:336
 msgid "Choose one order for a 10x10 label, or up to 6 orders for an A4 sheet."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Actions.php:344
+#: src/Modules/Ktj/Local/Actions.php:343
 msgid "Labels can only be printed for orders with an active waybill created on this site."
 msgstr ""
 
 #. translators: %s: error from Kerry TJ
-#: src/Modules/Ktj/Local/Actions.php:354
+#: src/Modules/Ktj/Local/Actions.php:353
 #, php-format
 msgid "Kerry TJ could not produce the label: %s"
 msgstr ""
 
-#: src/Modules/Ktj/Local/Actions.php:403
+#: src/Modules/Ktj/Local/Actions.php:402
+#: src/Modules/Sf/Admin/OrderCard.php:250
 msgid "This order is being processed in another window. Please wait a moment and reload the page."
 msgstr ""
 
 #. translators: %s: waybill number
-#: src/Modules/Ktj/Local/Actions.php:433
+#: src/Modules/Ktj/Local/Actions.php:432
 #, php-format
 msgid "Kerry TJ did not answer when waybill %s was sent. Check in the Kerry TJ system whether it was received before trying again."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Actions.php:482
-#: src/Modules/Ktj/Local/Actions.php:600
+#: src/Modules/Ktj/Local/Actions.php:492
+#: src/Modules/Ktj/Local/Actions.php:610
 msgid "Waybills are created by an external system on this store."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Actions.php:488
-#: src/Modules/Ktj/Local/Actions.php:605
+#: src/Modules/Ktj/Local/Actions.php:498
+#: src/Modules/Ktj/Local/Actions.php:615
 #: src/Modules/PayuniShipping/Api/ShippingRequest.php:268
+#: src/Modules/Sf/Admin/OrderCard.php:246
 #: src/Modules/Shipping/Admin/CvsStoreEditor.php:262
 #: src/Modules/Shipping/Admin/CvsStoreEditor.php:291
 msgid "Order not found."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Actions.php:498
+#: src/Modules/Ktj/Local/Actions.php:508
 msgid "This waybill number is not waiting for confirmation on this order."
 msgstr ""
 
 #. translators: %s: waybill number
-#: src/Modules/Ktj/Local/Actions.php:515
+#: src/Modules/Ktj/Local/Actions.php:525
 #, php-format
 msgid "Return pickup waybill %s was confirmed in the Kerry TJ system and registered to this order."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Actions.php:519
-#: src/Modules/Ktj/Local/Actions.php:537
+#: src/Modules/Ktj/Local/Actions.php:529
+#: src/Modules/Ktj/Local/Actions.php:547
 msgid "Registered to this order."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Actions.php:523
+#: src/Modules/Ktj/Local/Actions.php:533
 msgid "This order already has an active waybill. Void it first to register another one."
 msgstr ""
 
 #. translators: %s: waybill number
-#: src/Modules/Ktj/Local/Actions.php:543
+#: src/Modules/Ktj/Local/Actions.php:553
 #, php-format
 msgid "Kerry TJ did not answer, so it is not known whether waybill %s was received. It has been noted on the order; check in the Kerry TJ system before trying again."
 msgstr ""
 
 #. translators: 1: waybill number, 2: temperature
-#: src/Modules/Ktj/Local/Actions.php:582
+#: src/Modules/Ktj/Local/Actions.php:592
 #, php-format
 msgid "Kerry TJ waybill %1$s (%2$s) was created on this site."
 msgstr ""
@@ -7301,6 +7313,7 @@ msgid "Kerry TJ home delivery at checkout: create waybills, print labels and fol
 msgstr ""
 
 #: src/Modules/Ktj/Module.php:39
+#: src/Modules/Sf/Module.php:59
 msgid "Waybill creation and label printing"
 msgstr ""
 
@@ -7308,39 +7321,40 @@ msgstr ""
 msgid "Delivery status lookup"
 msgstr ""
 
-#: src/Modules/Ktj/Module.php:95
+#: src/Modules/Ktj/Module.php:96
 msgid "Ambient, chilled and frozen items are shipped separately. Please place a separate order for each temperature."
 msgstr ""
 
-#: src/Modules/Ktj/Rest/OrderField.php:82
+#: src/Modules/Ktj/Rest/OrderField.php:78
 msgid "Kerry TJ shipment data cannot be written through meta_data. Use the moksafowo_ktj field instead."
 msgstr ""
 
-#: src/Modules/Ktj/Rest/OrderField.php:121
+#: src/Modules/Ktj/Rest/OrderField.php:117
 msgid "The Kerry TJ shipment data was not processed before the order was saved, so it was not written. Please report this to the site administrator."
 msgstr ""
 
-#: src/Modules/Ktj/Rest/OrderField.php:145
+#: src/Modules/Ktj/Rest/OrderField.php:141
 msgid "This store creates Kerry TJ waybills itself, so waybill numbers cannot be written from outside."
 msgstr ""
 
 #. translators: 1: waybill number, 2: temperature (ambient, chilled or frozen)
-#: src/Modules/Ktj/Rest/OrderField.php:176
+#: src/Modules/Ktj/Rest/OrderField.php:172
 #, php-format
 msgid "Kerry TJ waybill %1$s (%2$s) was written back by an external system."
 msgstr ""
 
 #. translators: %s: waybill number
-#: src/Modules/Ktj/Rest/OrderField.php:185
+#: src/Modules/Ktj/Rest/OrderField.php:181
 #, php-format
 msgid "Kerry TJ waybill %s was voided by an external system."
 msgstr ""
 
-#: src/Modules/Ktj/Rest/OrderField.php:213
+#: src/Modules/Ktj/Rest/OrderField.php:209
 msgid "Kerry TJ shipment written back by an external system."
 msgstr ""
 
 #: src/Modules/Ktj/Settings/SettingsTab.php:15
+#: src/Modules/Sf/Settings/SettingsTab.php:16
 msgid "Do not change the order status"
 msgstr ""
 
@@ -7404,6 +7418,7 @@ msgstr ""
 
 #: src/Modules/Ktj/Settings/SettingsTab.php:113
 #: src/Modules/NewebpayShipping/Settings/SettingsTab.php:127
+#: src/Modules/Sf/Settings/SettingsTab.php:137
 #: src/Modules/SmilepayShipping/Settings/SettingsTab.php:82
 msgid "Sender name"
 msgstr ""
@@ -7414,6 +7429,8 @@ msgstr ""
 
 #: src/Modules/Ktj/Settings/SettingsTab.php:119
 #: src/Modules/NewebpayShipping/Settings/SettingsTab.php:133
+#: src/Modules/Sf/Config.php:75
+#: src/Modules/Sf/Settings/SettingsTab.php:142
 msgid "Sender phone"
 msgstr ""
 
@@ -7430,6 +7447,7 @@ msgid "Customer number"
 msgstr ""
 
 #: src/Modules/Ktj/Settings/SettingsTab.php:154
+#: src/Modules/Sf/Settings/SettingsTab.php:87
 msgid "Account"
 msgstr ""
 
@@ -7438,6 +7456,7 @@ msgid "Password"
 msgstr ""
 
 #: src/Modules/Ktj/Settings/SettingsTab.php:164
+#: src/Modules/Sf/Admin/OrderCard.php:117
 msgid "Test environment"
 msgstr ""
 
@@ -7454,6 +7473,7 @@ msgid "Every hour, orders with a waybill that has not been delivered yet are loo
 msgstr ""
 
 #: src/Modules/Ktj/Settings/SettingsTab.php:188
+#: src/Modules/Sf/Settings/SettingsTab.php:183
 msgid "Order status once shipped"
 msgstr ""
 
@@ -7462,6 +7482,7 @@ msgid "Used when Kerry TJ has picked the parcel up, or it is in transit or out f
 msgstr ""
 
 #: src/Modules/Ktj/Settings/SettingsTab.php:196
+#: src/Modules/Sf/Settings/SettingsTab.php:191
 msgid "Order status once delivered"
 msgstr ""
 
@@ -7471,6 +7492,7 @@ msgstr ""
 
 #: src/Modules/Ktj/Settings/SettingsTab.php:208
 #: src/Modules/NewebpayShipping/Settings/SettingsTab.php:164
+#: src/Modules/Sf/Settings/SettingsTab.php:203
 #: src/Modules/SmilepayShipping/Settings/SettingsTab.php:119
 msgid "Turn this on when investigating a problem shipment. The log lives under WooCommerce → Status → Logs."
 msgstr ""
@@ -7618,7 +7640,7 @@ msgstr ""
 #: src/Modules/Newebpay/Module.php:136
 #: src/Modules/Payuni/Admin/OrderMetaBoxes.php:47
 #: src/Modules/Pchomepay/Module.php:100
-#: src/Modules/ShoplinePayments/Module.php:145
+#: src/Modules/ShoplinePayments/Module.php:148
 #: src/Modules/Tappay/Api/IpnHandler.php:456
 #: src/Modules/Tappay/Module.php:95
 msgid "Transaction ID"
@@ -7784,27 +7806,27 @@ msgstr ""
 msgid "We have received your order, but it has not been paid. Please try paying again."
 msgstr ""
 
-#: src/Modules/Linepay/LinePay.php:86
+#: src/Modules/Linepay/LinePay.php:123
 #: src/Modules/Payuni/Embed/Embed.php:153
 #: src/Modules/Payuni/PayuniPayment.php:227
 msgid "That order could not be found."
 msgstr ""
 
-#: src/Modules/Linepay/LinePay.php:102
+#: src/Modules/Linepay/LinePay.php:139
 msgid "LINE Pay confirmed the payment"
 msgstr ""
 
-#: src/Modules/Linepay/LinePay.php:106
+#: src/Modules/Linepay/LinePay.php:143
 msgid "The payment was confirmed."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/Linepay/LinePay.php:112
+#: src/Modules/Linepay/LinePay.php:149
 #, php-format
 msgid "LINE Pay could not confirm the payment: %s"
 msgstr ""
 
-#: src/Modules/Linepay/LinePay.php:152
+#: src/Modules/Linepay/LinePay.php:190
 msgid "Capture the payment on this LINE Pay order? This cannot be undone."
 msgstr ""
 
@@ -7963,7 +7985,7 @@ msgstr ""
 #: src/Modules/Linepay/Settings/SettingsTab.php:28
 #: src/Modules/Paynow/Settings/SettingsTab.php:55
 #: src/Modules/Pchomepay/Settings/SettingsTab.php:51
-#: src/Modules/Shared/Admin/SandboxNotice.php:53
+#: src/Modules/Shared/Admin/SandboxNotice.php:48
 #: src/Modules/ShoplinePayments/Settings/SettingsTab.php:105
 #: src/Modules/Smilepay/Settings/SettingsTab.php:52
 #: src/Modules/Tappay/Settings/SettingsTab.php:87
@@ -8200,7 +8222,6 @@ msgstr ""
 msgid "Automatic payments were not set up: %s"
 msgstr ""
 
-#. translators: %s: NewebPay message
 #: src/Modules/Newebpay/Api/PeriodHandler.php:75
 #, php-format
 msgid "The NewebPay recurring payment was not set up: %s"
@@ -8317,14 +8338,12 @@ msgstr ""
 msgid "The NewebPay mandate could not be restarted, so the subscription was put back on hold. Restart it in the NewebPay dashboard first."
 msgstr ""
 
-#. translators: 1: action, 2: NewebPay message
 #: src/Modules/Newebpay/Api/PeriodHandler.php:689
 #: src/Modules/Newebpay/Api/WpsPeriod.php:323
 #, php-format
 msgid "NewebPay mandate updated (%1$s): %2$s"
 msgstr ""
 
-#. translators: 1: action, 2: NewebPay message
 #: src/Modules/Newebpay/Api/PeriodHandler.php:691
 #: src/Modules/Newebpay/Api/WpsPeriod.php:325
 #, php-format
@@ -8457,9 +8476,9 @@ msgid "This subscription plan cannot be paid by automatic card payments. Please 
 msgstr ""
 
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:29
-#: src/Modules/NewebpayShipping/Module.php:149
-#: src/Modules/NewebpayShipping/Module.php:174
-#: src/Modules/NewebpayShipping/Module.php:228
+#: src/Modules/NewebpayShipping/Module.php:150
+#: src/Modules/NewebpayShipping/Module.php:175
+#: src/Modules/NewebpayShipping/Module.php:229
 #: src/Modules/Pchomepay/Gateways/AbstractPchomepayGateway.php:99
 #: src/Modules/ShoplinePayments/Gateways/TradePayload.php:17
 #: src/Modules/SmilepayShipping/Admin/OrderMetaBox.php:40
@@ -8502,7 +8521,6 @@ msgstr ""
 msgid "The NewebPay refund failed: %s"
 msgstr ""
 
-#. translators: %d: amount still captured
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:108
 #, php-format
 msgid "Capture only NT$%d"
@@ -8869,14 +8887,14 @@ msgstr ""
 #: src/Modules/Payuni/Api/PaymentRequest.php:699
 #: src/Modules/Payuni/Api/PaymentResponse.php:157
 #: src/Modules/Pchomepay/Module.php:97
-#: src/Modules/ShoplinePayments/Module.php:144
+#: src/Modules/ShoplinePayments/Module.php:147
 msgid "Payment type"
 msgstr ""
 
 #: src/Modules/Newebpay/Module.php:134
 #: src/Modules/Payuni/Api/PaymentRequest.php:700
 #: src/Modules/Pchomepay/Module.php:98
-#: src/Modules/ShoplinePayments/Module.php:143
+#: src/Modules/ShoplinePayments/Module.php:146
 #: src/Modules/Tappay/Module.php:94
 #: src/Refund/PendingPage.php:123
 msgid "Amount"
@@ -8972,8 +8990,8 @@ msgid "NewebPay shipping response failed verification"
 msgstr ""
 
 #: src/Modules/NewebpayShipping/Frontend/CustomerOrderView.php:68
-#: src/Modules/NewebpayShipping/Module.php:71
-#: src/Modules/NewebpayShipping/Module.php:92
+#: src/Modules/NewebpayShipping/Module.php:72
+#: src/Modules/NewebpayShipping/Module.php:93
 msgid "NewebPay convenience store pickup"
 msgstr ""
 
@@ -9042,51 +9060,51 @@ msgstr ""
 msgid "Convenience store pickup — 7-ELEVEN, FamilyMart, Hi-Life and OK Mart"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Module.php:128
+#: src/Modules/NewebpayShipping/Module.php:129
 #: src/Modules/NewebpayShipping/Operations/PickupNotice.php:121
 #: src/Modules/NewebpayShipping/Operations/PickupNotice.php:146
 msgid "NewebPay shipment"
 msgstr ""
 
 #. translators: %s: lgs_no
-#: src/Modules/NewebpayShipping/Module.php:157
+#: src/Modules/NewebpayShipping/Module.php:158
 #, php-format
 msgid "NewebPay shipment created, number %s"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Module.php:178
+#: src/Modules/NewebpayShipping/Module.php:179
 msgid "No shipment has been created for this order yet, so there is no merchant order number to look up."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/NewebpayShipping/Module.php:183
+#: src/Modules/NewebpayShipping/Module.php:184
 #, php-format
 msgid "The lookup failed: %s"
 msgstr ""
 
 #. translators: %s: status label
-#: src/Modules/NewebpayShipping/Module.php:193
+#: src/Modules/NewebpayShipping/Module.php:194
 #, php-format
 msgid "NewebPay shipping lookup: %s"
 msgstr ""
 
 #. translators: %s: status
-#: src/Modules/NewebpayShipping/Module.php:213
+#: src/Modules/NewebpayShipping/Module.php:214
 #, php-format
 msgid "Lookup succeeded — %s"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Module.php:232
+#: src/Modules/NewebpayShipping/Module.php:233
 msgid "No shipment has been created for this order yet."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/NewebpayShipping/Module.php:237
+#: src/Modules/NewebpayShipping/Module.php:238
 #, php-format
 msgid "Tracking failed: %s"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Module.php:290
+#: src/Modules/NewebpayShipping/Module.php:291
 msgid "For convenience store pickup, please enter a mobile number starting with 09 (10 digits) so the store can text you when the parcel arrives."
 msgstr ""
 
@@ -9123,6 +9141,7 @@ msgid "Note: NewebPay does not supply a printed label, so this one is generated 
 msgstr ""
 
 #: src/Modules/NewebpayShipping/Operations/PickupNotice.php:150
+#: src/Modules/Sf/Api/Payloads.php:118
 msgid "Sender"
 msgstr ""
 
@@ -9903,7 +9922,7 @@ msgstr ""
 
 #: src/Modules/OrderLookup/ChannelOps.php:25
 #: src/Modules/OrderLookup/PaymentMethodOps.php:19
-#: src/Settings/SettingsPage.php:232
+#: src/Settings/SettingsPage.php:239
 msgid "SmilePay payments"
 msgstr ""
 
@@ -9918,7 +9937,7 @@ msgstr ""
 #: src/Modules/Shipping/Admin/ShipmentCreator.php:21
 #: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:128
 #: src/Settings/SettingsPage.php:203
-#: assets/blocks/build/methodsayuni/index.js:1
+#: assets/blocks/build/methods/payuni/index.js:1
 msgid "PAYUNi"
 msgstr ""
 
@@ -9930,8 +9949,8 @@ msgstr ""
 #: src/Modules/PaynowInvoice/Operations/AutoInvalid.php:20
 #: src/Modules/Shared/Invoice/InvoiceNumber.php:70
 #: src/Settings/EnvBanner.php:28
-#: src/Settings/SettingsPage.php:253
-#: assets/blocks/build/methodsaynow/index.js:1
+#: src/Settings/SettingsPage.php:260
+#: assets/blocks/build/methods/paynow/index.js:1
 msgid "PayNow"
 msgstr ""
 
@@ -9939,17 +9958,17 @@ msgstr ""
 #: src/Modules/OrderLookup/PaymentMethodOps.php:21
 #: src/Modules/Pchomepay/Module.php:21
 #: src/Settings/EnvBanner.php:29
-#: src/Settings/SettingsPage.php:239
-#: assets/blocks/build/methodschomepay/index.js:1
+#: src/Settings/SettingsPage.php:246
+#: assets/blocks/build/methods/pchomepay/index.js:1
 msgid "PChomePay"
 msgstr ""
 
 #: src/Modules/OrderLookup/ChannelOps.php:45
 #: src/Modules/OrderLookup/PaymentMethodOps.php:91
 #: src/Modules/Tappay/Module.php:22
-#: src/Modules/Tappay/Module.php:122
+#: src/Modules/Tappay/Module.php:125
 #: src/Settings/EnvBanner.php:31
-#: src/Settings/SettingsPage.php:246
+#: src/Settings/SettingsPage.php:253
 msgid "TapPay"
 msgstr ""
 
@@ -9958,7 +9977,7 @@ msgstr ""
 #: src/Modules/ShoplinePayments/Gateways/SessionGateway.php:21
 #: src/Modules/ShoplinePayments/Module.php:21
 #: src/Settings/EnvBanner.php:30
-#: src/Settings/SettingsPage.php:260
+#: src/Settings/SettingsPage.php:267
 #: assets/blocks/build/methods/shopline-payments/index.js:1
 msgid "Shopline Payments"
 msgstr ""
@@ -9969,7 +9988,7 @@ msgstr ""
 #: src/Modules/PayuniShipping/Settings/SettingsTab.php:341
 #: src/Settings/SettingsPage.php:210
 #: src/Settings/SettingsPage.php:211
-#: src/Settings/SettingsPage.php:323
+#: src/Settings/SettingsPage.php:330
 msgid "PAYUNi shipping"
 msgstr ""
 
@@ -10055,8 +10074,8 @@ msgstr ""
 
 #: src/Modules/OrderLookup/DonationOrgOps.php:49
 #: src/Modules/OrderLookup/InvoiceOps.php:99
-#: src/Refund/InvoiceSync.php:70
-#: src/Refund/InvoiceSync.php:152
+#: src/Refund/InvoiceSync.php:66
+#: src/Refund/InvoiceSync.php:148
 msgid "No e-invoice module is enabled."
 msgstr ""
 
@@ -10248,7 +10267,7 @@ msgid "Order number lookup — invoice, tracking and payment transaction numbers
 msgstr ""
 
 #: src/Modules/OrderLookup/Module.php:30
-#: src/Settings/SettingsPage.php:683
+#: src/Settings/SettingsPage.php:690
 msgid "Order number lookup"
 msgstr ""
 
@@ -10256,7 +10275,7 @@ msgstr ""
 msgid "Find orders by invoice number, tracking number or payment transaction ID, from the order list and Ctrl+K"
 msgstr ""
 
-#: src/Modules/OrderLookup/Module.php:124
+#: src/Modules/OrderLookup/Module.php:128
 msgid "Rebuilding the order number index has started in the background."
 msgstr ""
 
@@ -10407,7 +10426,7 @@ msgstr ""
 #: src/Modules/OrderLookup/SearchableKeys.php:76
 #: src/Modules/OrderLookup/SearchableKeys.php:82
 #: src/Modules/OrderLookup/SearchableKeys.php:235
-#: src/Settings/SettingsPage.php:713
+#: src/Settings/SettingsPage.php:720
 msgid "Payment transaction ID"
 msgstr ""
 
@@ -10418,7 +10437,7 @@ msgstr ""
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:103
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:206
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:490
-#: src/Settings/SettingsPage.php:720
+#: src/Settings/SettingsPage.php:727
 msgid "Tax ID"
 msgstr ""
 
@@ -10432,13 +10451,13 @@ msgstr ""
 #: src/Modules/Payuni/Gateways/SamsungPay.php:63
 #: src/Modules/Payuni/Gateways/TraitCreditInstallment.php:69
 #: src/Modules/Tappay/Api/IpnHandler.php:457
-#: src/Settings/SettingsPage.php:741
+#: src/Settings/SettingsPage.php:748
 msgid "Last four card digits"
 msgstr ""
 
 #: src/Modules/OrderLookup/SearchableKeys.php:202
 #: src/Modules/OrderLookup/SearchableKeys.php:240
-#: src/Settings/SettingsPage.php:748
+#: src/Settings/SettingsPage.php:755
 msgid "T-Cat tracking number"
 msgstr ""
 
@@ -10645,21 +10664,21 @@ msgstr ""
 msgid "%s online order"
 msgstr ""
 
-#: src/Modules/Paynow/Frontend/CustomerPaymentInfo.php:67
-#: src/Modules/Smilepay/Frontend/CustomerPaymentInfo.php:53
+#: src/Modules/Paynow/Frontend/CustomerPaymentInfo.php:62
+#: src/Modules/Smilepay/Frontend/CustomerPaymentInfo.php:48
 msgid "ibon payment code"
 msgstr ""
 
-#: src/Modules/Paynow/Frontend/CustomerPaymentInfo.php:70
-#: src/Modules/Smilepay/Frontend/CustomerPaymentInfo.php:66
+#: src/Modules/Paynow/Frontend/CustomerPaymentInfo.php:65
+#: src/Modules/Smilepay/Frontend/CustomerPaymentInfo.php:61
 msgid "FamiPort payment code"
 msgstr ""
 
-#: src/Modules/Paynow/Frontend/CustomerPaymentInfo.php:73
+#: src/Modules/Paynow/Frontend/CustomerPaymentInfo.php:68
 msgid "iCash payment code"
 msgstr ""
 
-#: src/Modules/Paynow/Frontend/CustomerPaymentInfo.php:87
+#: src/Modules/Paynow/Frontend/CustomerPaymentInfo.php:82
 msgid "iCash payment link"
 msgstr ""
 
@@ -11230,7 +11249,7 @@ msgid "Loading the card form…"
 msgstr ""
 
 #: src/Modules/Payuni/Embed/Embed.php:355
-#: src/Modules/Tappay/Module.php:168
+#: src/Modules/Tappay/Module.php:171
 msgid "Please fill in all the card details."
 msgstr ""
 
@@ -11950,7 +11969,7 @@ msgstr ""
 
 #: src/Modules/Payuni/Settings/SettingsTab.php:81
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:139
-#: src/Modules/Shared/Email/PersonalizationTags.php:32
+#: src/Modules/Shared/Email/PersonalizationTags.php:29
 #: src/Modules/Shared/Invoice/CheckoutAssets.php:35
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:164
 msgid "E-invoice"
@@ -12289,6 +12308,7 @@ msgid "Download label"
 msgstr ""
 
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:193
+#: src/Modules/Sf/Admin/OrderCard.php:140
 msgid "Print label"
 msgstr ""
 
@@ -12514,7 +12534,7 @@ msgstr ""
 #: src/Modules/Pchomepay/Module.php:96
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:106
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:147
-#: src/Modules/ShoplinePayments/Module.php:141
+#: src/Modules/ShoplinePayments/Module.php:144
 #: src/Modules/Tappay/Module.php:93
 #: src/Refund/PendingPage.php:123
 msgid "Status"
@@ -12965,7 +12985,6 @@ msgstr ""
 msgid "Payment"
 msgstr ""
 
-#. translators: %s: amount collected at the store
 #: src/Modules/PayuniShipping/Returns/Admin.php:134
 #: src/Modules/PayuniShipping/Returns/Admin.php:393
 #, php-format
@@ -13337,6 +13356,7 @@ msgid "7-ELEVEN personal shipping: dropped off at the store by the seller"
 msgstr ""
 
 #: src/Modules/PayuniShipping/Settings/SettingsTab.php:154
+#: src/Modules/Sf/Admin/OrderCard.php:206
 msgid "In transit"
 msgstr ""
 
@@ -13865,6 +13885,378 @@ msgstr ""
 msgid "Credit card, including instalments"
 msgstr ""
 
+#: src/Modules/Sf/Admin/OrderCard.php:59
+#: src/Modules/Sf/Shipment.php:231
+msgid "This order has no active SF Express waybill."
+msgstr ""
+
+#: src/Modules/Sf/Admin/OrderCard.php:63
+msgid "The recipient phone is needed to look up the route."
+msgstr ""
+
+#: src/Modules/Sf/Admin/OrderCard.php:75
+msgid "SF Express did not return the route. Route look-up must be enabled for your application on the Open Platform; until then the status arrives through pushes."
+msgstr ""
+
+#: src/Modules/Sf/Admin/OrderCard.php:124
+msgid "Reference"
+msgstr ""
+
+#: src/Modules/Sf/Admin/OrderCard.php:125
+#: src/Modules/Sf/Admin/OrderCard.php:163
+msgid "Cash on delivery"
+msgstr ""
+
+#: src/Modules/Sf/Admin/OrderCard.php:126
+#: src/Modules/Sf/Admin/OrderCard.php:165
+msgid "Insured value"
+msgstr ""
+
+#: src/Modules/Sf/Admin/OrderCard.php:142
+msgid "Cancel waybill"
+msgstr ""
+
+#. translators: %s: reference sent to SF Express
+#: src/Modules/Sf/Admin/OrderCard.php:150
+#, php-format
+msgid "SF Express did not confirm reference %s. Send it again: if SF Express already has it, the existing waybill is linked instead of creating a second one."
+msgstr ""
+
+#: src/Modules/Sf/Admin/OrderCard.php:155
+msgid "Send again"
+msgstr ""
+
+#: src/Modules/Sf/Admin/OrderCard.php:156
+msgid "Cancel request"
+msgstr ""
+
+#: src/Modules/Sf/Admin/OrderCard.php:160
+msgid "The SF Express waybill of this order has been cancelled."
+msgstr ""
+
+#: src/Modules/Sf/Admin/OrderCard.php:171
+msgid "One waybill carries one parcel. Leave cash on delivery at 0 when the order is already paid."
+msgstr ""
+
+#: src/Modules/Sf/Admin/OrderCard.php:176
+msgid "Cancelled waybills"
+msgstr ""
+
+#: src/Modules/Sf/Admin/OrderCard.php:191
+#: src/Modules/Sf/Module.php:49
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:130
+#: src/Settings/SettingsPage.php:232
+msgid "SF Express"
+msgstr ""
+
+#: src/Modules/Sf/Admin/OrderCard.php:202
+msgid "No update yet"
+msgstr ""
+
+#: src/Modules/Sf/Admin/OrderCard.php:205
+msgid "Picked up"
+msgstr ""
+
+#: src/Modules/Sf/Admin/OrderCard.php:207
+msgid "Out for delivery"
+msgstr ""
+
+#: src/Modules/Sf/Admin/OrderCard.php:208
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:145
+msgid "Delivered"
+msgstr ""
+
+#: src/Modules/Sf/Admin/OrderCard.php:209
+msgid "Delivery exception"
+msgstr ""
+
+#: src/Modules/Sf/Admin/OrderCard.php:210
+msgid "Returning to sender"
+msgstr ""
+
+#: src/Modules/Sf/Admin/OrderCard.php:281
+msgid "Cancel this SF Express waybill? Do not hand the parcel to the courier afterwards."
+msgstr ""
+
+#: src/Modules/Sf/Api/Payloads.php:49
+msgid "Cash on delivery and insured amounts must be zero or more."
+msgstr ""
+
+#. translators: %s: Sender or Recipient.
+#: src/Modules/Sf/Api/Payloads.php:122
+#, php-format
+msgid "%s name, phone and address are required."
+msgstr ""
+
+#. translators: %s: Sender or Recipient.
+#: src/Modules/Sf/Api/Payloads.php:127
+#, php-format
+msgid "%s address must start with the city or county and the district, for example 臺北市大安區."
+msgstr ""
+
+#. translators: %s: Sender or Recipient.
+#: src/Modules/Sf/Api/Payloads.php:131
+#, php-format
+msgid "%s postcode must have at least 3 digits."
+msgstr ""
+
+#: src/Modules/Sf/Config.php:66
+msgid "API credentials"
+msgstr ""
+
+#: src/Modules/Sf/Config.php:69
+#: src/Modules/Sf/Settings/SettingsTab.php:93
+msgid "Customer code"
+msgstr ""
+
+#: src/Modules/Sf/Config.php:72
+#: src/Modules/Sf/Settings/SettingsTab.php:99
+msgid "Monthly account number"
+msgstr ""
+
+#: src/Modules/Sf/Config.php:92
+#: src/Modules/Sf/Settings/SettingsTab.php:116
+msgid "Goods"
+msgstr ""
+
+#: src/Modules/Sf/Methods/Home.php:23
+#: src/Modules/Sf/Methods/Home.php:33
+#: src/Modules/Sf/Module.php:58
+#: src/Modules/Sf/Module.php:113
+msgid "SF Express home delivery"
+msgstr ""
+
+#: src/Modules/Sf/Methods/Home.php:24
+msgid "SF Express home delivery within Taiwan, room temperature only."
+msgstr ""
+
+#: src/Modules/Sf/Module.php:41
+msgid "SF Express — home delivery within Taiwan"
+msgstr ""
+
+#: src/Modules/Sf/Module.php:53
+msgid "SF Express home delivery at checkout: create waybills, print labels and receive delivery updates on each order"
+msgstr ""
+
+#: src/Modules/Sf/Module.php:60
+msgid "Delivery status updates"
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:31
+msgid "SF Express Open Platform application"
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:33
+msgid "Create an application for this store on the SF Express Open Platform (openapi-portal.sf.global) and copy its App Key, App Secret and AES key here. Use an application of its own for the live environment. Each App Key has only one valid access token at a time: when another system using the same App Key requests a new one, the token this store holds stops working. The plugin then requests a new token and sends the request again, once; if it fails again, try again later."
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:37
+msgid "Live environment"
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:41
+msgid "Create real waybills. While this is off, the SF Express test environment and the test application below are used."
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:44
+msgid "App Key (live)"
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:50
+msgid "App Secret (live)"
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:56
+msgid "AES key (live)"
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:59
+msgid "43 characters."
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:63
+msgid "App Key (test)"
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:66
+msgid "Copy the full test values from the Open Platform guide (Test environment authorisation); the debugging tool only shows them masked. The test values are shared by everyone who uses the test environment, so a request may occasionally fail and need to be sent again."
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:70
+msgid "App Secret (test)"
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:76
+msgid "AES key (test)"
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:89
+msgid "Issued by SF Express Taiwan with your contract."
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:102
+msgid "Used to pay the shipping fee and to receive cash on delivery."
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:106
+msgid "Product code"
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:110
+msgid "The service on your contract. Leave empty to use INT0005 (SF Express home delivery within Taiwan)."
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:113
+msgid "Description of goods"
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:117
+msgid "Printed on the waybill as the contents."
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:127
+msgid "Empty fields use the store name and address from WooCommerce → Settings → General; the phone must be filled in here. The address must start with the city or county and the district."
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:131
+#: src/Modules/Shared/Compat/LegacyOrderData.php:115
+#: src/Modules/Shared/Invoice/AdminIssueForm.php:94
+#: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:104
+#: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:215
+#: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:501
+msgid "Company name"
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:134
+msgid "SF Express requires a company name for business shipments. Empty uses the sender name."
+msgstr ""
+
+#. translators: %s: URL that receives SF Express route pushes
+#: src/Modules/Sf/Settings/SettingsTab.php:165
+#, php-format
+msgid "SF Express pushes each delivery update to this address: %s. Send it to your SF Express account manager to register it; if another system already receives the pushes for your customer code, have it forward them here unchanged, including the sign header."
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:169
+msgid "Push sign key (live)"
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:172
+msgid "Pushes signed with this key update the orders."
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:176
+msgid "Push sign key (test)"
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:179
+msgid "Pushes signed with the test key are only logged and never change an order. Pushes with any other signature are rejected."
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:188
+msgid "Used when SF Express has picked the parcel up, or it is in transit or out for delivery."
+msgstr ""
+
+#: src/Modules/Sf/Settings/SettingsTab.php:196
+msgid "Delivery exceptions and parcels on their way back only add an order note. When the parcel is back with you, an unpaid cash-on-delivery order is cancelled and its stock restored; a paid order gets a note for you to refund or reship. The status never moves backwards."
+msgstr ""
+
+#: src/Modules/Sf/Shipment.php:67
+msgid "This order already has an active SF Express waybill. Cancel it first to create a new one."
+msgstr ""
+
+#. translators: %s: list of missing settings
+#: src/Modules/Sf/Shipment.php:72
+#: src/Modules/Sf/Shipment.php:168
+#, php-format
+msgid "Fill in these SF Express settings first: %s"
+msgstr ""
+
+#. translators: %s: waybill number
+#: src/Modules/Sf/Shipment.php:132
+#, php-format
+msgid "SF Express waybill %s has been created."
+msgstr ""
+
+#. translators: %s: customer order number sent to SF Express
+#: src/Modules/Sf/Shipment.php:143
+#, php-format
+msgid "SF Express did not confirm the waybill for reference %s (no answer or system busy). Use \"Send again\" on the order page: if SF Express already received it, the existing waybill is linked instead of creating a new one."
+msgstr ""
+
+#: src/Modules/Sf/Shipment.php:145
+msgid "SF Express did not confirm the waybill. It has been noted on the order; press \"Send again\" in a moment."
+msgstr ""
+
+#: src/Modules/Sf/Shipment.php:163
+msgid "This order has no SF Express waybill to cancel."
+msgstr ""
+
+#: src/Modules/Sf/Shipment.php:193
+#, php-format
+msgid "SF Express did not cancel the waybill (it may already have been picked up): %s"
+msgstr ""
+
+#: src/Modules/Sf/Shipment.php:194
+msgid "SF Express could not be reached to confirm the cancellation. Please try again later."
+msgstr ""
+
+#: src/Modules/Sf/Shipment.php:214
+#, php-format
+msgid "SF Express waybill %s was cancelled."
+msgstr ""
+
+#: src/Modules/Sf/Shipment.php:216
+#, php-format
+msgid "The unconfirmed SF Express request %s was cancelled."
+msgstr ""
+
+#: src/Modules/Sf/Shipment.php:220
+msgid "The SF Express waybill has been cancelled."
+msgstr ""
+
+#: src/Modules/Sf/Shipment.php:282
+msgid "The SF Express label could not be downloaded."
+msgstr ""
+
+#: src/Modules/Sf/Shipment.php:294
+msgid "SF Express is still preparing the label. Please try again in a minute."
+msgstr ""
+
+#. translators: %s: waybill number
+#: src/Modules/Sf/Shipment.php:339
+#, php-format
+msgid "SF Express waybill %s was created."
+msgstr ""
+
+#. translators: %s: order number
+#: src/Modules/Sf/Shipment.php:372
+#: src/Modules/Tappay/Gateways/AbstractDeviceWalletGateway.php:326
+#: src/Modules/Tappay/Gateways/AbstractWalletGateway.php:264
+#, php-format
+msgid "Order %s"
+msgstr ""
+
+#: src/Modules/Sf/Shipment.php:383
+msgid "SF Express could not be reached or did not answer. Please try again later."
+msgstr ""
+
+#: src/Modules/Sf/Shipment.php:386
+msgid "The SF Express API credentials are incomplete or not valid. Please check the settings."
+msgstr ""
+
+#. translators: %s: message or code from SF Express
+#: src/Modules/Sf/Shipment.php:390
+#, php-format
+msgid "SF Express did not accept the request: %s"
+msgstr ""
+
+#. translators: 1: route description, 2: route code
+#: src/Modules/Sf/Tracking/Routes.php:145
+#, php-format
+msgid "SF Express: %1$s (code %2$s)"
+msgstr ""
+
 #: src/Modules/Shared/Admin/CardRenderers.php:113
 msgid "Not paid yet — waiting for the customer to finish the PAYUNi payment flow."
 msgstr ""
@@ -14087,36 +14479,36 @@ msgstr ""
 msgid "No e-invoice module is enabled for this order."
 msgstr ""
 
-#: src/Modules/Shared/Admin/PaymentQuery.php:49
+#: src/Modules/Shared/Admin/PaymentQuery.php:44
 msgid "Look up payment status"
 msgstr ""
 
-#: src/Modules/Shared/Admin/PaymentQuery.php:66
+#: src/Modules/Shared/Admin/PaymentQuery.php:61
 msgid "This payment method cannot be looked up."
 msgstr ""
 
-#: src/Modules/Shared/Admin/PaymentQuery.php:78
+#: src/Modules/Shared/Admin/PaymentQuery.php:73
 msgid "The payment provider could not be reached."
 msgstr ""
 
-#: src/Modules/Shared/Admin/PaymentQuery.php:89
+#: src/Modules/Shared/Admin/PaymentQuery.php:84
 msgid "Result"
 msgstr ""
 
-#: src/Modules/Shared/Admin/PaymentQuery.php:91
+#: src/Modules/Shared/Admin/PaymentQuery.php:86
 msgid "Payment status looked up"
 msgstr ""
 
-#: src/Modules/Shared/Admin/PaymentQuery.php:116
+#: src/Modules/Shared/Admin/PaymentQuery.php:111
 msgid "Payment provider reports:"
 msgstr ""
 
-#: src/Modules/Shared/Admin/PaymentQuery.php:117
+#: src/Modules/Shared/Admin/PaymentQuery.php:112
 msgid "The payment status could not be looked up: "
 msgstr ""
 
 #. translators: %s: payment provider name
-#: src/Modules/Shared/Admin/SandboxNotice.php:48
+#: src/Modules/Shared/Admin/SandboxNotice.php:43
 #, php-format
 msgid "%s is in test mode. Payments reported in test mode are not real, so those orders are put on hold instead of being marked as paid. Turn off test mode before taking real payments."
 msgstr ""
@@ -14143,7 +14535,6 @@ msgstr ""
 msgid "Allowance %s"
 msgstr ""
 
-#. translators: %s: allowance number
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:103
 msgid "(voided)"
 msgstr ""
@@ -14170,7 +14561,7 @@ msgstr ""
 
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:155
 #: templates/emails/moksa-cvs-arrived.php:42
-#: templates/emailslain/moksa-cvs-arrived.php:26
+#: templates/emails/plain/moksa-cvs-arrived.php:26
 msgid "Store address"
 msgstr ""
 
@@ -14179,7 +14570,6 @@ msgstr ""
 msgid "RY Tools"
 msgstr ""
 
-#. translators: %s: plugin name
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:168
 #, php-format
 msgid "Recorded by the %s (read-only)"
@@ -14199,14 +14589,6 @@ msgstr ""
 msgid "woomp plugin"
 msgstr ""
 
-#: src/Modules/Shared/Compat/LegacyOrderData.php:115
-#: src/Modules/Shared/Invoice/AdminIssueForm.php:94
-#: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:104
-#: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:215
-#: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:501
-msgid "Company name"
-msgstr ""
-
 #: src/Modules/Shared/Compat/LegacyOrderData.php:117
 #: src/Modules/Shared/Invoice/AdminIssueForm.php:105
 #: src/Modules/Shared/Invoice/AdminIssueForm.php:108
@@ -14218,7 +14600,7 @@ msgid "Donation code"
 msgstr ""
 
 #: src/Modules/Shared/Compat/LegacyOrderData.php:119
-#: src/Modules/Shipping/Emails/EmailTrackingSection.php:56
+#: src/Modules/Shipping/Emails/EmailTrackingSection.php:51
 msgid "Carrier"
 msgstr ""
 
@@ -14272,58 +14654,58 @@ msgstr ""
 msgid "Please pay before the deadline:"
 msgstr ""
 
-#: src/Modules/Shared/Email/PersonalizationTags.php:30
+#: src/Modules/Shared/Email/PersonalizationTags.php:27
 msgid "Shipping and pickup"
 msgstr ""
 
-#: src/Modules/Shared/Email/PersonalizationTags.php:31
-#: src/Modules/Shared/Frontend/PaymentInfoBox.php:114
+#: src/Modules/Shared/Email/PersonalizationTags.php:28
+#: src/Modules/Shared/Frontend/PaymentInfoBox.php:119
 msgid "Payment details"
 msgstr ""
 
-#: src/Modules/Shared/Email/PersonalizationTags.php:35
+#: src/Modules/Shared/Email/PersonalizationTags.php:32
 #: src/Modules/Shipping/Admin/CvsStoreEditor.php:94
 msgid "Pickup store name"
 msgstr ""
 
-#: src/Modules/Shared/Email/PersonalizationTags.php:36
+#: src/Modules/Shared/Email/PersonalizationTags.php:33
 msgid "Pickup store ID"
 msgstr ""
 
-#: src/Modules/Shared/Email/PersonalizationTags.php:37
+#: src/Modules/Shared/Email/PersonalizationTags.php:34
 #: src/Modules/Shipping/Admin/CvsStoreEditor.php:103
 msgid "Pickup store address"
 msgstr ""
 
-#: src/Modules/Shared/Email/PersonalizationTags.php:39
+#: src/Modules/Shared/Email/PersonalizationTags.php:36
 msgid "Shipping provider"
 msgstr ""
 
-#: src/Modules/Shared/Email/PersonalizationTags.php:82
+#: src/Modules/Shared/Email/PersonalizationTags.php:79
 msgid "Barcode segment 1"
 msgstr ""
 
-#: src/Modules/Shared/Email/PersonalizationTags.php:83
+#: src/Modules/Shared/Email/PersonalizationTags.php:80
 msgid "Barcode segment 2"
 msgstr ""
 
-#: src/Modules/Shared/Email/PersonalizationTags.php:84
+#: src/Modules/Shared/Email/PersonalizationTags.php:81
 msgid "Barcode segment 3"
 msgstr ""
 
-#: src/Modules/Shared/Email/PersonalizationTags.php:85
+#: src/Modules/Shared/Email/PersonalizationTags.php:82
 msgid "Payment deadline"
 msgstr ""
 
-#: src/Modules/Shared/Frontend/PaymentInfoBox.php:117
+#: src/Modules/Shared/Frontend/PaymentInfoBox.php:122
 msgid "Please use the details below to pay before the deadline."
 msgstr ""
 
-#: src/Modules/Shared/Frontend/PaymentInfoBox.php:127
+#: src/Modules/Shared/Frontend/PaymentInfoBox.php:132
 msgid "Show the barcodes below to the convenience store clerk to scan."
 msgstr ""
 
-#: src/Modules/Shared/Frontend/PaymentInfoBox.php:138
+#: src/Modules/Shared/Frontend/PaymentInfoBox.php:143
 msgid "Open the payment page"
 msgstr ""
 
@@ -14336,47 +14718,47 @@ msgstr ""
 msgid "The payment method description shown at checkout."
 msgstr ""
 
-#: src/Modules/Shared/Gateways/PaidOrder.php:70
+#: src/Modules/Shared/Gateways/PaidOrder.php:66
 msgid "The payment was recorded by a scheduled retry because another request was handling this order when the payment notice arrived."
 msgstr ""
 
 #. translators: 1: payment provider name, 2: order number, 3: transaction ID of the extra payment, 4: transaction ID the order was paid with
-#: src/Modules/Shared/Gateways/PaidOrder.php:96
+#: src/Modules/Shared/Gateways/PaidOrder.php:92
 #, php-format
 msgid "%1$s reported another successful payment for order #%2$s, which was already paid. The customer may have been charged twice. Extra transaction: %3$s (the order was paid with %4$s). The order was not changed. Check the payment in the %1$s dashboard and refund the extra one."
 msgstr ""
 
 #. translators: %s: order number
-#: src/Modules/Shared/Gateways/PaidOrder.php:115
+#: src/Modules/Shared/Gateways/PaidOrder.php:111
 #, php-format
 msgid "Order #%s may have been charged twice"
 msgstr ""
 
-#: src/Modules/Shared/Gateways/PaidOrder.php:118
-#: src/Modules/Shared/Gateways/PaidOrder.php:163
+#: src/Modules/Shared/Gateways/PaidOrder.php:114
+#: src/Modules/Shared/Gateways/PaidOrder.php:159
 msgid "Open the order"
 msgstr ""
 
 #. translators: 1: payment provider name, 2: order number, 3: transaction ID, 4: amount in the notice, 5: order total
-#: src/Modules/Shared/Gateways/PaidOrder.php:143
+#: src/Modules/Shared/Gateways/PaidOrder.php:139
 #, php-format
 msgid "%1$s sent a successful payment notice for order #%2$s, which was already paid, with the same transaction %3$s but an amount of %4$s instead of the order total of %5$s. The order was not changed. Check the transaction in the %1$s dashboard."
 msgstr ""
 
 #. translators: %s: order number
-#: src/Modules/Shared/Gateways/PaidOrder.php:160
+#: src/Modules/Shared/Gateways/PaidOrder.php:156
 #, php-format
 msgid "Check the payment amount of order #%s"
 msgstr ""
 
 #. translators: %s: payment method title
-#: src/Modules/Shared/Gateways/PaidOrder.php:199
+#: src/Modules/Shared/Gateways/PaidOrder.php:195
 #, php-format
 msgid "%s reported a payment for this order after it was cancelled. The order was not marked as paid. Check the payment, then fulfil the order or refund the customer."
 msgstr ""
 
 #. translators: %s: payment method title
-#: src/Modules/Shared/Gateways/PaidOrder.php:220
+#: src/Modules/Shared/Gateways/PaidOrder.php:216
 #, php-format
 msgid "%s reported a successful payment while in test mode. Test payments are not real, so the order was not marked as paid. If this is a real order, turn off test mode in the payment settings and check the payment before fulfilling it."
 msgstr ""
@@ -14490,7 +14872,7 @@ msgid "This order has more than one valid e-invoice: %s."
 msgstr ""
 
 #: src/Modules/Shared/Invoice/ConflictNotice.php:34
-#: src/Settings/VaultNotice.php:63
+#: src/Settings/VaultNotice.php:59
 msgid ", "
 msgstr ""
 
@@ -14504,7 +14886,6 @@ msgstr ""
 msgid "The invoice details, the Void button and refunds on this page work on the %s invoice. To void an invoice from another service, use that service’s dashboard."
 msgstr ""
 
-#. translators: %s: invoice number
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:74
 #, php-format
 msgid "%s (voided)"
@@ -14721,7 +15102,7 @@ msgstr ""
 msgid "Print label %d"
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BrokenCostNotice.php:120
+#: src/Modules/Shipping/Admin/BrokenCostNotice.php:116
 msgid "Moksa for WooCommerce cannot calculate the shipping cost formula of these shipping methods, so customers are charged 0 for shipping. Open each one and fix the formula:"
 msgstr ""
 
@@ -14957,46 +15338,46 @@ msgstr ""
 msgid "Store closed — please choose another pickup store"
 msgstr ""
 
-#: src/Modules/Shipping/Emails/EmailTrackingSection.php:58
+#: src/Modules/Shipping/Emails/EmailTrackingSection.php:53
 msgid "Tracking link"
 msgstr ""
 
-#: src/Modules/Shipping/Emails/EmailTrackingSection.php:64
+#: src/Modules/Shipping/Emails/EmailTrackingSection.php:59
 msgid "Track now"
 msgstr ""
 
-#: src/Modules/Shipping/Emails/EmailTrackingSection.php:65
+#: src/Modules/Shipping/Emails/EmailTrackingSection.php:60
 msgid "Open tracking page"
 msgstr ""
 
-#: src/Modules/Shipping/Emails/EmailTrackingSection.php:73
+#: src/Modules/Shipping/Emails/EmailTrackingSection.php:68
 msgid "Note: T-Cat supports one-click tracking. For other carriers, copy the tracking number and paste it on the carrier’s own website."
 msgstr ""
 
-#: src/Modules/Shipping/Emails/EmailTrackingSection.php:82
+#: src/Modules/Shipping/Emails/EmailTrackingSection.php:77
 msgid "Tracking number:"
 msgstr ""
 
-#: src/Modules/Shipping/Emails/EmailTrackingSection.php:84
+#: src/Modules/Shipping/Emails/EmailTrackingSection.php:79
 msgid "Track:"
 msgstr ""
 
 #. translators: 1: NBSP separator (non-breaking space), 2: total item count
-#: src/Modules/Shipping/Frontend/CartTempLabel.php:162
+#: src/Modules/Shipping/Frontend/CartTempLabel.php:157
 #, php-format
 msgid "%1$s%2$d items in total"
 msgstr ""
 
-#: src/Modules/Shipping/Frontend/CvsAddressFields.php:131
+#: src/Modules/Shipping/Frontend/CvsAddressFields.php:119
 msgid "The shipping options have changed. Please check your shipping method and address, then place the order again."
 msgstr ""
 
-#: src/Modules/Shipping/Frontend/CvsStoreRequired.php:115
+#: src/Modules/Shipping/Frontend/CvsStoreRequired.php:109
 msgid "Please choose a pickup store before placing the order."
 msgstr ""
 
 #. translators: %s: shipping method name, e.g. ECPay convenience store pickup
-#: src/Modules/Shipping/Frontend/CvsStoreRequired.php:119
+#: src/Modules/Shipping/Frontend/CvsStoreRequired.php:113
 #, php-format
 msgid "You chose %s, so please pick the store to collect from before placing the order."
 msgstr ""
@@ -15157,8 +15538,8 @@ msgstr ""
 msgid "Attributes: <code>temp_1</code> = ambient base, <code>temp_2</code> = chilled base, <code>temp_3</code> = frozen base, <code>cool</code> = added when anything needs refrigeration, <code>cool_2</code> = extra for chilled, <code>cool_3</code> = extra for frozen, <code>qty</code> = per item, <code>weight</code> = per kilogram."
 msgstr ""
 
-#: src/Modules/Shipping/Module.php:77
-#: src/Modules/Shipping/Module.php:88
+#: src/Modules/Shipping/Module.php:134
+#: src/Modules/Shipping/Module.php:145
 #: src/Modules/Shipping/Tracking/TrackingLink.php:231
 msgid "Copied"
 msgstr ""
@@ -15267,7 +15648,7 @@ msgstr ""
 #: src/Modules/Shipping/Statuses/Registrar.php:197
 #: src/Modules/SmilepayShipping/Api/IpnHandler.php:143
 #: src/Modules/SmilepayShipping/Api/IpnHandler.php:174
-#: src/Settings/SettingsPage.php:482
+#: src/Settings/SettingsPage.php:489
 msgid "Shipped"
 msgstr ""
 
@@ -15355,41 +15736,41 @@ msgstr ""
 msgid "Inherit from parent product"
 msgstr ""
 
-#: src/Modules/Shipping/Temp/ProductTempField.php:61
-#: src/Modules/Shipping/Temp/ProductTempField.php:65
+#: src/Modules/Shipping/Temp/ProductTempField.php:33
+#: src/Modules/Shipping/Temp/ProductTempField.php:37
 msgid "Temperature zone"
 msgstr ""
 
-#: src/Modules/Shipping/Temp/ProductTempField.php:93
+#: src/Modules/Shipping/Temp/ProductTempField.php:65
 msgid "Not set — treated as ambient in the cart"
 msgstr ""
 
-#: src/Modules/Shipping/Temp/ProductTempField.php:112
+#: src/Modules/Shipping/Temp/ProductTempField.php:84
 msgid "All temperature zones"
 msgstr ""
 
-#: src/Modules/Shipping/Temp/ProductTempField.php:121
+#: src/Modules/Shipping/Temp/ProductTempField.php:93
 msgid "Not set (defaults to ambient)"
 msgstr ""
 
-#: src/Modules/Shipping/Temp/ProductTempField.php:169
-#: src/Modules/Shipping/Temp/ProductTempField.php:185
-#: src/Modules/Shipping/Temp/ProductTempField.php:268
-#: src/Modules/Shipping/Temp/ProductTempField.php:285
-#: src/Modules/Shipping/Temp/ProductTempField.php:368
-#: src/Modules/Shipping/Temp/ProductTempField.php:402
+#: src/Modules/Shipping/Temp/ProductTempField.php:141
+#: src/Modules/Shipping/Temp/ProductTempField.php:157
+#: src/Modules/Shipping/Temp/ProductTempField.php:240
+#: src/Modules/Shipping/Temp/ProductTempField.php:257
+#: src/Modules/Shipping/Temp/ProductTempField.php:340
+#: src/Modules/Shipping/Temp/ProductTempField.php:374
 msgid "Shipping temperature zone"
 msgstr ""
 
-#: src/Modules/Shipping/Temp/ProductTempField.php:188
+#: src/Modules/Shipping/Temp/ProductTempField.php:160
 msgid "— No change —"
 msgstr ""
 
-#: src/Modules/Shipping/Temp/ProductTempField.php:369
+#: src/Modules/Shipping/Temp/ProductTempField.php:341
 msgid "The temperature compartment this product ships in. Chilled and frozen products get their own shipment when labels are created, for carriers that require separate compartments."
 msgstr ""
 
-#: src/Modules/Shipping/Temp/ProductTempField.php:403
+#: src/Modules/Shipping/Temp/ProductTempField.php:375
 msgid "Empty or Inherit means the parent product setting is used."
 msgstr ""
 
@@ -15430,7 +15811,7 @@ msgid "Kerry TJ"
 msgstr ""
 
 #. translators: %s: provider label
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:135
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:136
 #, php-format
 msgid "%s shipping status update"
 msgstr ""
@@ -15611,11 +15992,11 @@ msgstr ""
 msgid "Credit card and mobile payments, on a redirected payment page"
 msgstr ""
 
-#: src/Modules/ShoplinePayments/Module.php:119
+#: src/Modules/ShoplinePayments/Module.php:122
 msgid "This order has no Shopline Payments session to look up yet."
 msgstr ""
 
-#: src/Modules/ShoplinePayments/Module.php:128
+#: src/Modules/ShoplinePayments/Module.php:131
 msgid "Shopline Payments could not be reached."
 msgstr ""
 
@@ -15704,7 +16085,6 @@ msgstr ""
 msgid "The saved card was unbound from Shopline Payments because no subscription uses it any more."
 msgstr ""
 
-#. translators: %s: error message
 #: src/Modules/ShoplinePayments/SubscriptionRenewal.php:68
 #, php-format
 msgid "The saved card could not be unbound from Shopline Payments: %s"
@@ -15824,13 +16204,13 @@ msgstr ""
 msgid "There is a problem with the order total. Please contact the store or place the order again."
 msgstr ""
 
-#. translators: %s: amount
+#. translators: %s: pay method
 #: src/Modules/Smilepay/Api/IpnHandler.php:201
 #, php-format
 msgid "Authorized amount: %s"
 msgstr ""
 
-#. translators: %s: datetime
+#. translators: %s: amount
 #: src/Modules/Smilepay/Api/IpnHandler.php:202
 #, php-format
 msgid "Transaction time: %s"
@@ -15848,7 +16228,7 @@ msgstr ""
 msgid "SmilePay sent a failed-authorization notice for this already paid order. The order status was not changed; please check it in the SmilePay back office. Reason: %s"
 msgstr ""
 
-#. translators: %s: reason
+#. translators: %s: pay method
 #: src/Modules/Smilepay/Api/IpnHandler.php:233
 #, php-format
 msgid "Authorization failed: %s"
@@ -16223,10 +16603,6 @@ msgstr ""
 #: src/Modules/SmilepayShipping/Api/IpnHandler.php:119
 #, php-format
 msgid "SmilePay shipping status: %s"
-msgstr ""
-
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:145
-msgid "Delivered"
 msgstr ""
 
 #: src/Modules/SmilepayShipping/Api/IpnHandler.php:147
@@ -16747,13 +17123,6 @@ msgstr ""
 msgid "not given"
 msgstr ""
 
-#. translators: %s: order number
-#: src/Modules/Tappay/Gateways/AbstractDeviceWalletGateway.php:326
-#: src/Modules/Tappay/Gateways/AbstractWalletGateway.php:264
-#, php-format
-msgid "Order %s"
-msgstr ""
-
 #: src/Modules/Tappay/Gateways/AbstractWalletGateway.php:98
 msgid "The wallet did not return a payment token. Please try again."
 msgstr ""
@@ -16971,32 +17340,32 @@ msgstr ""
 msgid "Bank settlement"
 msgstr ""
 
-#: src/Modules/Tappay/Module.php:169
+#: src/Modules/Tappay/Module.php:172
 msgid "No payment token was returned. Please check the card number."
 msgstr ""
 
-#: src/Modules/Tappay/Module.php:200
+#: src/Modules/Tappay/Module.php:203
 msgid "Payment service is unavailable. Please try again later."
 msgstr ""
 
-#: src/Modules/Tappay/Module.php:201
+#: src/Modules/Tappay/Module.php:204
 msgid "This payment method is not available on this store."
 msgstr ""
 
-#: src/Modules/Tappay/Module.php:202
-#: src/Modules/Tappay/Module.php:237
+#: src/Modules/Tappay/Module.php:205
+#: src/Modules/Tappay/Module.php:240
 msgid "Could not start the payment. Please try again."
 msgstr ""
 
-#: src/Modules/Tappay/Module.php:238
+#: src/Modules/Tappay/Module.php:241
 msgid "Please pay with the button above."
 msgstr ""
 
-#: src/Modules/Tappay/Module.php:239
+#: src/Modules/Tappay/Module.php:242
 msgid "Pay with Apple Pay"
 msgstr ""
 
-#: src/Modules/Tappay/Module.php:240
+#: src/Modules/Tappay/Module.php:243
 msgid "Pay with Samsung Pay"
 msgstr ""
 
@@ -17060,7 +17429,6 @@ msgstr ""
 msgid "The saved TapPay card was removed from TapPay because no subscription uses it any more."
 msgstr ""
 
-#. translators: %s: TapPay message
 #: src/Modules/Tappay/SubscriptionRenewal.php:87
 #, php-format
 msgid "The saved TapPay card could not be removed from TapPay: %s"
@@ -17100,7 +17468,7 @@ msgstr ""
 msgid "Enter both the TapPay card key and card token."
 msgstr ""
 
-#: src/Plugin.php:103
+#: src/Plugin.php:126
 msgid "GitHub"
 msgstr ""
 
@@ -17133,110 +17501,110 @@ msgstr ""
 msgid "Refunded through the payment provider"
 msgstr ""
 
-#: src/Refund/Guard.php:87
+#: src/Refund/Guard.php:78
 #: src/Refund/PendingPage.php:113
 #: src/Refund/PendingPage.php:185
 msgid "You do not have permission to refund orders."
 msgstr ""
 
-#: src/Refund/Guard.php:90
-#: src/Refund/Guard.php:320
+#: src/Refund/Guard.php:81
+#: src/Refund/Guard.php:311
 msgid "An earlier refund on this order has an unconfirmed result. Check it under WooCommerce > Refunds to review before refunding again."
 msgstr ""
 
-#: src/Refund/Guard.php:95
+#: src/Refund/Guard.php:86
 msgid "Enter the last 4 characters of the order number to confirm this refund."
 msgstr ""
 
-#: src/Refund/Guard.php:100
+#: src/Refund/Guard.php:91
 msgid "This refund was already sent, or the page has expired. Reload the order page and check the refunds before trying again."
 msgstr ""
 
-#: src/Refund/Guard.php:104
-#: src/Refund/Guard.php:324
+#: src/Refund/Guard.php:95
+#: src/Refund/Guard.php:315
 msgid "Another refund on this order is being processed. Wait a moment and reload the page."
 msgstr ""
 
 #. translators: 1: amount, 2: error message
-#: src/Refund/Guard.php:181
+#: src/Refund/Guard.php:172
 #, php-format
 msgid "The refund of %1$s did not go through: %2$s"
 msgstr ""
 
 #. translators: %s: amount
-#: src/Refund/Guard.php:202
+#: src/Refund/Guard.php:193
 #, php-format
 msgid "The refund of %s could not be confirmed with the payment provider (connection problem). It may have been refunded already. New refunds on this order are blocked until it is checked under WooCommerce > Refunds to review."
 msgstr ""
 
-#: src/Refund/Guard.php:231
+#: src/Refund/Guard.php:222
 msgid "To confirm, enter the last 4 characters of the order number"
 msgstr ""
 
-#: src/Refund/Guard.php:232
+#: src/Refund/Guard.php:223
 msgid "An earlier refund on this order has an unconfirmed result. Review it under WooCommerce > Refunds to review before refunding again."
 msgstr ""
 
 #. translators: %s: order number
-#: src/Refund/Guard.php:349
+#: src/Refund/Guard.php:340
 #, php-format
 msgid "A refund needs your attention (order #%s)"
 msgstr ""
 
 #. translators: %s: invoice number or marker
-#: src/Refund/InvoiceSync.php:81
+#: src/Refund/InvoiceSync.php:77
 #, php-format
 msgid "The invoice (%s) was issued by an external system. Void it or issue the allowance in that system."
 msgstr ""
 
 #. translators: 1: invoice number, 2: plugin name
-#: src/Refund/InvoiceSync.php:91
+#: src/Refund/InvoiceSync.php:87
 #, php-format
 msgid "Invoice %1$s was issued by the %2$s. Void it or issue an allowance from the order page (ECPay invoices) or in the invoice service dashboard."
 msgstr ""
 
-#: src/Refund/InvoiceSync.php:101
+#: src/Refund/InvoiceSync.php:97
 msgid "The invoice was already voided."
 msgstr ""
 
-#: src/Refund/InvoiceSync.php:107
+#: src/Refund/InvoiceSync.php:103
 msgid "The invoice has not been issued yet. When it is issued, make sure the amount reflects this refund."
 msgstr ""
 
-#: src/Refund/InvoiceSync.php:121
+#: src/Refund/InvoiceSync.php:117
 msgid "This e-invoice service has no allowance API here. Issue the allowance in its dashboard."
 msgstr ""
 
 #. translators: 1: refund amount, 2: amount still available for allowances
-#: src/Refund/InvoiceSync.php:126
+#: src/Refund/InvoiceSync.php:122
 #, php-format
 msgid "The allowance of NT$%1$d is more than the NT$%2$d left on the invoice."
 msgstr ""
 
 #. translators: %s: refund ID
-#: src/Refund/InvoiceSync.php:156
+#: src/Refund/InvoiceSync.php:152
 #, php-format
 msgid "Refund #%s"
 msgstr ""
 
-#: src/Refund/InvoiceSync.php:175
+#: src/Refund/InvoiceSync.php:171
 msgid "The scheduled invoice could not be cancelled. Check it in the e-invoice dashboard."
 msgstr ""
 
 #. translators: 1: refund ID, 2: error message
-#: src/Refund/InvoiceSync.php:283
+#: src/Refund/InvoiceSync.php:279
 #, php-format
 msgid "The e-invoice step for refund #%1$s failed: %2$s. It is listed under WooCommerce > Refunds to review."
 msgstr ""
 
 #. translators: %s: order number
-#: src/Refund/InvoiceSync.php:291
+#: src/Refund/InvoiceSync.php:287
 #, php-format
 msgid "Refund invoice needs attention (order #%s)"
 msgstr ""
 
 #. translators: 1: order number, 2: error message, 3: admin URL
-#: src/Refund/InvoiceSync.php:294
+#: src/Refund/InvoiceSync.php:290
 #, php-format
 msgid ""
 "The e-invoice step for a refund on order #%1$s failed: %2$s\n"
@@ -17374,12 +17742,12 @@ msgid "Nothing was saved. Fix these settings and save again:"
 msgstr ""
 
 #: src/Settings/KitScreen.php:609
-#: src/Settings/SecretFields.php:47
+#: src/Settings/SecretFields.php:57
 msgid "Saved"
 msgstr ""
 
 #: src/Settings/KitScreen.php:610
-#: src/Settings/SecretFields.php:49
+#: src/Settings/SecretFields.php:59
 msgid "Replace"
 msgstr ""
 
@@ -17491,20 +17859,20 @@ msgstr ""
 msgid "This setting cannot be saved here."
 msgstr ""
 
-#: src/Settings/SecretFields.php:50
+#: src/Settings/SecretFields.php:60
 msgid "Enter the new value"
 msgstr ""
 
-#: src/Settings/SecretFields.php:53
-#: src/Settings/SecretFields.php:58
+#: src/Settings/SecretFields.php:63
+#: src/Settings/SecretFields.php:68
 msgid "Remove"
 msgstr ""
 
-#: src/Settings/SecretFields.php:54
+#: src/Settings/SecretFields.php:64
 msgid "For security the saved value is not shown. Leave it as is to keep it."
 msgstr ""
 
-#: src/Settings/SecretFields.php:59
+#: src/Settings/SecretFields.php:69
 msgid "The saved value can no longer be decrypted (the security keys in wp-config.php have changed). Enter it again, or tick Remove to delete it."
 msgstr ""
 
@@ -17536,297 +17904,297 @@ msgstr ""
 msgid "Rebuild index"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:270
+#: src/Settings/SettingsPage.php:277
 msgid "Overview"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:271
+#: src/Settings/SettingsPage.php:278
 msgid "Advanced settings"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:389
+#: src/Settings/SettingsPage.php:396
 msgid "Shared shipping settings"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:391
+#: src/Settings/SettingsPage.php:398
 msgid "Behavior settings shared by every shipping module."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:396
+#: src/Settings/SettingsPage.php:403
 msgid "Turn this off to remove the bulk label printing tools from the order list. The shipping modules themselves keep working, and you can still create and print labels from an individual order."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:399
+#: src/Settings/SettingsPage.php:406
 msgid "Bulk printing interface"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:403
+#: src/Settings/SettingsPage.php:410
 msgid "Basic — use the built-in WooCommerce bulk actions dropdown: tick the orders, then pick the bulk action."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:411
+#: src/Settings/SettingsPage.php:418
 msgid "Advanced — the “ECPay store / home delivery labels” toolbar button opens a dialog that hides already-printed orders, so you can tick them and print in one go without missing any."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:422
+#: src/Settings/SettingsPage.php:429
 msgid "Convenience store pickup checkout"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:427
+#: src/Settings/SettingsPage.php:434
 msgid "Hide address fields for store pickup"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:431
+#: src/Settings/SettingsPage.php:438
 msgid "When every package ships to a convenience store, hide the address fields at checkout and stop requiring them. Works with both classic and block checkout."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:432
+#: src/Settings/SettingsPage.php:439
 msgid "The order shows the chosen store instead of a delivery address. Logged-in customers keep the address saved in their account."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:441
+#: src/Settings/SettingsPage.php:448
 msgid "Shipping status follow-up"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:446
+#: src/Settings/SettingsPage.php:453
 msgid "Follow-up status check"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:450
+#: src/Settings/SettingsPage.php:457
 msgid "Check with the carrier once an hour for orders whose status has not moved, and apply whatever the carrier reports."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:451
+#: src/Settings/SettingsPage.php:458
 msgid "Carriers push status updates to this site, but a push can be lost — the order then sits on an old status for good. This looks those orders up instead of waiting. ECPay and PAYUNi are covered."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:454
+#: src/Settings/SettingsPage.php:461
 msgid "Wait before checking"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:463
+#: src/Settings/SettingsPage.php:470
 msgid "hours since the order last changed"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:464
+#: src/Settings/SettingsPage.php:471
 msgid "Give the carrier time to push the update itself first. Too short and the site keeps asking for news that is already on its way."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:472
+#: src/Settings/SettingsPage.php:479
 msgid "Custom order statuses"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:474
+#: src/Settings/SettingsPage.php:481
 msgid "Custom order statuses shared by the shipping modules. Once disabled they no longer appear on the order edit screen or in the bulk actions menu, but existing orders keep the status they already have."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:479
+#: src/Settings/SettingsPage.php:486
 msgid "Turn this off to remove all of the custom statuses below in one go, whichever of them are ticked. Orders already using one keep it."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:486
+#: src/Settings/SettingsPage.php:493
 msgid "The carrier has collected the parcel and delivery is under way"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:493
+#: src/Settings/SettingsPage.php:500
 msgid "Arrived at the store and waiting for pickup (convenience store pickup only)"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:500
+#: src/Settings/SettingsPage.php:507
 msgid "Store closed (the convenience store has closed and another store must be chosen)"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:507
+#: src/Settings/SettingsPage.php:514
 msgid "Not collected (the customer never picked the parcel up and it is on its way back)"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:516
+#: src/Settings/SettingsPage.php:523
 msgid "Order status colors"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:518
+#: src/Settings/SettingsPage.php:525
 msgid "Background and text colors for the status labels in the WordPress order list. Click a swatch to pick a color with the built-in WordPress color picker; the preview on the right updates as you go."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:523
+#: src/Settings/SettingsPage.php:530
 msgid "Turn this off to leave the order list using the WooCommerce status colors. Useful when these colors clash with your admin theme. Your chosen colors are kept and come back when you turn it on again."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:535
+#: src/Settings/SettingsPage.php:542
 msgid "Order status names"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:537
+#: src/Settings/SettingsPage.php:544
 msgid "Rename order statuses to match how your shop talks about them, for example call “On hold” “New order”. Only the name shown changes: the status itself stays the same, so reports, emails and connected systems keep working. Leave a field empty to keep the original name."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:542
+#: src/Settings/SettingsPage.php:549
 msgid "Turn this off to go back to the original names everywhere. The names you entered are kept and come back when you turn it on again."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:551
+#: src/Settings/SettingsPage.php:558
 msgid "Taiwan address tools"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:553
+#: src/Settings/SettingsPage.php:560
 msgid "Taiwan localization for the checkout address fields. Works with both classic and block checkout."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:558
+#: src/Settings/SettingsPage.php:565
 msgid "Turn this off to leave checkout addresses exactly as WooCommerce renders them, whichever options below are ticked. Turn it off first if another address plugin is fighting with these."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:561
+#: src/Settings/SettingsPage.php:568
 msgid "Enable Taiwan city and district dropdowns"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:565
+#: src/Settings/SettingsPage.php:572
 msgid "Turn the city and district address fields into dropdowns so customers cannot mistype them."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:571
+#: src/Settings/SettingsPage.php:578
 msgid "Fill in the postcode automatically once the city and district are chosen, using the latest official postcode table"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:578
+#: src/Settings/SettingsPage.php:585
 msgid "Swap the name fields — change the WooCommerce default “First name / Last name” order to the Taiwanese “Last name / First name”."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:585
+#: src/Settings/SettingsPage.php:592
 msgid "Hide the “Country / Region” field (for stores that only ship within Taiwan)"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:596
+#: src/Settings/SettingsPage.php:603
 msgid "Phone number format"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:601
+#: src/Settings/SettingsPage.php:608
 msgid "Taiwanese mobile check"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:604
+#: src/Settings/SettingsPage.php:611
 msgid "Check the phone number is a Taiwanese mobile — 10 digits starting with 09. Dashes, spaces and a +886 country code are cleaned up before the check, so a customer typing 0912-345-678 or +886912345678 is accepted and the order stores 0912345678. Landlines are rejected."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:608
+#: src/Settings/SettingsPage.php:615
 msgid "Order screens"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:611
+#: src/Settings/SettingsPage.php:618
 msgid "Add a Phone column to the order list, with the billing and shipping phone numbers"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:618
+#: src/Settings/SettingsPage.php:625
 msgid "On the order edit screen, show Taiwan addresses on one line after the name (display only — emails and saved data are unchanged)"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:628
+#: src/Settings/SettingsPage.php:635
 msgid "Default country"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:633
+#: src/Settings/SettingsPage.php:640
 msgid "Single-country stores"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:637
+#: src/Settings/SettingsPage.php:644
 msgid "If you sell or ship to only one country and the WooCommerce default customer location is left empty, start new customers in that country so shipping options show at checkout. Saved customer addresses are never changed."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:645
+#: src/Settings/SettingsPage.php:652
 msgid "My Account"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:650
+#: src/Settings/SettingsPage.php:657
 msgid "Hide Downloads"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:653
+#: src/Settings/SettingsPage.php:660
 msgid "Remove \"Downloads\" from the My Account menu that customers see. Useful when you do not sell downloadable products."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:662
+#: src/Settings/SettingsPage.php:669
 msgid "Taiwan field order and widths"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:664
+#: src/Settings/SettingsPage.php:671
 msgid "Drag to reorder the fields and pick a 50% or 100% width. Works on its own — it does not need the Taiwan address tools above."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:669
+#: src/Settings/SettingsPage.php:676
 msgid "Turn this off to leave the checkout fields in the WooCommerce default order and width. Your layout is kept and comes back when you turn it on again."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:672
+#: src/Settings/SettingsPage.php:679
 msgid "Field order and width"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:674
+#: src/Settings/SettingsPage.php:681
 msgid "Half-width fields sit side by side only in pairs (for example Last name 50% + First name 50% on one row). A 50% field left on its own falls back to 100%. Applies to both classic and block checkout, except the email field: block checkout keeps it in its own Contact information step, so moving it only changes the classic checkout."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:685
+#: src/Settings/SettingsPage.php:692
 msgid "Let the WooCommerce order search box and the Ctrl+K command palette recognize Taiwan-specific numbers. Only numbers from enabled modules are searched."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:689
+#: src/Settings/SettingsPage.php:696
 msgid "Enable order number lookup"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:693
+#: src/Settings/SettingsPage.php:700
 msgid "Once enabled you can look up orders by the numbers below from the order list search box and the command palette."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:698
+#: src/Settings/SettingsPage.php:705
 msgid "Number types to search"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:753
+#: src/Settings/SettingsPage.php:760
 msgid "Tick the number types to include in the search. The more fields, the slower the search — tick only the ones you actually use."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:756
+#: src/Settings/SettingsPage.php:763
 msgid "Speed up with an index (recommended for stores with many orders)"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:760
+#: src/Settings/SettingsPage.php:767
 msgid "Keep an index of the searchable numbers so lookups stay fast as the store grows. The index is built in the background once enabled."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:800
+#: src/Settings/SettingsPage.php:807
 msgid "Payment modules"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:801
+#: src/Settings/SettingsPage.php:808
 msgid "Shipping modules"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:802
+#: src/Settings/SettingsPage.php:809
 msgid "E-invoice modules"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:803
+#: src/Settings/SettingsPage.php:810
 msgid "Checkout tools"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:804
+#: src/Settings/SettingsPage.php:811
 msgid "Tools"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:811
+#: src/Settings/SettingsPage.php:818
 msgid "Moksa — Taiwan toolkit"
 msgstr ""
 
-#: src/Settings/SettingsPage.php:812
+#: src/Settings/SettingsPage.php:819
 msgid "Enable the modules you need. Payment, shipping and e-invoicing can be mixed and matched freely."
 msgstr ""
 
 #. translators: %s is the link to module overview
-#: src/Settings/SettingsPage.php:861
+#: src/Settings/SettingsPage.php:868
 #, php-format
 msgid "This module is disabled, so the settings below have no effect. Enable it in %s first."
 msgstr ""
 
-#: src/Settings/SettingsPage.php:862
+#: src/Settings/SettingsPage.php:869
 msgid "Module overview"
 msgstr ""
 
@@ -17847,16 +18215,16 @@ msgid "Disabled"
 msgstr ""
 
 #. translators: %s: service name, such as "PAYUNi"
-#: src/Settings/VaultNotice.php:51
+#: src/Settings/VaultNotice.php:47
 #, php-format
 msgid "%s (test mode)"
 msgstr ""
 
-#: src/Settings/VaultNotice.php:62
+#: src/Settings/VaultNotice.php:58
 msgid "Moksa for WooCommerce cannot decrypt these saved credentials:"
 msgstr ""
 
-#: src/Settings/VaultNotice.php:64
+#: src/Settings/VaultNotice.php:60
 msgid "Until they are entered again they are treated as empty, so the payments, shipping and notifications that need them do not work. This usually happens after moving to another host or changing the security keys in wp-config.php."
 msgstr ""
 
@@ -17868,22 +18236,22 @@ msgstr ""
 #: templates/emails/moksa-cvs-arrived.php:27
 #: templates/emails/moksa-shipped.php:23
 #: templates/emails/moksa-store-closed.php:16
-#: templates/emailslain/moksa-cvs-arrived.php:16
-#: templates/emailslain/moksa-shipped.php:12
-#: templates/emailslain/moksa-store-closed.php:14
+#: templates/emails/plain/moksa-cvs-arrived.php:16
+#: templates/emails/plain/moksa-shipped.php:12
+#: templates/emails/plain/moksa-store-closed.php:14
 #, php-format
 msgid "Hi %s,"
 msgstr ""
 
 #: templates/emails/block/moksa-cvs-arrived.php:30
 #: templates/emails/moksa-cvs-arrived.php:31
-#: templates/emailslain/moksa-cvs-arrived.php:17
+#: templates/emails/plain/moksa-cvs-arrived.php:17
 msgid "Your parcel has arrived at the pickup store. Please bring your ID and collect it within 7 days."
 msgstr ""
 
 #: templates/emails/block/moksa-cvs-arrived.php:38
 #: templates/emails/moksa-cvs-arrived.php:47
-#: templates/emailslain/moksa-cvs-arrived.php:29
+#: templates/emails/plain/moksa-cvs-arrived.php:29
 msgid "Parcels not collected in time are returned to the distribution center, and a return shipping fee may apply."
 msgstr ""
 
@@ -17897,7 +18265,7 @@ msgstr ""
 
 #: templates/emails/block/moksa-shipped.php:30
 #: templates/emails/moksa-shipped.php:27
-#: templates/emailslain/moksa-shipped.php:13
+#: templates/emails/plain/moksa-shipped.php:13
 msgid "Your order has shipped and is on its way. The tracking number and shipping status are below."
 msgstr ""
 
@@ -17906,14 +18274,14 @@ msgstr ""
 #. translators: %s: convenience store name
 #: templates/emails/block/moksa-store-closed.php:32
 #: templates/emails/moksa-store-closed.php:21
-#: templates/emailslain/moksa-store-closed.php:17
+#: templates/emails/plain/moksa-store-closed.php:17
 #, php-format
 msgid "The pickup store you chose (%s) is temporarily closed for renovation, relocation or a change of store number. Please choose another pickup store as soon as possible."
 msgstr ""
 
 #: templates/emails/block/moksa-store-closed.php:37
 #: templates/emails/moksa-store-closed.php:25
-#: templates/emailslain/moksa-store-closed.php:20
+#: templates/emails/plain/moksa-store-closed.php:20
 msgid "If no new store is chosen in time, the parcel will be returned to the distribution center. Please reply to this email or contact us to choose another store."
 msgstr ""
 
@@ -17929,19 +18297,17 @@ msgstr ""
 
 #. translators: %s: link to the order in the customer account
 #: templates/emails/moksa-shipped.php:32
-#: templates/emailslain/moksa-shipped.php:17
+#: templates/emails/plain/moksa-shipped.php:17
 #, php-format
 msgid "You can also check the shipping status in your account: %s"
 msgstr ""
 
-#. translators: %s: link to the order in the customer account
 #: templates/emails/moksa-shipped.php:32
 msgid "View order"
 msgstr ""
 
-#. translators: %s: store name
 #: templates/emails/moksa-store-closed.php:21
-#: templates/emailslain/moksa-store-closed.php:18
+#: templates/emails/plain/moksa-store-closed.php:18
 msgid "Unknown store"
 msgstr ""
 

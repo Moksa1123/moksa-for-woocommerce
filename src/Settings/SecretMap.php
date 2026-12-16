@@ -60,6 +60,16 @@ final class SecretMap {
 		'moksafowo_paynow_invoice_sandbox_mem_password',
 		// 嘉里大榮物流
 		'moksafowo_ktj_password',
+		// 順豐
+		'moksafowo_sf_app_key',
+		'moksafowo_sf_app_secret',
+		'moksafowo_sf_sandbox_app_key',
+		'moksafowo_sf_aes_key',
+		'moksafowo_sf_sandbox_app_secret',
+		'moksafowo_sf_sandbox_aes_key',
+		'moksafowo_sf_monthly_card',
+		'moksafowo_sf_push_key',
+		'moksafowo_sf_push_test_key',
 		// 速買配 金流／物流／發票
 		'moksafowo_smilepay_verify_key',
 		'moksafowo_smilepay_mtmk_send_verify_key',

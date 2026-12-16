@@ -187,6 +187,17 @@ final class Keys {
 	public const KTJ_RETURNS     = '_moksafowo_ktj_returns';      // 退貨取件 [ { bln, pieces, requested_at } ].
 	public const KTJ_UNCERTAIN   = '_moksafowo_ktj_uncertain';    // 送出後沒收到回應的單號 [ { bln, kind, at, input, row } ]，確認後可登記回訂單.
 
+	public const SF_WAYBILL    = '_moksafowo_sf_waybill';     // 順豐運單號（sfWaybillNo）.
+	public const SF_ORDER_NO   = '_moksafowo_sf_order_no';    // 送給順豐的 customerOrderNo；建單時算一次，重新送出沿用.
+	public const SF_STATUS     = '_moksafowo_sf_status';      // pending（送出後結果不確定）／created／voided.
+	public const SF_CREATED_AT = '_moksafowo_sf_created_at';  // 建單時間，UTC ISO 8601.
+	public const SF_LABEL_URL  = '_moksafowo_sf_label_url';   // 建單回傳的面單網址（可能過期）.
+	public const SF_PAYLOAD    = '_moksafowo_sf_payload';     // 建單時的代收、保價金額 { cod, insured }.
+	public const SF_TRACKING   = '_moksafowo_sf_tracking';    // 最新路由 { status, code, text, station, time, received_at }.
+	public const SF_ROUTE_IDS  = '_moksafowo_sf_route_ids';   // 處理過的推送 trackUniqueId（去重，只留最近幾十筆）.
+	public const SF_HISTORY    = '_moksafowo_sf_history';     // 作廢過的運單 [ { waybill, order_no, voided_at } ].
+	public const SF_PRINT_REQ  = '_moksafowo_sf_print_req';   // 非同步列印 { id, waybill, at, polled_at }（UNIX 秒）.
+
 	public const LINEPAY_TRANSACTION_ID        = '_moksafowo_linepay_transaction_id';
 	public const LINEPAY_ORDER_ID              = '_moksafowo_linepay_order_id';            // Merchant order id we sent to LINE Pay.
 	public const LINEPAY_CONFIRMED             = '_moksafowo_linepay_confirmed';           // Mutex flag set BEFORE confirm API call.

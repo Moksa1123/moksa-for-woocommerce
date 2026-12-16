@@ -127,6 +127,7 @@ abstract class AbstractStatusMapper {
 			'ecpay'  => __( 'ECPay', 'moksa-for-woocommerce' ),
 			'payuni' => __( 'PAYUNi', 'moksa-for-woocommerce' ),
 			'ktj'    => __( 'Kerry TJ', 'moksa-for-woocommerce' ),
+			'sf'     => __( 'SF Express', 'moksa-for-woocommerce' ),
 		];
 		$provider_label     = $provider_label_map[ $provider ] ?? strtoupper( $provider );
 		// 補查與手動查詢拿不到說明文字時，用目標狀態的名稱，不要印出空白。

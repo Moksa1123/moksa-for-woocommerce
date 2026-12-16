@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.35.3
+Stable tag: 1.36.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -15,7 +15,7 @@ A Taiwan e-commerce toolkit for WooCommerce. Bundles Taiwanese payment, shipping
 
 == Description ==
 
-A Taiwan-focused WooCommerce extension. Toggleable modules cover ECPay (綠界), NewebPay (藍新), SmilePay (速買配), LINE Pay, PAYUNi (統一金流), PayNow (立吉富), PChomePay (支付連), TapPay and Shopline Payments for payments; ECPay, NewebPay, SmilePay, PAYUNi and PayNow for convenience-store + home-delivery shipping, plus Kerry TJ (嘉里大榮) home delivery; ezPay, ECPay, SmilePay, PayNow and AMEGO for Taiwan e-invoicing.
+A Taiwan-focused WooCommerce extension. Toggleable modules cover ECPay (綠界), NewebPay (藍新), SmilePay (速買配), LINE Pay, PAYUNi (統一金流), PayNow (立吉富), PChomePay (支付連), TapPay and Shopline Payments for payments; ECPay, NewebPay, SmilePay, PAYUNi and PayNow for convenience-store + home-delivery shipping, plus Kerry TJ (嘉里大榮) and SF Express (順豐) home delivery; ezPay, ECPay, SmilePay, PayNow and AMEGO for Taiwan e-invoicing.
 
 Enable only the providers you need from a single settings page — payment, shipping and invoice modules are fully independent and can be mixed in any combination.
 
@@ -37,10 +37,6 @@ With [WooCommerce Subscriptions](https://woocommerce.com/products/woocommerce-su
 * **NewebPay recurring payments** — Ask NewebPay to enable credit card recurring payments (定期定額) for your store. In the NewebPay settings, tick NewebPay recurring credit card under Enabled payment methods, then enable it under WooCommerce → Settings → Payments. NewebPay charges on its own schedule and notifies your store after each charge, so there is no notification address to set. One subscription schedule per order, with the same amount every period; mixing one-time products or different schedules in the cart hides this method. Under Subscriptions in the NewebPay settings, tick Mandate status changes only if NewebPay has enabled mandate changes for your store; it adds pausing and resuming. Cancelling always works.
 
 Customers need an account to subscribe. Payment results reach your store at /wc-api/ addresses, so make sure a firewall or security plugin does not block them.
-
-= WPSubscription =
-
-With [WPSubscription](https://wordpress.org/plugins/subscription/) installed, PAYUNi credit card and NewebPay recurring payments can charge its renewals too, using the same settings as above. NewebPay recurring payments work for one subscription per order with no free trial or shipping fee; a sign-up fee is paid by card with the first payment. To stop customers buying a subscription together with other products, tick "Check out subscriptions on their own" in the NewebPay settings. If WPSubscription hides every other payment method for subscriptions, the cart explains why NewebPay recurring payments cannot be used instead of showing no payment methods. Leave subscription products out of automatically applied coupons, because a coupon that changes the first payment stops NewebPay recurring payments. A paid renewal reactivates the subscription straight away, so you can keep the order in Processing until it ships.
 
 = Source =
 
@@ -78,6 +74,7 @@ These run when a customer opens the convenience-store map at checkout (the store
 * **PAYUNi Logistics (統一物流)** — 7-11 / home delivery (incl. cold chain). Endpoints: api.payuni.com.tw (test mode: sandbox-api.payuni.com.tw). Terms: https://www.payuni.com.tw/terms — Privacy: https://www.payuni.com.tw/privacy
 * **PAYUNi Logistics returns (統一物流退貨)** — optional, off by default. Same endpoints and policies as above. When you create a 7-ELEVEN return code from the order page, the customer's name, the value of the goods, the return fee and (if linked) the original shipment number are sent to PAYUNi. When you book a T-Cat return pickup, the customer's name, mobile number and pickup address, the item description, temperature, parcel size, pickup date and time window, your note for the driver, the original shipment number (if any) and your store's name, phone and address are sent to PAYUNi. Nothing is sent until you click the button on the order page.
 * **Kerry TJ Logistics (嘉里大榮物流)** — home delivery, optional, off by default. When you create, update or print a waybill or a shipment list, or book a return pickup from the order page or the order list, the recipient's name, phone, postcode and address, the number of pieces, ship date, temperature, your note, the order number, the cash-on-delivery amount (pay on delivery only) and your store's customer number, name, phone and address are sent to Kerry TJ. To look up delivery status (once an hour, and when you click "Check delivery status now"), only the waybill numbers are sent. Nothing is sent until you click a button, except the hourly status look-up, which you can turn off. Endpoints: api.kerrytj.com (waybills, labels, return pickups; test mode uses the /EDIEntranceTest path on the same hostname) and KerryTracingEDI.kerrytj.com (delivery status). Terms: https://www.kerrytj.com/zh/leagal.html — Privacy: https://www.kerrytj.com/zh/privacy.html
+* **SF Express (順豐速運)** — home delivery within Taiwan, optional, off by default. Nothing is sent until you click a button on the order page. Creating a waybill sends the recipient's name, phone and address, your note, a reference made from the order number, the cash-on-delivery and insured amounts, and your store's SF Express account and sender details; other actions send only the waybill number or that reference, and status checks also send the last 4 digits of the recipient's phone. Your App Key and App Secret are first exchanged for an access token. Delivery updates that SF Express pushes to your store are accepted only with a valid signature. Endpoints: api-ifsp.sf.global (test: api-ifsp-sit.sf.global); labels are downloaded from the address SF Express returns. Terms: https://htm.sf-express.com/tw/tc/Customer_Zone/shipment_waybill_contract_terms/taiwan_send/ — Privacy: https://htm.sf-express.com/tw/tc/use_clause/privacy_policy.html
 * **SmilePay Logistics (速買配物流)** — 7-11 / FamilyMart / home delivery. Endpoints: ssl.smse.com.tw (SmilePay's own API hostname; see the SmilePay entry above — same operator as smilepay.net; test mode uses the /api_test path on the same hostname). Terms: https://www.smilepay.net/em/servicepolicy.asp — Privacy: https://www.smilepay.net/em/servicepolicy.asp (single combined service & personal-data-protection document)
 
 = E-invoice (Taiwan electronic invoicing) =
@@ -123,6 +120,10 @@ This plugin can optionally expose a standards-compliant, stateless MCP (Model Co
 3. Configure the credentials for each enabled provider on its dedicated tab.
 
 == Frequently Asked Questions ==
+
+= Does it work with WPSubscription? =
+
+With [WPSubscription](https://wordpress.org/plugins/subscription/) installed, PAYUNi credit card and NewebPay recurring payments can charge its renewals too, using the same settings as above. NewebPay recurring payments work for one subscription per order with no free trial or shipping fee; a sign-up fee is paid by card with the first payment. To stop customers buying a subscription together with other products, tick "Check out subscriptions on their own" in the NewebPay settings. If WPSubscription hides every other payment method for subscriptions, the cart explains why NewebPay recurring payments cannot be used instead of showing no payment methods. Leave subscription products out of automatically applied coupons, because a coupon that changes the first payment stops NewebPay recurring payments. A paid renewal reactivates the subscription straight away, so you can keep the order in Processing until it ships.
 
 = Does it work with the Block-based Checkout? =
 
@@ -191,6 +192,9 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 5. Issuing an e-invoice from the order screen, including carrier type and mobile barcode entry.
 
 == Changelog ==
+
+= 1.36.0 - 2026-12-16 =
+* New: SF Express (順豐速運) home delivery within Taiwan, off by default. Create, print and cancel waybills from the order page; delivery updates from SF Express update the order automatically. Its keys are stored encrypted.
 
 = 1.35.3 - 2026-12-15 =
 * Changed: Declared compatibility with WooCommerce 11.3 in the plugin header, matching the readme.
@@ -433,6 +437,9 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 * PAYUNi uncaptured card payments can be cancelled from the refund screen; refunds work for disabled payment methods; split shipments, PAYUNi printing, cash on delivery limits, checkout phone and invoice checks, SmilePay test mode and email fixes.
 
 == Upgrade Notice ==
+
+= 1.36.0 =
+New optional SF Express home delivery module (off by default).
 
 = 1.35.3 =
 Housekeeping: WooCommerce 11.3 compatibility declared in the plugin header and unused code removed.

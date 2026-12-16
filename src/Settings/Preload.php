@@ -87,6 +87,7 @@ final class Preload {
 		'moksafowo_payuni_shipping_tcat_delivery_time',
 		'moksafowo_pchomepay_enabled',
 		'moksafowo_refund_open_orders',
+		'moksafowo_sf_enabled',
 		'moksafowo_shipping_broken_costs',
 		'moksafowo_shipping_bulk_print_mode_advanced',
 		'moksafowo_shipping_cost_scan_version',

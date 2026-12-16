@@ -39,6 +39,7 @@ final class Vault {
 	/** 沒有主金鑰時存明文並記 log。 */
 	public static function on_update( $value, $old_value = null, $option = '' ) {
 		$option = (string) $option;
+		self::mark_wrapped( $option );
 		if ( ! is_string( $value ) || '' === $value ) {
 			// 解不開時舊值也是空字串，核心會當成沒變不寫入，所以清除要自己刪。
 			if ( '' !== $option && in_array( $option, self::listed(), true ) ) {
@@ -61,6 +62,7 @@ final class Vault {
 
 	/** 解不開回空字串（不回密文，免得被拿去驗簽）。 */
 	public static function on_read( $value, $option = '' ) {
+		self::mark_wrapped( (string) $option );
 		if ( ! is_string( $value ) || '' === $value ) {
 			return $value;
 		}
@@ -88,6 +90,16 @@ final class Vault {
 				Logger::error( 'vault', 'A stored credential could not be decrypted, so it is treated as empty. The site keys in wp-config.php may have changed (for example after moving hosts). Enter the credential again in the settings.', [ 'option' => $option ] );
 			}
 			return '';
+		}
+	}
+
+	/**
+	 * 模組可以不呼叫 wrap_option，直接把 on_update／on_read 掛到 option 的 filter（這樣 hook 觸發前不必載入本類別）；
+	 * 回呼跑過一次就記成有 wrap，unreadable() 才列得到。
+	 */
+	private static function mark_wrapped( string $option ): void {
+		if ( '' !== $option ) {
+			self::$wrapped[ $option ] = true;
 		}
 	}
 

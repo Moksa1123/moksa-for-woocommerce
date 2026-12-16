@@ -227,6 +227,13 @@ final class SettingsPage extends \WC_Settings_Page {
 				'tab_method' => 'get_settings',
 				'tab_arg'    => null,
 			],
+			'sf'                        => [
+				'enable_key' => 'sf',
+				'label'      => __( 'SF Express', 'moksa-for-woocommerce' ),
+				'tab_class'  => 'Moksafowo\\Modules\\Sf\\Settings\\SettingsTab',
+				'tab_method' => 'get_settings',
+				'tab_arg'    => null,
+			],
 			'smilepay-payment'          => [
 				'enable_key' => 'smilepay',
 				'label'      => __( 'SmilePay payments', 'moksa-for-woocommerce' ),

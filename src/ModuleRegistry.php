@@ -23,6 +23,7 @@ final class ModuleRegistry {
 		'payuni_shipping'   => Modules\PayuniShipping\Module::class,
 		'smilepay_shipping' => Modules\SmilepayShipping\Module::class,
 		'ktj'               => Modules\Ktj\Module::class,
+		'sf'                => Modules\Sf\Module::class,
 		'ezpay_invoice'     => Modules\EzpayInvoice\Module::class,
 		'ecpay_invoice'     => Modules\EcpayInvoice\Module::class,
 		'paynow_invoice'    => Modules\PaynowInvoice\Module::class,
