@@ -87,6 +87,23 @@ final class Allowance {
 		$data         = $result['data'] ?? [];
 		$allowance_no = (string) ( $data['AllowanceNo'] ?? '' );
 
+		$list = $order->get_meta( Keys::EZPAY_INVOICE_ALLOWANCES );
+		if ( ! is_array( $list ) ) {
+			// 沒有清單的訂單只記得最後一筆，先放進清單，累計才不會少算。
+			$list     = [];
+			$last_amt = (int) $order->get_meta( Keys::EZPAY_INVOICE_ALLOWANCE_AMT );
+			if ( $last_amt > 0 ) {
+				$list[] = [
+					'no'     => (string) $order->get_meta( Keys::EZPAY_INVOICE_ALLOWANCE_NO ),
+					'amount' => $last_amt,
+				];
+			}
+		}
+		$list[] = [
+			'no'     => $allowance_no,
+			'amount' => $amount,
+		];
+		$order->update_meta_data( Keys::EZPAY_INVOICE_ALLOWANCES, $list );
 		$order->update_meta_data( Keys::EZPAY_INVOICE_ALLOWANCE_NO, $allowance_no );
 		$order->update_meta_data( Keys::EZPAY_INVOICE_ALLOWANCE_AMT, (string) $amount );
 		$order->add_order_note(

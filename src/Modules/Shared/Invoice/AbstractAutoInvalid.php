@@ -75,7 +75,17 @@ abstract class AbstractAutoInvalid {
 		$scheduled_at = '' !== static::scheduled_meta_key() ? (string) $order->get_meta( static::scheduled_meta_key() ) : '';
 
 		if ( static::is_real_invoice_number( $invoice_no ) ) {
-			static::invoke_invalid( $order, static::reason_for_status( $status ) );
+			// 作廢會一併作廢折讓、改寫折讓清單，跟開折讓用同一把訂單鎖；拿不到就晚點再跑。
+			$done = InvoiceLock::with(
+				$order_id,
+				static function () use ( $order, $status ): bool {
+					static::invoke_invalid( IssueGuard::fresh( $order ), static::reason_for_status( $status ) );
+					return true;
+				}
+			);
+			if ( null === $done && function_exists( 'as_schedule_single_action' ) ) {
+				as_schedule_single_action( time() + MINUTE_IN_SECONDS, static::hook_name(), [ $order_id ], 'moksa-for-woocommerce' );
+			}
 			return;
 		}
 

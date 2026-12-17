@@ -328,7 +328,14 @@ abstract class AbstractAdminMetaBox {
 			wp_send_json_error( [ 'message' => __( 'You do not have permission to do this.', 'moksa-for-woocommerce' ) ], 403 );
 		}
 		$reason = (string) ( $fields['reason'] ?? '' );
-		$result = call_user_func( static::invalid_callable(), $order, $reason );
+		// 作廢會一併作廢折讓、改寫折讓清單，跟開折讓用同一把訂單鎖。
+		$result = InvoiceLock::with( $order->get_id(), static fn() => (array) call_user_func( static::invalid_callable(), $order, $reason ) );
+		if ( null === $result ) {
+			$result = [
+				'ok'      => false,
+				'message' => InvoiceLock::busy_message(),
+			];
+		}
 		$result['ok'] ? wp_send_json_success( $result ) : wp_send_json_error( $result );
 	}
 
@@ -343,7 +350,7 @@ abstract class AbstractAdminMetaBox {
 		if ( null === $callable ) {
 			wp_send_json_error( [ 'message' => __( 'This service does not support allowances.', 'moksa-for-woocommerce' ) ] );
 		}
-		$result = call_user_func( $callable, $order, $amount );
+		$result = AllowanceGuard::run( $order, static::provider_key(), $amount, $callable );
 		$result['ok'] ? wp_send_json_success( $result ) : wp_send_json_error( $result );
 	}
 

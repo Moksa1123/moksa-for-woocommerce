@@ -283,7 +283,14 @@ final class OrderMetaBox {
 			wp_send_json_error( [ 'message' => __( 'The order could not be found.', 'moksa-for-woocommerce' ) ], 404 );
 		}
 
-		$result = Invalid::run( $order, $reason );
+		// 作廢會一併作廢折讓、改寫折讓清單，跟開折讓用同一把訂單鎖。
+		$result = \Moksafowo\Modules\Shared\Invoice\InvoiceLock::with( $order->get_id(), static fn() => Invalid::run( $order, $reason ) );
+		if ( null === $result ) {
+			$result = [
+				'ok'      => false,
+				'message' => \Moksafowo\Modules\Shared\Invoice\InvoiceLock::busy_message(),
+			];
+		}
 		$result['ok'] ? wp_send_json_success( $result ) : wp_send_json_error( $result );
 	}
 
@@ -299,7 +306,7 @@ final class OrderMetaBox {
 			wp_send_json_error( [ 'message' => __( 'The order could not be found.', 'moksa-for-woocommerce' ) ], 404 );
 		}
 
-		$result = Allowance::run( $order, $amount );
+		$result = \Moksafowo\Modules\Shared\Invoice\AllowanceGuard::run( $order, 'ecpay', $amount, [ Allowance::class, 'run' ] );
 		$result['ok'] ? wp_send_json_success( $result ) : wp_send_json_error( $result );
 	}
 

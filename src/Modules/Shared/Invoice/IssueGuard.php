@@ -15,7 +15,7 @@ final class IssueGuard {
 
 	// 擋下時回 [ 'ok' => false, 'blocked' => true, 'message' => … ]。
 	public static function run( \WC_Order $order, string $provider, callable $issue ): array {
-		$lock = 'moksafowo_invoice_issue_' . $order->get_id();
+		$lock = self::lock_name( $order->get_id() );
 		if ( ! Lock::acquire_wait( $lock, self::LOCK_TIMEOUT, 40, 250 ) ) {
 			return [
 				'ok'      => false,
@@ -58,7 +58,16 @@ final class IssueGuard {
 		return null;
 	}
 
-	private static function fresh( \WC_Order $order ): \WC_Order {
+	public static function lock_name( int $order_id ): string {
+		return 'moksafowo_invoice_issue_' . $order_id;
+	}
+
+	public static function lock_timeout(): int {
+		return self::LOCK_TIMEOUT;
+	}
+
+	// 不經物件、HPOS 與 meta 快取，直接從資料庫重讀訂單。
+	public static function fresh( \WC_Order $order ): \WC_Order {
 		$id = $order->get_id();
 		clean_post_cache( $id );
 		// HPOS 另有訂單列與 meta 的資料快取（WC 設定的「HPOS 資料快取」），要從 data store 清。

@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.36.0
+Stable tag: 1.36.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -192,6 +192,10 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 5. Issuing an e-invoice from the order screen, including carrier type and mobile barcode entry.
 
 == Changelog ==
+
+= 1.36.1 - 2026-12-17 =
+* Fixed: Stricter checks when confirming refunds, e-invoice voids and allowances, including from Moksa AI; allowances can no longer add up to more than the invoice.
+* Changed: Bundled Moksa AI launcher updated.
 
 = 1.36.0 - 2026-12-16 =
 * New: SF Express (順豐速運) home delivery within Taiwan, off by default. Create, print and cancel waybills from the order page; delivery updates from SF Express update the order automatically. Its keys are stored encrypted.
@@ -437,6 +441,9 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 * PAYUNi uncaptured card payments can be cancelled from the refund screen; refunds work for disabled payment methods; split shipments, PAYUNi printing, cash on delivery limits, checkout phone and invoice checks, SmilePay test mode and email fixes.
 
 == Upgrade Notice ==
+
+= 1.36.1 =
+Stricter checks when confirming refunds, e-invoice voids and allowances.
 
 = 1.36.0 =
 New optional SF Express home delivery module (off by default).

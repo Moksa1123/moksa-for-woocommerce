@@ -5,6 +5,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Refund;
 
 use Moksafowo\Modules\Shared\Caps;
+use Moksafowo\Modules\Shared\Lock;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -242,34 +243,31 @@ final class Guard {
 	}
 
 	/**
-	 * add_option 是 INSERT，同名只會一個成功；值帶本次識別碼，放鎖只刪自己的。
+	 * 鎖名由 lock_name() 決定，其他直接用 Lock 的地方（例如折讓）拿同一把。
+	 * 記下取得時寫入的時間，放鎖時只刪還是自己的那把（逾時被別人接手後就不刪）。
 	 * LOCK_TTL 要比最長的退款流程長（統一金流最多 5 次請求 × 30 秒）。
 	 */
 	public static function lock( int $order_id, string $kind = 'refund' ): bool {
-		$name  = 'moksafowo_lock_' . $kind . '_' . $order_id;
-		$value = time() . '|' . bin2hex( random_bytes( 8 ) );
-		if ( add_option( $name, $value, '', false ) ) {
-			self::$locks[ $name ] = $value;
-			return true;
+		$name = self::lock_name( $order_id, $kind );
+		if ( ! Lock::acquire( $name, self::LOCK_TTL ) ) {
+			return false;
 		}
-		$held  = self::fresh_option( $name );
-		$since = (int) strtok( (string) $held, '|' );
-		if ( $since > 0 && time() - $since > self::LOCK_TTL && self::fresh_option( $name ) === $held ) {
-			delete_option( $name );
-			if ( add_option( $name, $value, '', false ) ) {
-				self::$locks[ $name ] = $value;
-				return true;
-			}
-		}
-		return false;
+		// 讀不回寫入的時間（例如讀到還沒同步的從庫）就記成「不比對」，放鎖時照放，不會卡到逾時。
+		$held                 = (string) self::fresh_option( $name . '.lock' );
+		self::$locks[ $name ] = '' === $held ? '*' : $held;
+		return true;
 	}
 
 	public static function unlock( int $order_id, string $kind = 'refund' ): void {
-		$name = 'moksafowo_lock_' . $kind . '_' . $order_id;
-		if ( isset( self::$locks[ $name ] ) && self::fresh_option( $name ) === self::$locks[ $name ] ) {
-			delete_option( $name );
+		$name = self::lock_name( $order_id, $kind );
+		if ( isset( self::$locks[ $name ] ) && ( '*' === self::$locks[ $name ] || (string) self::fresh_option( $name . '.lock' ) === self::$locks[ $name ] ) ) {
+			Lock::release( $name );
 		}
 		unset( self::$locks[ $name ] );
+	}
+
+	public static function lock_name( int $order_id, string $kind = 'refund' ): string {
+		return 'moksafowo_lock_' . $kind . '_' . $order_id;
 	}
 
 	/** 後台按鈕先拿了鎖，WC 建退款時不重拿。 */
@@ -350,17 +348,33 @@ final class Guard {
 		if ( get_current_user_id() . ':' . $order_id !== $owner ) {
 			return false;
 		}
-		// 同一 token 同時送兩次，只有搶到「已用」標記的算數。
-		if ( ! add_option( 'moksafowo_rtok_used_' . $token, (string) time(), '', false ) ) {
+		// 同一 token 同時送兩次，只有搶到「已用」鎖的算數；鎖留到 token 過期，不提早放。
+		if ( ! Lock::acquire( self::token_lock( $token ), self::TOKEN_TTL ) ) {
 			return false;
 		}
 		delete_transient( 'moksafowo_rtok_' . $token );
-		wp_schedule_single_event( time() + self::TOKEN_TTL, 'moksafowo_refund_token_cleanup', [ $token ] );
+		wp_schedule_single_event( time() + self::TOKEN_TTL + 60, 'moksafowo_refund_token_cleanup', [ $token ] );
 		return true;
 	}
 
+	private static function token_lock( string $token ): string {
+		return 'moksafowo_rtok_' . substr( hash( 'sha256', $token ), 0, 32 );
+	}
+
+	/** 只清已過期的「已用」鎖；還在有效期內就晚點再清。 */
 	public static function cleanup_token( string $token ): void {
-		delete_option( 'moksafowo_rtok_used_' . sanitize_key( $token ) );
+		$token = sanitize_key( $token );
+		delete_option( 'moksafowo_rtok_used_' . $token );
+		$name  = self::token_lock( $token ) . '.lock';
+		$since = (int) self::fresh_option( $name );
+		if ( 0 === $since ) {
+			return;
+		}
+		if ( time() - $since < self::TOKEN_TTL ) {
+			wp_schedule_single_event( $since + self::TOKEN_TTL + 60, 'moksafowo_refund_token_cleanup', [ $token ] );
+			return;
+		}
+		Lock::release( self::token_lock( $token ) );
 	}
 
 	private static function forget_order_cache( int $order_id ): void {

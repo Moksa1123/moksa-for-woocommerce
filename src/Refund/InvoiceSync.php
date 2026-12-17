@@ -5,6 +5,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Refund;
 
 use Moksafowo\Modules\OrderLookup\InvoiceOps;
+use Moksafowo\Modules\Shared\Invoice\AllowanceGuard;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -104,12 +105,7 @@ final class InvoiceSync {
 		}
 
 		// 其他退款還在等的折讓也要算，否則同一張發票會同時待折讓又待作廢。
-		$prior = self::allowed_so_far( $order, $slug );
-		foreach ( $order->get_refunds() as $other ) {
-			if ( $other->get_id() !== $refund->get_id() && 'todo_allowance' === (string) $other->get_meta( Keys::REFUND_INVOICE_STATE ) ) {
-				$prior += (int) $other->get_meta( Keys::REFUND_INVOICE_REF );
-			}
-		}
+		$prior = AllowanceGuard::allowed_so_far( $order, $slug ) + AllowanceGuard::queued( $order, $refund->get_id() );
 		if ( $full && 0 === $prior && self::same_period( (string) $order->get_meta( self::ISSUED_AT[ $slug ] ) ) ) {
 			return [ 'todo_void', '' ];
 		}
@@ -118,8 +114,7 @@ final class InvoiceSync {
 		}
 		$cap = (int) round( (float) $order->get_total() ) - $prior;
 		if ( $amount > $cap ) {
-			/* translators: 1: refund amount, 2: amount still available for allowances */
-			return [ 'failed', sprintf( __( 'The allowance of NT$%1$d is more than the NT$%2$d left on the invoice.', 'moksa-for-woocommerce' ), $amount, max( 0, $cap ) ) ];
+			return [ 'failed', AllowanceGuard::over_message( $amount, max( 0, $cap ) ) ];
 		}
 		return [ 'todo_allowance', (string) $amount ];
 	}
@@ -152,7 +147,8 @@ final class InvoiceSync {
 				$result = (array) call_user_func( [ $p['invalid'], 'run' ], $order, sprintf( __( 'Refund #%s', 'moksa-for-woocommerce' ), $refund->get_id() ) );
 			} elseif ( 'todo_allowance' === $state ) {
 				$amount = (int) $refund->get_meta( Keys::REFUND_INVOICE_REF );
-				$result = (array) call_user_func( [ $p['allowance'], 'run' ], $order, $amount );
+				// 這裡已拿著 invoice 鎖；重讀後扣掉其他排隊中的折讓再核對上限。
+				$result = AllowanceGuard::run( $order, $p['slug'], $amount, [ $p['allowance'], 'run' ], $refund->get_id() );
 				if ( ! empty( $result['ok'] ) ) {
 					$order = wc_get_order( $order_id );
 					$order->update_meta_data( Keys::REFUND_ALLOWANCE_SUM, (int) $order->get_meta( Keys::REFUND_ALLOWANCE_SUM ) + $amount );
@@ -241,25 +237,6 @@ final class InvoiceSync {
 		$today = ( new \DateTimeImmutable( '@' . ( $now ?? time() ) ) )->setTimezone( $tz );
 		$key   = static fn( \DateTimeImmutable $d ): int => (int) $d->format( 'Y' ) * 6 + intdiv( (int) $d->format( 'n' ) - 1, 2 );
 		return $key( $issued ) === $key( $today );
-	}
-
-	private static function allowed_so_far( \WC_Order $order, string $slug ): int {
-		$sum  = (int) $order->get_meta( Keys::REFUND_ALLOWANCE_SUM );
-		$keys = [
-			'ecpay' => Keys::ECPAY_INVOICE_ALLOWANCES,
-			'amego' => Keys::AMEGO_INVOICE_ALLOWANCES,
-		];
-		if ( isset( $keys[ $slug ] ) ) {
-			$list  = $order->get_meta( $keys[ $slug ] );
-			$total = 0;
-			foreach ( is_array( $list ) ? $list : [] as $row ) {
-				if ( empty( $row['voided'] ) ) {
-					$total += (int) ( $row['amount'] ?? 0 );
-				}
-			}
-			$sum = max( $sum, $total );
-		}
-		return $sum;
 	}
 
 	private static function auto( \WC_Order $order ): bool {

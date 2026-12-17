@@ -17,6 +17,11 @@ use Moksafowo\Modules\PaynowInvoice\Operations\Invalid as PaynowInvalid;
 use Moksafowo\Modules\PaynowInvoice\Operations\Issue as PaynowIssue;
 use Moksafowo\Modules\SmilepayInvoice\Operations\Invalid as SmilepayInvalid;
 use Moksafowo\Modules\SmilepayInvoice\Operations\Issue as SmilepayIssue;
+use Moksafowo\Modules\Shared\Invoice\AllowanceGuard;
+use Moksafowo\Modules\Shared\Invoice\InvoiceNumber;
+use Moksafowo\Modules\Shared\Invoice\InvoiceLock;
+use Moksafowo\Modules\Shared\Invoice\IssueGuard;
+use Moksafowo\Modules\Shared\Lock;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -34,6 +39,19 @@ final class InvoiceOps {
 			'paynow'   => array( PaynowIssue::class, PaynowInvalid::class, Keys::PAYNOW_INVOICE_NUMBER, __( 'PayNow', 'moksa-for-woocommerce' ), null ),
 			'amego'    => array( AmegoIssue::class, AmegoInvalid::class, Keys::AMEGO_INVOICE_NUMBER, __( 'Amego', 'moksa-for-woocommerce' ), AmegoAllowance::class ),
 		);
+	}
+
+	// 這家的發票號碼還是 $invoice、而且沒有作廢。
+	private static function still_valid( \WC_Order $order, string $provider, string $invoice ): bool {
+		if ( '' === $invoice || $provider !== (string) $order->get_meta( Keys::INVOICE_PROVIDER ) ) {
+			return false;
+		}
+		foreach ( InvoiceNumber::valid( $order ) as $row ) {
+			if ( $provider === $row['provider'] && hash_equals( (string) $row['number'], $invoice ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static function enabled( string $provider ): bool {
@@ -219,7 +237,32 @@ final class InvoiceOps {
 			return new \WP_Error( 'moksafowo_ai_no_order', __( 'The order or the invoice service could not be found.', 'moksa-for-woocommerce' ) );
 		}
 
-		$result = call_user_func( array( $map[ $provider ][1], 'run' ), $order, $reason );
+		// 先拿訂單的發票鎖（作廢會改寫折讓清單），再拿開立鎖；確認時重讀，只作廢確認視窗上那張、而且還有效的發票。
+		$invoice = (string) ( $params['invoice'] ?? '' );
+		$result  = InvoiceLock::with(
+			$order->get_id(),
+			static function () use ( $order, $provider, $reason, $invoice, $map ) {
+				$lock = IssueGuard::lock_name( $order->get_id() );
+				if ( ! Lock::acquire_wait( $lock, IssueGuard::lock_timeout(), 12, 250 ) ) {
+					return new \WP_Error( 'moksafowo_ai_invoice_busy', InvoiceLock::busy_message() );
+				}
+				try {
+					$current = IssueGuard::fresh( $order );
+					if ( ! self::still_valid( $current, $provider, $invoice ) ) {
+						return new \WP_Error( 'moksafowo_ai_invoice_changed', __( 'This invoice has changed or been voided since it was proposed, so nothing was voided. Please start again.', 'moksa-for-woocommerce' ) );
+					}
+					return (array) call_user_func( array( $map[ $provider ][1], 'run' ), $current, $reason );
+				} finally {
+					Lock::release( $lock );
+				}
+			}
+		);
+		if ( null === $result ) {
+			return new \WP_Error( 'moksafowo_ai_invoice_busy', InvoiceLock::busy_message() );
+		}
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
 		if ( empty( $result['ok'] ) ) {
 			/* translators: %s: error message */
 			return new \WP_Error( 'moksafowo_ai_void_failed', sprintf( __( 'Could not void: %s', 'moksa-for-woocommerce' ), (string) ( $result['message'] ?? '' ) ) );
@@ -258,17 +301,9 @@ final class InvoiceOps {
 		if ( '' === $inv ) {
 			return new \WP_Error( 'moksafowo_ai_no_invoice', __( 'This order has no issued invoice to raise an allowance against.', 'moksa-for-woocommerce' ) );
 		}
-		$total = (int) round( (float) $order->get_total() );
-		if ( $amount > $total ) {
-			return new \WP_Error(
-				'moksafowo_ai_amount_over',
-				sprintf(
-					/* translators: 1: amount, 2: order total */
-					__( 'The allowance amount %1$d is larger than the order total %2$d.', 'moksa-for-woocommerce' ),
-					$amount,
-					$total
-				)
-			);
+		$left = AllowanceGuard::remaining( $order, $provider );
+		if ( $amount > $left ) {
+			return new \WP_Error( 'moksafowo_ai_amount_over', AllowanceGuard::over_message( $amount, $left ) );
 		}
 
 		return array(
@@ -300,7 +335,22 @@ final class InvoiceOps {
 			return new \WP_Error( 'moksafowo_ai_bad_input', __( 'The details are incomplete, so no allowance was issued.', 'moksa-for-woocommerce' ) );
 		}
 
-		$result = call_user_func( array( $map[ $provider ][4], 'run' ), $order, $amount );
+		$invoice = (string) ( $params['invoice'] ?? '' );
+		$result  = AllowanceGuard::run(
+			$order,
+			$provider,
+			$amount,
+			static function ( \WC_Order $current, int $amt ) use ( $map, $provider, $invoice ): array {
+				// 確認視窗上那張發票被作廢或換掉了，就不對新的那張開折讓。
+				if ( ! self::still_valid( $current, $provider, $invoice ) ) {
+					return array(
+						'ok'      => false,
+						'message' => __( 'This invoice has changed or been voided since it was proposed. Please start again.', 'moksa-for-woocommerce' ),
+					);
+				}
+				return (array) call_user_func( array( $map[ $provider ][4], 'run' ), $current, $amt );
+			}
+		);
 		if ( empty( $result['ok'] ) ) {
 			/* translators: %s: error message */
 			return new \WP_Error( 'moksafowo_ai_allowance_failed', sprintf( __( 'Could not issue the allowance: %s', 'moksa-for-woocommerce' ), (string) ( $result['message'] ?? '' ) ) );

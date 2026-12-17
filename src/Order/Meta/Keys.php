@@ -326,6 +326,7 @@ final class Keys {
 
 	public const EZPAY_INVOICE_ALLOWANCE_NO  = '_moksafowo_ezpay_invoice_allowance_no';
 	public const EZPAY_INVOICE_ALLOWANCE_AMT = '_moksafowo_ezpay_invoice_allowance_amt';
+	public const EZPAY_INVOICE_ALLOWANCES    = '_moksafowo_ezpay_invoice_allowances'; // 折讓清單 [{no, amount}]，ezPay 沒有作廢折讓.
 
 	public const PAYNOW_INVOICE_NUMBER         = '_moksafowo_paynow_invoice_number';
 	public const PAYNOW_INVOICE_ORDER_NO       = '_moksafowo_paynow_invoice_order_no';      // 送 API 的 orderno

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Moksa for WooCommerce\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
-"PO-Revision-Date: 2026-12-16 00:00+0800\n"
+"PO-Revision-Date: 2026-12-17 00:00+0800\n"
 "Last-Translator: Moksa <support@moksaweb.com>\n"
 "Language-Team: Traditional Chinese (Taiwan)\n"
 "Language: zh_TW\n"
@@ -117,12 +117,12 @@ msgstr "近 30 天的訂單數與營收，依訂單狀態分列。"
 #: src/Modules/OrderLookup/DonationOrgOps.php:82
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:147
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:189
-#: src/Modules/OrderLookup/InvoiceOps.php:91
-#: src/Modules/OrderLookup/InvoiceOps.php:139
-#: src/Modules/OrderLookup/InvoiceOps.php:171
-#: src/Modules/OrderLookup/InvoiceOps.php:212
-#: src/Modules/OrderLookup/InvoiceOps.php:237
-#: src/Modules/OrderLookup/InvoiceOps.php:293
+#: src/Modules/OrderLookup/InvoiceOps.php:109
+#: src/Modules/OrderLookup/InvoiceOps.php:157
+#: src/Modules/OrderLookup/InvoiceOps.php:189
+#: src/Modules/OrderLookup/InvoiceOps.php:230
+#: src/Modules/OrderLookup/InvoiceOps.php:280
+#: src/Modules/OrderLookup/InvoiceOps.php:328
 #: src/Modules/OrderLookup/PaymentMethodOps.php:230
 #: src/Modules/OrderLookup/PaymentMethodOps.php:284
 #: src/Modules/OrderLookup/QueryPayment.php:39
@@ -241,8 +241,8 @@ msgstr "僅預覽：透過此連線不會做任何變更。"
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:230
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:249
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:277
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:293
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:310
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:300
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:317
 #: src/Modules/EcpayInvoice/Operations/LegacyAllowance.php:61
 #: src/Modules/EcpayInvoice/Operations/LegacyInvalid.php:24
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:406
@@ -270,8 +270,8 @@ msgstr "僅預覽：透過此連線不會做任何變更。"
 #: src/Modules/Sf/Admin/OrderCard.php:241
 #: src/Modules/Shared/Admin/PaymentQuery.php:51
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:328
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:339
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:381
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:346
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:388
 #: src/Modules/Shared/Invoice/OrderListColumn.php:106
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:295
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:386
@@ -2721,7 +2721,7 @@ msgstr "B2B 三聯式"
 #: src/Modules/AmegoInvoice/Module.php:41
 #: src/Modules/AmegoInvoice/Settings/SettingsTab.php:80
 #: src/Modules/AmegoInvoice/Settings/SettingsTab.php:107
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:348
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:355
 #: src/Modules/EcpayInvoice/Module.php:39
 #: src/Modules/EcpayInvoice/Settings/SettingsTab.php:155
 #: src/Modules/EzpayInvoice/Module.php:39
@@ -2746,7 +2746,7 @@ msgstr "手機條碼"
 #: src/Modules/AmegoInvoice/Module.php:42
 #: src/Modules/AmegoInvoice/Settings/SettingsTab.php:87
 #: src/Modules/AmegoInvoice/Settings/SettingsTab.php:108
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:349
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:356
 #: src/Modules/EcpayInvoice/Module.php:40
 #: src/Modules/EcpayInvoice/Settings/SettingsTab.php:162
 #: src/Modules/EzpayInvoice/Module.php:40
@@ -2839,7 +2839,7 @@ msgid "Amego allowance %s was voided"
 msgstr "光貿折讓 %s 已作廢"
 
 #: src/Modules/AmegoInvoice/Operations/AutoInvalid.php:20
-#: src/Modules/OrderLookup/InvoiceOps.php:35
+#: src/Modules/OrderLookup/InvoiceOps.php:40
 #: src/Modules/Shared/Invoice/InvoiceNumber.php:69
 msgid "Amego"
 msgstr "Amego"
@@ -3093,7 +3093,7 @@ msgstr "開放的個人載具"
 
 #: src/Modules/AmegoInvoice/Settings/SettingsTab.php:94
 #: src/Modules/AmegoInvoice/Settings/SettingsTab.php:109
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:350
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:357
 #: src/Modules/EzpayInvoice/Settings/SettingsTab.php:95
 #: src/Modules/EzpayInvoice/Settings/SettingsTab.php:110
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:28
@@ -3831,8 +3831,8 @@ msgstr "%s 訂單"
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:235
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:254
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:283
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:299
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:315
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:306
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:322
 #: src/Modules/EcpayInvoice/Operations/LegacyAllowance.php:65
 #: src/Modules/EcpayInvoice/Operations/LegacyAllowance.php:87
 #: src/Modules/EcpayInvoice/Operations/LegacyInvalid.php:30
@@ -3845,9 +3845,9 @@ msgstr "%s 訂單"
 #: src/Modules/OrderLookup/Ability.php:1367
 #: src/Modules/OrderLookup/AddOrderNote.php:23
 #: src/Modules/OrderLookup/ChangePickupStore.php:118
-#: src/Modules/OrderLookup/InvoiceOps.php:95
-#: src/Modules/OrderLookup/InvoiceOps.php:175
-#: src/Modules/OrderLookup/InvoiceOps.php:241
+#: src/Modules/OrderLookup/InvoiceOps.php:113
+#: src/Modules/OrderLookup/InvoiceOps.php:193
+#: src/Modules/OrderLookup/InvoiceOps.php:284
 #: src/Modules/OrderLookup/PaymentStatus.php:19
 #: src/Modules/OrderLookup/ResendPaymentEmail.php:29
 #: src/Modules/OrderLookup/ResendPaymentEmail.php:58
@@ -3859,7 +3859,7 @@ msgstr "%s 訂單"
 #: src/Modules/PayuniShipping/Operations/PrintProxy.php:96
 #: src/Modules/PayuniShipping/Returns/Admin.php:323
 #: src/Modules/Shared/Admin/PaymentQuery.php:56
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:388
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:395
 #: src/Modules/Shared/Invoice/OrderListColumn.php:111
 #: src/Modules/Shipping/Admin/ListCreateButton.php:75
 #: src/Modules/SmilepayShipping/Operations/PrintProxy.php:134
@@ -4356,7 +4356,7 @@ msgstr "使用台灣 Pay / 玉山 Wallet 等 TWQR 聯盟錢包掃碼付款。"
 #: src/Modules/Ecpay/Module.php:109
 #: src/Modules/Ecpay/PaymentTypeCatalog.php:13
 #: src/Modules/EcpayInvoice/Operations/AutoInvalid.php:20
-#: src/Modules/OrderLookup/InvoiceOps.php:31
+#: src/Modules/OrderLookup/InvoiceOps.php:36
 #: src/Modules/Shared/Invoice/InvoiceNumber.php:67
 #: src/Modules/Shipping/Admin/ShipmentCreator.php:20
 #: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:127
@@ -5022,9 +5022,9 @@ msgstr "公司統編"
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:78
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:172
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:340
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:347
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:29
-#: src/Modules/OrderLookup/InvoiceOps.php:83
+#: src/Modules/OrderLookup/InvoiceOps.php:101
 #: src/Modules/Payuni/Admin/OrderMetaBoxes.php:105
 #: src/Modules/Payuni/Gateways/GatewayBase.php:132
 #: src/Modules/Shared/Admin/CardRenderers.php:321
@@ -5280,32 +5280,32 @@ msgstr "已更新。"
 
 #. translators: 1: invoice number, 2: plugin name
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:268
-#: src/Modules/OrderLookup/InvoiceOps.php:104
-#: src/Modules/OrderLookup/InvoiceOps.php:152
+#: src/Modules/OrderLookup/InvoiceOps.php:122
+#: src/Modules/OrderLookup/InvoiceOps.php:170
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:318
 #, php-format
 msgid "This order already has invoice %1$s, issued by the %2$s. Void it there first if you need a new one."
 msgstr "這張訂單已經有%2$s開立的發票 %1$s。需要重開的話，請先到原本的地方作廢。"
 
 #. translators: 1: status sentence, 2: the invoice details returned by ECPay
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:327
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:334
 #, php-format
 msgid "Invoice status looked up at ECPay — %1$s %2$s"
 msgstr "查詢綠界發票狀態 — %1$s %2$s"
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:339
-#: src/Modules/OrderLookup/InvoiceOps.php:82
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:346
+#: src/Modules/OrderLookup/InvoiceOps.php:100
 #: src/Modules/Shared/Invoice/AdminIssueForm.php:28
 msgid "Company (tax ID)"
 msgstr "公司(統編)"
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:341
-#: src/Modules/OrderLookup/InvoiceOps.php:85
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:348
+#: src/Modules/OrderLookup/InvoiceOps.php:103
 #: src/Modules/Shared/Invoice/AdminIssueForm.php:27
 msgid "Individual (carrier)"
 msgstr "個人（載具）"
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:351
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:358
 #: src/Modules/EcpayInvoice/Frontend/CheckoutFields.php:19
 #: src/Modules/EcpayInvoice/Module.php:41
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:25
@@ -5414,8 +5414,8 @@ msgid "ECPay allowance %s was voided"
 msgstr "綠界折讓 %s 已作廢"
 
 #: src/Modules/EcpayInvoice/Operations/Invalid.php:19
-#: src/Modules/OrderLookup/InvoiceOps.php:186
-#: src/Modules/OrderLookup/InvoiceOps.php:190
+#: src/Modules/OrderLookup/InvoiceOps.php:204
+#: src/Modules/OrderLookup/InvoiceOps.php:208
 msgid "This order has no invoice to void."
 msgstr "此訂單沒有可作廢的發票。"
 
@@ -5671,7 +5671,7 @@ msgid "Member carrier (stored in the cloud, nothing to enter)"
 msgstr "會員載具（雲端，免輸入）"
 
 #: src/Modules/EcpayInvoice/Settings/SettingsTab.php:169
-#: src/Modules/OrderLookup/InvoiceOps.php:84
+#: src/Modules/OrderLookup/InvoiceOps.php:102
 #: src/Modules/Shared/Admin/CardRenderers.php:330
 #: src/Modules/Shared/Admin/CardRenderers.php:395
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:235
@@ -6617,7 +6617,7 @@ msgstr "綠界未能建立這張物流單（狀態碼 4444），請重新建立�
 
 #: src/Modules/EzpayInvoice/Admin/OrderMetaBox.php:22
 #: src/Modules/EzpayInvoice/Operations/AutoInvalid.php:20
-#: src/Modules/OrderLookup/InvoiceOps.php:32
+#: src/Modules/OrderLookup/InvoiceOps.php:37
 #: src/Modules/Shared/Admin/CardRenderers.php:291
 #: src/Modules/Shared/Admin/CardRenderers.php:306
 #: src/Modules/Shared/Invoice/InvoiceNumber.php:68
@@ -6671,7 +6671,7 @@ msgid "The ezPay allowance failed: %s"
 msgstr "ezPay 折讓失敗：%s"
 
 #. translators: 1: allowance no, 2: amount
-#: src/Modules/EzpayInvoice/Operations/Allowance.php:95
+#: src/Modules/EzpayInvoice/Operations/Allowance.php:112
 #, php-format
 msgid "ezPay allowance %1$s was issued for NT$%2$d"
 msgstr "ezPay 折讓單 %1$s 開立成功（金額 NT$%2$d）"
@@ -9941,7 +9941,7 @@ msgid "PAYUNi"
 msgstr "PAYUNi 付款"
 
 #: src/Modules/OrderLookup/ChannelOps.php:37
-#: src/Modules/OrderLookup/InvoiceOps.php:34
+#: src/Modules/OrderLookup/InvoiceOps.php:39
 #: src/Modules/OrderLookup/PaymentMethodOps.php:20
 #: src/Modules/Paynow/Module.php:21
 #: src/Modules/PaynowInvoice/Admin/OrderMetaBox.php:21
@@ -10072,9 +10072,9 @@ msgid "The love code is not valid; it must be 3 to 7 digits."
 msgstr "愛心碼格式不正確(應為 3-7 碼數字)。"
 
 #: src/Modules/OrderLookup/DonationOrgOps.php:49
-#: src/Modules/OrderLookup/InvoiceOps.php:99
-#: src/Refund/InvoiceSync.php:66
-#: src/Refund/InvoiceSync.php:148
+#: src/Modules/OrderLookup/InvoiceOps.php:117
+#: src/Refund/InvoiceSync.php:67
+#: src/Refund/InvoiceSync.php:143
 msgid "No e-invoice module is enabled."
 msgstr "沒有啟用任何電子發票模組。"
 
@@ -10152,7 +10152,7 @@ msgstr "資料不完整，無法變更。"
 msgid "✅ The %2$s issuing options are now %1$s: %3$s."
 msgstr "✅ 已%1$s %2$s 的開立方式：%3$s。"
 
-#: src/Modules/OrderLookup/InvoiceOps.php:33
+#: src/Modules/OrderLookup/InvoiceOps.php:38
 #: src/Modules/Shared/Admin/CardRenderers.php:364
 #: src/Modules/Shared/Admin/CardRenderers.php:379
 #: src/Modules/Shared/Invoice/InvoiceNumber.php:71
@@ -10165,98 +10165,101 @@ msgid "SmilePay"
 msgstr "速買配"
 
 #. translators: 1: order number, 2: provider name, 3: invoice type
-#: src/Modules/OrderLookup/InvoiceOps.php:116
+#: src/Modules/OrderLookup/InvoiceOps.php:134
 #, php-format
 msgid "Issue an e-invoice for order #%1$s through %2$s, type %3$s."
 msgstr "為訂單 #%1$s 開立電子發票(發票商：%2$s，類型：%3$s)。"
 
 #. translators: %s: existing invoice number
-#: src/Modules/OrderLookup/InvoiceOps.php:124
+#: src/Modules/OrderLookup/InvoiceOps.php:142
 #, php-format
 msgid "(Note: this order already has invoice number %s. A new one is only issued if that has been voided.)"
 msgstr "(注意：此訂單已有發票號 %s，若已作廢才會重開。)"
 
-#: src/Modules/OrderLookup/InvoiceOps.php:145
-#: src/Modules/OrderLookup/InvoiceOps.php:219
+#: src/Modules/OrderLookup/InvoiceOps.php:163
+#: src/Modules/OrderLookup/InvoiceOps.php:237
 msgid "The order or the invoice service could not be found."
 msgstr "找不到訂單或發票商。"
 
 #. translators: %s: error message
-#: src/Modules/OrderLookup/InvoiceOps.php:157
+#: src/Modules/OrderLookup/InvoiceOps.php:175
 #, php-format
 msgid "Could not issue: %s"
 msgstr "開立失敗：%s"
 
 #. translators: 1: order number, 2: invoice number, 3: provider
-#: src/Modules/OrderLookup/InvoiceOps.php:162
+#: src/Modules/OrderLookup/InvoiceOps.php:180
 #, php-format
 msgid "✅ E-invoice %2$s was issued for order #%1$s through %3$s."
 msgstr "✅ 已為訂單 #%1$s 開立電子發票：%2$s(發票商：%3$s)。"
 
-#: src/Modules/OrderLookup/InvoiceOps.php:180
+#: src/Modules/OrderLookup/InvoiceOps.php:198
 msgid "Please provide a reason for voiding."
 msgstr "請提供作廢原因。"
 
 #. translators: 1: order number, 2: invoice number, 3: provider, 4: reason
-#: src/Modules/OrderLookup/InvoiceOps.php:201
+#: src/Modules/OrderLookup/InvoiceOps.php:219
 #, php-format
 msgid "Void e-invoice %2$s on order #%1$s through %3$s. Reason: %4$s."
 msgstr "作廢訂單 #%1$s 的電子發票 %2$s(發票商：%3$s)，原因：%4$s。"
 
+#: src/Modules/OrderLookup/InvoiceOps.php:252
+msgid "This invoice has changed or been voided since it was proposed, so nothing was voided. Please start again."
+msgstr "提出之後這張發票已經換過或作廢，所以沒有作廢任何發票。請重新開始。"
+
 #. translators: %s: error message
-#: src/Modules/OrderLookup/InvoiceOps.php:225
+#: src/Modules/OrderLookup/InvoiceOps.php:268
 #, php-format
 msgid "Could not void: %s"
 msgstr "作廢失敗：%s"
 
 #. translators: 1: order number, 2: invoice number
-#: src/Modules/OrderLookup/InvoiceOps.php:229
+#: src/Modules/OrderLookup/InvoiceOps.php:272
 #, php-format
 msgid "✅ E-invoice %2$s on order #%1$s was voided."
 msgstr "✅ 已作廢訂單 #%1$s 的電子發票 %2$s。"
 
-#: src/Modules/OrderLookup/InvoiceOps.php:245
+#: src/Modules/OrderLookup/InvoiceOps.php:288
+#: src/Modules/Shared/Invoice/AllowanceGuard.php:30
 msgid "Please provide an allowance amount greater than 0."
 msgstr "請提供大於 0 的折讓金額。"
 
-#: src/Modules/OrderLookup/InvoiceOps.php:251
+#: src/Modules/OrderLookup/InvoiceOps.php:294
 msgid "This order has no invoice."
 msgstr "此訂單沒有發票記錄。"
 
 #. translators: %s: provider name
-#: src/Modules/OrderLookup/InvoiceOps.php:255
+#: src/Modules/OrderLookup/InvoiceOps.php:298
 #, php-format
 msgid "%s does not support allowances."
 msgstr "%s 不支援折讓單。"
 
-#: src/Modules/OrderLookup/InvoiceOps.php:259
+#: src/Modules/OrderLookup/InvoiceOps.php:302
 msgid "This order has no issued invoice to raise an allowance against."
 msgstr "此訂單沒有已開立的發票可折讓。"
 
-#. translators: 1: amount, 2: order total
-#: src/Modules/OrderLookup/InvoiceOps.php:267
-#, php-format
-msgid "The allowance amount %1$d is larger than the order total %2$d."
-msgstr "折讓金額 %1$d 超過訂單金額 %2$d。"
-
 #. translators: 1: order number, 2: invoice number, 3: amount, 4: provider
-#: src/Modules/OrderLookup/InvoiceOps.php:282
+#: src/Modules/OrderLookup/InvoiceOps.php:317
 #, php-format
 msgid "Issue an allowance of NT$%3$d against invoice %2$s on order #%1$s through %4$s."
 msgstr "為訂單 #%1$s 的發票 %2$s 開立折讓單，金額 NT$%3$d(發票商：%4$s)。"
 
-#: src/Modules/OrderLookup/InvoiceOps.php:300
+#: src/Modules/OrderLookup/InvoiceOps.php:335
 msgid "The details are incomplete, so no allowance was issued."
 msgstr "資料不完整，無法開立折讓單。"
 
+#: src/Modules/OrderLookup/InvoiceOps.php:348
+msgid "This invoice has changed or been voided since it was proposed. Please start again."
+msgstr "提出之後這張發票已經換過或作廢，請重新開始。"
+
 #. translators: %s: error message
-#: src/Modules/OrderLookup/InvoiceOps.php:306
+#: src/Modules/OrderLookup/InvoiceOps.php:356
 #, php-format
 msgid "Could not issue the allowance: %s"
 msgstr "折讓失敗：%s"
 
 #. translators: 1: order number, 2: amount
-#: src/Modules/OrderLookup/InvoiceOps.php:310
+#: src/Modules/OrderLookup/InvoiceOps.php:360
 #, php-format
 msgid "✅ An allowance of NT$%2$d was issued for order #%1$s."
 msgstr "✅ 已為訂單 #%1$s 開立 NT$%2$d 折讓單。"
@@ -13885,7 +13888,7 @@ msgid "Credit card, including instalments"
 msgstr "信用卡（含分期）"
 
 #: src/Modules/Sf/Admin/OrderCard.php:59
-#: src/Modules/Sf/Shipment.php:231
+#: src/Modules/Sf/Shipment.php:242
 msgid "This order has no active SF Express waybill."
 msgstr "這筆訂單沒有有效的順豐運單。"
 
@@ -14160,98 +14163,100 @@ msgstr "順豐已收件、運送中或派送中時使用。"
 msgid "Delivery exceptions and parcels on their way back only add an order note. When the parcel is back with you, an unpaid cash-on-delivery order is cancelled and its stock restored; a paid order gets a note for you to refund or reship. The status never moves backwards."
 msgstr "配送異常和退回途中只會新增訂單備註。包裹退回到你手上時，未付款的貨到付款訂單會取消並回補庫存；已付款的訂單會加上備註，提醒你退款或重寄。訂單狀態不會倒退。"
 
-#: src/Modules/Sf/Shipment.php:67
+#: src/Modules/Sf/Shipment.php:76
 msgid "This order already has an active SF Express waybill. Cancel it first to create a new one."
 msgstr "這筆訂單已有有效的順豐運單。要建立新運單，請先取消它。"
 
 #. translators: %s: list of missing settings
-#: src/Modules/Sf/Shipment.php:72
-#: src/Modules/Sf/Shipment.php:168
+#: src/Modules/Sf/Shipment.php:81
+#: src/Modules/Sf/Shipment.php:179
 #, php-format
 msgid "Fill in these SF Express settings first: %s"
 msgstr "請先填寫這些順豐設定：%s"
 
 #. translators: %s: waybill number
-#: src/Modules/Sf/Shipment.php:132
+#: src/Modules/Sf/Shipment.php:143
 #, php-format
 msgid "SF Express waybill %s has been created."
 msgstr "順豐運單 %s 已建立。"
 
 #. translators: %s: customer order number sent to SF Express
-#: src/Modules/Sf/Shipment.php:143
+#: src/Modules/Sf/Shipment.php:154
 #, php-format
 msgid "SF Express did not confirm the waybill for reference %s (no answer or system busy). Use \"Send again\" on the order page: if SF Express already received it, the existing waybill is linked instead of creating a new one."
 msgstr "順豐沒有確認參考編號 %s 的運單（沒有回應或系統忙碌）。請在訂單頁按「重新送出」：如果順豐已經收到，會直接連結既有運單，不會重複建單。"
 
-#: src/Modules/Sf/Shipment.php:145
+#: src/Modules/Sf/Shipment.php:156
 msgid "SF Express did not confirm the waybill. It has been noted on the order; press \"Send again\" in a moment."
 msgstr "順豐沒有確認運單，已記在訂單備註；請稍後按「重新送出」。"
 
-#: src/Modules/Sf/Shipment.php:163
+#: src/Modules/Sf/Shipment.php:174
 msgid "This order has no SF Express waybill to cancel."
 msgstr "這筆訂單沒有可以取消的順豐運單。"
 
-#: src/Modules/Sf/Shipment.php:193
+#: src/Modules/Sf/Shipment.php:204
 #, php-format
 msgid "SF Express did not cancel the waybill (it may already have been picked up): %s"
 msgstr "順豐沒有取消這張運單（可能已經收件）：%s"
 
-#: src/Modules/Sf/Shipment.php:194
+#: src/Modules/Sf/Shipment.php:205
 msgid "SF Express could not be reached to confirm the cancellation. Please try again later."
 msgstr "連不上順豐，無法確認是否已取消。請稍後再試。"
 
-#: src/Modules/Sf/Shipment.php:214
+#: src/Modules/Sf/Shipment.php:225
 #, php-format
 msgid "SF Express waybill %s was cancelled."
 msgstr "順豐運單 %s 已取消。"
 
-#: src/Modules/Sf/Shipment.php:216
+#: src/Modules/Sf/Shipment.php:227
 #, php-format
 msgid "The unconfirmed SF Express request %s was cancelled."
 msgstr "未確認的順豐送單 %s 已取消。"
 
-#: src/Modules/Sf/Shipment.php:220
+#: src/Modules/Sf/Shipment.php:231
 msgid "The SF Express waybill has been cancelled."
 msgstr "順豐運單已取消。"
 
-#: src/Modules/Sf/Shipment.php:282
-msgid "The SF Express label could not be downloaded."
-msgstr "無法下載順豐面單。"
-
-#: src/Modules/Sf/Shipment.php:294
+#: src/Modules/Sf/Shipment.php:263
+#: src/Modules/Sf/Shipment.php:292
+#: src/Modules/Sf/Shipment.php:327
 msgid "SF Express is still preparing the label. Please try again in a minute."
 msgstr "順豐還在產生面單，請一分鐘後再試。"
 
+#: src/Modules/Sf/Shipment.php:280
+msgid "The SF Express label could not be downloaded."
+msgstr "無法下載順豐面單。"
+
 #. translators: %s: waybill number
-#: src/Modules/Sf/Shipment.php:339
+#: src/Modules/Sf/Shipment.php:377
 #, php-format
 msgid "SF Express waybill %s was created."
 msgstr "順豐運單 %s 已建立。"
 
 #. translators: %s: order number
-#: src/Modules/Sf/Shipment.php:372
+#: src/Modules/Sf/Shipment.php:410
 #: src/Modules/Tappay/Gateways/AbstractDeviceWalletGateway.php:326
 #: src/Modules/Tappay/Gateways/AbstractWalletGateway.php:264
 #, php-format
 msgid "Order %s"
 msgstr "訂單 %s"
 
-#: src/Modules/Sf/Shipment.php:383
+#: src/Modules/Sf/Shipment.php:421
 msgid "SF Express could not be reached or did not answer. Please try again later."
 msgstr "連不上順豐或沒有回應，請稍後再試。"
 
-#: src/Modules/Sf/Shipment.php:386
+#: src/Modules/Sf/Shipment.php:424
 msgid "The SF Express API credentials are incomplete or not valid. Please check the settings."
 msgstr "順豐 API 憑證不完整或無效，請檢查設定。"
 
 #. translators: %s: message or code from SF Express
-#: src/Modules/Sf/Shipment.php:390
+#: src/Modules/Sf/Shipment.php:428
 #, php-format
 msgid "SF Express did not accept the request: %s"
 msgstr "順豐沒有接受這次請求：%s"
 
 #. translators: 1: route description, 2: route code
-#: src/Modules/Sf/Tracking/Routes.php:145
+#: src/Modules/Sf/Tracking/Routes.php:157
 #, php-format
 msgid "SF Express: %1$s (code %2$s)"
 msgstr "順豐：%1$s（代碼 %2$s）"
@@ -14785,16 +14790,16 @@ msgstr "訂單金額為 0 或負，未開立發票。"
 msgid "%s invoice details"
 msgstr "%s 發票資訊"
 
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:344
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:351
 msgid "This service does not support allowances."
 msgstr "此 provider 不支援折讓。"
 
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:355
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:362
 msgid "This service does not support looking invoices up."
 msgstr "這個服務商不支援發票查詢。"
 
 #. translators: 1: provider name, 2: the details returned by the provider
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:367
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:374
 #, php-format
 msgid "Invoice status looked up at %1$s — %2$s"
 msgstr "查詢 %1$s 發票狀態 — %2$s"
@@ -14806,30 +14811,30 @@ msgid "Automatic voiding of the %1$s invoice was cancelled because the order is 
 msgstr "%1$s 發票自動作廢已取消（訂單已切回非取消 / 退款狀態）。"
 
 #. translators: 1: provider label
-#: src/Modules/Shared/Invoice/AbstractAutoInvalid.php:94
+#: src/Modules/Shared/Invoice/AbstractAutoInvalid.php:104
 #, php-format
 msgid "The scheduled %1$s invoice was cancelled because the order was refunded or cancelled."
 msgstr "%1$s 發票延後開立排程已取消（訂單退款 / 取消）。"
 
 #. translators: 1: provider label
-#: src/Modules/Shared/Invoice/AbstractAutoInvalid.php:99
+#: src/Modules/Shared/Invoice/AbstractAutoInvalid.php:109
 #, php-format
 msgid "The scheduled %1$s invoice could not be cancelled, or the schedule had already run — please check it in the %1$s dashboard."
 msgstr "%1$s 發票延後開立排程取消失敗或排程已過期 — 請手動確認 %1$s 後台。"
 
-#: src/Modules/Shared/Invoice/AbstractAutoInvalid.php:109
+#: src/Modules/Shared/Invoice/AbstractAutoInvalid.php:119
 msgid "Order refunded (voided automatically)"
 msgstr "訂單退款（自動作廢）"
 
-#: src/Modules/Shared/Invoice/AbstractAutoInvalid.php:110
+#: src/Modules/Shared/Invoice/AbstractAutoInvalid.php:120
 msgid "Order cancelled (voided automatically)"
 msgstr "訂單取消（自動作廢）"
 
-#: src/Modules/Shared/Invoice/AbstractAutoInvalid.php:111
+#: src/Modules/Shared/Invoice/AbstractAutoInvalid.php:121
 msgid "Order failed (voided automatically)"
 msgstr "訂單失敗（自動作廢）"
 
-#: src/Modules/Shared/Invoice/AbstractAutoInvalid.php:112
+#: src/Modules/Shared/Invoice/AbstractAutoInvalid.php:122
 msgid "Order status changed (voided automatically)"
 msgstr "訂單狀態變更（自動作廢）"
 
@@ -14862,6 +14867,16 @@ msgstr "手機條碼格式錯誤（/ 開頭 + 7 碼，限 0-9 A-Z . + -）。"
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:482
 msgid "Invalid Citizen Digital Certificate (it must be 2 uppercase letters followed by 14 digits)."
 msgstr "自然人憑證格式錯誤（2 大寫字母 + 14 碼數字）。"
+
+#: src/Modules/Shared/Invoice/AllowanceGuard.php:41
+msgid "This order has no valid invoice to raise an allowance against."
+msgstr "這張訂單沒有有效的發票，無法開折讓。"
+
+#. translators: 1: requested allowance amount, 2: amount still available for allowances
+#: src/Modules/Shared/Invoice/AllowanceGuard.php:115
+#, php-format
+msgid "The allowance of NT$%1$d is more than the NT$%2$d this invoice can still take. Allowances already issued and refund allowances still waiting to be issued both count. If you have checked that the amount is right, issue the allowance directly in your e-invoice provider's dashboard."
+msgstr "折讓金額 NT$%1$d 超過這張發票還能折讓的 NT$%2$d。已開的折讓和還在排隊、尚未開出的退款折讓都會算進去。如果確認金額沒錯，請直接到電子發票加值中心後台開折讓。"
 
 #. translators: %s: list of e-invoice services and invoice numbers
 #: src/Modules/Shared/Invoice/ConflictNotice.php:33
@@ -14919,6 +14934,7 @@ msgstr "手機條碼格式錯誤（/ 開頭加 7 碼大寫英數）。"
 msgid "Mobile barcode (/ followed by 7 uppercase letters or digits)"
 msgstr "手機條碼（/ 開頭 + 7 碼大寫英數）"
 
+#: src/Modules/Shared/Invoice/InvoiceLock.php:43
 #: src/Modules/Shared/Invoice/IssueGuard.php:22
 msgid "Another invoice request for this order is still running. Please try again in a moment."
 msgstr "這張訂單有另一個開立發票的動作還在進行，請稍候再試。"
@@ -17485,110 +17501,104 @@ msgstr "手動退款"
 msgid "Refunded through the payment provider"
 msgstr "經由金流退款"
 
-#: src/Refund/Guard.php:78
+#: src/Refund/Guard.php:79
 #: src/Refund/PendingPage.php:113
 #: src/Refund/PendingPage.php:185
 msgid "You do not have permission to refund orders."
 msgstr "你沒有退款的權限。"
 
-#: src/Refund/Guard.php:81
-#: src/Refund/Guard.php:311
+#: src/Refund/Guard.php:82
+#: src/Refund/Guard.php:309
 msgid "An earlier refund on this order has an unconfirmed result. Check it under WooCommerce > Refunds to review before refunding again."
 msgstr "這張訂單先前有一筆退款結果未確認，請先到「WooCommerce > 退款待處理」確認後再退款。"
 
-#: src/Refund/Guard.php:86
+#: src/Refund/Guard.php:87
 msgid "Enter the last 4 characters of the order number to confirm this refund."
 msgstr "請輸入訂單編號末 4 碼確認這筆退款。"
 
-#: src/Refund/Guard.php:91
+#: src/Refund/Guard.php:92
 msgid "This refund was already sent, or the page has expired. Reload the order page and check the refunds before trying again."
 msgstr "這筆退款已經送出過，或頁面已過期。請重新整理訂單頁、確認退款紀錄後再試。"
 
-#: src/Refund/Guard.php:95
-#: src/Refund/Guard.php:315
+#: src/Refund/Guard.php:96
+#: src/Refund/Guard.php:313
 msgid "Another refund on this order is being processed. Wait a moment and reload the page."
 msgstr "這張訂單有另一筆退款正在處理，請稍候再重新整理頁面。"
 
 #. translators: 1: amount, 2: error message
-#: src/Refund/Guard.php:172
+#: src/Refund/Guard.php:173
 #, php-format
 msgid "The refund of %1$s did not go through: %2$s"
 msgstr "%1$s 的退款沒有完成：%2$s"
 
 #. translators: %s: amount
-#: src/Refund/Guard.php:193
+#: src/Refund/Guard.php:194
 #, php-format
 msgid "The refund of %s could not be confirmed with the payment provider (connection problem). It may have been refunded already. New refunds on this order are blocked until it is checked under WooCommerce > Refunds to review."
 msgstr "%s 的退款無法向金流確認結果（連線問題），可能已經退了。在「WooCommerce > 退款待處理」確認之前，這張訂單不能再退款。"
 
-#: src/Refund/Guard.php:222
+#: src/Refund/Guard.php:223
 msgid "To confirm, enter the last 4 characters of the order number"
 msgstr "請輸入訂單編號末 4 碼確認"
 
-#: src/Refund/Guard.php:223
+#: src/Refund/Guard.php:224
 msgid "An earlier refund on this order has an unconfirmed result. Review it under WooCommerce > Refunds to review before refunding again."
 msgstr "這張訂單先前有一筆退款結果未確認，請先到「WooCommerce > 退款待處理」確認後再退款。"
 
 #. translators: %s: order number
-#: src/Refund/Guard.php:340
+#: src/Refund/Guard.php:338
 #, php-format
 msgid "A refund needs your attention (order #%s)"
 msgstr "有一筆退款需要你處理（訂單 #%s）"
 
 #. translators: %s: invoice number or marker
-#: src/Refund/InvoiceSync.php:77
+#: src/Refund/InvoiceSync.php:78
 #, php-format
 msgid "The invoice (%s) was issued by an external system. Void it or issue the allowance in that system."
 msgstr "發票（%s）是外部系統開立的，請到那個系統作廢或折讓。"
 
 #. translators: 1: invoice number, 2: plugin name
-#: src/Refund/InvoiceSync.php:87
+#: src/Refund/InvoiceSync.php:88
 #, php-format
 msgid "Invoice %1$s was issued by the %2$s. Void it or issue an allowance from the order page (ECPay invoices) or in the invoice service dashboard."
 msgstr "發票 %1$s 是%2$s開立的。請在訂單頁（綠界發票）或發票服務後台作廢或折讓。"
 
-#: src/Refund/InvoiceSync.php:97
+#: src/Refund/InvoiceSync.php:98
 msgid "The invoice was already voided."
 msgstr "發票已經作廢。"
 
-#: src/Refund/InvoiceSync.php:103
+#: src/Refund/InvoiceSync.php:104
 msgid "The invoice has not been issued yet. When it is issued, make sure the amount reflects this refund."
 msgstr "發票還沒開立。開立時請確認金額有扣掉這筆退款。"
 
-#: src/Refund/InvoiceSync.php:117
+#: src/Refund/InvoiceSync.php:113
 msgid "This e-invoice service has no allowance API here. Issue the allowance in its dashboard."
 msgstr "這家發票服務在這裡沒有折讓功能，請到它的後台開立折讓。"
 
-#. translators: 1: refund amount, 2: amount still available for allowances
-#: src/Refund/InvoiceSync.php:122
-#, php-format
-msgid "The allowance of NT$%1$d is more than the NT$%2$d left on the invoice."
-msgstr "折讓 NT$%1$d 超過發票剩下可折讓的 NT$%2$d。"
-
 #. translators: %s: refund ID
-#: src/Refund/InvoiceSync.php:152
+#: src/Refund/InvoiceSync.php:147
 #, php-format
 msgid "Refund #%s"
 msgstr "退款 #%s"
 
-#: src/Refund/InvoiceSync.php:171
+#: src/Refund/InvoiceSync.php:167
 msgid "The scheduled invoice could not be cancelled. Check it in the e-invoice dashboard."
 msgstr "排程中的發票沒辦法取消，請到發票後台確認。"
 
 #. translators: 1: refund ID, 2: error message
-#: src/Refund/InvoiceSync.php:279
+#: src/Refund/InvoiceSync.php:256
 #, php-format
 msgid "The e-invoice step for refund #%1$s failed: %2$s. It is listed under WooCommerce > Refunds to review."
 msgstr "退款 #%1$s 的發票處理失敗：%2$s。已列在「WooCommerce > 退款待處理」。"
 
 #. translators: %s: order number
-#: src/Refund/InvoiceSync.php:287
+#: src/Refund/InvoiceSync.php:264
 #, php-format
 msgid "Refund invoice needs attention (order #%s)"
 msgstr "退款的發票需要處理（訂單 #%s）"
 
 #. translators: 1: order number, 2: error message, 3: admin URL
-#: src/Refund/InvoiceSync.php:290
+#: src/Refund/InvoiceSync.php:267
 #, php-format
 msgid "The e-invoice step for a refund on order #%1$s failed: %2$s\n\nThe refund itself went through. Review it here: %3$s"
 msgstr "訂單 #%1$s 一筆退款的發票處理失敗：%2$s\n\n退款本身已完成。請到這裡處理：%3$s"
