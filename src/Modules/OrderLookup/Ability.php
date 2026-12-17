@@ -1325,22 +1325,24 @@ final class Ability {
 				'output_schema'       => [
 					'type'       => 'object',
 					'properties' => [
-						'ok'      => [ 'type' => 'boolean' ],
-						'message' => [ 'type' => 'string' ],
+						'order_id' => [ 'type' => 'integer' ],
+						'note'     => [ 'type' => 'string' ],
+						'summary'  => [ 'type' => 'string' ],
 					],
 				],
-				'execute_callback'    => [ self::class, 'execute_add_note' ],
+				// 直接呼叫只回預覽；真的寫入要走確認流程（站內 AI 助理按確認、外部 MCP 經站長勾選）。
+				'execute_callback'    => [ AddOrderNote::class, 'prepare' ],
 				'permission_callback' => static function (): bool {
 					return current_user_can( 'edit_shop_orders' );
 				},
 				'meta'                => [
 					'show_in_rest' => true,
+					// 會寫入訂單，所以標成要確認的工具：站內 AI 助理按確認才執行，外部 MCP 要站長勾選才開放。
 					'annotations'  => [
 						'readonly'    => false,
-						'destructive' => false,
+						'destructive' => true,
 						'idempotent'  => false,
 					],
-					// 會寫入訂單：不經任何 MCP 公開，只給站內 AI 助理（需使用者確認）。
 					'mcp'          => [
 						'public' => false,
 						'type'   => 'tool',
@@ -1350,7 +1352,7 @@ final class Ability {
 		);
 	}
 
-	public static function execute_add_note( $input ): array {
+	public static function write_note( $input ): array {
 		if ( ! current_user_can( 'edit_shop_orders' ) ) {
 			return [
 				'ok'      => false,
@@ -1423,13 +1425,14 @@ final class Ability {
 				},
 				'meta'                => [
 					'show_in_rest' => false,
+					// 產生列印頁要確認才做：外部 MCP 要站長勾選才開放，勾了才會真的產生列印網址。
 					'annotations'  => [
 						'readonly'    => false,
-						'destructive' => false,
+						'destructive' => true,
 						'idempotent'  => true,
 					],
 					'mcp'          => [
-						'public' => true,
+						'public' => false,
 						'type'   => 'tool',
 					],
 				],
@@ -1590,10 +1593,15 @@ final class Ability {
 		if ( ! is_string( $name ) || 0 !== strpos( $name, 'moksa-for-woocommerce/' ) || ! is_array( $args ) ) {
 			return $args;
 		}
-		// 不看「暴露破壞性工具」開關：那只給本外掛自己的 MCP Server 用。
+		// 自家 MCP（共用層）開不開放看站長的勾選清單，不看這裡的 public。
 		$destructive = ! empty( $args['meta']['annotations']['destructive'] );
 		if ( $destructive ) {
 			$args['meta']['mcp']['public'] = false;
+			// 共用層 moksa-mcp 只列出帶自己權限的破壞性工具；不開放給 MCP 的不帶。
+			$cap = \Moksafowo\Mcp\Provider::capability_for( $name );
+			if ( '' !== $cap ) {
+				$args['meta']['mcp']['capability'] = $cap;
+			}
 		}
 		if ( $destructive || false === ( $args['meta']['mcp']['public'] ?? null ) ) {
 			self::$mcp_hidden[ $name ] = true;

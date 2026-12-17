@@ -459,6 +459,8 @@ final class BatchPrintAdminUI {
 
 		$token = wp_generate_password( 24, false );
 		set_transient( 'moksafowo_bp_' . $token, $forms, 5 * MINUTE_IN_SECONDS );
+		// 外部 AI 用應用程式密碼呼叫時沒有登入 session，nonce 在瀏覽器驗不過；記下是誰產生的，同一個帳號打開就放行。
+		set_transient( 'moksafowo_bp_owner_' . $token, get_current_user_id(), 5 * MINUTE_IN_SECONDS );
 
 		$url = add_query_arg(
 			[
@@ -552,7 +554,9 @@ final class BatchPrintAdminUI {
 			wp_die( esc_html__( 'The print link has expired. Please try again.', 'moksa-for-woocommerce' ), 403 );
 		}
 		$nonce = sanitize_text_field( Input::get( '_wpnonce' ) );
-		if ( ! wp_verify_nonce( $nonce, 'moksafowo_bp_print_' . $token ) ) {
+		$owner = (int) get_transient( 'moksafowo_bp_owner_' . $token );
+		$mine  = $owner > 0 && get_current_user_id() === $owner;
+		if ( ! $mine && ! wp_verify_nonce( $nonce, 'moksafowo_bp_print_' . $token ) ) {
 			wp_die( esc_html__( 'The print link has expired. Please try again.', 'moksa-for-woocommerce' ), 403 );
 		}
 		if ( ! current_user_can( self::CAPABILITY ) ) {
@@ -560,6 +564,7 @@ final class BatchPrintAdminUI {
 		}
 		$forms = get_transient( 'moksafowo_bp_' . $token );
 		delete_transient( 'moksafowo_bp_' . $token );
+		delete_transient( 'moksafowo_bp_owner_' . $token );
 		if ( ! is_array( $forms ) || empty( $forms ) ) {
 			wp_die( esc_html__( 'There is nothing to print, or the link has expired.', 'moksa-for-woocommerce' ) );
 		}

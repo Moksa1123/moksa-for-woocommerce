@@ -32,6 +32,10 @@ final class Module extends AbstractModule {
 	}
 
 	public function boot(): void {
+		// MCP 不需要 AI Client，模組開著就登記。
+		add_filter( 'moksa_mcp_providers', [ \Moksafowo\Mcp\Provider::class, 'register' ] );
+		add_filter( 'moksa_mcp_strings', [ \Moksafowo\Mcp\Provider::class, 'strings' ] );
+
 		if ( ! function_exists( 'wp_ai_client_prompt' ) ) {
 			return;
 		}

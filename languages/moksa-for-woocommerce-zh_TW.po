@@ -105,8 +105,8 @@ msgstr "近 30 天銷售"
 msgid "Order counts and revenue for the last 30 days, broken down by status."
 msgstr "近 30 天的訂單數與營收，依訂單狀態分列。"
 
-#: src/Mcp/Catalog.php:44
-#: src/Mcp/Catalog.php:133
+#: src/Mcp/Catalog.php:66
+#: src/Mcp/Catalog.php:169
 #: src/Modules/OrderLookup/BatchUpdateOrderStatus.php:16
 #: src/Modules/OrderLookup/BatchUpdateOrderStatus.php:82
 #: src/Modules/OrderLookup/ChangePickupStore.php:19
@@ -142,97 +142,94 @@ msgid "This action requires the Manage WooCommerce permission."
 msgstr "此操作需要「管理 WooCommerce」權限。"
 
 #. translators: %s: resource URI
-#: src/Mcp/Catalog.php:59
+#: src/Mcp/Catalog.php:81
 #, php-format
 msgid "Unknown resource: %s"
 msgstr "不存在的資源：%s"
 
-#: src/Mcp/Catalog.php:82
+#: src/Mcp/Catalog.php:92
 msgid "Daily shipping run"
 msgstr "每日出貨作業"
 
-#: src/Mcp/Catalog.php:83
+#: src/Mcp/Catalog.php:93
 msgid "Work through today's paid orders: which still need a shipment created, which are ready to print, and which are waiting at the store."
 msgstr "把今天已付款的訂單走一遍：哪些還沒建物流單、哪些可以列印標籤、哪些已到店等待取貨。"
 
-#: src/Mcp/Catalog.php:88
+#: src/Mcp/Catalog.php:98
 msgid "Check payments against the provider"
 msgstr "跟金流商對帳"
 
-#: src/Mcp/Catalog.php:89
+#: src/Mcp/Catalog.php:99
 msgid "Find orders where this site and the payment provider might disagree, and look each one up at the provider."
 msgstr "找出網站與金流商可能對不上的訂單，逐筆去金流商那邊查。"
 
-#: src/Mcp/Catalog.php:93
+#: src/Mcp/Catalog.php:103
 msgid "How many days back to look. Defaults to 7."
 msgstr "往前查幾天，預設 7 天。"
 
-#: src/Mcp/Catalog.php:100
+#: src/Mcp/Catalog.php:110
 msgid "Find orders missing an e-invoice"
 msgstr "找出漏開發票的訂單"
 
-#: src/Mcp/Catalog.php:101
+#: src/Mcp/Catalog.php:111
 msgid "List completed orders that have no e-invoice number yet, so none are missed before the filing deadline."
 msgstr "列出已完成但還沒有發票號碼的訂單，避免申報期限前漏開。"
 
-#: src/Mcp/Catalog.php:105
+#: src/Mcp/Catalog.php:115
 msgid "How many days back to look. Defaults to 30."
 msgstr "往前查幾天，預設 30 天。"
 
-#: src/Mcp/Catalog.php:112
+#: src/Mcp/Catalog.php:122
 msgid "Move an order to another store"
 msgstr "把訂單改到別家門市"
 
-#: src/Mcp/Catalog.php:113
+#: src/Mcp/Catalog.php:123
 msgid "A customer wants to collect the parcel somewhere else: change the pickup store and, if a shipment already exists, delete it and create it again."
 msgstr "顧客想改到別家超商取貨：更換取貨門市，若已經建過物流單就刪掉重建。"
 
-#: src/Mcp/Catalog.php:117
+#: src/Mcp/Catalog.php:127
 msgid "The order number."
 msgstr "訂單編號。"
 
-#: src/Mcp/Catalog.php:122
+#: src/Mcp/Catalog.php:132
 msgid "The new store number."
 msgstr "新的門市代號。"
 
-#: src/Mcp/Catalog.php:142
+#: src/Mcp/Catalog.php:178
 msgid "Go through the orders that are paid but not shipped yet. For each one tell me whether a shipment has been created, and if not create it. Then tell me which ones are ready for their labels to be printed. Use list-orders, list-shipments and create-shipment. Do not print anything without asking me first."
 msgstr "把已付款但尚未出貨的訂單走一遍。逐筆告訴我有沒有建過物流單，沒有的話就建。接著告訴我哪些可以列印標籤了。請用 list-orders、list-shipments 與 create-shipment。沒有先問過我之前不要列印任何東西。"
 
 #. translators: %d: number of days
-#: src/Mcp/Catalog.php:148
+#: src/Mcp/Catalog.php:184
 #, php-format
 msgid "Look at orders from the last %d days that are still pending or on hold even though the customer may have paid. For each one, look the payment up at the provider with query-payment and tell me where this site and the provider disagree. Do not change any order status — just report."
 msgstr "檢視近 %d 天內仍停在待付款或保留中、但顧客可能已經付款的訂單。逐筆用 query-payment 去金流商查，告訴我網站與金流商在哪裡對不上。不要更改任何訂單狀態，只要回報。"
 
 #. translators: %d: number of days
-#: src/Mcp/Catalog.php:156
+#: src/Mcp/Catalog.php:192
 #, php-format
 msgid "List completed orders from the last %d days that still have no e-invoice number, using get-order-details to confirm each one. Show them as a list with the order number, date and amount. Do not issue any invoices — just tell me which are missing."
 msgstr "列出近 %d 天內已完成、但仍沒有發票號碼的訂單，逐筆用 get-order-details 確認。用清單呈現訂單編號、日期與金額。不要開立任何發票，只要告訴我哪些漏了。"
 
-#: src/Mcp/Catalog.php:163
+#: src/Mcp/Catalog.php:199
 msgid "This prompt needs both an order number and a store number."
 msgstr "這個提示樣板需要同時提供訂單編號與門市代號。"
 
 #. translators: 1: order number, 2: store number
-#: src/Mcp/Catalog.php:167
+#: src/Mcp/Catalog.php:203
 #, php-format
 msgid "The customer on order %1$s wants to collect at store %2$s instead. Change the pickup store. Then check with list-shipments whether a shipment already exists — if it does, delete it and create it again so the label goes to the new store. Walk me through each step and stop at every confirmation."
 msgstr "訂單 %1$s 的顧客想改到門市 %2$s 取貨。請更換取貨門市，接著用 list-shipments 確認有沒有已建立的物流單 —— 有的話就刪掉重建，讓標籤寄往新門市。每一步都帶著我走，每個確認關卡都停下來。"
 
 #. translators: %s: prompt name
-#: src/Mcp/Catalog.php:175
+#: src/Mcp/Catalog.php:211
 #, php-format
 msgid "Unknown prompt: %s"
 msgstr "不存在的提示樣板：%s"
 
-#: src/Mcp/Server.php:235
-msgid "Preview only: nothing is changed through this connection."
-msgstr "僅預覽：透過此連線不會做任何變更。"
-
-#: src/Mcp/Server.php:285
-#: src/Modules/AiAssistant/Module.php:91
+#: src/Mcp/Provider.php:118
+#: src/Mcp/Server.php:280
+#: src/Modules/AiAssistant/Module.php:95
 #: src/Modules/CustomerService/Admin/Inbox.php:137
 #: src/Modules/CustomerService/Admin/Inbox.php:161
 #: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:52
@@ -262,7 +259,7 @@ msgstr "僅預覽：透過此連線不會做任何變更。"
 #: src/Modules/NewebpayShipping/Module.php:170
 #: src/Modules/NewebpayShipping/Module.php:224
 #: src/Modules/NewebpayShipping/Operations/PickupNotice.php:43
-#: src/Modules/OrderLookup/Ability.php:1357
+#: src/Modules/OrderLookup/Ability.php:1359
 #: src/Modules/OrderLookup/AddOrderNote.php:16
 #: src/Modules/Payuni/Embed/Embed.php:395
 #: src/Modules/Payuni/PayuniPayment.php:217
@@ -276,8 +273,8 @@ msgstr "僅預覽：透過此連線不會做任何變更。"
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:295
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:386
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:430
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:496
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:559
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:498
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:563
 #: src/Modules/Shipping/Admin/ListCreateButton.php:70
 #: src/Modules/Shipping/Statuses/LegacyStatuses.php:81
 #: src/Modules/SmilepayShipping/Admin/OrderMetaBox.php:35
@@ -286,13 +283,111 @@ msgstr "僅預覽：透過此連線不會做任何變更。"
 msgid "You do not have permission to do this."
 msgstr "權限不足。"
 
-#: src/Mcp/Server.php:293
+#: src/Mcp/Provider.php:119
+#: src/Mcp/Server.php:288
 msgid "The tool failed to run. Please try again later."
 msgstr "工具執行失敗，請稍後再試。"
 
-#: src/Mcp/Server.php:316
-msgid "Nothing was changed. Over MCP this tool only previews the change. To apply it, ask Moksa AI in the WordPress admin and confirm there."
-msgstr "沒有做任何變更。透過 MCP 這個工具只會預覽變更內容；要實際套用，請在 WordPress 後台的 Moksa AI 提出並在那裡確認。"
+#: src/Mcp/Provider.php:120
+msgid "Too many requests. Please wait a minute and try again."
+msgstr "請求太頻繁，請等一分鐘再試。"
+
+#. translators: %d: number of changes allowed per hour.
+#: src/Mcp/Provider.php:122
+#, php-format
+msgid "This account has reached its limit of %d changes per hour over MCP. Please try again later."
+msgstr "這個帳號透過 MCP 每小時最多修改 %d 次，已達上限，請稍後再試。"
+
+#: src/Mcp/Provider.php:123
+msgid "The request is too large."
+msgstr "請求內容太大。"
+
+#: src/Mcp/Provider.php:124
+msgid "This tool is not enabled for MCP on this site."
+msgstr "這個網站沒有開放這個工具給 MCP 使用。"
+
+#: src/Mcp/Provider.php:125
+msgid "The change could not be prepared."
+msgstr "無法準備這項修改。"
+
+#: src/Mcp/Provider.php:126
+msgid "Nothing has been changed yet. Review the summary, then call moksa-apply with this token within 10 minutes to carry out the change."
+msgstr "目前還沒有修改任何東西。請確認摘要，再在 10 分鐘內帶這個確認碼呼叫 moksa-apply 執行修改。"
+
+#: src/Mcp/Provider.php:127
+msgid "That token has expired, has already been used, or belongs to someone else. Please propose the change again."
+msgstr "這個確認碼已過期、已經用過，或屬於別的帳號。請重新提出修改。"
+
+#: src/Mcp/Provider.php:128
+msgid "Done. The change has been made."
+msgstr "完成，已經修改。"
+
+#. translators: %d: number of results included.
+#: src/Mcp/Provider.php:130
+#, php-format
+msgid "Only the first %d results are included."
+msgstr "只列出前 %d 筆結果。"
+
+#: src/Mcp/Provider.php:131
+msgid "Apply a proposed change"
+msgstr "執行已提出的修改"
+
+#: src/Mcp/Provider.php:132
+msgid "Carry out a change that an earlier tool call proposed. Pass the token that call returned. A token works once, for the same user, within 10 minutes."
+msgstr "執行先前工具呼叫提出的修改，帶入那次回傳的確認碼。確認碼只能由同一個帳號在 10 分鐘內使用一次。"
+
+#: src/Mcp/Provider.php:133
+msgid "The token returned by the tool that proposed the change."
+msgstr "提出修改的工具回傳的確認碼。"
+
+#: src/Mcp/Provider.php:134
+msgid "Moksa MCP activity"
+msgstr "Moksa MCP 操作紀錄"
+
+#. translators: 1: 這次要處理的訂單數 2: 每小時上限
+#: src/Mcp/Provider.php:311
+#, php-format
+msgid "This would change %1$d orders, more than the %2$d changes allowed per hour over MCP. Send fewer orders at a time, or raise the limit in the Moksa AI settings."
+msgstr "這次會改 %1$d 張訂單，超過 MCP 每小時最多 %2$d 次的上限。請分幾次送，或到 Moksa AI 設定把上限調高。"
+
+#. translators: 1: 這次要處理的訂單數 2: 這個小時還能改的張數 3: 每小時上限
+#: src/Mcp/Provider.php:321
+#, php-format
+msgid "This would change %1$d orders, but this account can change only %2$d more this hour over MCP (the limit is %3$d per hour). Try again later or send fewer orders."
+msgstr "這次會改 %1$d 張訂單，但這個帳號這個小時透過 MCP 只剩 %2$d 張可以改（上限每小時 %3$d 張）。請稍後再試，或少送幾張。"
+
+#: src/Mcp/Provider.php:363
+msgid "Another change from this account is still being counted. Please try again in a moment."
+msgstr "這個帳號還有一筆修改正在計數，請稍候再試。"
+
+#: src/Mcp/Provider.php:466
+msgid "Carried out"
+msgstr "已執行"
+
+#: src/Mcp/Provider.php:467
+#: src/Mcp/Provider.php:468
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:335
+#: src/Modules/Linepay/Admin/OrderMetaBox.php:40
+#: src/Modules/Shared/Admin/CardRenderers.php:649
+#: src/Refund/PendingPage.php:104
+msgid "Failed"
+msgstr "失敗"
+
+#: src/Mcp/Provider.php:469
+msgid "Refused: no permission"
+msgstr "已拒絕：沒有權限"
+
+#: src/Mcp/Provider.php:470
+msgid "Refused: hourly limit reached"
+msgstr "已拒絕：超過每小時上限"
+
+#: src/Mcp/Provider.php:471
+msgid "Refused: confirmation expired or already used"
+msgstr "已拒絕：確認碼過期或已用過"
+
+#: src/Mcp/Provider.php:472
+msgid "Refused: tool not ticked"
+msgstr "已拒絕：這個工具沒有勾選開放"
 
 #: src/Modules/Address/AdminAddressDisplay.php:29
 #: src/Modules/Address/AdminAddressDisplay.php:33
@@ -2368,215 +2463,268 @@ msgstr "已更新 %1$d 位會員（%2$d 個地址欄位）。"
 msgid "Enter a Taiwanese mobile number: 10 digits starting with 09 (for example 0912345678)."
 msgstr "請輸入台灣手機號碼：09 開頭共 10 碼（例如 0912345678）。"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:80
+#: src/Modules/AiAssistant/Admin/Hub.php:84
 msgid "Moksa AI and Storefront support are both switched off, so there is nothing to configure here yet."
 msgstr "Moksa AI 與前台客服目前都是關閉的，這裡還沒有可以設定的項目。"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:82
+#: src/Modules/AiAssistant/Admin/Hub.php:86
 msgid "Go to the module list"
 msgstr "前往模組列表"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:100
+#: src/Modules/AiAssistant/Admin/Hub.php:114
 #: src/Settings/KitScreen.php:629
 msgid "Settings saved."
 msgstr "設定已儲存。"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:117
+#: src/Modules/AiAssistant/Admin/Hub.php:131
 #: src/Plugin.php:113
 msgid "Settings"
 msgstr "設定"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:124
+#: src/Modules/AiAssistant/Admin/Hub.php:138
 msgid "Support messages"
 msgstr "客服訊息"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:140
+#: src/Modules/AiAssistant/Admin/Hub.php:154
 msgid "The WordPress 7.0 AI Client was found"
 msgstr "已偵測到 WordPress 7.0 AI Client"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:141
+#: src/Modules/AiAssistant/Admin/Hub.php:155
 msgid "The WordPress 7.0 AI Client was not found"
 msgstr "未偵測到 WordPress 7.0 AI Client"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:144
+#: src/Modules/AiAssistant/Admin/Hub.php:158
 msgid "About Moksa AI"
 msgstr "關於 Moksa AI"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:146
+#: src/Modules/AiAssistant/Admin/Hub.php:160
 msgid "The admin AI assistant and the automatic replies on the storefront both need the AI Client built into <strong>WordPress 7.0</strong>. Upgrade to 7.0, then add an OpenAI, Anthropic or Google key under Settings → Connectors. Usage is billed to your own key. Order lookup and messaging on the storefront work without a key."
 msgstr "後台 AI 助手與前台 AI 自動回覆需要 <strong>WordPress 7.0</strong> 內建的 AI Client:請先升級到 7.0，並到「設定 → Connectors」設定 OpenAI / Anthropic / Google 任一把金鑰(用量計費走您自己的金鑰)。前台客服的「自助查單 / 留言」不需金鑰即可使用。"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:154
+#: src/Modules/AiAssistant/Admin/Hub.php:174
 msgid "Save settings"
 msgstr "儲存設定"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:165
+#: src/Modules/AiAssistant/Admin/Hub.php:186
+msgid "External AI over MCP no longer has a preview-only mode. Each change it may make, such as changing an order status or issuing an invoice, is now carried out for real after a confirmation step, so every one starts switched off. If you want external AI to make changes, tick the ones you allow under “Changes external AI may carry out (MCP)” below."
+msgstr "外部 AI 透過 MCP 已經沒有「只預覽」模式。改訂單狀態、開發票這類修改，現在經過確認後會真的執行，所以全部預設關閉。如果要讓外部 AI 做修改，請在下方「外部 AI 可以執行的修改（MCP）」勾選你允許的項目。"
+
+#: src/Modules/AiAssistant/Admin/Hub.php:189
+msgid "Got it, hide this"
+msgstr "知道了，不再顯示"
+
+#: src/Modules/AiAssistant/Admin/Hub.php:203
+msgid "No changes can be offered right now. Turn on order lookup to see the list."
+msgstr "目前沒有可以開放的修改。開啟訂單查詢後才會看到清單。"
+
+#: src/Modules/AiAssistant/Admin/Hub.php:217
+msgid "All off by default. A ticked change is carried out only after the AI asks for it, gets a one-time confirmation and sends it back within 10 minutes, and only for accounts with the permission that change needs. E-invoices and shipments created this way go to your provider and cannot be taken back. Changes to store settings are never offered."
+msgstr "預設全部關閉。勾選的修改要等 AI 先提出、拿到一次性確認碼，並在 10 分鐘內送回才會執行，而且帳號要有那項修改需要的權限。這樣開的電子發票、建的物流單會送到服務商，做了就收不回來。改商店設定的工具一律不開放。"
+
+#: src/Modules/AiAssistant/Admin/Hub.php:226
 msgid "Connecting over MCP"
 msgstr "如何用 MCP 連線"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:166
+#: src/Modules/AiAssistant/Admin/Hub.php:227
 msgid "External AI tools such as mcp-remote, Claude and other standard MCP clients can connect straight to the endpoint below. No bridge is needed, and the endpoint is stateless so there is no session to manage:"
 msgstr "外部 AI 工具(mcp-remote / Claude 等標準 MCP 客戶端)可直接連到以下端點，不需橋接器(本端點為 stateless，免 session）："
 
-#: src/Modules/AiAssistant/Admin/Hub.php:169
+#. translators: %s: 舊的 MCP 網址
+#: src/Modules/AiAssistant/Admin/Hub.php:233
+#, php-format
+msgid "This one address serves every Moksa plugin on the site. The old address %s keeps working and lists only this plugin’s tools."
+msgstr "這個網址服務全站所有 Moksa 外掛。舊網址 %s 照常可用，只列出本外掛的工具。"
+
+#: src/Modules/AiAssistant/Admin/Hub.php:239
 msgid "Use an account that can edit orders — ideally a <strong>dedicated, limited account rather than an administrator</strong> — and create a password under Users → Profile → Application Passwords."
 msgstr "用一個有「編輯訂單」權限的帳號(建議<strong>專用受限帳號，不要用管理員</strong>)，到「使用者 → 個人資料 → 應用程式密碼」建立一組密碼。"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:170
+#: src/Modules/AiAssistant/Admin/Hub.php:240
 msgid "Base64-encode “username:application password” with the spaces removed, and send it as an <code>Authorization: Basic &lt;base64&gt;</code> header."
 msgstr "把「帳號：應用程式密碼(去掉空格)」做 Base64，當成 <code>Authorization: Basic &lt;base64&gt;</code> 標頭。"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:171
+#: src/Modules/AiAssistant/Admin/Hub.php:241
 msgid "Enter that endpoint and header in the MCP client and the tools will be listed."
 msgstr "在 MCP 客戶端填入上面端點 + 該認證標頭，即可列出工具。"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:173
-msgid "Only <strong>read-only</strong> tools are exposed by default: order lookups, reports and a settings summary. Turning on “Allow external AI to make changes” above also lists tools such as changing an order status or issuing an invoice, but over MCP they only preview the change — nothing is applied. To make the change, ask Moksa AI in the admin and confirm it there."
-msgstr "預設只開放<strong>唯讀</strong>工具：查訂單、報表與設定摘要。開啟上方「允許外部 AI 進行變更」後，也會列出修改訂單狀態、開立發票等工具，但透過 MCP 只會預覽變更內容，不會實際套用。要實際變更，請在後台的 Moksa AI 提出並確認。"
+#: src/Modules/AiAssistant/Admin/Hub.php:243
+msgid "Only <strong>read-only</strong> tools are exposed by default: order lookups, reports and a settings summary. A change you tick above is listed too; the AI first gets a summary and a one-time confirmation, and the change is carried out only when it sends that confirmation back."
+msgstr "預設只開放<strong>唯讀</strong>工具：查訂單、報表和設定摘要。上面勾選的修改也會列出；AI 會先拿到摘要和一次性確認碼，送回確認碼後才會真的執行。"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:180
+#: src/Modules/AiAssistant/Admin/Hub.php:251
+msgid "Recent changes over MCP"
+msgstr "最近透過 MCP 的修改"
+
+#: src/Modules/AiAssistant/Admin/Hub.php:253
+msgid "Time"
+msgstr "時間"
+
+#: src/Modules/AiAssistant/Admin/Hub.php:254
+#: src/Modules/Ktj/Settings/SettingsTab.php:154
+#: src/Modules/Sf/Settings/SettingsTab.php:87
+msgid "Account"
+msgstr "帳號"
+
+#: src/Modules/AiAssistant/Admin/Hub.php:255
+msgid "Tool"
+msgstr "工具"
+
+#: src/Modules/AiAssistant/Admin/Hub.php:256
+#: src/Modules/Shared/Admin/PaymentQuery.php:84
+msgid "Result"
+msgstr "結果"
+
+#: src/Modules/AiAssistant/Admin/Hub.php:262
+msgid "Only a fingerprint of what the AI sent is kept, not the values themselves."
+msgstr "只保存 AI 送來內容的指紋，不保存內容本身。"
+
+#: src/Modules/AiAssistant/Admin/Hub.php:269
 msgid "Admin AI assistant"
 msgstr "後台 AI 助手"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:182
+#: src/Modules/AiAssistant/Admin/Hub.php:271
 msgid "A floating chat window in the bottom-right of the admin, where one sentence gets you an order, a count or a status. Requires WordPress 7.0."
 msgstr "後台右下角的浮動對話窗，用一句話查訂單 / 數量 / 狀態(需 WordPress 7.0)。"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:186
+#: src/Modules/AiAssistant/Admin/Hub.php:275
 msgid "Enable the admin AI assistant"
 msgstr "啟用後台 AI 助手"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:190
+#: src/Modules/AiAssistant/Admin/Hub.php:279
 msgid "Show the Moksa AI chat window in the admin."
 msgstr "在後台顯示 Moksa AI 浮動對話窗。"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:193
+#: src/Modules/AiAssistant/Admin/Hub.php:282
 msgid "Greeting"
 msgstr "問候語"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:197
-#: src/Modules/AiAssistant/Module.php:75
+#: src/Modules/AiAssistant/Admin/Hub.php:286
+#: src/Modules/AiAssistant/Module.php:79
 msgid "Hi, I'm Moksa AI. Ask me things like how many orders are awaiting shipment, or look up an invoice or tracking number."
 msgstr "嗨，我是 Moksa AI。可以問我：待出貨幾筆?或：查發票號 / 物流單號。"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:198
+#: src/Modules/AiAssistant/Admin/Hub.php:287
 msgid "The first thing shown when the chat window opens."
 msgstr "開啟對話窗時的第一句招呼。"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:201
+#: src/Modules/AiAssistant/Admin/Hub.php:290
 msgid "Example questions"
 msgstr "範例問題"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:205
-#: src/Modules/AiAssistant/Module.php:68
+#: src/Modules/AiAssistant/Admin/Hub.php:294
+#: src/Modules/AiAssistant/Module.php:72
 msgid "How many orders are awaiting shipment?,Order counts by status"
 msgstr "待出貨有幾筆?，各狀態訂單數量"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:206
+#: src/Modules/AiAssistant/Admin/Hub.php:295
 msgid "Shortcut questions shown under the chat window, separated by commas."
 msgstr "對話窗下方的快捷提問，以逗號分隔。"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:210
+#: src/Modules/AiAssistant/Admin/Hub.php:299
 msgid "Enable the MCP server"
 msgstr "啟用對外 MCP 伺服器"
 
 #. translators: %s: MCP 端點網址
-#: src/Modules/AiAssistant/Admin/Hub.php:216
+#: src/Modules/AiAssistant/Admin/Hub.php:305
 #, php-format
 msgid "Lets external AI tools connect over MCP to look up orders and reports. They sign in with a WordPress application password and get the same permissions as editing orders. Endpoint: %s"
 msgstr "開啟後，外部 AI 工具可透過 MCP 連到本站查訂單 / 報表(需用 WordPress 應用程式密碼登入，權限同「編輯訂單」)。端點：%s"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:221
-msgid "Allow external AI to make changes (MCP)"
-msgstr "允許外部 AI 執行變更動作（MCP）"
+#: src/Modules/AiAssistant/Admin/Hub.php:310
+msgid "Changes external AI may carry out (MCP)"
+msgstr "外部 AI 可以執行的修改（MCP）"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:225
-msgid "External AI can only read by default. Turn this on to also list actions such as changing an order status or issuing an invoice. Over MCP these only preview the change; to apply it, ask Moksa AI in the admin and confirm there."
-msgstr "外部 AI 預設只能讀取。開啟後也會列出修改訂單狀態、開立發票等動作，但透過 MCP 只會預覽變更內容；要實際套用，請在後台的 Moksa AI 提出並確認。"
+#: src/Modules/AiAssistant/Admin/Hub.php:316
+msgid "Changes carried out per hour (per account)"
+msgstr "每小時最多執行幾次（每個帳號）"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:233
+#: src/Modules/AiAssistant/Admin/Hub.php:320
+msgid "Cap on how many changes one account may carry out over MCP per hour. A batch counts every order in it. 0 means no limit. When several Moksa plugins set a cap, the strictest one applies."
+msgstr "同一個帳號每小時透過 MCP 最多能執行幾次修改。批次會按裡面的訂單數計算。0 表示不限。裝了好幾支 Moksa 外掛又各自設了上限時，以最嚴的為準。"
+
+#: src/Modules/AiAssistant/Admin/Hub.php:332
 msgid "Storefront support (customer self-service)"
 msgstr "前台客服(顧客自助)"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:235
+#: src/Modules/AiAssistant/Admin/Hub.php:334
 msgid "A floating window on the storefront where customers look up their order with an order number, the last three digits of their billing phone and their billing email, and leave a message. It follows fixed rules and needs no AI key."
 msgstr "網站前台的浮動視窗，顧客輸入訂單編號、帳單電話末三碼與帳單 email 就能查詢訂單並留言。依固定規則運作，不需要 AI 金鑰。"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:239
+#: src/Modules/AiAssistant/Admin/Hub.php:338
 msgid "Enable the storefront support window"
 msgstr "啟用前台客服窗"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:243
+#: src/Modules/AiAssistant/Admin/Hub.php:342
 msgid "Show the floating order lookup window on the storefront."
 msgstr "在前台顯示浮動「訂單查詢」窗。"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:246
+#: src/Modules/AiAssistant/Admin/Hub.php:345
 msgid "Window title"
 msgstr "視窗標題"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:249
+#: src/Modules/AiAssistant/Admin/Hub.php:348
 #: src/Modules/CustomerService/Module.php:92
 #: src/Modules/CustomerService/Module.php:94
 msgid "Order lookup"
 msgstr "訂單查詢"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:252
+#: src/Modules/AiAssistant/Admin/Hub.php:351
 msgid "Maximum verification attempts"
 msgstr "驗證嘗試上限"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:256
+#: src/Modules/AiAssistant/Admin/Hub.php:355
 msgid "After this many failures from the same order and IP address, lookups are locked for a while, so the last three digits cannot be guessed by brute force."
 msgstr "同一訂單+IP 連續錯誤達此次數即暫時鎖定(防末三碼暴力猜測)。"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:260
+#: src/Modules/AiAssistant/Admin/Hub.php:359
 msgid "Lockout time (minutes)"
 msgstr "鎖定時間（分鐘）"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:267
+#: src/Modules/AiAssistant/Admin/Hub.php:366
 msgid "Where to show it"
 msgstr "顯示頁面"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:272
+#: src/Modules/AiAssistant/Admin/Hub.php:371
 msgid "Every page"
 msgstr "全部頁面"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:273
+#: src/Modules/AiAssistant/Admin/Hub.php:372
 msgid "Only the listed pages"
 msgstr "僅指定頁面"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:274
+#: src/Modules/AiAssistant/Admin/Hub.php:373
 msgid "Every page except the listed ones"
 msgstr "排除指定頁面"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:278
+#: src/Modules/AiAssistant/Admin/Hub.php:377
 msgid "Page IDs"
 msgstr "頁面 ID 清單"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:282
+#: src/Modules/AiAssistant/Admin/Hub.php:381
 msgid "Page or post IDs separated by commas, used with the setting above."
 msgstr "以逗號分隔的頁面 / 文章 ID，配合上方「僅指定 / 排除指定」使用。"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:285
+#: src/Modules/AiAssistant/Admin/Hub.php:384
 msgid "Enable automatic AI replies on the storefront"
 msgstr "啟用前台 AI 自動回覆"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:289
+#: src/Modules/AiAssistant/Admin/Hub.php:388
 msgid "When a customer leaves a message, the AI answers straight away using that order and the FAQ below, and hands over to a person whenever it cannot. Requires WordPress 7.0. With this off, messages are simply passed on."
 msgstr "顧客留言時由 AI 依該訂單資訊與下方常見問答即時回覆，答不出來會自動轉給真人。需 WordPress 7.0；未啟用時為一般留言。"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:292
+#: src/Modules/AiAssistant/Admin/Hub.php:391
 msgid "Frequently asked questions"
 msgstr "常見問答（FAQ）"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:297
+#: src/Modules/AiAssistant/Admin/Hub.php:396
 msgid "What the AI draws on when answering customers — dispatch times, returns and shipping rules, for example. One per line."
 msgstr "AI 回答顧客的依據，例如出貨時間、退換貨與運費規則。一行一則。"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:300
+#: src/Modules/AiAssistant/Admin/Hub.php:399
 msgid "AI replies per hour"
 msgstr "AI 回覆每小時上限"
 
-#: src/Modules/AiAssistant/Admin/Hub.php:304
+#: src/Modules/AiAssistant/Admin/Hub.php:403
 msgid "Keeps usage and cost in check. Once the limit is reached, messages are simply passed on."
 msgstr "控制用量與費用；超過後改為一般留言。"
 
@@ -2592,63 +2740,63 @@ msgstr "Moksa AI（Beta）— 用一句話查訂單 / 數量 / 狀態"
 msgid "Requires WordPress 7.0 and an AI key"
 msgstr "需 WordPress 7.0 並設定 AI 金鑰"
 
-#: src/Modules/AiAssistant/Module.php:76
+#: src/Modules/AiAssistant/Module.php:80
 msgid "For example: how many orders are awaiting shipment?"
 msgstr "例如：待出貨有幾筆?"
 
-#: src/Modules/AiAssistant/Module.php:77
+#: src/Modules/AiAssistant/Module.php:81
 #: src/Modules/CustomerService/Module.php:118
 #: src/Modules/PayuniShipping/Api/ShippingRequest.php:406
 #: src/Modules/PayuniShipping/Api/ShippingRequest.php:461
 msgid "Send"
 msgstr "送出"
 
-#: src/Modules/AiAssistant/Module.php:78
+#: src/Modules/AiAssistant/Module.php:82
 msgid "Looking that up"
 msgstr "查詢中"
 
-#: src/Modules/AiAssistant/Module.php:79
+#: src/Modules/AiAssistant/Module.php:83
 msgid "Clear"
 msgstr "清除"
 
-#: src/Modules/AiAssistant/Module.php:80
+#: src/Modules/AiAssistant/Module.php:84
 #: src/Modules/SmilepayShipping/Admin/OrderMetaBox.php:68
 msgid "Something went wrong"
 msgstr "發生錯誤"
 
-#: src/Modules/AiAssistant/Module.php:81
+#: src/Modules/AiAssistant/Module.php:85
 msgid "(no reply)"
 msgstr "（無回覆）"
 
-#: src/Modules/AiAssistant/Module.php:82
+#: src/Modules/AiAssistant/Module.php:86
 msgid "The AI Client is unavailable. It requires WordPress 7.0."
 msgstr "AI Client 不可用（需 WordPress 7.0）。"
 
-#: src/Modules/AiAssistant/Module.php:83
+#: src/Modules/AiAssistant/Module.php:87
 msgid "The AI cannot answer right now. Please try again shortly."
 msgstr "AI 暫時無法回應，請稍後再試。"
 
-#: src/Modules/AiAssistant/Module.php:84
+#: src/Modules/AiAssistant/Module.php:88
 msgid "The AI could not finish after several attempts. Try asking a different way."
 msgstr "AI 多次嘗試後仍未完成，請換個問法。"
 
-#: src/Modules/AiAssistant/Module.php:85
+#: src/Modules/AiAssistant/Module.php:89
 msgid "Unsupported action."
 msgstr "不支援的操作。"
 
-#: src/Modules/AiAssistant/Module.php:86
+#: src/Modules/AiAssistant/Module.php:90
 msgid "This action could not be prepared."
 msgstr "無法準備此操作。"
 
-#: src/Modules/AiAssistant/Module.php:87
+#: src/Modules/AiAssistant/Module.php:91
 msgid "That confirmation has expired or no longer exists. Please start again."
 msgstr "確認已失效或不存在，請重新操作。"
 
-#: src/Modules/AiAssistant/Module.php:89
+#: src/Modules/AiAssistant/Module.php:93
 msgid "Confirm"
 msgstr "確認執行"
 
-#: src/Modules/AiAssistant/Module.php:90
+#: src/Modules/AiAssistant/Module.php:94
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:110
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:115
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:172
@@ -3694,13 +3842,6 @@ msgstr "已退刷"
 msgid "Authorization cancelled"
 msgstr "已取消授權"
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:335
-#: src/Modules/Linepay/Admin/OrderMetaBox.php:40
-#: src/Modules/Shared/Admin/CardRenderers.php:649
-#: src/Refund/PendingPage.php:104
-msgid "Failed"
-msgstr "失敗"
-
 #: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:337
 msgid "Unknown"
 msgstr "未知"
@@ -3842,7 +3983,7 @@ msgstr "%s 訂單"
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:466
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:487
 #: src/Modules/EcpayShipping/Operations/PrintProxy.php:150
-#: src/Modules/OrderLookup/Ability.php:1367
+#: src/Modules/OrderLookup/Ability.php:1369
 #: src/Modules/OrderLookup/AddOrderNote.php:23
 #: src/Modules/OrderLookup/ChangePickupStore.php:118
 #: src/Modules/OrderLookup/InvoiceOps.php:113
@@ -7447,11 +7588,6 @@ msgstr "嘉里大榮提供的客戶編號、帳號和密碼。帳號密碼用來
 msgid "Customer number"
 msgstr "客戶編號"
 
-#: src/Modules/Ktj/Settings/SettingsTab.php:154
-#: src/Modules/Sf/Settings/SettingsTab.php:87
-msgid "Account"
-msgstr "帳號"
-
 #: src/Modules/Ktj/Settings/SettingsTab.php:159
 msgid "Password"
 msgstr "密碼"
@@ -9386,14 +9522,14 @@ msgstr "把指定訂單改成新的狀態(如 processing 處理中、completed �
 #: src/Modules/OrderLookup/Ability.php:1172
 #: src/Modules/OrderLookup/Ability.php:1215
 #: src/Modules/OrderLookup/Ability.php:1261
-#: src/Modules/OrderLookup/Ability.php:1452
-#: src/Modules/OrderLookup/Ability.php:1492
+#: src/Modules/OrderLookup/Ability.php:1455
+#: src/Modules/OrderLookup/Ability.php:1495
 #: src/Refund/Abilities.php:71
 msgid "The order number, for example 2896"
 msgstr "訂單編號(如 2896)"
 
 #: src/Modules/OrderLookup/Ability.php:199
-#: src/Modules/OrderLookup/Ability.php:1543
+#: src/Modules/OrderLookup/Ability.php:1546
 msgid "The target status slug, such as processing, completed, cancelled, on-hold or refunded"
 msgstr "目標狀態 slug，如 processing / completed / cancelled / on-hold / refunded"
 
@@ -9706,68 +9842,68 @@ msgstr "為指定訂單加一則內部備註(記事用，不寄給客戶)。"
 msgid "The note"
 msgstr "備註內容"
 
-#: src/Modules/OrderLookup/Ability.php:1373
+#: src/Modules/OrderLookup/Ability.php:1375
 #: src/Modules/OrderLookup/AddOrderNote.php:26
 msgid "The note cannot be empty."
 msgstr "備註內容不可空白。"
 
 #. translators: %s: note text written by the AI assistant
-#: src/Modules/OrderLookup/Ability.php:1379
+#: src/Modules/OrderLookup/Ability.php:1381
 #, php-format
 msgid "[Moksa AI] %s"
 msgstr "[Moksa AI 助手] %s"
 
 #. translators: %s: order number
-#: src/Modules/OrderLookup/Ability.php:1389
+#: src/Modules/OrderLookup/Ability.php:1391
 #, php-format
 msgid "A note was added to order #%s."
 msgstr "已為訂單 #%s 加上備註。"
 
-#: src/Modules/OrderLookup/Ability.php:1397
+#: src/Modules/OrderLookup/Ability.php:1399
 msgid "Print shipping labels"
 msgstr "列印物流單"
 
-#: src/Modules/OrderLookup/Ability.php:1398
+#: src/Modules/OrderLookup/Ability.php:1400
 msgid "Print shipping labels for one or more orders, grouped automatically by carrier. Calling the tool only proposes it; the print page opens once the user presses Confirm. An order needs an existing shipment before it has a label to print."
 msgstr "為一筆或多筆訂單列印物流標籤(託運單)。自動依各訂單的物流商分組。呼叫此工具只會「提出」，使用者按「確認執行」後會開啟列印頁。訂單需已建立託運單才有標籤可印。"
 
-#: src/Modules/OrderLookup/Ability.php:1406
+#: src/Modules/OrderLookup/Ability.php:1408
 msgid "An array of order numbers to print, for example [\"2867\",\"2664\"]"
 msgstr "要列印的訂單編號陣列(如 [\"2867\",\"2664\"])"
 
-#: src/Modules/OrderLookup/Ability.php:1410
+#: src/Modules/OrderLookup/Ability.php:1412
 msgid "Paper: 1 for A4 (the default) or 2 for an A6 label printer"
 msgstr "紙張:1=A4(預設)、2=A6 標籤機"
 
-#: src/Modules/OrderLookup/Ability.php:1444
+#: src/Modules/OrderLookup/Ability.php:1447
 msgid "Issue an e-invoice"
 msgstr "開立電子發票"
 
-#: src/Modules/OrderLookup/Ability.php:1445
+#: src/Modules/OrderLookup/Ability.php:1448
 msgid "Issue an e-invoice for an order, using the invoice service and invoice type already set on it. This is a destructive tax operation that cannot be undone — calling the tool only proposes it, and nothing is issued until the user presses Confirm, so there is no need to ask for confirmation yourself."
 msgstr "為指定訂單開立電子發票(自動依訂單設定的發票商與發票類型)。這是破壞性、不可逆的稅務操作 —— 呼叫此工具只會「提出」，系統會要求使用者按「確認執行」後才真正開立，您不需要自己再追問確認。"
 
-#: src/Modules/OrderLookup/Ability.php:1484
+#: src/Modules/OrderLookup/Ability.php:1487
 msgid "Void an e-invoice"
 msgstr "作廢電子發票"
 
-#: src/Modules/OrderLookup/Ability.php:1485
+#: src/Modules/OrderLookup/Ability.php:1488
 msgid "Void the e-invoice already issued for an order. A reason is required. This is a destructive tax operation that cannot be undone — calling the tool only proposes it, and nothing is voided until the user presses Confirm, so there is no need to ask for confirmation yourself."
 msgstr "作廢指定訂單已開立的電子發票，需提供作廢原因。這是破壞性、不可逆的稅務操作 —— 呼叫此工具只會「提出」，系統會要求使用者按「確認執行」後才真正作廢，您不需要自己再追問確認。"
 
-#: src/Modules/OrderLookup/Ability.php:1496
+#: src/Modules/OrderLookup/Ability.php:1499
 msgid "The reason for voiding, for example a customer cancellation or an issuing mistake"
 msgstr "作廢原因(如：客戶取消、開立錯誤)"
 
-#: src/Modules/OrderLookup/Ability.php:1530
+#: src/Modules/OrderLookup/Ability.php:1533
 msgid "Change order status in bulk"
 msgstr "批次更改訂單狀態"
 
-#: src/Modules/OrderLookup/Ability.php:1531
+#: src/Modules/OrderLookup/Ability.php:1534
 msgid "Move several orders to the same new status at once, such as processing, completed or cancelled. This is a destructive action — calling the tool only proposes the change, and nothing happens until the user presses Confirm, so there is no need to ask for confirmation yourself. Use this whenever the user mentions two or more orders together."
 msgstr "把「多筆」訂單一次改成同一個新狀態(如 processing 處理中、completed 已完成、cancelled 已取消)。這是破壞性操作 —— 呼叫此工具只會「提出」變更，系統會要求使用者按「確認執行」後才真正變更，您不需要自己再追問確認。只要使用者一次提到兩筆以上訂單就用這個。"
 
-#: src/Modules/OrderLookup/Ability.php:1539
+#: src/Modules/OrderLookup/Ability.php:1542
 msgid "An array of order numbers to change, for example [\"2896\",\"2897\",\"2900\"]"
 msgstr "要變更的訂單編號陣列(如 [\"2896\",\"2897\",\"2900\"])"
 
@@ -14494,10 +14630,6 @@ msgstr "這個付款方式不支援主動查詢。"
 msgid "The payment provider could not be reached."
 msgstr "無法連線到金流服務商。"
 
-#: src/Modules/Shared/Admin/PaymentQuery.php:84
-msgid "Result"
-msgstr "結果"
-
 #: src/Modules/Shared/Admin/PaymentQuery.php:86
 msgid "Payment status looked up"
 msgstr "已查詢付款狀態"
@@ -15060,55 +15192,55 @@ msgstr "沒有指定訂單。"
 msgid "The selected orders have no printable shipping labels — the shipments may not have been created yet."
 msgstr "所選訂單沒有可列印的物流標籤（可能尚未建立託運單）。"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:486
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:488
 msgid "Print shipping labels (carrier detected automatically)"
 msgstr "列印物流單（自動判斷物流商）"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:545
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:547
 msgid "None of the selected orders has a printable label for this carrier, so all of them were skipped."
 msgstr "所選訂單沒有符合此物流的可列印標籤（已全部跳過）。"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:552
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:556
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:554
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:560
 msgid "The print link has expired. Please try again."
 msgstr "列印連結已失效，請重試。"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:564
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:569
 msgid "There is nothing to print, or the link has expired."
 msgstr "沒有可列印的內容，或連結已過期。"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:583
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:587
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:588
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:592
 msgid "Bulk print shipping labels"
 msgstr "批次列印物流標籤"
 
 #. translators: 1: number of orders printed, 2: number of print pages
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:591
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:596
 #, php-format
 msgid "%1$d order sent to print (%2$d print pages)."
 msgid_plural "%1$d orders sent to print (%2$d print pages)."
 msgstr[0] "已送出 %1$d 張訂單列印（共 %2$d 份列印頁）。"
 
 #. translators: %d: number of orders without a shipment
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:595
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:600
 #, php-format
 msgid "%d order skipped because its shipment has not been created yet."
 msgid_plural "%d orders skipped because their shipments have not been created yet."
 msgstr[0] "%d 張訂單尚未建立物流單，已略過。"
 
 #. translators: %d: number of orders shipped by another carrier
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:600
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:605
 #, php-format
 msgid "%d order skipped because it uses another carrier."
 msgid_plural "%d orders skipped because they use another carrier."
 msgstr[0] "%d 張訂單使用其他物流，已略過。"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:606
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:611
 msgid "Click the buttons below to open each label — this stops the browser from blocking pop-ups:"
 msgstr "請點擊下列按鈕開啟各份標籤（避免瀏覽器擋自動彈窗）："
 
 #. translators: %d: label sequence number
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:609
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:614
 #, php-format
 msgid "Print label %d"
 msgstr "列印第 %d 份"

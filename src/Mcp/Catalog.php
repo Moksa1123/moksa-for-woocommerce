@@ -38,8 +38,30 @@ final class Catalog {
 		];
 	}
 
-	/** @return array<string,mixed>|\WP_Error */
+	/** @return array<string,mixed>|\WP_Error 完整的 resources/read 結果（本外掛自己的舊網址用）。 */
 	public static function read( string $uri ) {
+		$data = self::read_data( $uri );
+		if ( is_wp_error( $data ) ) {
+			return $data;
+		}
+
+		return [
+			'contents' => [
+				[
+					'uri'      => $uri,
+					'mimeType' => 'application/json',
+					'text'     => (string) wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ),
+				],
+			],
+		];
+	}
+
+	/**
+	 * 只回資料本身；共用層 moksa-mcp 會自己包成 resources/read 的格式。
+	 *
+	 * @return mixed|\WP_Error
+	 */
+	public static function read_data( string $uri ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_mcp_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
 		}
@@ -59,19 +81,7 @@ final class Catalog {
 				return new \WP_Error( 'moksafowo_mcp_no_resource', sprintf( __( 'Unknown resource: %s', 'moksa-for-woocommerce' ), $uri ) );
 		}
 
-		if ( is_wp_error( $data ) ) {
-			return $data;
-		}
-
-		return [
-			'contents' => [
-				[
-					'uri'      => $uri,
-					'mimeType' => 'application/json',
-					'text'     => (string) wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ),
-				],
-			],
-		];
+		return $data;
 	}
 
 	/** @return array<int, array<string,mixed>> */
@@ -127,8 +137,34 @@ final class Catalog {
 		];
 	}
 
-	/** @return array<string,mixed>|\WP_Error */
+	/** @return array<string,mixed>|\WP_Error 完整的 prompts/get 結果（本外掛自己的舊網址用）。 */
 	public static function prompt( string $name, array $args ) {
+		$text = self::prompt_text( $name, $args );
+		if ( is_wp_error( $text ) ) {
+			return $text;
+		}
+
+		return [
+			'messages' => [
+				[
+					'role'    => 'user',
+					'content' => [
+						'type' => 'text',
+						'text' => $text,
+					],
+				],
+			],
+		];
+	}
+
+	/**
+	 * 只回提示文字；共用層 moksa-mcp 會自己包成 prompts/get 的格式。
+	 *
+	 * @param string              $name 提示名稱。
+	 * @param array<string,mixed> $args 參數。
+	 * @return string|\WP_Error
+	 */
+	public static function prompt_text( string $name, array $args ) {
 		if ( ! current_user_can( self::CAP ) ) {
 			return new \WP_Error( 'moksafowo_mcp_cap', __( 'This action requires the Manage WooCommerce permission.', 'moksa-for-woocommerce' ) );
 		}
@@ -175,16 +211,6 @@ final class Catalog {
 				return new \WP_Error( 'moksafowo_mcp_no_prompt', sprintf( __( 'Unknown prompt: %s', 'moksa-for-woocommerce' ), $name ) );
 		}
 
-		return [
-			'messages' => [
-				[
-					'role'    => 'user',
-					'content' => [
-						'type' => 'text',
-						'text' => $text,
-					],
-				],
-			],
-		];
+		return $text;
 	}
 }

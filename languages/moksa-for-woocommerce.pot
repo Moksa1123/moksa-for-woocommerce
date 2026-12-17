@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-17T10:20:31+00:00\n"
+"POT-Creation-Date: 2026-12-17T15:17:37+00:00\n"
 "Project-Id-Version: Moksa for WooCommerce 1.36.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
 "X-Domain: moksa-for-woocommerce\n"
@@ -104,8 +104,8 @@ msgstr ""
 msgid "Order counts and revenue for the last 30 days, broken down by status."
 msgstr ""
 
-#: src/Mcp/Catalog.php:44
-#: src/Mcp/Catalog.php:133
+#: src/Mcp/Catalog.php:66
+#: src/Mcp/Catalog.php:169
 #: src/Modules/OrderLookup/BatchUpdateOrderStatus.php:16
 #: src/Modules/OrderLookup/BatchUpdateOrderStatus.php:82
 #: src/Modules/OrderLookup/ChangePickupStore.php:19
@@ -141,97 +141,94 @@ msgid "This action requires the Manage WooCommerce permission."
 msgstr ""
 
 #. translators: %s: resource URI
-#: src/Mcp/Catalog.php:59
+#: src/Mcp/Catalog.php:81
 #, php-format
 msgid "Unknown resource: %s"
 msgstr ""
 
-#: src/Mcp/Catalog.php:82
+#: src/Mcp/Catalog.php:92
 msgid "Daily shipping run"
 msgstr ""
 
-#: src/Mcp/Catalog.php:83
+#: src/Mcp/Catalog.php:93
 msgid "Work through today's paid orders: which still need a shipment created, which are ready to print, and which are waiting at the store."
 msgstr ""
 
-#: src/Mcp/Catalog.php:88
+#: src/Mcp/Catalog.php:98
 msgid "Check payments against the provider"
 msgstr ""
 
-#: src/Mcp/Catalog.php:89
+#: src/Mcp/Catalog.php:99
 msgid "Find orders where this site and the payment provider might disagree, and look each one up at the provider."
 msgstr ""
 
-#: src/Mcp/Catalog.php:93
+#: src/Mcp/Catalog.php:103
 msgid "How many days back to look. Defaults to 7."
 msgstr ""
 
-#: src/Mcp/Catalog.php:100
+#: src/Mcp/Catalog.php:110
 msgid "Find orders missing an e-invoice"
 msgstr ""
 
-#: src/Mcp/Catalog.php:101
+#: src/Mcp/Catalog.php:111
 msgid "List completed orders that have no e-invoice number yet, so none are missed before the filing deadline."
 msgstr ""
 
-#: src/Mcp/Catalog.php:105
+#: src/Mcp/Catalog.php:115
 msgid "How many days back to look. Defaults to 30."
 msgstr ""
 
-#: src/Mcp/Catalog.php:112
+#: src/Mcp/Catalog.php:122
 msgid "Move an order to another store"
 msgstr ""
 
-#: src/Mcp/Catalog.php:113
+#: src/Mcp/Catalog.php:123
 msgid "A customer wants to collect the parcel somewhere else: change the pickup store and, if a shipment already exists, delete it and create it again."
 msgstr ""
 
-#: src/Mcp/Catalog.php:117
+#: src/Mcp/Catalog.php:127
 msgid "The order number."
 msgstr ""
 
-#: src/Mcp/Catalog.php:122
+#: src/Mcp/Catalog.php:132
 msgid "The new store number."
 msgstr ""
 
-#: src/Mcp/Catalog.php:142
+#: src/Mcp/Catalog.php:178
 msgid "Go through the orders that are paid but not shipped yet. For each one tell me whether a shipment has been created, and if not create it. Then tell me which ones are ready for their labels to be printed. Use list-orders, list-shipments and create-shipment. Do not print anything without asking me first."
 msgstr ""
 
 #. translators: %d: number of days
-#: src/Mcp/Catalog.php:148
+#: src/Mcp/Catalog.php:184
 #, php-format
 msgid "Look at orders from the last %d days that are still pending or on hold even though the customer may have paid. For each one, look the payment up at the provider with query-payment and tell me where this site and the provider disagree. Do not change any order status — just report."
 msgstr ""
 
 #. translators: %d: number of days
-#: src/Mcp/Catalog.php:156
+#: src/Mcp/Catalog.php:192
 #, php-format
 msgid "List completed orders from the last %d days that still have no e-invoice number, using get-order-details to confirm each one. Show them as a list with the order number, date and amount. Do not issue any invoices — just tell me which are missing."
 msgstr ""
 
-#: src/Mcp/Catalog.php:163
+#: src/Mcp/Catalog.php:199
 msgid "This prompt needs both an order number and a store number."
 msgstr ""
 
 #. translators: 1: order number, 2: store number
-#: src/Mcp/Catalog.php:167
+#: src/Mcp/Catalog.php:203
 #, php-format
 msgid "The customer on order %1$s wants to collect at store %2$s instead. Change the pickup store. Then check with list-shipments whether a shipment already exists — if it does, delete it and create it again so the label goes to the new store. Walk me through each step and stop at every confirmation."
 msgstr ""
 
 #. translators: %s: prompt name
-#: src/Mcp/Catalog.php:175
+#: src/Mcp/Catalog.php:211
 #, php-format
 msgid "Unknown prompt: %s"
 msgstr ""
 
-#: src/Mcp/Server.php:235
-msgid "Preview only: nothing is changed through this connection."
-msgstr ""
-
-#: src/Mcp/Server.php:285
-#: src/Modules/AiAssistant/Module.php:91
+#: src/Mcp/Provider.php:118
+#: src/Mcp/Server.php:280
+#: src/Modules/AiAssistant/Module.php:95
 #: src/Modules/CustomerService/Admin/Inbox.php:137
 #: src/Modules/CustomerService/Admin/Inbox.php:161
 #: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:52
@@ -261,7 +258,7 @@ msgstr ""
 #: src/Modules/NewebpayShipping/Module.php:170
 #: src/Modules/NewebpayShipping/Module.php:224
 #: src/Modules/NewebpayShipping/Operations/PickupNotice.php:43
-#: src/Modules/OrderLookup/Ability.php:1357
+#: src/Modules/OrderLookup/Ability.php:1359
 #: src/Modules/OrderLookup/AddOrderNote.php:16
 #: src/Modules/Payuni/Embed/Embed.php:395
 #: src/Modules/Payuni/PayuniPayment.php:217
@@ -275,8 +272,8 @@ msgstr ""
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:295
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:386
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:430
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:496
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:559
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:498
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:563
 #: src/Modules/Shipping/Admin/ListCreateButton.php:70
 #: src/Modules/Shipping/Statuses/LegacyStatuses.php:81
 #: src/Modules/SmilepayShipping/Admin/OrderMetaBox.php:35
@@ -285,12 +282,110 @@ msgstr ""
 msgid "You do not have permission to do this."
 msgstr ""
 
-#: src/Mcp/Server.php:293
+#: src/Mcp/Provider.php:119
+#: src/Mcp/Server.php:288
 msgid "The tool failed to run. Please try again later."
 msgstr ""
 
-#: src/Mcp/Server.php:316
-msgid "Nothing was changed. Over MCP this tool only previews the change. To apply it, ask Moksa AI in the WordPress admin and confirm there."
+#: src/Mcp/Provider.php:120
+msgid "Too many requests. Please wait a minute and try again."
+msgstr ""
+
+#. translators: %d: number of changes allowed per hour.
+#: src/Mcp/Provider.php:122
+#, php-format
+msgid "This account has reached its limit of %d changes per hour over MCP. Please try again later."
+msgstr ""
+
+#: src/Mcp/Provider.php:123
+msgid "The request is too large."
+msgstr ""
+
+#: src/Mcp/Provider.php:124
+msgid "This tool is not enabled for MCP on this site."
+msgstr ""
+
+#: src/Mcp/Provider.php:125
+msgid "The change could not be prepared."
+msgstr ""
+
+#: src/Mcp/Provider.php:126
+msgid "Nothing has been changed yet. Review the summary, then call moksa-apply with this token within 10 minutes to carry out the change."
+msgstr ""
+
+#: src/Mcp/Provider.php:127
+msgid "That token has expired, has already been used, or belongs to someone else. Please propose the change again."
+msgstr ""
+
+#: src/Mcp/Provider.php:128
+msgid "Done. The change has been made."
+msgstr ""
+
+#. translators: %d: number of results included.
+#: src/Mcp/Provider.php:130
+#, php-format
+msgid "Only the first %d results are included."
+msgstr ""
+
+#: src/Mcp/Provider.php:131
+msgid "Apply a proposed change"
+msgstr ""
+
+#: src/Mcp/Provider.php:132
+msgid "Carry out a change that an earlier tool call proposed. Pass the token that call returned. A token works once, for the same user, within 10 minutes."
+msgstr ""
+
+#: src/Mcp/Provider.php:133
+msgid "The token returned by the tool that proposed the change."
+msgstr ""
+
+#: src/Mcp/Provider.php:134
+msgid "Moksa MCP activity"
+msgstr ""
+
+#. translators: 1: 這次要處理的訂單數 2: 每小時上限
+#: src/Mcp/Provider.php:311
+#, php-format
+msgid "This would change %1$d orders, more than the %2$d changes allowed per hour over MCP. Send fewer orders at a time, or raise the limit in the Moksa AI settings."
+msgstr ""
+
+#. translators: 1: 這次要處理的訂單數 2: 這個小時還能改的張數 3: 每小時上限
+#: src/Mcp/Provider.php:321
+#, php-format
+msgid "This would change %1$d orders, but this account can change only %2$d more this hour over MCP (the limit is %3$d per hour). Try again later or send fewer orders."
+msgstr ""
+
+#: src/Mcp/Provider.php:363
+msgid "Another change from this account is still being counted. Please try again in a moment."
+msgstr ""
+
+#: src/Mcp/Provider.php:466
+msgid "Carried out"
+msgstr ""
+
+#: src/Mcp/Provider.php:467
+#: src/Mcp/Provider.php:468
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:335
+#: src/Modules/Linepay/Admin/OrderMetaBox.php:40
+#: src/Modules/Shared/Admin/CardRenderers.php:649
+#: src/Refund/PendingPage.php:104
+msgid "Failed"
+msgstr ""
+
+#: src/Mcp/Provider.php:469
+msgid "Refused: no permission"
+msgstr ""
+
+#: src/Mcp/Provider.php:470
+msgid "Refused: hourly limit reached"
+msgstr ""
+
+#: src/Mcp/Provider.php:471
+msgid "Refused: confirmation expired or already used"
+msgstr ""
+
+#: src/Mcp/Provider.php:472
+msgid "Refused: tool not ticked"
 msgstr ""
 
 #: src/Modules/Address/AdminAddressDisplay.php:29
@@ -2367,215 +2462,268 @@ msgstr ""
 msgid "Enter a Taiwanese mobile number: 10 digits starting with 09 (for example 0912345678)."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:80
+#: src/Modules/AiAssistant/Admin/Hub.php:84
 msgid "Moksa AI and Storefront support are both switched off, so there is nothing to configure here yet."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:82
+#: src/Modules/AiAssistant/Admin/Hub.php:86
 msgid "Go to the module list"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:100
+#: src/Modules/AiAssistant/Admin/Hub.php:114
 #: src/Settings/KitScreen.php:629
 msgid "Settings saved."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:117
+#: src/Modules/AiAssistant/Admin/Hub.php:131
 #: src/Plugin.php:113
 msgid "Settings"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:124
+#: src/Modules/AiAssistant/Admin/Hub.php:138
 msgid "Support messages"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:140
+#: src/Modules/AiAssistant/Admin/Hub.php:154
 msgid "The WordPress 7.0 AI Client was found"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:141
+#: src/Modules/AiAssistant/Admin/Hub.php:155
 msgid "The WordPress 7.0 AI Client was not found"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:144
+#: src/Modules/AiAssistant/Admin/Hub.php:158
 msgid "About Moksa AI"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:146
+#: src/Modules/AiAssistant/Admin/Hub.php:160
 msgid "The admin AI assistant and the automatic replies on the storefront both need the AI Client built into <strong>WordPress 7.0</strong>. Upgrade to 7.0, then add an OpenAI, Anthropic or Google key under Settings → Connectors. Usage is billed to your own key. Order lookup and messaging on the storefront work without a key."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:154
+#: src/Modules/AiAssistant/Admin/Hub.php:174
 msgid "Save settings"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:165
+#: src/Modules/AiAssistant/Admin/Hub.php:186
+msgid "External AI over MCP no longer has a preview-only mode. Each change it may make, such as changing an order status or issuing an invoice, is now carried out for real after a confirmation step, so every one starts switched off. If you want external AI to make changes, tick the ones you allow under “Changes external AI may carry out (MCP)” below."
+msgstr ""
+
+#: src/Modules/AiAssistant/Admin/Hub.php:189
+msgid "Got it, hide this"
+msgstr ""
+
+#: src/Modules/AiAssistant/Admin/Hub.php:203
+msgid "No changes can be offered right now. Turn on order lookup to see the list."
+msgstr ""
+
+#: src/Modules/AiAssistant/Admin/Hub.php:217
+msgid "All off by default. A ticked change is carried out only after the AI asks for it, gets a one-time confirmation and sends it back within 10 minutes, and only for accounts with the permission that change needs. E-invoices and shipments created this way go to your provider and cannot be taken back. Changes to store settings are never offered."
+msgstr ""
+
+#: src/Modules/AiAssistant/Admin/Hub.php:226
 msgid "Connecting over MCP"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:166
+#: src/Modules/AiAssistant/Admin/Hub.php:227
 msgid "External AI tools such as mcp-remote, Claude and other standard MCP clients can connect straight to the endpoint below. No bridge is needed, and the endpoint is stateless so there is no session to manage:"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:169
+#. translators: %s: 舊的 MCP 網址
+#: src/Modules/AiAssistant/Admin/Hub.php:233
+#, php-format
+msgid "This one address serves every Moksa plugin on the site. The old address %s keeps working and lists only this plugin’s tools."
+msgstr ""
+
+#: src/Modules/AiAssistant/Admin/Hub.php:239
 msgid "Use an account that can edit orders — ideally a <strong>dedicated, limited account rather than an administrator</strong> — and create a password under Users → Profile → Application Passwords."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:170
+#: src/Modules/AiAssistant/Admin/Hub.php:240
 msgid "Base64-encode “username:application password” with the spaces removed, and send it as an <code>Authorization: Basic &lt;base64&gt;</code> header."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:171
+#: src/Modules/AiAssistant/Admin/Hub.php:241
 msgid "Enter that endpoint and header in the MCP client and the tools will be listed."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:173
-msgid "Only <strong>read-only</strong> tools are exposed by default: order lookups, reports and a settings summary. Turning on “Allow external AI to make changes” above also lists tools such as changing an order status or issuing an invoice, but over MCP they only preview the change — nothing is applied. To make the change, ask Moksa AI in the admin and confirm it there."
+#: src/Modules/AiAssistant/Admin/Hub.php:243
+msgid "Only <strong>read-only</strong> tools are exposed by default: order lookups, reports and a settings summary. A change you tick above is listed too; the AI first gets a summary and a one-time confirmation, and the change is carried out only when it sends that confirmation back."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:180
+#: src/Modules/AiAssistant/Admin/Hub.php:251
+msgid "Recent changes over MCP"
+msgstr ""
+
+#: src/Modules/AiAssistant/Admin/Hub.php:253
+msgid "Time"
+msgstr ""
+
+#: src/Modules/AiAssistant/Admin/Hub.php:254
+#: src/Modules/Ktj/Settings/SettingsTab.php:154
+#: src/Modules/Sf/Settings/SettingsTab.php:87
+msgid "Account"
+msgstr ""
+
+#: src/Modules/AiAssistant/Admin/Hub.php:255
+msgid "Tool"
+msgstr ""
+
+#: src/Modules/AiAssistant/Admin/Hub.php:256
+#: src/Modules/Shared/Admin/PaymentQuery.php:84
+msgid "Result"
+msgstr ""
+
+#: src/Modules/AiAssistant/Admin/Hub.php:262
+msgid "Only a fingerprint of what the AI sent is kept, not the values themselves."
+msgstr ""
+
+#: src/Modules/AiAssistant/Admin/Hub.php:269
 msgid "Admin AI assistant"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:182
+#: src/Modules/AiAssistant/Admin/Hub.php:271
 msgid "A floating chat window in the bottom-right of the admin, where one sentence gets you an order, a count or a status. Requires WordPress 7.0."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:186
+#: src/Modules/AiAssistant/Admin/Hub.php:275
 msgid "Enable the admin AI assistant"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:190
+#: src/Modules/AiAssistant/Admin/Hub.php:279
 msgid "Show the Moksa AI chat window in the admin."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:193
+#: src/Modules/AiAssistant/Admin/Hub.php:282
 msgid "Greeting"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:197
-#: src/Modules/AiAssistant/Module.php:75
+#: src/Modules/AiAssistant/Admin/Hub.php:286
+#: src/Modules/AiAssistant/Module.php:79
 msgid "Hi, I'm Moksa AI. Ask me things like how many orders are awaiting shipment, or look up an invoice or tracking number."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:198
+#: src/Modules/AiAssistant/Admin/Hub.php:287
 msgid "The first thing shown when the chat window opens."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:201
+#: src/Modules/AiAssistant/Admin/Hub.php:290
 msgid "Example questions"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:205
-#: src/Modules/AiAssistant/Module.php:68
+#: src/Modules/AiAssistant/Admin/Hub.php:294
+#: src/Modules/AiAssistant/Module.php:72
 msgid "How many orders are awaiting shipment?,Order counts by status"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:206
+#: src/Modules/AiAssistant/Admin/Hub.php:295
 msgid "Shortcut questions shown under the chat window, separated by commas."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:210
+#: src/Modules/AiAssistant/Admin/Hub.php:299
 msgid "Enable the MCP server"
 msgstr ""
 
 #. translators: %s: MCP 端點網址
-#: src/Modules/AiAssistant/Admin/Hub.php:216
+#: src/Modules/AiAssistant/Admin/Hub.php:305
 #, php-format
 msgid "Lets external AI tools connect over MCP to look up orders and reports. They sign in with a WordPress application password and get the same permissions as editing orders. Endpoint: %s"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:221
-msgid "Allow external AI to make changes (MCP)"
+#: src/Modules/AiAssistant/Admin/Hub.php:310
+msgid "Changes external AI may carry out (MCP)"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:225
-msgid "External AI can only read by default. Turn this on to also list actions such as changing an order status or issuing an invoice. Over MCP these only preview the change; to apply it, ask Moksa AI in the admin and confirm there."
+#: src/Modules/AiAssistant/Admin/Hub.php:316
+msgid "Changes carried out per hour (per account)"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:233
+#: src/Modules/AiAssistant/Admin/Hub.php:320
+msgid "Cap on how many changes one account may carry out over MCP per hour. A batch counts every order in it. 0 means no limit. When several Moksa plugins set a cap, the strictest one applies."
+msgstr ""
+
+#: src/Modules/AiAssistant/Admin/Hub.php:332
 msgid "Storefront support (customer self-service)"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:235
+#: src/Modules/AiAssistant/Admin/Hub.php:334
 msgid "A floating window on the storefront where customers look up their order with an order number, the last three digits of their billing phone and their billing email, and leave a message. It follows fixed rules and needs no AI key."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:239
+#: src/Modules/AiAssistant/Admin/Hub.php:338
 msgid "Enable the storefront support window"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:243
+#: src/Modules/AiAssistant/Admin/Hub.php:342
 msgid "Show the floating order lookup window on the storefront."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:246
+#: src/Modules/AiAssistant/Admin/Hub.php:345
 msgid "Window title"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:249
+#: src/Modules/AiAssistant/Admin/Hub.php:348
 #: src/Modules/CustomerService/Module.php:92
 #: src/Modules/CustomerService/Module.php:94
 msgid "Order lookup"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:252
+#: src/Modules/AiAssistant/Admin/Hub.php:351
 msgid "Maximum verification attempts"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:256
+#: src/Modules/AiAssistant/Admin/Hub.php:355
 msgid "After this many failures from the same order and IP address, lookups are locked for a while, so the last three digits cannot be guessed by brute force."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:260
+#: src/Modules/AiAssistant/Admin/Hub.php:359
 msgid "Lockout time (minutes)"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:267
+#: src/Modules/AiAssistant/Admin/Hub.php:366
 msgid "Where to show it"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:272
+#: src/Modules/AiAssistant/Admin/Hub.php:371
 msgid "Every page"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:273
+#: src/Modules/AiAssistant/Admin/Hub.php:372
 msgid "Only the listed pages"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:274
+#: src/Modules/AiAssistant/Admin/Hub.php:373
 msgid "Every page except the listed ones"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:278
+#: src/Modules/AiAssistant/Admin/Hub.php:377
 msgid "Page IDs"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:282
+#: src/Modules/AiAssistant/Admin/Hub.php:381
 msgid "Page or post IDs separated by commas, used with the setting above."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:285
+#: src/Modules/AiAssistant/Admin/Hub.php:384
 msgid "Enable automatic AI replies on the storefront"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:289
+#: src/Modules/AiAssistant/Admin/Hub.php:388
 msgid "When a customer leaves a message, the AI answers straight away using that order and the FAQ below, and hands over to a person whenever it cannot. Requires WordPress 7.0. With this off, messages are simply passed on."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:292
+#: src/Modules/AiAssistant/Admin/Hub.php:391
 msgid "Frequently asked questions"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:297
+#: src/Modules/AiAssistant/Admin/Hub.php:396
 msgid "What the AI draws on when answering customers — dispatch times, returns and shipping rules, for example. One per line."
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:300
+#: src/Modules/AiAssistant/Admin/Hub.php:399
 msgid "AI replies per hour"
 msgstr ""
 
-#: src/Modules/AiAssistant/Admin/Hub.php:304
+#: src/Modules/AiAssistant/Admin/Hub.php:403
 msgid "Keeps usage and cost in check. Once the limit is reached, messages are simply passed on."
 msgstr ""
 
@@ -2591,63 +2739,63 @@ msgstr ""
 msgid "Requires WordPress 7.0 and an AI key"
 msgstr ""
 
-#: src/Modules/AiAssistant/Module.php:76
+#: src/Modules/AiAssistant/Module.php:80
 msgid "For example: how many orders are awaiting shipment?"
 msgstr ""
 
-#: src/Modules/AiAssistant/Module.php:77
+#: src/Modules/AiAssistant/Module.php:81
 #: src/Modules/CustomerService/Module.php:118
 #: src/Modules/PayuniShipping/Api/ShippingRequest.php:406
 #: src/Modules/PayuniShipping/Api/ShippingRequest.php:461
 msgid "Send"
 msgstr ""
 
-#: src/Modules/AiAssistant/Module.php:78
+#: src/Modules/AiAssistant/Module.php:82
 msgid "Looking that up"
 msgstr ""
 
-#: src/Modules/AiAssistant/Module.php:79
+#: src/Modules/AiAssistant/Module.php:83
 msgid "Clear"
 msgstr ""
 
-#: src/Modules/AiAssistant/Module.php:80
+#: src/Modules/AiAssistant/Module.php:84
 #: src/Modules/SmilepayShipping/Admin/OrderMetaBox.php:68
 msgid "Something went wrong"
 msgstr ""
 
-#: src/Modules/AiAssistant/Module.php:81
+#: src/Modules/AiAssistant/Module.php:85
 msgid "(no reply)"
 msgstr ""
 
-#: src/Modules/AiAssistant/Module.php:82
+#: src/Modules/AiAssistant/Module.php:86
 msgid "The AI Client is unavailable. It requires WordPress 7.0."
 msgstr ""
 
-#: src/Modules/AiAssistant/Module.php:83
+#: src/Modules/AiAssistant/Module.php:87
 msgid "The AI cannot answer right now. Please try again shortly."
 msgstr ""
 
-#: src/Modules/AiAssistant/Module.php:84
+#: src/Modules/AiAssistant/Module.php:88
 msgid "The AI could not finish after several attempts. Try asking a different way."
 msgstr ""
 
-#: src/Modules/AiAssistant/Module.php:85
+#: src/Modules/AiAssistant/Module.php:89
 msgid "Unsupported action."
 msgstr ""
 
-#: src/Modules/AiAssistant/Module.php:86
+#: src/Modules/AiAssistant/Module.php:90
 msgid "This action could not be prepared."
 msgstr ""
 
-#: src/Modules/AiAssistant/Module.php:87
+#: src/Modules/AiAssistant/Module.php:91
 msgid "That confirmation has expired or no longer exists. Please start again."
 msgstr ""
 
-#: src/Modules/AiAssistant/Module.php:89
+#: src/Modules/AiAssistant/Module.php:93
 msgid "Confirm"
 msgstr ""
 
-#: src/Modules/AiAssistant/Module.php:90
+#: src/Modules/AiAssistant/Module.php:94
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:110
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:115
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:172
@@ -3693,13 +3841,6 @@ msgstr ""
 msgid "Authorization cancelled"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:335
-#: src/Modules/Linepay/Admin/OrderMetaBox.php:40
-#: src/Modules/Shared/Admin/CardRenderers.php:649
-#: src/Refund/PendingPage.php:104
-msgid "Failed"
-msgstr ""
-
 #: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:337
 msgid "Unknown"
 msgstr ""
@@ -3841,7 +3982,7 @@ msgstr ""
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:466
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:487
 #: src/Modules/EcpayShipping/Operations/PrintProxy.php:150
-#: src/Modules/OrderLookup/Ability.php:1367
+#: src/Modules/OrderLookup/Ability.php:1369
 #: src/Modules/OrderLookup/AddOrderNote.php:23
 #: src/Modules/OrderLookup/ChangePickupStore.php:118
 #: src/Modules/OrderLookup/InvoiceOps.php:113
@@ -7446,11 +7587,6 @@ msgstr ""
 msgid "Customer number"
 msgstr ""
 
-#: src/Modules/Ktj/Settings/SettingsTab.php:154
-#: src/Modules/Sf/Settings/SettingsTab.php:87
-msgid "Account"
-msgstr ""
-
 #: src/Modules/Ktj/Settings/SettingsTab.php:159
 msgid "Password"
 msgstr ""
@@ -9385,14 +9521,14 @@ msgstr ""
 #: src/Modules/OrderLookup/Ability.php:1172
 #: src/Modules/OrderLookup/Ability.php:1215
 #: src/Modules/OrderLookup/Ability.php:1261
-#: src/Modules/OrderLookup/Ability.php:1452
-#: src/Modules/OrderLookup/Ability.php:1492
+#: src/Modules/OrderLookup/Ability.php:1455
+#: src/Modules/OrderLookup/Ability.php:1495
 #: src/Refund/Abilities.php:71
 msgid "The order number, for example 2896"
 msgstr ""
 
 #: src/Modules/OrderLookup/Ability.php:199
-#: src/Modules/OrderLookup/Ability.php:1543
+#: src/Modules/OrderLookup/Ability.php:1546
 msgid "The target status slug, such as processing, completed, cancelled, on-hold or refunded"
 msgstr ""
 
@@ -9705,68 +9841,68 @@ msgstr ""
 msgid "The note"
 msgstr ""
 
-#: src/Modules/OrderLookup/Ability.php:1373
+#: src/Modules/OrderLookup/Ability.php:1375
 #: src/Modules/OrderLookup/AddOrderNote.php:26
 msgid "The note cannot be empty."
 msgstr ""
 
 #. translators: %s: note text written by the AI assistant
-#: src/Modules/OrderLookup/Ability.php:1379
+#: src/Modules/OrderLookup/Ability.php:1381
 #, php-format
 msgid "[Moksa AI] %s"
 msgstr ""
 
 #. translators: %s: order number
-#: src/Modules/OrderLookup/Ability.php:1389
+#: src/Modules/OrderLookup/Ability.php:1391
 #, php-format
 msgid "A note was added to order #%s."
 msgstr ""
 
-#: src/Modules/OrderLookup/Ability.php:1397
+#: src/Modules/OrderLookup/Ability.php:1399
 msgid "Print shipping labels"
 msgstr ""
 
-#: src/Modules/OrderLookup/Ability.php:1398
+#: src/Modules/OrderLookup/Ability.php:1400
 msgid "Print shipping labels for one or more orders, grouped automatically by carrier. Calling the tool only proposes it; the print page opens once the user presses Confirm. An order needs an existing shipment before it has a label to print."
 msgstr ""
 
-#: src/Modules/OrderLookup/Ability.php:1406
+#: src/Modules/OrderLookup/Ability.php:1408
 msgid "An array of order numbers to print, for example [\"2867\",\"2664\"]"
 msgstr ""
 
-#: src/Modules/OrderLookup/Ability.php:1410
+#: src/Modules/OrderLookup/Ability.php:1412
 msgid "Paper: 1 for A4 (the default) or 2 for an A6 label printer"
 msgstr ""
 
-#: src/Modules/OrderLookup/Ability.php:1444
+#: src/Modules/OrderLookup/Ability.php:1447
 msgid "Issue an e-invoice"
 msgstr ""
 
-#: src/Modules/OrderLookup/Ability.php:1445
+#: src/Modules/OrderLookup/Ability.php:1448
 msgid "Issue an e-invoice for an order, using the invoice service and invoice type already set on it. This is a destructive tax operation that cannot be undone — calling the tool only proposes it, and nothing is issued until the user presses Confirm, so there is no need to ask for confirmation yourself."
 msgstr ""
 
-#: src/Modules/OrderLookup/Ability.php:1484
+#: src/Modules/OrderLookup/Ability.php:1487
 msgid "Void an e-invoice"
 msgstr ""
 
-#: src/Modules/OrderLookup/Ability.php:1485
+#: src/Modules/OrderLookup/Ability.php:1488
 msgid "Void the e-invoice already issued for an order. A reason is required. This is a destructive tax operation that cannot be undone — calling the tool only proposes it, and nothing is voided until the user presses Confirm, so there is no need to ask for confirmation yourself."
 msgstr ""
 
-#: src/Modules/OrderLookup/Ability.php:1496
+#: src/Modules/OrderLookup/Ability.php:1499
 msgid "The reason for voiding, for example a customer cancellation or an issuing mistake"
 msgstr ""
 
-#: src/Modules/OrderLookup/Ability.php:1530
+#: src/Modules/OrderLookup/Ability.php:1533
 msgid "Change order status in bulk"
 msgstr ""
 
-#: src/Modules/OrderLookup/Ability.php:1531
+#: src/Modules/OrderLookup/Ability.php:1534
 msgid "Move several orders to the same new status at once, such as processing, completed or cancelled. This is a destructive action — calling the tool only proposes the change, and nothing happens until the user presses Confirm, so there is no need to ask for confirmation yourself. Use this whenever the user mentions two or more orders together."
 msgstr ""
 
-#: src/Modules/OrderLookup/Ability.php:1539
+#: src/Modules/OrderLookup/Ability.php:1542
 msgid "An array of order numbers to change, for example [\"2896\",\"2897\",\"2900\"]"
 msgstr ""
 
@@ -14496,10 +14632,6 @@ msgstr ""
 msgid "The payment provider could not be reached."
 msgstr ""
 
-#: src/Modules/Shared/Admin/PaymentQuery.php:84
-msgid "Result"
-msgstr ""
-
 #: src/Modules/Shared/Admin/PaymentQuery.php:86
 msgid "Payment status looked up"
 msgstr ""
@@ -15062,30 +15194,30 @@ msgstr ""
 msgid "The selected orders have no printable shipping labels — the shipments may not have been created yet."
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:486
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:488
 msgid "Print shipping labels (carrier detected automatically)"
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:545
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:547
 msgid "None of the selected orders has a printable label for this carrier, so all of them were skipped."
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:552
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:556
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:554
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:560
 msgid "The print link has expired. Please try again."
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:564
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:569
 msgid "There is nothing to print, or the link has expired."
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:583
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:587
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:588
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:592
 msgid "Bulk print shipping labels"
 msgstr ""
 
 #. translators: 1: number of orders printed, 2: number of print pages
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:591
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:596
 #, php-format
 msgid "%1$d order sent to print (%2$d print pages)."
 msgid_plural "%1$d orders sent to print (%2$d print pages)."
@@ -15093,7 +15225,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of orders without a shipment
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:595
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:600
 #, php-format
 msgid "%d order skipped because its shipment has not been created yet."
 msgid_plural "%d orders skipped because their shipments have not been created yet."
@@ -15101,19 +15233,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of orders shipped by another carrier
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:600
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:605
 #, php-format
 msgid "%d order skipped because it uses another carrier."
 msgid_plural "%d orders skipped because they use another carrier."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:606
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:611
 msgid "Click the buttons below to open each label — this stops the browser from blocking pop-ups:"
 msgstr ""
 
 #. translators: %d: label sequence number
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:609
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:614
 #, php-format
 msgid "Print label %d"
 msgstr ""

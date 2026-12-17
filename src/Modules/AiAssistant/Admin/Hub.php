@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Moksafowo\Modules\AiAssistant\Admin;
 
+use Moksafowo\Mcp\Provider;
 use Moksafowo\Modules\AiAssistant\Config;
 use Moksafowo\Modules\CustomerService\Admin\Inbox;
 use Moksafowo\Modules\CustomerService\Threads;
@@ -16,6 +17,9 @@ final class Hub {
 
 	const PAGE = 'moksafowo-ai';
 	const CAP  = Config::CAP;
+
+	/** 逐一勾選 MCP 破壞性工具的欄位類型。 */
+	const TOOLS_FIELD = 'moksafowo_mcp_tools';
 
 	public static function enqueue_assets(): void {
 		$screen = get_current_screen();
@@ -94,9 +98,19 @@ final class Hub {
 		\Moksafowo\Modules\CustomerService\ThreadPosts::boot();
 		// 店員只處理客服訊息；其他設定只有店長能改。
 		$can_manage = current_user_can( 'manage_woocommerce' );
+		if ( $can_manage && isset( $_POST['moksafowo_mcp_notice_dismiss'] ) ) {
+			check_admin_referer( 'moksafowo_mcp_notice' );
+			Provider::dismiss_preview_notice();
+		}
 		if ( $can_manage && isset( $_POST['moksafowo_ai_hub_save'] ) ) {
 			check_admin_referer( 'moksafowo_ai_hub_save' );
 			\WC_Admin_Settings::save_fields( self::fields() );
+			$tools = isset( $_POST[ Provider::TOOLS_OPTION ] ) ? map_deep( wp_unslash( (array) $_POST[ Provider::TOOLS_OPTION ] ), 'sanitize_text_field' ) : array();
+			update_option( Provider::TOOLS_OPTION, Provider::sanitize_tools( $tools ), false );
+			// 空白、負數、非數字存回預設值，只有明確填 0 才是不限。
+			update_option( Provider::LIMIT_OPTION, (string) Provider::limit() );
+			// 存過一次就代表站長看過新的勾選清單。
+			Provider::dismiss_preview_notice();
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved.', 'moksa-for-woocommerce' ) . '</p></div>';
 		}
 
@@ -147,6 +161,12 @@ final class Hub {
 		) . '</p>';
 		echo '</div>';
 
+		self::render_preview_notice();
+
+		if ( ! has_action( 'woocommerce_admin_field_' . self::TOOLS_FIELD, array( self::class, 'render_tools_field' ) ) ) {
+			add_action( 'woocommerce_admin_field_' . self::TOOLS_FIELD, array( self::class, 'render_tools_field' ) );
+		}
+
 		// id="mainform" 讓 settings-polish.js 綁定收合。
 		echo '<div class="moksafowo-ai-settings"><form id="mainform" method="post" action="">';
 		\WC_Admin_Settings::output_fields( \Moksafowo\Settings\Ui::as_cards( self::fields() ) );
@@ -157,6 +177,47 @@ final class Hub {
 		self::render_mcp_help();
 	}
 
+	/** 開過「只預覽」設定的站提示一次：新清單預設全不勾，要站長自己選。 */
+	private static function render_preview_notice(): void {
+		if ( ! Provider::needs_preview_notice() ) {
+			return;
+		}
+		echo '<div class="notice notice-warning"><p>';
+		echo esc_html__( 'External AI over MCP no longer has a preview-only mode. Each change it may make, such as changing an order status or issuing an invoice, is now carried out for real after a confirmation step, so every one starts switched off. If you want external AI to make changes, tick the ones you allow under “Changes external AI may carry out (MCP)” below.', 'moksa-for-woocommerce' );
+		echo '</p><form method="post" action="" style="margin:0 0 8px;">';
+		wp_nonce_field( 'moksafowo_mcp_notice' );
+		echo '<button type="submit" class="button" name="moksafowo_mcp_notice_dismiss" value="1">' . esc_html__( 'Got it, hide this', 'moksa-for-woocommerce' ) . '</button>';
+		echo '</form></div>';
+	}
+
+	/**
+	 * 逐一勾選開放給 MCP 的破壞性工具。
+	 *
+	 * @param array<string,mixed> $field 欄位設定。
+	 */
+	public static function render_tools_field( array $field ): void {
+		$choices = Provider::destructive_choices();
+		$picked  = Provider::allowed();
+		echo '<tr valign="top"><th scope="row" class="titledesc">' . esc_html( (string) ( $field['title'] ?? '' ) ) . '</th><td class="forminp">';
+		if ( array() === $choices ) {
+			echo '<p class="description">' . esc_html__( 'No changes can be offered right now. Turn on order lookup to see the list.', 'moksa-for-woocommerce' ) . '</p>';
+		} else {
+			echo '<fieldset>';
+			foreach ( $choices as $name => $choice ) {
+				printf(
+					'<label style="display:block;margin:0 0 6px;"><input type="checkbox" name="%1$s[]" value="%2$s" %3$s /> %4$s</label>',
+					esc_attr( Provider::TOOLS_OPTION ),
+					esc_attr( $name ),
+					checked( in_array( $name, $picked, true ), true, false ),
+					esc_html( $choice['label'] )
+				);
+			}
+			echo '</fieldset>';
+		}
+		echo '<p class="description">' . esc_html__( 'All off by default. A ticked change is carried out only after the AI asks for it, gets a one-time confirmation and sends it back within 10 minutes, and only for accounts with the permission that change needs. E-invoices and shipments created this way go to your provider and cannot be taken back. Changes to store settings are never offered.', 'moksa-for-woocommerce' ) . '</p>';
+		echo '</td></tr>';
+	}
+
 	private static function render_mcp_help(): void {
 		if ( ! \Moksafowo\Mcp\Server::enabled() ) {
 			return;
@@ -164,13 +225,41 @@ final class Hub {
 		echo '<div class="moksafowo-ai-card">';
 		echo '<p class="moksafowo-ai-card-t">' . esc_html__( 'Connecting over MCP', 'moksa-for-woocommerce' ) . '</p>';
 		echo '<p class="moksafowo-ai-card-d">' . esc_html__( 'External AI tools such as mcp-remote, Claude and other standard MCP clients can connect straight to the endpoint below. No bridge is needed, and the endpoint is stateless so there is no session to manage:', 'moksa-for-woocommerce' ) . '</p>';
-		echo '<p><code>' . esc_html( \Moksafowo\Mcp\Server::endpoint_url() ) . '</code></p>';
+		echo '<p><code>' . esc_html( Provider::endpoint_url() ) . '</code></p>';
+		if ( Provider::endpoint_url() !== \Moksafowo\Mcp\Server::endpoint_url() ) {
+			echo '<p class="moksafowo-ai-card-d">' . esc_html(
+				sprintf(
+					/* translators: %s: 舊的 MCP 網址 */
+					__( 'This one address serves every Moksa plugin on the site. The old address %s keeps working and lists only this plugin’s tools.', 'moksa-for-woocommerce' ),
+					\Moksafowo\Mcp\Server::endpoint_url()
+				)
+			) . '</p>';
+		}
 		echo '<ol class="moksafowo-ai-card-d" style="margin:6px 0 0 18px;line-height:1.9;">';
 		echo '<li>' . wp_kses_post( __( 'Use an account that can edit orders — ideally a <strong>dedicated, limited account rather than an administrator</strong> — and create a password under Users → Profile → Application Passwords.', 'moksa-for-woocommerce' ) ) . '</li>';
 		echo '<li>' . wp_kses_post( __( 'Base64-encode “username:application password” with the spaces removed, and send it as an <code>Authorization: Basic &lt;base64&gt;</code> header.', 'moksa-for-woocommerce' ) ) . '</li>';
 		echo '<li>' . esc_html__( 'Enter that endpoint and header in the MCP client and the tools will be listed.', 'moksa-for-woocommerce' ) . '</li>';
 		echo '</ol>';
-		echo '<p class="moksafowo-ai-card-d" style="margin-top:8px;">' . wp_kses_post( __( 'Only <strong>read-only</strong> tools are exposed by default: order lookups, reports and a settings summary. Turning on “Allow external AI to make changes” above also lists tools such as changing an order status or issuing an invoice, but over MCP they only preview the change — nothing is applied. To make the change, ask Moksa AI in the admin and confirm it there.', 'moksa-for-woocommerce' ) ) . '</p>';
+		echo '<p class="moksafowo-ai-card-d" style="margin-top:8px;">' . wp_kses_post( __( 'Only <strong>read-only</strong> tools are exposed by default: order lookups, reports and a settings summary. A change you tick above is listed too; the AI first gets a summary and a one-time confirmation, and the change is carried out only when it sends that confirmation back.', 'moksa-for-woocommerce' ) ) . '</p>';
+		echo '</div>';
+
+		$rows = Provider::recent_changes( 20 );
+		if ( array() === $rows ) {
+			return;
+		}
+		echo '<div class="moksafowo-ai-card">';
+		echo '<p class="moksafowo-ai-card-t">' . esc_html__( 'Recent changes over MCP', 'moksa-for-woocommerce' ) . '</p>';
+		echo '<table class="widefat striped"><thead><tr>';
+		echo '<th>' . esc_html__( 'Time', 'moksa-for-woocommerce' ) . '</th>';
+		echo '<th>' . esc_html__( 'Account', 'moksa-for-woocommerce' ) . '</th>';
+		echo '<th>' . esc_html__( 'Tool', 'moksa-for-woocommerce' ) . '</th>';
+		echo '<th>' . esc_html__( 'Result', 'moksa-for-woocommerce' ) . '</th>';
+		echo '</tr></thead><tbody>';
+		foreach ( $rows as $row ) {
+			echo '<tr><td>' . esc_html( $row['time'] ) . '</td><td>' . esc_html( $row['user'] ) . '</td><td><code>' . esc_html( $row['tool'] ) . '</code></td><td>' . esc_html( $row['result'] ) . '</td></tr>';
+		}
+		echo '</tbody></table>';
+		echo '<p class="moksafowo-ai-card-d">' . esc_html__( 'Only a fingerprint of what the AI sent is kept, not the values themselves.', 'moksa-for-woocommerce' ) . '</p>';
 		echo '</div>';
 	}
 
@@ -214,15 +303,25 @@ final class Hub {
 				'desc'    => sprintf(
 					/* translators: %s: MCP 端點網址 */
 					__( 'Lets external AI tools connect over MCP to look up orders and reports. They sign in with a WordPress application password and get the same permissions as editing orders. Endpoint: %s', 'moksa-for-woocommerce' ),
-					'<code>' . esc_url( \Moksafowo\Mcp\Server::endpoint_url() ) . '</code>'
+					'<code>' . esc_url( Provider::endpoint_url() ) . '</code>'
 				),
 			),
 			array(
-				'title'   => __( 'Allow external AI to make changes (MCP)', 'moksa-for-woocommerce' ),
-				'id'      => 'moksafowo_ai_mcp_expose_destructive',
-				'type'    => 'checkbox',
-				'default' => 'no',
-				'desc'    => __( 'External AI can only read by default. Turn this on to also list actions such as changing an order status or issuing an invoice. Over MCP these only preview the change; to apply it, ask Moksa AI in the admin and confirm there.', 'moksa-for-woocommerce' ),
+				'title'     => __( 'Changes external AI may carry out (MCP)', 'moksa-for-woocommerce' ),
+				'id'        => Provider::TOOLS_OPTION,
+				'type'      => self::TOOLS_FIELD,
+				'is_option' => false,
+			),
+			array(
+				'title'             => __( 'Changes carried out per hour (per account)', 'moksa-for-woocommerce' ),
+				'id'                => Provider::LIMIT_OPTION,
+				'type'              => 'number',
+				'default'           => (string) Provider::DEFAULT_LIMIT,
+				'desc'              => __( 'Cap on how many changes one account may carry out over MCP per hour. A batch counts every order in it. 0 means no limit. When several Moksa plugins set a cap, the strictest one applies.', 'moksa-for-woocommerce' ),
+				'custom_attributes' => array(
+					'min'  => '0',
+					'step' => '1',
+				),
 			),
 			array(
 				'type' => 'sectionend',

@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.36.1
+Stable tag: 1.37.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -103,7 +103,7 @@ When an administrator actively uses the in-admin Moksa AI assistant, the typed q
 
 = MCP server (optional, off by default) =
 
-This plugin can optionally expose a standards-compliant, stateless MCP (Model Context Protocol) endpoint on **your own site** at `/wp-json/moksa-for-woocommerce/v1/mcp`, so a standard MCP client you control (for example mcp-remote or Claude) can look up orders and reports through the WordPress REST API. This is **not a Moksa service and is not a phone-home**: nothing is sent to Moksa, the endpoint only runs on your server and only exposes the plugin's own WordPress Abilities. It is **off by default** and must be turned on under WooCommerce → Moksa AI → Settings. Access requires authentication with a WordPress Application Password for a user that has the "edit orders" capability (use a dedicated, limited account). By default only read-only tools are exposed. Turning on the separate "Allow external AI to make changes (MCP)" option also lists order-changing tools, but over MCP they only preview the change and never apply it; changes are made only in the WordPress admin, through Moksa AI, after you confirm. Every request is permission-checked on your server.
+This plugin can optionally expose a standards-compliant, stateless MCP (Model Context Protocol) endpoint on **your own site** at `/wp-json/moksa/v1/mcp`, shared with other Moksa plugins you have installed (the older `/wp-json/moksa-for-woocommerce/v1/mcp` address keeps working), so a standard MCP client you control (for example mcp-remote or Claude) can look up orders and reports through the WordPress REST API. This is **not a Moksa service and is not a phone-home**: nothing is sent to Moksa, the endpoint only runs on your server and only exposes the plugins' own WordPress Abilities. It is **off by default** and must be turned on under WooCommerce → Moksa AI → Settings. Access requires authentication with a WordPress Application Password for a user that has the "edit orders" capability (use a dedicated, limited account). By default only read-only tools are exposed. You can tick individual order changes that external AI may carry out, such as changing an order status or issuing an e-invoice; all are off by default. A ticked change is carried out only after the AI receives a summary and a one-time confirmation token and sends the token back within 10 minutes. Each account may change a limited number of orders per hour (20 by default), and changes to store settings are never offered. Every request is permission-checked on your server.
 
 == Installation ==
 
@@ -151,9 +151,9 @@ It is an optional in-admin chat assistant for managing orders, e-invoices, shipp
 
 = Can external AI tools connect to my store over MCP? =
 
-Yes, optional and off by default. Turn it on under **WooCommerce → Moksa AI → Settings → "Enable the MCP server"**. The plugin then serves a standards-compliant, stateless MCP (Model Context Protocol) endpoint at `/wp-json/moksa-for-woocommerce/v1/mcp` that any standard MCP client (for example mcp-remote or Claude) can connect to directly — no bridge required.
+Yes, optional and off by default. Turn it on under **WooCommerce → Moksa AI → Settings → "Enable the MCP server"**. The plugin then serves a standards-compliant, stateless MCP (Model Context Protocol) endpoint at `/wp-json/moksa/v1/mcp` that any standard MCP client (for example mcp-remote or Claude) can connect to directly — no bridge required. The older address `/wp-json/moksa-for-woocommerce/v1/mcp` still works.
 
-Authentication uses a WordPress Application Password for a user that has the "edit orders" capability; use a dedicated, limited account rather than an administrator. Connect your client to the endpoint with an `Authorization: Basic <base64 of username:application-password>` header. By default only read-only tools (look up orders, reports, settings overview) are exposed. With "Allow external AI to make changes (MCP)" turned on, order-changing tools are listed too, but over MCP they only preview the change; to apply it, ask Moksa AI in the WordPress admin and confirm there. Every request is permission-checked on the server.
+Authentication uses a WordPress Application Password for a user that has the "edit orders" capability; use a dedicated, limited account rather than an administrator. Connect your client to the endpoint with an `Authorization: Basic <base64 of username:application-password>` header. By default only read-only tools (look up orders, reports, settings overview) are exposed. Under "Changes external AI may carry out (MCP)" you can tick individual order changes, such as changing an order status, issuing or voiding an e-invoice, or creating a shipment; all are off by default. The AI first gets a summary and a one-time confirmation token, and the change is carried out only when it sends that token back. E-invoices and shipments created this way go to your provider and cannot be taken back. Every request is permission-checked on the server.
 
 = Can customers enter their PAYUNi card details without leaving my site? =
 
@@ -192,6 +192,10 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 5. Issuing an e-invoice from the order screen, including carrier type and mobile barcode entry.
 
 == Changelog ==
+
+= 1.37.0 - 2026-12-18 =
+* Changed: The MCP endpoint is now shared by Moksa plugins at `/wp-json/moksa/v1/mcp`; the old address keeps working.
+* New: Choose which order changes external AI may carry out over MCP, one by one and all off by default, with a one-time confirmation and an hourly limit per account counted in orders. The old preview-only option no longer applies, and "print shipping label" is now one of these choices.
 
 = 1.36.1 - 2026-12-17 =
 * Fixed: Stricter checks when confirming refunds, e-invoice voids and allowances, including from Moksa AI; allowances can no longer add up to more than the invoice.
@@ -441,6 +445,9 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 * PAYUNi uncaptured card payments can be cancelled from the refund screen; refunds work for disabled payment methods; split shipments, PAYUNi printing, cash on delivery limits, checkout phone and invoice checks, SmilePay test mode and email fixes.
 
 == Upgrade Notice ==
+
+= 1.37.0 =
+Order changes over MCP are now chosen one by one and all start off; the MCP endpoint moves to /wp-json/moksa/v1/mcp (the old address still works).
 
 = 1.36.1 =
 Stricter checks when confirming refunds, e-invoice voids and allowances.

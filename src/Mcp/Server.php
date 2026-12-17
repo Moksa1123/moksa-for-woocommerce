@@ -6,7 +6,10 @@ namespace Moksafowo\Mcp;
 
 defined( 'ABSPATH' ) || exit;
 
-/** Stateless MCP Streamable HTTP server，把本外掛的 Abilities 包成 MCP tool。 */
+/**
+ * 本外掛的 MCP 開關與舊網址。平常由共用層 moksa-mcp 服務（見 Provider）；
+ * 共用層沒載入時，才由這裡自己註冊舊網址，只列唯讀工具。
+ */
 final class Server {
 
 	const NS       = 'moksa-for-woocommerce/v1';
@@ -33,7 +36,7 @@ final class Server {
 	}
 
 	public static function register(): void {
-		if ( ! self::enabled() ) {
+		if ( class_exists( '\Moksa\MCP\Server' ) || ! self::enabled() ) {
 			return;
 		}
 		register_rest_route(
@@ -166,7 +169,6 @@ final class Server {
 		if ( ! function_exists( 'wp_get_abilities' ) ) {
 			return $out;
 		}
-		$expose_destructive = 'yes' === get_option( 'moksafowo_ai_mcp_expose_destructive', 'no' );
 		// WP 7.0 會忽略 namespace 參數回傳全部，下面的前綴檢查不能拿掉。
 		foreach ( wp_get_abilities( array( 'namespace' => 'moksa-for-woocommerce' ) ) as $ability ) {
 			if ( ! is_object( $ability ) || ! method_exists( $ability, 'get_name' ) ) {
@@ -179,12 +181,8 @@ final class Server {
 			$meta = (array) $ability->get_meta();
 			$mcp  = isset( $meta['mcp'] ) && is_array( $meta['mcp'] ) ? $meta['mcp'] : array();
 			$ann  = isset( $meta['annotations'] ) && is_array( $meta['annotations'] ) ? $meta['annotations'] : array();
-			if ( ! empty( $ann['destructive'] ) ) {
-				// mcp.public 給第三方 MCP Adapter 看；自己的 Server 依商家開關暴露，且只預覽不執行。
-				if ( ! $expose_destructive ) {
-					continue;
-				}
-			} elseif ( array_key_exists( 'public', $mcp ) && ! $mcp['public'] ) {
+			// 這裡沒有兩步確認，破壞性工具一律不列。
+			if ( ! empty( $ann['destructive'] ) || ( array_key_exists( 'public', $mcp ) && ! $mcp['public'] ) ) {
 				continue;
 			}
 			$out[ $name ] = $ability;
@@ -199,7 +197,7 @@ final class Server {
 		foreach ( array_keys( $modules->all() ) as $slug ) {
 			$sig[] = $modules->is_enabled( $slug ) ? $slug : '';
 		}
-		$key    = 'moksafowo_mcp_tools_' . md5( MOKSAFOWO_VERSION . '|' . get_option( 'moksafowo_ai_mcp_expose_destructive', 'no' ) . '|' . implode( ',', $sig ) . '|' . (string) get_option( self::GEN_OPTION, '0' ) );
+		$key    = 'moksafowo_mcp_tools_' . md5( MOKSAFOWO_VERSION . '|' . implode( ',', $sig ) . '|' . (string) get_option( self::GEN_OPTION, '0' ) );
 		$cached = get_transient( $key );
 		if ( is_array( $cached ) && ! empty( $cached ) ) {
 			return $cached;
@@ -231,9 +229,6 @@ final class Server {
 		$ann   = isset( $meta['annotations'] ) && is_array( $meta['annotations'] ) ? $meta['annotations'] : array();
 		$input = $ability->get_input_schema();
 		$desc  = (string) $ability->get_description();
-		if ( ! empty( $ann['destructive'] ) ) {
-			$desc = __( 'Preview only: nothing is changed through this connection.', 'moksa-for-woocommerce' ) . ' ' . $desc;
-		}
 		$input = is_array( $input ) && ! empty( $input )
 			? self::for_client( $input )
 			: array(
@@ -306,17 +301,6 @@ final class Server {
 				'text' => (string) wp_json_encode( $structured, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ),
 			),
 		);
-		// MCP 沒有確認流程，破壞性 ability 只驗證不執行，明講沒有變更。
-		$meta = (array) $ability->get_meta();
-		if ( ! empty( $meta['annotations']['destructive'] ) ) {
-			array_unshift(
-				$content,
-				array(
-					'type' => 'text',
-					'text' => __( 'Nothing was changed. Over MCP this tool only previews the change. To apply it, ask Moksa AI in the WordPress admin and confirm there.', 'moksa-for-woocommerce' ),
-				)
-			);
-		}
 
 		return self::rpc_result(
 			$id,

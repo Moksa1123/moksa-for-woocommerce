@@ -38,7 +38,7 @@ final class AddOrderNote {
 	}
 
 	public static function apply( array $params ) {
-		$result = Ability::execute_add_note(
+		$result = Ability::write_note(
 			array(
 				'order' => (string) ( $params['order_id'] ?? '' ),
 				'note'  => (string) ( $params['note'] ?? '' ),
