@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Moksa for WooCommerce\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
-"PO-Revision-Date: 2026-12-17 00:00+0800\n"
+"PO-Revision-Date: 2026-12-18 00:00+0800\n"
 "Last-Translator: Moksa <support@moksaweb.com>\n"
 "Language-Team: Traditional Chinese (Taiwan)\n"
 "Language: zh_TW\n"
@@ -8293,7 +8293,7 @@ msgid "NewebPay sent a %1$s notice (%2$s) for this already paid order. The order
 msgstr "藍新對這張已付款的訂單送來 %1$s 通知（%2$s），訂單未變更。"
 
 #. translators: 1: paid amount, 2: order total
-#: src/Modules/Newebpay/Api/IpnHandler.php:265
+#: src/Modules/Newebpay/Api/IpnHandler.php:266
 #: src/Modules/Newebpay/Api/PeriodHandler.php:253
 #: src/Modules/Newebpay/Api/PeriodHandler.php:408
 #: src/Modules/Newebpay/Api/WpsPeriod.php:162
@@ -8301,42 +8301,42 @@ msgstr "藍新對這張已付款的訂單送來 %1$s 通知（%2$s），訂單�
 msgid "NewebPay reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order."
 msgstr "藍新回報的付款金額 %1$s 與訂單金額 %2$s 不符，請先核對款項再出貨。"
 
-#: src/Modules/Newebpay/Api/IpnHandler.php:273
+#: src/Modules/Newebpay/Api/IpnHandler.php:274
 msgid "NewebPay store pickup order confirmed. The customer pays when collecting the parcel."
 msgstr "藍新超商取貨付款訂單已成立，顧客取貨時付款。"
 
 #. translators: %s: payment type
-#: src/Modules/Newebpay/Api/IpnHandler.php:286
+#: src/Modules/Newebpay/Api/IpnHandler.php:287
 #, php-format
 msgid "NewebPay reported that the %s payment failed."
 msgstr "藍新回報這筆%s付款失敗。"
 
 #. translators: %s: payment type
-#: src/Modules/Newebpay/Api/IpnHandler.php:292
+#: src/Modules/Newebpay/Api/IpnHandler.php:293
 #, php-format
 msgid "NewebPay has not confirmed the %s payment yet. Do not ship until it is paid."
 msgstr "藍新尚未確認這筆%s付款，付款完成前請先不要出貨。"
 
 #. translators: 1: payment type, 2: trade no
-#: src/Modules/Newebpay/Api/IpnHandler.php:300
+#: src/Modules/Newebpay/Api/IpnHandler.php:301
 #, php-format
 msgid "NewebPay payment completed — %1$s (transaction ID %2$s)"
 msgstr "藍新付款完成 — %1$s（交易編號 %2$s）"
 
 #. translators: 1: status, 2: message
-#: src/Modules/Newebpay/Api/IpnHandler.php:312
+#: src/Modules/Newebpay/Api/IpnHandler.php:313
 #, php-format
 msgid "The NewebPay payment failed: %1$s (%2$s)"
 msgstr "藍新付款失敗：%1$s（%2$s）"
 
 #. translators: 1: status, 2: message
-#: src/Modules/Newebpay/Api/IpnHandler.php:369
+#: src/Modules/Newebpay/Api/IpnHandler.php:370
 #, php-format
 msgid "NewebPay could not issue the payment details: %1$s (%2$s)"
 msgstr "藍新取號失敗：%1$s（%2$s）"
 
 #. translators: %s: payment type
-#: src/Modules/Newebpay/Api/IpnHandler.php:418
+#: src/Modules/Newebpay/Api/IpnHandler.php:419
 #, php-format
 msgid "NewebPay issued the %s payment details and is waiting for the customer to pay."
 msgstr "藍新已產生 %s 付款資訊，等待顧客付款。"
@@ -9253,14 +9253,26 @@ msgstr "訂單缺少取貨門市資訊，請顧客先選店或商家手動指定
 msgid "First fill in a name and phone number under WooCommerce → Moksa → NewebPay shipping → Sender details."
 msgstr "請先到「WooCommerce → Moksa → 藍新物流 → 寄件人資料」填入姓名與電話。"
 
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:60
+msgid "NewebPay only creates pickup-without-payment shipments for orders paid through NewebPay. This order was paid another way, so use cash on pickup or another shipping service."
+msgstr "藍新規定「取貨不付款」只能用在藍新金流付款的訂單。這張訂單是用其他方式付款，請改用取貨付款或其他物流。"
+
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:61
+msgid "The customer chose to pay at store pickup on the NewebPay payment page, so this order cannot be sent as a pickup-without-payment shipment. Manage its shipment in the NewebPay merchant dashboard."
+msgstr "顧客在藍新付款頁選了超商取貨付款，這張訂單不能用「取貨不付款」寄送，請到藍新商店後台處理出貨。"
+
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:62
+msgid "The NewebPay payment for this order has not been completed, so a pickup-without-payment shipment cannot be created yet."
+msgstr "這張訂單的藍新付款還沒完成，暫時不能建立「取貨不付款」物流單。"
+
 #. translators: %s: error
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:89
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:105
 #, php-format
 msgid "The NewebPay shipment could not be created: %s"
 msgstr "藍新物流建單失敗：%s"
 
 #. translators: 1: shipping tracking number, 2: logistics service type
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:113
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:129
 #, php-format
 msgid "NewebPay shipment created — tracking number %1$s (service type %2$s)"
 msgstr "藍新物流建單成功 — 物流單號 %1$s（服務類型 %2$s）"

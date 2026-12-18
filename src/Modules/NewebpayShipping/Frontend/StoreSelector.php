@@ -255,7 +255,14 @@ final class StoreSelector {
 		$mtn   = (string) ( $decrypted['MerchantOrderNo'] ?? '' );
 		$state = $mtn !== '' ? get_transient( self::STATE_PREFIX . $mtn ) : null;
 		if ( ! is_array( $state ) ) {
-			Helper::warn( 'storeMap callback: unknown MTN', [ 'mtn' => $mtn ] );
+			// 只記欄位數量，不記內容（門市與訂單資料）。
+			Helper::warn(
+				'storeMap callback: unknown MTN',
+				[
+					'mtn'    => $mtn,
+					'fields' => count( $decrypted ),
+				]
+			);
 			status_header( 403 );
 			exit( 'Unknown trade' );
 		}

@@ -102,6 +102,7 @@ final class Keys {
 	public const NEWEBPAY_MERCHANT_ORDER_NO = '_moksafowo_newebpay_merchant_order_no';
 	public const NEWEBPAY_MTN_HISTORY       = '_moksafowo_newebpay_mtn_history'; // 每次送出的 MerchantOrderNo（舊代碼的通知也查得到）.
 	public const NEWEBPAY_PAID_AMT          = '_moksafowo_newebpay_paid_amt';    // 藍新回報的實付金額.
+	public const NEWEBPAY_PAID_MTN          = '_moksafowo_newebpay_paid_mtn';    // 付款成功那筆的 MerchantOrderNo（重付時不一定是最後送出的）.
 	public const NEWEBPAY_NOTICE_NOTED      = '_moksafowo_newebpay_notice_noted'; // 已寫過備註的藍新通知.
 	public const NEWEBPAY_PAYMENT_TYPE      = '_moksafowo_newebpay_payment_type';
 	public const NEWEBPAY_PAY_TIME          = '_moksafowo_newebpay_pay_time';

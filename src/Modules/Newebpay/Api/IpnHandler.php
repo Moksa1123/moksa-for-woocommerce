@@ -251,6 +251,7 @@ final class IpnHandler {
 		}
 		if ( 'SUCCESS' === $status && '' !== $pay_time && $amt > 0 ) {
 			$order->update_meta_data( Keys::NEWEBPAY_PAID_AMT, $amt );
+			$order->update_meta_data( Keys::NEWEBPAY_PAID_MTN, $mtn );
 		}
 
 		self::write_extra_meta( $order, $payment_type, $result );

@@ -79,15 +79,19 @@ final class Helper extends AbstractCredentialHelper {
 		if ( false === $plain ) {
 			return null;
 		}
+		// 藍新物流的回傳與通知以 32 位元組為區塊補齊（補齊值可到 32），不是 AES 的 16。
 		$pad = ord( substr( $plain, -1 ) );
-		if ( $pad > 0 && $pad <= 16 ) {
+		if ( $pad > 0 && $pad <= 32 && strlen( $plain ) >= $pad && substr( $plain, -$pad ) === str_repeat( chr( $pad ), $pad ) ) {
 			$plain = substr( $plain, 0, -$pad );
 		}
 		$json = json_decode( $plain, true );
 		if ( is_array( $json ) ) {
 			return $json;
 		}
-		// 物流 API 的請求是 query string 加密；回傳／通知若同格式也要能讀。
+		if ( str_starts_with( ltrim( $plain ), '{' ) ) {
+			return null;
+		}
+		// 藍新物流的回傳與通知是 JSON；萬一收到 query string 格式也照樣讀。
 		parse_str( $plain, $pairs );
 		return ! empty( $pairs ) ? $pairs : null;
 	}

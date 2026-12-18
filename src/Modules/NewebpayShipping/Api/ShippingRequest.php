@@ -180,11 +180,21 @@ final class ShippingRequest {
 	}
 
 
+	/**
+	 * 物流 API 的 EncryptData_ 明文是參數組成的 JSON（藍新物流規格與官方範例都是 json_encode）；
+	 * 用 query string 加密，藍新會回 4104「加密資料有誤」。金流 MPG 才是 query string，兩者不同。
+	 */
 	private static function encrypt_args( array $args ): array {
 		try {
-			$query = http_build_query( $args );
+			$plain = wp_json_encode( $args );
+			if ( false === $plain ) {
+				return [
+					'ok'      => false,
+					'message' => 'JSON encode failed',
+				];
+			}
 			try {
-				$hex = \Moksafowo\Crypto\Aes::encrypt_cbc_hex( $query, Helper::hash_key(), Helper::hash_iv() );
+				$hex = \Moksafowo\Crypto\Aes::encrypt_cbc_hex( $plain, Helper::hash_key(), Helper::hash_iv() );
 			} catch ( \Throwable $e ) {
 				return [
 					'ok'      => false,
