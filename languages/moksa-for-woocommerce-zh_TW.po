@@ -3314,7 +3314,7 @@ msgstr "輸入捐贈機構（每行一筆），格式為：社福團體名稱|�
 #: src/Modules/Smilepay/Settings/SettingsTab.php:112
 #: src/Modules/SmilepayInvoice/Settings/SettingsTab.php:131
 #: src/Modules/SmilepayShipping/Settings/SettingsTab.php:115
-#: src/Modules/Tappay/Settings/SettingsTab.php:99
+#: src/Modules/Tappay/Settings/SettingsTab.php:87
 msgid "Debug log"
 msgstr "偵錯日誌"
 
@@ -3352,7 +3352,7 @@ msgid "Live tax ID"
 msgstr "正式統編"
 
 #: src/Modules/AmegoInvoice/Settings/SettingsTab.php:167
-#: src/Modules/Tappay/Settings/SettingsTab.php:61
+#: src/Modules/Tappay/Settings/SettingsTab.php:55
 msgid "Live app key"
 msgstr "正式 App Key"
 
@@ -4903,7 +4903,7 @@ msgstr "測試 HashIV"
 #: src/Modules/NewebpayShipping/Settings/SettingsTab.php:75
 #: src/Modules/Payuni/Settings/SettingsTab.php:218
 #: src/Modules/PayuniShipping/Settings/SettingsTab.php:268
-#: src/Modules/Tappay/Settings/SettingsTab.php:71
+#: src/Modules/Tappay/Settings/SettingsTab.php:65
 msgid "Live merchant ID"
 msgstr "正式 MerchantID"
 
@@ -4989,7 +4989,7 @@ msgstr "顧客拿條碼到超商繳費的期限（綠界限制 1-30 天）。合
 #: src/Modules/Pchomepay/Settings/SettingsTab.php:91
 #: src/Modules/ShoplinePayments/Settings/SettingsTab.php:130
 #: src/Modules/Smilepay/Settings/SettingsTab.php:116
-#: src/Modules/Tappay/Settings/SettingsTab.php:103
+#: src/Modules/Tappay/Settings/SettingsTab.php:91
 msgid "Turn this on when investigating a problem order. The log lives under WooCommerce → Status → Logs."
 msgstr "排查訂單異常時開啟。位置：WooCommerce → 狀態 → 日誌。"
 
@@ -7778,7 +7778,7 @@ msgstr "LINE Pay"
 #: src/Modules/Payuni/Admin/OrderMetaBoxes.php:47
 #: src/Modules/Pchomepay/Module.php:100
 #: src/Modules/ShoplinePayments/Module.php:148
-#: src/Modules/Tappay/Api/IpnHandler.php:456
+#: src/Modules/Tappay/Api/IpnHandler.php:491
 #: src/Modules/Tappay/Module.php:95
 msgid "Transaction ID"
 msgstr "交易編號"
@@ -8125,7 +8125,7 @@ msgstr "顧客在結帳頁看到的說明（顯示在付款方式名稱下方）
 #: src/Modules/Shared/Admin/SandboxNotice.php:48
 #: src/Modules/ShoplinePayments/Settings/SettingsTab.php:105
 #: src/Modules/Smilepay/Settings/SettingsTab.php:52
-#: src/Modules/Tappay/Settings/SettingsTab.php:87
+#: src/Modules/Tappay/Settings/SettingsTab.php:75
 msgid "Payment settings"
 msgstr "付款設定"
 
@@ -10600,7 +10600,7 @@ msgstr "統一編號"
 #: src/Modules/Payuni/Gateways/GooglePay.php:63
 #: src/Modules/Payuni/Gateways/SamsungPay.php:63
 #: src/Modules/Payuni/Gateways/TraitCreditInstallment.php:69
-#: src/Modules/Tappay/Api/IpnHandler.php:457
+#: src/Modules/Tappay/Api/IpnHandler.php:492
 #: src/Settings/SettingsPage.php:748
 msgid "Last four card digits"
 msgstr "卡末四碼"
@@ -14002,7 +14002,7 @@ msgid "Test secret"
 msgstr "測試 Secret"
 
 #: src/Modules/Pchomepay/Settings/SettingsTab.php:36
-#: src/Modules/Tappay/Settings/SettingsTab.php:56
+#: src/Modules/Tappay/Settings/SettingsTab.php:50
 msgid "Live app ID"
 msgstr "正式 APP ID"
 
@@ -17135,77 +17135,83 @@ msgid "Used in test mode. Leave blank to use the test credit card Merchant ID."
 msgstr "測試模式使用。留空則使用信用卡的測試 Merchant ID。"
 
 #. translators: 1: paid amount, 2: order total
-#: src/Modules/Tappay/Api/IpnHandler.php:70
+#: src/Modules/Tappay/Api/IpnHandler.php:104
 #, php-format
 msgid "TapPay reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order."
 msgstr "TapPay 回報的付款金額 %1$s 與訂單金額 %2$s 不符，請先核對款項再出貨。"
 
-#: src/Modules/Tappay/Api/IpnHandler.php:74
+#: src/Modules/Tappay/Api/IpnHandler.php:108
 msgid "TapPay reported a payment without an amount, so it could not be checked against the order total. The order was not marked as paid; please check the payment in the TapPay portal."
 msgstr "TapPay 回報付款成功，但沒有帶金額，無法跟訂單金額比對。訂單沒有標成已付款，請到 TapPay 後台確認這筆付款。"
 
 #. translators: 1: transaction id in the notice, 2: transaction id stored on the order
-#: src/Modules/Tappay/Api/IpnHandler.php:113
+#: src/Modules/Tappay/Api/IpnHandler.php:143
 #, php-format
 msgid "TapPay sent a payment notice for transaction %1$s, but this order was charged as transaction %2$s. The order was not marked as paid; please check it in the TapPay portal."
 msgstr "TapPay 送來交易 %1$s 的付款通知，但這張訂單送出的交易是 %2$s。訂單未標為已付款，請到 TapPay 後台核對。"
 
 #. translators: %s: TapPay status code
-#: src/Modules/Tappay/Api/IpnHandler.php:131
+#: src/Modules/Tappay/Api/IpnHandler.php:159
 #, php-format
 msgid "TapPay sent a notice (status code %s) for this already paid order. The order was not changed."
 msgstr "已付款訂單收到 TapPay 通知（狀態碼 %s），訂單未變更。"
 
-#: src/Modules/Tappay/Api/IpnHandler.php:174
+#. translators: %s: TapPay status code
+#: src/Modules/Tappay/Api/IpnHandler.php:168
+#, php-format
+msgid "TapPay sent a notice (status code %s) for this refunded order. The order was not changed."
+msgstr "已退款訂單收到 TapPay 通知（狀態碼 %s），訂單未變更。"
+
+#: src/Modules/Tappay/Api/IpnHandler.php:208
 msgid "Your payment is still being confirmed. We will update the order as soon as TapPay confirms it, so there is no need to pay again."
 msgstr "付款確認中，TapPay 確認後會自動更新訂單，請不要重複付款。"
 
-#: src/Modules/Tappay/Api/IpnHandler.php:184
+#: src/Modules/Tappay/Api/IpnHandler.php:218
 msgid "The 3-D Secure check did not finish, or the payment failed. Please try again."
 msgstr "TapPay 3D 驗證未完成或付款失敗，請重新嘗試。"
 
-#: src/Modules/Tappay/Api/IpnHandler.php:220
+#: src/Modules/Tappay/Api/IpnHandler.php:254
 msgid "The TapPay transaction returned for this order does not match its order number or amount, so it was not used to mark the order as paid."
 msgstr "TapPay 回傳的交易與此訂單的訂單編號或金額不符，未據此將訂單標為已付款。"
 
 #. translators: %s: payment method name
-#: src/Modules/Tappay/Api/IpnHandler.php:289
+#: src/Modules/Tappay/Api/IpnHandler.php:324
 #, php-format
 msgid "No result came back from TapPay for this %s payment, so the customer may already have been charged. The order is on hold while the transaction is looked up at TapPay. Do not ask the customer to pay again before the result is in."
 msgstr "這筆 %s 付款沒有收到 TapPay 的結果，顧客可能已經被扣款。訂單先保留，並向 TapPay 查詢這筆交易。結果出來之前，請不要請顧客重新付款。"
 
-#: src/Modules/Tappay/Api/IpnHandler.php:298
+#: src/Modules/Tappay/Api/IpnHandler.php:333
 msgid "We did not get a reply from the payment service in time. Your payment is being confirmed and the order will be updated automatically, so there is no need to pay again."
 msgstr "付款服務沒有及時回應。我們正在確認您的付款，訂單會自動更新，請不要重複付款。"
 
-#: src/Modules/Tappay/Api/IpnHandler.php:333
+#: src/Modules/Tappay/Api/IpnHandler.php:368
 msgid "TapPay still has no confirmed transaction for this order. Check it in the TapPay portal; if the customer was not charged, change this order to Failed so it can be paid again."
 msgstr "TapPay 仍查不到這張訂單已確認的交易。請到 TapPay 後台確認；若顧客沒有被扣款，請把訂單改為「失敗」以便重新付款。"
 
-#: src/Modules/Tappay/Api/IpnHandler.php:434
+#: src/Modules/Tappay/Api/IpnHandler.php:469
 msgid "This transaction was partially refunded in the TapPay dashboard."
 msgstr "這筆交易已在 TapPay 後台部分退款。"
 
-#: src/Modules/Tappay/Api/IpnHandler.php:435
+#: src/Modules/Tappay/Api/IpnHandler.php:470
 msgid "This transaction was refunded in the TapPay dashboard."
 msgstr "TapPay 交易已於 TapPay 後台退款。"
 
 #. translators: %s: payment method title
-#: src/Modules/Tappay/Api/IpnHandler.php:452
+#: src/Modules/Tappay/Api/IpnHandler.php:487
 #, php-format
 msgid "%s payment completed"
 msgstr "%s 付款完成"
 
-#: src/Modules/Tappay/Api/IpnHandler.php:467
+#: src/Modules/Tappay/Api/IpnHandler.php:502
 msgid "TapPay is waiting for the payment to be confirmed."
 msgstr "TapPay 正在等待付款確認。"
 
-#: src/Modules/Tappay/Api/IpnHandler.php:472
+#: src/Modules/Tappay/Api/IpnHandler.php:507
 msgid "The TapPay transaction was cancelled."
 msgstr "TapPay 交易已取消。"
 
 #. translators: 1: status code, 2: message
-#: src/Modules/Tappay/Api/IpnHandler.php:482
+#: src/Modules/Tappay/Api/IpnHandler.php:517
 #: src/Modules/Tappay/Gateways/Credit.php:294
 #, php-format
 msgid "The TapPay payment failed (status code %1$d): %2$s"
@@ -17541,31 +17547,15 @@ msgstr "請妥善保管。留空 = 用公開測試 Partner Key。"
 msgid "Leave blank to use the TapPay public test merchant ID."
 msgstr "留空 = 用 TapPay 公開測試 Merchant ID。"
 
-#: src/Modules/Tappay/Settings/SettingsTab.php:50
-msgid "Test webhook signing key"
-msgstr "測試 Webhook 簽章密鑰"
-
-#: src/Modules/Tappay/Settings/SettingsTab.php:53
-msgid "The notification signing key set in the TapPay dashboard, used to verify payment notifications. Leave blank to use the partner key."
-msgstr "TapPay 後台設定的通知簽章密鑰，用於驗證付款通知。留空 = 用 Partner Key。"
-
-#: src/Modules/Tappay/Settings/SettingsTab.php:66
+#: src/Modules/Tappay/Settings/SettingsTab.php:60
 msgid "Live partner key"
 msgstr "正式 Partner Key"
 
-#: src/Modules/Tappay/Settings/SettingsTab.php:76
-msgid "Live webhook signing key"
-msgstr "正式 Webhook 簽章密鑰"
-
-#: src/Modules/Tappay/Settings/SettingsTab.php:79
-msgid "The notification signing key set in the TapPay dashboard. Leave blank to use the partner key."
-msgstr "TapPay 後台設定的通知簽章密鑰。留空 = 用 Partner Key。"
-
-#: src/Modules/Tappay/Settings/SettingsTab.php:92
+#: src/Modules/Tappay/Settings/SettingsTab.php:80
 msgid "Enable 3-D Secure"
 msgstr "啟用 3D 驗證（3DS）"
 
-#: src/Modules/Tappay/Settings/SettingsTab.php:96
+#: src/Modules/Tappay/Settings/SettingsTab.php:84
 msgid "Worth turning on: it shifts liability and cuts down on chargeback disputes. Customers are sent to their bank's verification page and returned here once it is done."
 msgstr "建議開啟（責任轉移、降低盜刷爭議）。開啟後付款會跳轉至發卡行 3D 驗證頁，完成後自動導回。"
 

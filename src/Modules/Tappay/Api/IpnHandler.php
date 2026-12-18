@@ -14,20 +14,11 @@ final class IpnHandler {
 
 
 	public static function handle_notify(): void {
-		// Signature must be computed over raw bytes before any parsing.
 		$raw_body = file_get_contents( 'php://input' );
 		if ( ! is_string( $raw_body ) || '' === $raw_body ) {
 			Helper::log( 'notify empty body' );
 			status_header( 400 );
 			echo 'empty';
-			exit;
-		}
-
-		$signature = self::header( 'X-Tappay-Signature' );
-		if ( ! Helper::verify_notify_signature( $raw_body, $signature ) ) {
-			Helper::warn( 'notify signature mismatch — rejected' );
-			status_header( 401 );
-			echo 'invalid signature';
 			exit;
 		}
 
@@ -39,6 +30,20 @@ final class IpnHandler {
 			exit;
 		}
 
+		[ $code, $text ] = self::process_notify( $payload );
+		status_header( $code );
+		header( 'Content-Type: text/plain; charset=utf-8' );
+		echo esc_html( $text );
+		exit;
+	}
+
+	/**
+	 * 處理一則已解析的付款通知，回傳要回給 TapPay 的 HTTP 狀態碼和內文。
+	 *
+	 * @param array<string,mixed> $payload 通知內容（JSON 解析後）。
+	 * @return array{0:int,1:string}
+	 */
+	public static function process_notify( array $payload ): array {
 		$payload = map_deep( $payload, static fn( $v ) => is_string( $v ) ? sanitize_text_field( $v ) : $v );
 
 		Helper::log( 'notify received', [ 'payload' => $payload ] );
@@ -47,17 +52,46 @@ final class IpnHandler {
 		$order        = self::resolve_order( $order_number );
 		if ( ! $order instanceof \WC_Order ) {
 			Helper::log( 'notify order not found', [ 'order_number' => $order_number ] );
-			status_header( 404 );
-			echo 'order not found';
-			exit;
+			return [ 404, 'order not found' ];
 		}
-		// 只處理用 TapPay 付款的訂單（沙箱模式的通知金鑰可能是公開的測試值）。
+		// 只處理用 TapPay 付款的訂單。
 		if ( ! str_starts_with( (string) $order->get_payment_method(), 'moksafowo_tappay' ) ) {
 			Helper::warn( 'notify rejected — order not paid via TapPay', [ 'order_id' => $order->get_id() ] );
-			status_header( 400 );
-			echo 'payment method mismatch';
-			exit;
+			return [ 400, 'payment method mismatch' ];
 		}
+
+		// 已入帳的同一筆交易不必再查。
+		$rec_trade_id = (string) ( $payload['rec_trade_id'] ?? '' );
+		if ( $order->is_paid() && '' !== $rec_trade_id && hash_equals( (string) $order->get_meta( Keys::TAPPAY_REC_TRADE_ID ), $rec_trade_id ) ) {
+			return [ 200, 'OK' ];
+		}
+
+		// TapPay 的通知沒有簽章：用交易編號向 TapPay 查回紀錄，之後只用紀錄的內容，不再看通知本身。
+		$check = self::notify_record( $payload );
+		if ( 'error' === $check['state'] ) {
+			Helper::warn( 'notify could not be checked with TapPay — will retry', [ 'order_id' => $order->get_id() ] );
+			return [ 503, 'retry' ];
+		}
+		if ( 'mismatch' === $check['state'] ) {
+			Helper::warn( 'notify does not match a TapPay transaction — rejected', [ 'order_id' => $order->get_id() ] );
+			// 紀錄可能還沒查得到，補查一次；補查只採用查得到且相符的紀錄。
+			if ( ! $order->is_paid() && $order->has_status( [ 'pending', 'on-hold' ] ) ) {
+				self::schedule_pending_check( $order );
+			}
+			return [ 400, 'unverified' ];
+		}
+		$record        = $check['record'];
+		$record_status = (int) ( $record['record_status'] ?? -1 );
+		if ( 4 === $record_status ) {
+			self::schedule_pending_check( $order );
+			return [ 200, 'OK' ];
+		}
+		if ( 2 === $record_status || 3 === $record_status ) {
+			self::apply_status( $order, $record );
+			$order->save();
+			return [ 200, 'OK' ];
+		}
+		$payload = self::payload_from_record( $record, $order_number );
 		// 沒帶金額就無法比對，當成不符。
 		$reports_paid = array_key_exists( 'status', $payload )
 			? 0 === (int) $payload['status']
@@ -85,9 +119,7 @@ final class IpnHandler {
 			} else {
 				$order->update_status( 'on-hold', $note );
 			}
-			status_header( 200 );
-			echo 'OK';
-			exit;
+			return [ 200, 'OK' ];
 		}
 
 		// 重付前的舊編號有自己的交易編號，不跟最新那筆比；舊編號只接受付款成功。
@@ -101,9 +133,7 @@ final class IpnHandler {
 					'status'   => $payload['status'] ?? null,
 				]
 			);
-			status_header( 200 );
-			echo 'OK';
-			exit;
+			return [ 200, 'OK' ];
 		}
 		if ( $latest && 0 === (int) ( $payload['status'] ?? -1 ) && ! $order->is_paid() && '' !== $stored_trade && $stored_trade !== (string) ( $payload['rec_trade_id'] ?? '' ) ) {
 			$order->update_status(
@@ -115,9 +145,7 @@ final class IpnHandler {
 					$stored_trade
 				)
 			);
-			status_header( 200 );
-			echo 'OK';
-			exit;
+			return [ 200, 'OK' ];
 		}
 
 		// 已付款訂單不覆寫 rec_trade_id，退款要用付款成功那筆。
@@ -132,16 +160,22 @@ final class IpnHandler {
 					(string) ( $payload['status'] ?? '-' )
 				)
 			);
+		} elseif ( $order->has_status( 'refunded' ) ) {
+			// 站長已在 WooCommerce 退款，不因通知改回已付款。
+			$order->add_order_note(
+				sprintf(
+					/* translators: %s: TapPay status code */
+					__( 'TapPay sent a notice (status code %s) for this refunded order. The order was not changed.', 'moksa-for-woocommerce' ),
+					(string) ( $payload['status'] ?? '-' )
+				)
+			);
 		} else {
 			self::write_transaction_meta( $order, $payload );
 			self::apply_status( $order, $payload );
 		}
 		$order->save();
 
-		status_header( 200 );
-		header( 'Content-Type: text/plain; charset=utf-8' );
-		echo 'OK';
-		exit;
+		return [ 200, 'OK' ];
 	}
 
 	public static function handle_result(): void {
@@ -253,18 +287,19 @@ final class IpnHandler {
 	 * @return array{state:string,record:array<string,mixed>} state：paid、failed、unknown。
 	 */
 	public static function resolve_unknown_charge( string $order_number, int $amount ): array {
-		$query  = Client::query_by_order_number( $order_number );
-		$record = (array) ( $query['data']['trade_records'][0] ?? [] );
-		$state  = (string) ( $record['record_status'] ?? '' );
-		$mine   = (string) ( $record['order_number'] ?? '' ) === $order_number
+		$query    = Client::query_by_order_number( $order_number );
+		$record   = (array) ( $query['data']['trade_records'][0] ?? [] );
+		$state    = (string) ( $record['record_status'] ?? '' );
+		$mine     = (string) ( $record['order_number'] ?? '' ) === $order_number
 			&& isset( $record['amount'] ) && (int) $record['amount'] === $amount;
-		if ( $query['ok'] && $mine && in_array( $state, [ '0', '1' ], true ) ) {
+		$answered = self::query_answered( $query );
+		if ( $answered && $mine && in_array( $state, [ '0', '1' ], true ) ) {
 			return [
 				'state'  => 'paid',
 				'record' => $record,
 			];
 		}
-		if ( $query['ok'] && $mine && in_array( $state, [ '-1', '5' ], true ) ) {
+		if ( $answered && $mine && in_array( $state, [ '-1', '5' ], true ) ) {
 			return [
 				'state'  => 'failed',
 				'record' => $record,
@@ -490,6 +525,38 @@ final class IpnHandler {
 		}
 	}
 
+	/**
+	 * 把查回的交易紀錄轉成通知的欄位格式，付款結果、金額、卡片資料都只取自紀錄。
+	 *
+	 * @param array<string,mixed> $record       已比對過的交易紀錄。
+	 * @param string              $order_number 送給 TapPay 的訂單編號。
+	 * @return array<string,mixed>
+	 */
+	private static function payload_from_record( array $record, string $order_number ): array {
+		$record_status = (int) ( $record['record_status'] ?? -1 );
+		$paid          = in_array( $record_status, [ 0, 1 ], true );
+		$payload       = [
+			'rec_trade_id' => (string) ( $record['rec_trade_id'] ?? '' ),
+			'order_number' => $order_number,
+			'status'       => $paid ? 0 : ( 0 !== $record_status ? $record_status : -1 ),
+			'msg'          => (string) ( $record['bank_result_msg'] ?? '' ),
+		];
+		foreach ( [ 'amount', 'bank_transaction_id', 'auth_code', 'card_info' ] as $field ) {
+			if ( isset( $record[ $field ] ) ) {
+				$payload[ $field ] = $record[ $field ];
+			}
+		}
+		if ( isset( $record['time'] ) ) {
+			$payload['transaction_time_millis'] = $record['time'];
+		}
+		return $payload;
+	}
+
+	/** 查單 API 回 0（還有下一頁）或 2（查詢結束）都是有效回應。 */
+	private static function query_answered( array $query ): bool {
+		return ! empty( $query['ok'] ) || 2 === (int) ( $query['status'] ?? -1 );
+	}
+
 	private static function first_trade_record( array $data ): ?array {
 		if ( isset( $data['trade_records'][0] ) && is_array( $data['trade_records'][0] ) ) {
 			return $data['trade_records'][0];
@@ -500,8 +567,39 @@ final class IpnHandler {
 		return null;
 	}
 
-	private static function header( string $name ): string {
-		$key = 'HTTP_' . strtoupper( str_replace( '-', '_', $name ) );
-		return isset( $_SERVER[ $key ] ) ? sanitize_text_field( wp_unslash( $_SERVER[ $key ] ) ) : '';
+	/**
+	 * 交易編號和訂單編號都要跟 TapPay 查回的紀錄一致；查單沒有得到有效回應時回 error，讓 TapPay 重送。
+	 *
+	 * @return array{state:string,record:array<string,mixed>} state：ok、mismatch、error。
+	 */
+	private static function notify_record( array $payload ): array {
+		$rec_trade_id = (string) ( $payload['rec_trade_id'] ?? '' );
+		$order_number = (string) ( $payload['order_number'] ?? '' );
+		if ( '' === $rec_trade_id || '' === $order_number ) {
+			return [
+				'state'  => 'mismatch',
+				'record' => [],
+			];
+		}
+		$query = Client::query_by_rec_trade_id( $rec_trade_id );
+		if ( ! self::query_answered( $query ) ) {
+			return [
+				'state'  => 'error',
+				'record' => [],
+			];
+		}
+		$record = self::first_trade_record( (array) $query['data'] );
+		if ( null === $record
+			|| ! hash_equals( $rec_trade_id, (string) ( $record['rec_trade_id'] ?? '' ) )
+			|| ! hash_equals( $order_number, (string) ( $record['order_number'] ?? '' ) ) ) {
+			return [
+				'state'  => 'mismatch',
+				'record' => [],
+			];
+		}
+		return [
+			'state'  => 'ok',
+			'record' => map_deep( $record, static fn( $v ) => is_string( $v ) ? sanitize_text_field( $v ) : $v ),
+		];
 	}
 }

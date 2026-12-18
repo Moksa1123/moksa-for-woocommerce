@@ -28,7 +28,7 @@ final class EnvBanner {
 			'moksafowo_paynow_sandbox_enabled'            => self::group( __( 'PayNow', 'moksa-for-woocommerce' ), 'moksafowo_paynow_', [ 'web_no', 'trade_password' ] ),
 			'moksafowo_pchomepay_sandbox_enabled'         => self::group( __( 'PChomePay', 'moksa-for-woocommerce' ), 'moksafowo_pchomepay_', [ 'app_id', 'secret' ] ),
 			'moksafowo_shopline_payments_sandbox_enabled' => self::group( __( 'Shopline Payments', 'moksa-for-woocommerce' ), 'moksafowo_shopline_payments_', [ 'merchant_id', 'api_key', 'client_key', 'sign_key', 'platform_id' ] ),
-			'moksafowo_tappay_sandbox_enabled'            => self::group( __( 'TapPay', 'moksa-for-woocommerce' ), 'moksafowo_tappay_', [ 'app_id', 'app_key', 'partner_key', 'merchant_id', 'notify_secret' ] ),
+			'moksafowo_tappay_sandbox_enabled'            => self::group( __( 'TapPay', 'moksa-for-woocommerce' ), 'moksafowo_tappay_', [ 'app_id', 'app_key', 'partner_key', 'merchant_id' ] ),
 			'moksafowo_linepay_sandboxmode_enabled'       => self::group( __( 'LINE Pay', 'moksa-for-woocommerce' ), 'moksafowo_linepay_', [ 'channel_id', 'channel_secret' ] ),
 			'moksafowo_payuni_payment_testmode_enabled'   => [
 				'label'   => __( 'PAYUNi payments', 'moksa-for-woocommerce' ),

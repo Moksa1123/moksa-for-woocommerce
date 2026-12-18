@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.37.1
+Stable tag: 1.37.2
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -192,6 +192,9 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 5. Issuing an e-invoice from the order screen, including carrier type and mobile barcode entry.
 
 == Changelog ==
+
+= 1.37.2 - 2026-12-18 =
+* Fixed: TapPay payment notifications (Backend Notify) were rejected with HTTP 401 in live mode. Notifications are now confirmed by looking up the transaction at TapPay, and the unused "webhook signing key" settings were removed.
 
 = 1.37.1 - 2026-12-18 =
 * Fixed: NewebPay shipping store selection, shipment creation, label printing and status queries failed with "encryption error" (4104); pickup-without-payment shipments now use the NewebPay payment's order number, as NewebPay requires.
@@ -448,6 +451,9 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 * PAYUNi uncaptured card payments can be cancelled from the refund screen; refunds work for disabled payment methods; split shipments, PAYUNi printing, cash on delivery limits, checkout phone and invoice checks, SmilePay test mode and email fixes.
 
 == Upgrade Notice ==
+
+= 1.37.2 =
+Fixes TapPay payment notifications being rejected (HTTP 401) in live mode.
 
 = 1.37.1 =
 Fixes NewebPay shipping (store map, shipments, labels and status queries returned error 4104).

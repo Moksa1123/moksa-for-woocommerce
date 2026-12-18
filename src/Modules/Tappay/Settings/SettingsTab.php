@@ -47,12 +47,6 @@ final class SettingsTab {
 				'desc_tip' => __( 'Leave blank to use the TapPay public test merchant ID.', 'moksa-for-woocommerce' ),
 			],
 			[
-				'title'    => __( 'Test webhook signing key', 'moksa-for-woocommerce' ),
-				'id'       => 'moksafowo_tappay_sandbox_notify_secret',
-				'type'     => 'text',
-				'desc_tip' => __( 'The notification signing key set in the TapPay dashboard, used to verify payment notifications. Leave blank to use the partner key.', 'moksa-for-woocommerce' ),
-			],
-			[
 				'title' => __( 'Live app ID', 'moksa-for-woocommerce' ),
 				'id'    => 'moksafowo_tappay_app_id',
 				'type'  => 'text',
@@ -71,12 +65,6 @@ final class SettingsTab {
 				'title' => __( 'Live merchant ID', 'moksa-for-woocommerce' ),
 				'id'    => 'moksafowo_tappay_merchant_id',
 				'type'  => 'text',
-			],
-			[
-				'title'    => __( 'Live webhook signing key', 'moksa-for-woocommerce' ),
-				'id'       => 'moksafowo_tappay_notify_secret',
-				'type'     => 'text',
-				'desc_tip' => __( 'The notification signing key set in the TapPay dashboard. Leave blank to use the partner key.', 'moksa-for-woocommerce' ),
 			],
 			[
 				'type' => 'sectionend',

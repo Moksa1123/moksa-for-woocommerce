@@ -124,15 +124,6 @@ final class Helper extends AbstractCredentialHelper {
 		];
 	}
 
-	public static function notify_secret(): string {
-		if ( self::is_sandbox() ) {
-			$opt = trim( (string) get_option( 'moksafowo_tappay_sandbox_notify_secret', '' ) );
-		} else {
-			$opt = trim( (string) get_option( 'moksafowo_tappay_notify_secret', '' ) );
-		}
-		return '' !== $opt ? $opt : self::partner_key();
-	}
-
 	public static function three_domain_secure_enabled(): bool {
 		return 'yes' === get_option( 'moksafowo_tappay_3ds_enabled', 'yes' );
 	}
@@ -247,14 +238,5 @@ final class Helper extends AbstractCredentialHelper {
 		}
 		$id = (int) $m[1];
 		return $id > 0 ? $id : null;
-	}
-
-	public static function verify_notify_signature( string $raw_body, string $signature ): bool {
-		$secret = self::notify_secret();
-		if ( '' === $secret || '' === $signature ) {
-			return false;
-		}
-		$expected = hash_hmac( 'sha256', $raw_body, $secret );
-		return hash_equals( $expected, strtolower( trim( $signature ) ) );
 	}
 }

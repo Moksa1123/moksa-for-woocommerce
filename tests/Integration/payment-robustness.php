@@ -11,8 +11,10 @@
  * 5. 入帳上鎖：同一張單兩份記憶體物件各呼叫一次 PaidOrder::complete，只入帳一次；鎖被佔用時不入帳。
  * 6. 運費公式用真的 WC_Eval_Math：四則運算、自家短代碼、壞公式回 null。
  *
+ * 0. 付款通知沒有簽章：查不到、編號不同、連不上、紀錄說失敗、金額不同，都不入帳。
+ *
  * 只建帶 _moksafowo_test=yes 的測試單與一個測試商品（SKU moksafowo-test-stock），不打任何金流：
- * 對 TapPay 的請求都用 pre_http_request 攔下。付款通知 POST 到本站通知網址（用本站的通知金鑰簽）。
+ * 對 TapPay 的請求都用 pre_http_request 攔下。付款通知直接交給 IpnHandler::process_notify。
  *
  * @package Moksafowo
  */
@@ -61,22 +63,6 @@ $make_order = static function ( ?\WC_Product $product = null ): \WC_Order {
 	$order->save();
 	return $order;
 };
-$notify = static function ( array $payload ): string {
-	$body = (string) wp_json_encode( $payload );
-	$r    = wp_remote_post(
-		home_url( '/wc-api/moksafowo_tappay_notify' ),
-		[
-			'body'      => $body,
-			'headers'   => [
-				'Content-Type'       => 'application/json',
-				'X-Tappay-Signature' => hash_hmac( 'sha256', $body, Helper::notify_secret() ),
-			],
-			'timeout'   => 30,
-			'sslverify' => false,
-		]
-	);
-	return is_wp_error( $r ) ? 'ERR ' . $r->get_error_message() : wp_remote_retrieve_response_code( $r ) . ' ' . trim( (string) wp_remote_retrieve_body( $r ) );
-};
 $fake_tappay = static function ( $response ) {
 	return static function ( $pre, $args, $url ) use ( $response ) {
 		if ( ! str_contains( (string) $url, 'tappaysdk.com' ) ) {
@@ -97,9 +83,101 @@ $fake_tappay = static function ( $response ) {
 	};
 };
 
-if ( '' === Helper::notify_secret() || '' === Helper::partner_key() ) {
+// 通知直接交給 process_notify；查單時 TapPay 回 $record（預設照通知內容回一筆相符的紀錄）。
+$notify = static function ( array $payload, $record = null ) use ( $fake_tappay ): string {
+	if ( null === $record ) {
+		$record = [
+			'status'        => 2, // TapPay 查到最後一頁時回 2。
+			'trade_records' => [
+				[
+					'rec_trade_id'  => $payload['rec_trade_id'] ?? '',
+					'order_number'  => $payload['order_number'] ?? '',
+					'amount'        => $payload['amount'] ?? 0,
+					'record_status' => 0 === (int) ( $payload['status'] ?? -1 ) ? 1 : -1,
+				],
+			],
+		];
+	}
+	$f = $fake_tappay( $record );
+	add_filter( 'pre_http_request', $f, 10, 3 );
+	[ $code, $text ] = IpnHandler::process_notify( $payload );
+	remove_filter( 'pre_http_request', $f, 10 );
+	return $code . ' ' . $text;
+};
+
+if ( '' === Helper::partner_key() ) {
 	WP_CLI::error( 'TapPay 沒設 partner key，測不了。' );
 }
+
+// 0. 通知沒有簽章，要向 TapPay 查回相符的交易紀錄才採用。
+$v  = $make_order();
+$vn = Helper::build_order_number( $v );
+Helper::remember_order_number( $v, $vn );
+$v->save();
+$vp  = [
+	'rec_trade_id' => 'RV' . time(),
+	'order_number' => $vn,
+	'status'       => 0,
+	'amount'       => 1000,
+];
+$res = $notify( $vp, [ 'status' => 2, 'msg' => 'no data' ] );
+$check( '0 查不到交易紀錄的通知拒收', str_starts_with( $res, '400' ) && $fresh( $v->get_id() )->has_status( 'pending' ), $res );
+$other = [ 'status' => 0, 'trade_records' => [ [ 'rec_trade_id' => $vp['rec_trade_id'], 'order_number' => $vn . 'X', 'amount' => 1000, 'record_status' => 1 ] ] ];
+$res   = $notify( $vp, $other );
+$check( '0 紀錄的訂單編號不同時拒收', str_starts_with( $res, '400' ) && $fresh( $v->get_id() )->has_status( 'pending' ), $res );
+$res = $notify( $vp, new \WP_Error( 'http_request_failed', 'cURL error 28: Operation timed out' ) );
+$check( '0 查單連不上回 503 讓 TapPay 重送', str_starts_with( $res, '503' ) && $fresh( $v->get_id() )->has_status( 'pending' ), $res );
+$res = $notify( $vp, [ 'status' => 4, 'msg' => 'system busy' ] );
+$check( '0 查單回錯誤碼也回 503', str_starts_with( $res, '503' ) && $fresh( $v->get_id() )->has_status( 'pending' ), $res );
+$failed_record = [ 'status' => 2, 'trade_records' => [ [ 'rec_trade_id' => $vp['rec_trade_id'], 'order_number' => $vn, 'amount' => 1000, 'record_status' => -1 ] ] ];
+$res           = $notify(
+	[
+		'rec_trade_id'  => $vp['rec_trade_id'],
+		'order_number'  => $vn,
+		'record_status' => 1,
+		'amount'        => 1000,
+	],
+	$failed_record
+);
+$v = $fresh( $v->get_id() );
+$check( '0 通知不帶 status、自填 record_status=1，紀錄是失敗時不入帳', ! $v->is_paid() && 'yes' !== $v->get_meta( Keys::SANDBOX_PAYMENT_HELD ), $res . ' ' . $v->get_status() );
+$v->set_status( 'pending' );
+$v->save();
+$unpaid = [ 'status' => 0, 'trade_records' => [ [ 'rec_trade_id' => $vp['rec_trade_id'], 'order_number' => $vn, 'amount' => 1000, 'record_status' => -1 ] ] ];
+$res    = $notify( $vp, $unpaid );
+$v      = $fresh( $v->get_id() );
+$check( '0 通知說成功、紀錄說失敗時不入帳', str_starts_with( $res, '200' ) && ! $v->is_paid(), $res . ' ' . $v->get_status() );
+$w  = $make_order();
+$wn = Helper::build_order_number( $w );
+Helper::remember_order_number( $w, $wn );
+$w->save();
+$wp_ = [
+	'rec_trade_id' => 'RW' . time(),
+	'order_number' => $wn,
+	'status'       => 0,
+	'amount'       => 1000,
+];
+$res = $notify( $wp_, [ 'status' => 0, 'trade_records' => [ [ 'rec_trade_id' => $wp_['rec_trade_id'], 'order_number' => $wn, 'amount' => 1, 'record_status' => 1 ] ] ] );
+$w   = $fresh( $w->get_id() );
+$check( '0 紀錄金額跟訂單不同時轉保留', str_starts_with( $res, '200' ) && ! $w->is_paid() && $w->has_status( 'on-hold' ), $res . ' ' . $w->get_status() );
+$res = $notify( $wp_ + [ 'auth_code' => 'FAKE01' ], [ 'status' => 2, 'trade_records' => [ [ 'rec_trade_id' => $wp_['rec_trade_id'], 'order_number' => $wn, 'amount' => 1000, 'record_status' => 1, 'auth_code' => 'REAL01' ] ] ] );
+$w   = $fresh( $w->get_id() );
+$check( '0 授權碼取自查回的紀錄，不取通知', 'REAL01' === (string) $w->get_meta( Keys::TAPPAY_AUTH_CODE ), (string) $w->get_meta( Keys::TAPPAY_AUTH_CODE ) );
+$rf  = $make_order();
+$rfn = Helper::build_order_number( $rf );
+Helper::remember_order_number( $rf, $rfn );
+$rf->set_status( 'refunded' );
+$rf->save();
+$res = $notify(
+	[
+		'rec_trade_id' => 'RR' . time(),
+		'order_number' => $rfn,
+		'status'       => 0,
+		'amount'       => 1000,
+	]
+);
+$check( '0 已退款訂單收到成功通知不改狀態', str_starts_with( $res, '200' ) && $fresh( $rf->get_id() )->has_status( 'refunded' ), $res . ' ' . $fresh( $rf->get_id() )->get_status() );
+$check( '0 紀錄相符的成功通知有處理（入帳，或測試模式轉保留）', str_starts_with( $res, '200' ) && ( $w->is_paid() || 'yes' === $w->get_meta( Keys::SANDBOX_PAYMENT_HELD ) ), $res . ' ' . $w->get_status() );
 
 // 1. 重付換編號後，舊編號的成功通知。
 $o = $make_order();
@@ -222,6 +300,7 @@ $check( '1 換新編號清掉上一次的交易編號', '' === (string) $fresh( 
 // 3. 結果不明時查單。
 $cases = [
 	'paid'    => [ 'status' => 0, 'trade_records' => [ [ 'record_status' => 1, 'order_number' => 'Q1', 'amount' => 1000, 'rec_trade_id' => 'RQ1' ] ] ],
+	'paid '   => [ 'status' => 2, 'trade_records' => [ [ 'record_status' => 0, 'order_number' => 'Q1', 'amount' => 1000, 'rec_trade_id' => 'RQ1' ] ] ],
 	'failed'  => [ 'status' => 0, 'trade_records' => [ [ 'record_status' => -1, 'order_number' => 'Q1', 'amount' => 1000, 'rec_trade_id' => 'RQ1' ] ] ],
 	'unknown' => [ 'status' => 0, 'trade_records' => [] ],
 ];
@@ -230,7 +309,7 @@ foreach ( $cases as $want => $body ) {
 	add_filter( 'pre_http_request', $f, 10, 3 );
 	$got = IpnHandler::resolve_unknown_charge( 'Q1', 1000 )['state'];
 	remove_filter( 'pre_http_request', $f, 10 );
-	$check( "3 查單 {$want}", $want === $got, $got );
+	$check( "3 查單 {$want}（status {$body['status']}）", trim( $want ) === $got, $got );
 }
 $f = $fake_tappay( $cases['paid'] );
 add_filter( 'pre_http_request', $f, 10, 3 );

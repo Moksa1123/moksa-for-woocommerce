@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-18T00:30:19+00:00\n"
-"Project-Id-Version: Moksa for WooCommerce 1.37.1\n"
+"POT-Creation-Date: 2026-12-18T03:58:54+00:00\n"
+"Project-Id-Version: Moksa for WooCommerce 1.37.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
 "X-Domain: moksa-for-woocommerce\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -3313,7 +3313,7 @@ msgstr ""
 #: src/Modules/Smilepay/Settings/SettingsTab.php:112
 #: src/Modules/SmilepayInvoice/Settings/SettingsTab.php:131
 #: src/Modules/SmilepayShipping/Settings/SettingsTab.php:115
-#: src/Modules/Tappay/Settings/SettingsTab.php:99
+#: src/Modules/Tappay/Settings/SettingsTab.php:87
 msgid "Debug log"
 msgstr ""
 
@@ -3351,7 +3351,7 @@ msgid "Live tax ID"
 msgstr ""
 
 #: src/Modules/AmegoInvoice/Settings/SettingsTab.php:167
-#: src/Modules/Tappay/Settings/SettingsTab.php:61
+#: src/Modules/Tappay/Settings/SettingsTab.php:55
 msgid "Live app key"
 msgstr ""
 
@@ -4902,7 +4902,7 @@ msgstr ""
 #: src/Modules/NewebpayShipping/Settings/SettingsTab.php:75
 #: src/Modules/Payuni/Settings/SettingsTab.php:218
 #: src/Modules/PayuniShipping/Settings/SettingsTab.php:268
-#: src/Modules/Tappay/Settings/SettingsTab.php:71
+#: src/Modules/Tappay/Settings/SettingsTab.php:65
 msgid "Live merchant ID"
 msgstr ""
 
@@ -4988,7 +4988,7 @@ msgstr ""
 #: src/Modules/Pchomepay/Settings/SettingsTab.php:91
 #: src/Modules/ShoplinePayments/Settings/SettingsTab.php:130
 #: src/Modules/Smilepay/Settings/SettingsTab.php:116
-#: src/Modules/Tappay/Settings/SettingsTab.php:103
+#: src/Modules/Tappay/Settings/SettingsTab.php:91
 msgid "Turn this on when investigating a problem order. The log lives under WooCommerce → Status → Logs."
 msgstr ""
 
@@ -7777,7 +7777,7 @@ msgstr ""
 #: src/Modules/Payuni/Admin/OrderMetaBoxes.php:47
 #: src/Modules/Pchomepay/Module.php:100
 #: src/Modules/ShoplinePayments/Module.php:148
-#: src/Modules/Tappay/Api/IpnHandler.php:456
+#: src/Modules/Tappay/Api/IpnHandler.php:491
 #: src/Modules/Tappay/Module.php:95
 msgid "Transaction ID"
 msgstr ""
@@ -8124,7 +8124,7 @@ msgstr ""
 #: src/Modules/Shared/Admin/SandboxNotice.php:48
 #: src/Modules/ShoplinePayments/Settings/SettingsTab.php:105
 #: src/Modules/Smilepay/Settings/SettingsTab.php:52
-#: src/Modules/Tappay/Settings/SettingsTab.php:87
+#: src/Modules/Tappay/Settings/SettingsTab.php:75
 msgid "Payment settings"
 msgstr ""
 
@@ -10601,7 +10601,7 @@ msgstr ""
 #: src/Modules/Payuni/Gateways/GooglePay.php:63
 #: src/Modules/Payuni/Gateways/SamsungPay.php:63
 #: src/Modules/Payuni/Gateways/TraitCreditInstallment.php:69
-#: src/Modules/Tappay/Api/IpnHandler.php:457
+#: src/Modules/Tappay/Api/IpnHandler.php:492
 #: src/Settings/SettingsPage.php:748
 msgid "Last four card digits"
 msgstr ""
@@ -14003,7 +14003,7 @@ msgid "Test secret"
 msgstr ""
 
 #: src/Modules/Pchomepay/Settings/SettingsTab.php:36
-#: src/Modules/Tappay/Settings/SettingsTab.php:56
+#: src/Modules/Tappay/Settings/SettingsTab.php:50
 msgid "Live app ID"
 msgstr ""
 
@@ -17151,77 +17151,83 @@ msgid "Used in test mode. Leave blank to use the test credit card Merchant ID."
 msgstr ""
 
 #. translators: 1: paid amount, 2: order total
-#: src/Modules/Tappay/Api/IpnHandler.php:70
+#: src/Modules/Tappay/Api/IpnHandler.php:104
 #, php-format
 msgid "TapPay reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order."
 msgstr ""
 
-#: src/Modules/Tappay/Api/IpnHandler.php:74
+#: src/Modules/Tappay/Api/IpnHandler.php:108
 msgid "TapPay reported a payment without an amount, so it could not be checked against the order total. The order was not marked as paid; please check the payment in the TapPay portal."
 msgstr ""
 
 #. translators: 1: transaction id in the notice, 2: transaction id stored on the order
-#: src/Modules/Tappay/Api/IpnHandler.php:113
+#: src/Modules/Tappay/Api/IpnHandler.php:143
 #, php-format
 msgid "TapPay sent a payment notice for transaction %1$s, but this order was charged as transaction %2$s. The order was not marked as paid; please check it in the TapPay portal."
 msgstr ""
 
 #. translators: %s: TapPay status code
-#: src/Modules/Tappay/Api/IpnHandler.php:131
+#: src/Modules/Tappay/Api/IpnHandler.php:159
 #, php-format
 msgid "TapPay sent a notice (status code %s) for this already paid order. The order was not changed."
 msgstr ""
 
-#: src/Modules/Tappay/Api/IpnHandler.php:174
+#. translators: %s: TapPay status code
+#: src/Modules/Tappay/Api/IpnHandler.php:168
+#, php-format
+msgid "TapPay sent a notice (status code %s) for this refunded order. The order was not changed."
+msgstr ""
+
+#: src/Modules/Tappay/Api/IpnHandler.php:208
 msgid "Your payment is still being confirmed. We will update the order as soon as TapPay confirms it, so there is no need to pay again."
 msgstr ""
 
-#: src/Modules/Tappay/Api/IpnHandler.php:184
+#: src/Modules/Tappay/Api/IpnHandler.php:218
 msgid "The 3-D Secure check did not finish, or the payment failed. Please try again."
 msgstr ""
 
-#: src/Modules/Tappay/Api/IpnHandler.php:220
+#: src/Modules/Tappay/Api/IpnHandler.php:254
 msgid "The TapPay transaction returned for this order does not match its order number or amount, so it was not used to mark the order as paid."
 msgstr ""
 
 #. translators: %s: payment method name
-#: src/Modules/Tappay/Api/IpnHandler.php:289
+#: src/Modules/Tappay/Api/IpnHandler.php:324
 #, php-format
 msgid "No result came back from TapPay for this %s payment, so the customer may already have been charged. The order is on hold while the transaction is looked up at TapPay. Do not ask the customer to pay again before the result is in."
 msgstr ""
 
-#: src/Modules/Tappay/Api/IpnHandler.php:298
+#: src/Modules/Tappay/Api/IpnHandler.php:333
 msgid "We did not get a reply from the payment service in time. Your payment is being confirmed and the order will be updated automatically, so there is no need to pay again."
 msgstr ""
 
-#: src/Modules/Tappay/Api/IpnHandler.php:333
+#: src/Modules/Tappay/Api/IpnHandler.php:368
 msgid "TapPay still has no confirmed transaction for this order. Check it in the TapPay portal; if the customer was not charged, change this order to Failed so it can be paid again."
 msgstr ""
 
-#: src/Modules/Tappay/Api/IpnHandler.php:434
+#: src/Modules/Tappay/Api/IpnHandler.php:469
 msgid "This transaction was partially refunded in the TapPay dashboard."
 msgstr ""
 
-#: src/Modules/Tappay/Api/IpnHandler.php:435
+#: src/Modules/Tappay/Api/IpnHandler.php:470
 msgid "This transaction was refunded in the TapPay dashboard."
 msgstr ""
 
 #. translators: %s: payment method title
-#: src/Modules/Tappay/Api/IpnHandler.php:452
+#: src/Modules/Tappay/Api/IpnHandler.php:487
 #, php-format
 msgid "%s payment completed"
 msgstr ""
 
-#: src/Modules/Tappay/Api/IpnHandler.php:467
+#: src/Modules/Tappay/Api/IpnHandler.php:502
 msgid "TapPay is waiting for the payment to be confirmed."
 msgstr ""
 
-#: src/Modules/Tappay/Api/IpnHandler.php:472
+#: src/Modules/Tappay/Api/IpnHandler.php:507
 msgid "The TapPay transaction was cancelled."
 msgstr ""
 
 #. translators: 1: status code, 2: message
-#: src/Modules/Tappay/Api/IpnHandler.php:482
+#: src/Modules/Tappay/Api/IpnHandler.php:517
 #: src/Modules/Tappay/Gateways/Credit.php:294
 #, php-format
 msgid "The TapPay payment failed (status code %1$d): %2$s"
@@ -17557,31 +17563,15 @@ msgstr ""
 msgid "Leave blank to use the TapPay public test merchant ID."
 msgstr ""
 
-#: src/Modules/Tappay/Settings/SettingsTab.php:50
-msgid "Test webhook signing key"
-msgstr ""
-
-#: src/Modules/Tappay/Settings/SettingsTab.php:53
-msgid "The notification signing key set in the TapPay dashboard, used to verify payment notifications. Leave blank to use the partner key."
-msgstr ""
-
-#: src/Modules/Tappay/Settings/SettingsTab.php:66
+#: src/Modules/Tappay/Settings/SettingsTab.php:60
 msgid "Live partner key"
 msgstr ""
 
-#: src/Modules/Tappay/Settings/SettingsTab.php:76
-msgid "Live webhook signing key"
-msgstr ""
-
-#: src/Modules/Tappay/Settings/SettingsTab.php:79
-msgid "The notification signing key set in the TapPay dashboard. Leave blank to use the partner key."
-msgstr ""
-
-#: src/Modules/Tappay/Settings/SettingsTab.php:92
+#: src/Modules/Tappay/Settings/SettingsTab.php:80
 msgid "Enable 3-D Secure"
 msgstr ""
 
-#: src/Modules/Tappay/Settings/SettingsTab.php:96
+#: src/Modules/Tappay/Settings/SettingsTab.php:84
 msgid "Worth turning on: it shifts liability and cuts down on chargeback disputes. Customers are sent to their bank's verification page and returned here once it is done."
 msgstr ""
 
