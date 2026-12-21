@@ -252,6 +252,21 @@ class PaymentResponse {
 	private static function update_order_meta_and_order_status( $order, $decrypted_info ) {
 		$trade_status = ( $decrypted_info['TradeStatus'] ?? '' );
 
+		// 只有目前這次付款嘗試的結果能改訂單；舊編號的未付款結果只記備註。
+		$current = (string) $order->get_meta( OrderMeta::PAYUNI_ORDER_NO );
+		$sent_no = (string) ( $decrypted_info['MerTradeNo'] ?? '' );
+		if ( TradeStatus::PAID !== $trade_status && '' !== $current && '' !== $sent_no && ! hash_equals( $current, $sent_no ) ) {
+			$order->add_order_note(
+				sprintf(
+					/* translators: %s: store order number sent to PAYUNi */
+					__( 'PAYUNi sent a result for an earlier payment attempt (%s). The order status was not changed.', 'moksa-for-woocommerce' ),
+					$sent_no
+				)
+			);
+			$order->save();
+			return;
+		}
+
 		self::save_payuni_order_data( $order, $decrypted_info );
 
 		/** 付款頁一起建的物流單號、門市在這則通知裡，統一物流從這裡存。 */
@@ -279,7 +294,13 @@ class PaymentResponse {
 				);
 				return;
 			}
-			\Moksafowo\Modules\Shared\Gateways\PaidOrder::complete( $order, (string) ( $decrypted_info['TradeNo'] ?? '' ) );
+			$trade_no = (string) ( $decrypted_info['TradeNo'] ?? '' );
+			// 沒有 PAYUNi 交易序號的結果對不到任何一筆交易，不入帳。
+			if ( '' === $trade_no ) {
+				$order->update_status( 'on-hold', __( 'PAYUNi reported a payment without a transaction ID, so the order was not marked as paid. Please check the payment in the PAYUNi back office.', 'moksa-for-woocommerce' ) );
+				return;
+			}
+			\Moksafowo\Modules\Shared\Gateways\PaidOrder::complete( $order, $trade_no );
 		} elseif ( TradeStatus::CREDIT_VALID_OR_GET_NUMBER_SUCCESS === $trade_status && $order->has_status( 'pending' ) ) {
 			// 停在等待付款會被 WC 依保留庫存時間取消，但繳費帳號還有效好幾天。
 			$order->update_status( 'on-hold', __( 'PAYUNi issued the payment details and is waiting for the customer to pay.', 'moksa-for-woocommerce' ) );

@@ -208,7 +208,6 @@ final class Credit extends \WC_Payment_Gateway {
 				'frontend_redirect_url' => $result_url,
 				'backend_notify_url'    => $notify_url,
 			],
-			'notify_url'          => $notify_url,
 		];
 		if ( $for_subscription ) {
 			$payload['remember'] = true;

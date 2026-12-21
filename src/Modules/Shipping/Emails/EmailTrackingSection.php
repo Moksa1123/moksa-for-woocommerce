@@ -33,15 +33,7 @@ final class EmailTrackingSection {
 
 
 	private static function collect_entries( \WC_Order $order ): array {
-		$method_id = '';
-		foreach ( $order->get_shipping_methods() as $m ) {
-			$method_id = (string) $m->get_method_id();
-			break;
-		}
-
-		// 外部系統寫回單號的訂單可能沒選運送方式，method_id 為空仍要問各物流有沒有單號。
-		$entries = apply_filters( 'moksafowo_shipping_tracking_entries', [], $order, $method_id );
-		return is_array( $entries ) ? $entries : [];
+		return TrackingInfo::entries( $order );
 	}
 
 	private static function render_html( array $entries ): void {

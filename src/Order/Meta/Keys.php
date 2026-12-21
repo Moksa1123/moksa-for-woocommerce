@@ -48,6 +48,9 @@ final class Keys {
 	// 取號類付款資訊信已寄出（防 IPN 重送重寄）.
 	public const PAYMENT_INFO_EMAIL_SENT = '_moksafowo_payment_info_email_sent';
 
+	// 已出貨信：sent＝寄過；legacy＝從舊外掛狀態轉來、不寄。有值就不再寄.
+	public const SHIPPED_EMAIL_SENT = '_moksafowo_shipped_email_sent';
+
 	public const ECPAY_TRADE_NO          = '_moksafowo_ecpay_trade_no';
 	public const ECPAY_MERCHANT_TRADE_NO = '_moksafowo_ecpay_merchant_trade_no';
 	public const ECPAY_PAYMENT_TYPE      = '_moksafowo_ecpay_payment_type';
@@ -155,6 +158,7 @@ final class Keys {
 	public const SMILEPAY_PAY_AMOUNT       = '_moksafowo_smilepay_pay_amount';       // SmilePay 回報金額.
 	public const SMILEPAY_CALLBACK_KEYED   = '_moksafowo_smilepay_callback_keyed';   // 回呼網址已帶訂單專屬 key.
 	public const SMILEPAY_MID_FAILS        = '_moksafowo_smilepay_mid_fails';        // Mid_smilepay 驗證失敗次數.
+	public const SMILEPAY_CARD_SWITCH_NOTE = '_moksafowo_smilepay_card_switch_note'; // 取號後改刷卡的提醒備註已寫過.
 	public const SMILEPAY_PAY_END_DATE     = '_moksafowo_smilepay_pay_end_date';     // 繳費期限.
 	public const SMILEPAY_PAY_INSTALLMENT  = '_moksafowo_smilepay_pay_installment';  // 信用卡分期期數.
 	public const SMILEPAY_PAY_PAID_AT      = '_moksafowo_smilepay_pay_paid_at';      // 入帳時間 (roturl 回報).

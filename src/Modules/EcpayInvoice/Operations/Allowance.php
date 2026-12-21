@@ -35,7 +35,7 @@ final class Allowance {
 		$data = [
 			'MerchantID'      => Helper::merchant_id(),
 			'InvoiceNo'       => $inv,
-			'InvoiceDate'     => (string) ( $order->get_meta( Keys::ECPAY_INVOICE_ISSUED_AT ) ?: current_time( 'Y-m-d' ) ),
+			'InvoiceDate'     => Helper::invoice_date( (string) $order->get_meta( Keys::ECPAY_INVOICE_ISSUED_AT ), current_time( 'Y-m-d' ) ),
 			'AllowanceNotify' => 'E',
 			'CustomerName'    => trim( $order->get_billing_last_name() . $order->get_billing_first_name() ),
 			'NotifyMail'      => $order->get_billing_email(),

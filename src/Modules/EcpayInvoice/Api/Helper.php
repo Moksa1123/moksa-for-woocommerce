@@ -90,6 +90,20 @@ final class Helper extends AbstractCredentialHelper {
 		return substr( $base, 0, 30 );
 	}
 
+	/**
+	 * 綠界作廢、折讓、查詢的 InvoiceDate 只收 10 字元的 yyyy-MM-dd；存的開立時間可能帶時分秒或用斜線。
+	 *
+	 * @param string $issued_at 存的開立時間。
+	 * @param string $fallback  讀不出日期時改用的 Y-m-d。
+	 */
+	public static function invoice_date( string $issued_at, string $fallback ): string {
+		$date = substr( str_replace( '/', '-', trim( $issued_at ) ), 0, 10 );
+		if ( preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $date, $m ) && checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ) {
+			return $date;
+		}
+		return $fallback;
+	}
+
 	public static function rq_header(): array {
 		return [
 			'Timestamp' => time(),

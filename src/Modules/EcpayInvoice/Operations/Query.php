@@ -21,12 +21,11 @@ final class Query {
 		}
 
 		// 需要開立日期，沒有就用訂單日期。
-		$issued_at = (string) $order->get_meta( Keys::ECPAY_INVOICE_ISSUED_AT );
-		if ( '' === $issued_at ) {
-			$created   = $order->get_date_created();
-			$issued_at = $created ? $created->date( 'Y-m-d' ) : gmdate( 'Y-m-d' );
-		}
-		$invoice_date = substr( str_replace( '/', '-', $issued_at ), 0, 10 );
+		$created      = $order->get_date_created();
+		$invoice_date = Helper::invoice_date(
+			(string) $order->get_meta( Keys::ECPAY_INVOICE_ISSUED_AT ),
+			$created ? $created->date( 'Y-m-d' ) : gmdate( 'Y-m-d' )
+		);
 
 		$res = Helper::post(
 			'/B2CInvoice/GetIssue',

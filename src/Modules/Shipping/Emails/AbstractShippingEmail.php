@@ -21,17 +21,31 @@ abstract class AbstractShippingEmail extends \WC_Email {
 		$this->template_base  = MOKSAFOWO_PLUGIN_DIR . 'templates/';
 
 		$this->placeholders = [
-			'{site_title}'   => $this->get_blogname(),
-			'{order_date}'   => '',
-			'{order_number}' => '',
-			'{store_name}'   => '',
-			'{store_id}'     => '',
+			'{site_title}'      => $this->get_blogname(),
+			'{order_date}'      => '',
+			'{order_number}'    => '',
+			'{store_name}'      => '',
+			'{store_id}'        => '',
+			'{tracking_number}' => '',
+			'{carrier}'         => '',
+			'{tracking_url}'    => '',
 		];
 
 		parent::__construct();
 
-		add_action( 'moksafowo_shipping_status_' . $slug . '_notification', [ $this, 'trigger' ], 10, 2 );
+		add_action( $this->notification_hook(), [ $this, 'trigger' ], 10, 2 );
 	}
+
+	/** 預設由物流貨態更新觸發。 */
+	protected function notification_hook(): string {
+		return 'moksafowo_shipping_status_' . $this->get_status_slug() . '_notification';
+	}
+
+	protected function may_send( \WC_Order $order ): bool {
+		return true;
+	}
+
+	protected function after_send( \WC_Order $order ): void {}
 
 	/** 預設關閉，既有站台升級後才不會突然寄信給顧客。 */
 	public function init_form_fields() {
@@ -47,7 +61,7 @@ abstract class AbstractShippingEmail extends \WC_Email {
 		if ( $order_id && ! is_a( $order, 'WC_Order' ) ) {
 			$order = wc_get_order( $order_id );
 		}
-		if ( ! is_a( $order, 'WC_Order' ) ) {
+		if ( ! is_a( $order, 'WC_Order' ) || ! $this->may_send( $order ) ) {
 			$this->restore_locale();
 			return;
 		}
@@ -59,14 +73,22 @@ abstract class AbstractShippingEmail extends \WC_Email {
 		$this->placeholders['{store_name}']   = (string) $order->get_meta( Keys::SHIPPING_CVS_STORE_NAME );
 		$this->placeholders['{store_id}']     = (string) $order->get_meta( Keys::SHIPPING_CVS_STORE_ID );
 
+		$tracking                                = TrackingInfo::summary( $order );
+		$this->placeholders['{tracking_number}'] = $tracking['tracking_number'];
+		$this->placeholders['{carrier}']         = $tracking['carrier'];
+		$this->placeholders['{tracking_url}']    = $tracking['tracking_url'];
+
 		if ( $this->is_enabled() && $this->get_recipient() ) {
-			$this->send(
+			$sent = $this->send(
 				$this->get_recipient(),
 				$this->get_subject(),
 				$this->get_content(),
 				$this->get_headers(),
 				$this->get_attachments()
 			);
+			if ( $sent ) {
+				$this->after_send( $order );
+			}
 		}
 
 		$this->restore_locale();

@@ -42,7 +42,7 @@ final class Invalid {
 		$data = [
 			'MerchantID'  => Helper::merchant_id(),
 			'InvoiceNo'   => $inv,
-			'InvoiceDate' => (string) ( $order->get_meta( Keys::ECPAY_INVOICE_ISSUED_AT ) ?: current_time( 'Y-m-d' ) ),
+			'InvoiceDate' => Helper::invoice_date( (string) $order->get_meta( Keys::ECPAY_INVOICE_ISSUED_AT ), current_time( 'Y-m-d' ) ),
 			'Reason'      => mb_substr( $reason, 0, 20 ),
 		];
 

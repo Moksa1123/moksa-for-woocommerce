@@ -48,12 +48,33 @@ final class IpnHandler {
 			Helper::warn( 'roturl rejected — order not paid via SmilePay', [ 'order_id' => $order_id ] );
 			self::die_status( __( 'The order\'s payment method does not match', 'moksa-for-woocommerce' ) );
 		}
+		// 這個端點只收取號式付款；信用卡、銀聯走自己的通知端點。付款方式代碼和 gateway 都要看，沒存代碼的舊單才擋得到。
+		$card_gateways = [ \Moksafowo\Modules\Smilepay\Gateways\Credit::GATEWAY_ID, \Moksafowo\Modules\Smilepay\Gateways\CreditInstallment::GATEWAY_ID, \Moksafowo\Modules\Smilepay\Gateways\Unionpay::GATEWAY_ID ];
+		if ( in_array( (string) $order->get_meta( Keys::SMILEPAY_PAY_ZG ), [ '1', '11' ], true )
+			|| in_array( (string) $order->get_payment_method(), $card_gateways, true ) ) {
+			Helper::warn( 'roturl rejected — card order', [ 'order_id' => $order_id ] );
+			// 先取號再改刷卡的單，顧客之後還是可能用原本的繳費資料付款，要讓商家看得到。
+			$issued_no = (string) $order->get_meta( Keys::SMILEPAY_PAY_SMILEPAY_NO );
+			// 同一張單只寫一次，重送不會一直加備註。
+			if ( '' !== $smseid && '' !== $issued_no && hash_equals( $issued_no, $smseid ) && ! $order->is_paid()
+				&& '' === (string) $order->get_meta( Keys::SMILEPAY_CARD_SWITCH_NOTE )
+				&& self::verify_mid( $order, $smseid, $mid_smilepay ) ) {
+				$order->update_meta_data( Keys::SMILEPAY_CARD_SWITCH_NOTE, 'yes' );
+				$order->add_order_note( __( 'SmilePay sent a payment notice for the payment code issued earlier, but the order has since been switched to card payment, so it was not marked as paid. Please check the payment in the SmilePay back office.', 'moksa-for-woocommerce' ) );
+				$order->save();
+			}
+			self::die_status( __( 'The order\'s payment method does not match', 'moksa-for-woocommerce' ) );
+		}
 
 		if ( ! self::authentic( $order, $req, $smseid, $mid_smilepay, [ 'roturl' ] ) ) {
 			self::die_status( __( 'Mid_smilepay does not match', 'moksa-for-woocommerce' ) );
 		}
 		if ( self::smseid_used_elsewhere( $order, $smseid ) ) {
 			self::die_status( __( 'This SmilePay transaction belongs to another order', 'moksa-for-woocommerce' ) );
+		}
+		// 沒有追蹤碼的通知對不到任何一筆交易，不入帳。
+		if ( '' === $smseid ) {
+			self::reject_without_smseid( $order );
 		}
 
 		// 晚到或重送的通知不能把已入帳訂單改成失敗。
@@ -85,8 +106,8 @@ final class IpnHandler {
 
 		// Smseid 要等於取號時回傳的追蹤碼，對不上就不入帳（Mid_smilepay 擋不住猜測）。
 		$issued_no = (string) $order->get_meta( Keys::SMILEPAY_PAY_SMILEPAY_NO );
-		$keyed     = 'yes' === $order->get_meta( Keys::SMILEPAY_CALLBACK_KEYED );
-		if ( '' === $issued_no && ! $keyed ) {
+		// 取號時沒拿到追蹤碼的單，通知對不到送出過的交易，不入帳。
+		if ( '' === $issued_no ) {
 			$order->update_status( 'on-hold', __( 'SmilePay sent a payment notice for this order, but it could not be fully verified. The order was not marked as paid; please check it in the SmilePay back office.', 'moksa-for-woocommerce' ) );
 			self::die_ok();
 		}
@@ -162,17 +183,20 @@ final class IpnHandler {
 		if ( self::smseid_used_elsewhere( $order, $smseid ) ) {
 			self::die_status( __( 'This SmilePay transaction belongs to another order', 'moksa-for-woocommerce' ) );
 		}
+		// 授權成功卻沒有追蹤碼的通知對不到任何一筆交易，不入帳。
+		if ( '' === $smseid && 'A' === $classif && '1' === $response_id && ! $order->is_paid() ) {
+			self::reject_without_smseid( $order );
+		}
 		// Roturl 上限 200 字元，付款方式名稱改讀訂單上的。
 		if ( '' === $payment_title ) {
 			$payment_title = $order->get_payment_method_title();
 		}
 
-		// 回呼網址顧客看得到，已付款的單不再覆寫追蹤碼。
-		if ( ! $order->is_paid() ) {
-			$order->update_meta_data( Keys::SMILEPAY_PAY_SMILEPAY_NO, $smseid );
-		}
-
 		if ( 'A' === $classif && '1' === $response_id ) {
+			// 只有授權成功才記追蹤碼；回呼網址顧客看得到，已付款的單不再覆寫。
+			if ( ! $order->is_paid() ) {
+				$order->update_meta_data( Keys::SMILEPAY_PAY_SMILEPAY_NO, $smseid );
+			}
 			if ( ! $order->is_paid() && ! self::amount_matches( $order, $amount ) ) {
 				Helper::log(
 					'credit_roturl amount mismatch',
@@ -343,6 +367,15 @@ final class IpnHandler {
 		header( 'Content-Type: text/html; charset=utf-8' );
 		echo '<Roturlstatus>' . esc_html( self::ROTURL_OK ) . '</Roturlstatus>';
 		exit;
+	}
+
+	/** 訂單狀態不動，只留備註請商家到速買配後台核對。 */
+	private static function reject_without_smseid( \WC_Order $order ): void {
+		Helper::warn( 'roturl rejected — no Smseid', [ 'order_id' => $order->get_id() ] );
+		if ( ! $order->is_paid() ) {
+			$order->add_order_note( __( 'SmilePay sent a payment notice for this order without a tracking number, so it was not marked as paid. Please check the payment in the SmilePay back office.', 'moksa-for-woocommerce' ) );
+		}
+		self::die_status( __( 'No Smseid', 'moksa-for-woocommerce' ) );
 	}
 
 	private static function die_status( string $reason ): void {

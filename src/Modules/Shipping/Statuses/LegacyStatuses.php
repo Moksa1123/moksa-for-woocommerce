@@ -89,6 +89,10 @@ final class LegacyStatuses {
 				if ( ! $order instanceof \WC_Order || ! isset( $map[ $order->get_status() ] ) ) {
 					continue;
 				}
+				// 先標記再改狀態：延後寄信的站，信是在請求結束時才寄，那時已拿掉上面的擋信。
+				if ( 'moksa-shipped' === $map[ $order->get_status() ] ) {
+					\Moksafowo\Modules\Shipping\Emails\ShippedEmailOnce::mark( $order, \Moksafowo\Modules\Shipping\Emails\ShippedEmailOnce::LEGACY );
+				}
 				$order->update_status(
 					$map[ $order->get_status() ],
 					__( 'Switched from an earlier plugin\'s status (no email sent).', 'moksa-for-woocommerce' )

@@ -79,6 +79,7 @@ final class Module {
 		add_filter( 'woocommerce_product_importer_parsed_data', [ ProductTempField::class, 'csv_import_parse_value' ], 10, 2 );
 		add_action( 'woocommerce_product_import_inserted_product_object', [ ProductTempField::class, 'csv_import_save_value' ], 10, 2 );
 		add_filter( 'woocommerce_email_classes', [ __CLASS__, 'register_email_classes' ] );
+		add_filter( 'woocommerce_email_actions', [ __CLASS__, 'email_actions' ] );
 		// 沒加進區塊信件編輯器白名單，商家就不能編輯／預覽信件。
 		add_filter( 'woocommerce_transactional_emails_for_block_editor', [ __CLASS__, 'register_block_editor_emails' ] );
 		add_action( 'moksafowo_shipping_email_tracking_info', [ Emails\EmailTrackingSection::class, 'render' ], 10, 2 );
@@ -152,6 +153,12 @@ final class Module {
 			$emails,
 			[ 'customer_moksa_shipped', 'customer_moksa_cvs_arrived', 'customer_moksa_store_closed' ]
 		);
+	}
+
+	/** 交給 WooCommerce 寄信流程：狀態一改就載入信件類別，再觸發 {action}_notification。 */
+	public static function email_actions( array $actions ): array {
+		$actions[] = 'woocommerce_order_status_moksa-shipped';
+		return array_values( array_unique( $actions ) );
 	}
 
 	public static function register_email_classes( array $emails ): array {

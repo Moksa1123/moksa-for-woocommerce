@@ -13,12 +13,19 @@ final class PaidOrder {
 
 	// 測試模式的通知一律轉保留：公開測試金鑰讓簽章擋不住。回 true 表示真的標成已付款。
 	public static function complete( \WC_Order $order, string $transaction_id = '', bool $sandbox = false ): bool {
+		// 背景通知和顧客返回可能同時到，不鎖會各自入帳（庫存扣兩次）；測試模式也鎖，備註和信才不會重複。
+		$lock = 'moksafowo_paid_' . $order->get_id();
 		if ( $sandbox ) {
-			self::hold_sandbox( $order, $transaction_id );
+			if ( ! \Moksafowo\Modules\Shared\Lock::acquire_wait( $lock, 120, 50, 200 ) ) {
+				return false;
+			}
+			try {
+				self::hold_sandbox( self::reload( $order ), $transaction_id );
+			} finally {
+				\Moksafowo\Modules\Shared\Lock::release( $lock );
+			}
 			return false;
 		}
-		// 背景通知和顧客返回可能同時到，不鎖會各自入帳（庫存扣兩次）。
-		$lock = 'moksafowo_paid_' . $order->get_id();
 		if ( ! \Moksafowo\Modules\Shared\Lock::acquire_wait( $lock, 120, 50, 200 ) ) {
 			// 已回應金流商就不會再送，所以排一次重試，以防持鎖的請求中途中斷。
 			Logger::warning( 'payment-callback', 'payment already being recorded by another request — retry scheduled', [ 'order_id' => $order->get_id() ] );
