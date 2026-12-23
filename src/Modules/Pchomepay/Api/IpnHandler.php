@@ -106,8 +106,27 @@ final class IpnHandler {
 			exit;
 		}
 
+		$order = \Moksafowo\Modules\Shared\Gateways\PaidOrder::take_turn( $order );
+		// 收過、之後退款的那筆又來通知（成功、逾期、失敗都算）：不動訂單。
+		if ( \Moksafowo\Modules\Shared\Gateways\PaidOrder::is_closed( $order, $pchome_order_id ) ) {
+			status_header( 200 );
+			header( 'Content-Type: text/plain; charset=utf-8' );
+			echo 'success';
+			exit;
+		}
+		// 已收到一筆錢、等店家核對的單，別筆逾期、失敗或取號的通知不影響它。
+		if ( in_array( $notify_type, [ 'order_expired', 'order_failed', 'order_audit' ], true ) && \Moksafowo\Modules\Shared\Gateways\PaidOrder::holds_other_payment( $order, $pchome_order_id ) ) {
+			Helper::log( 'webhook for another unpaid trade on an order held for review — order not changed', [ 'order_id' => $order->get_id() ] );
+			status_header( 200 );
+			header( 'Content-Type: text/plain; charset=utf-8' );
+			echo 'success';
+			exit;
+		}
 		// 已付款訂單收到舊嘗試的通知：只留備註，不改狀態也不覆寫交易資料。
 		if ( $order->is_paid() && in_array( $notify_type, [ 'order_expired', 'order_failed', 'order_audit' ], true ) ) {
+			if ( 'order_audit' !== $notify_type ) {
+				\Moksafowo\Modules\Shared\Gateways\NoticeDigest::late_failure( $order, 'PChomePay', Helper::is_sandbox() );
+			}
 			$order->add_order_note(
 				sprintf(
 					/* translators: 1: notice type, 2: raw notify type */
@@ -123,9 +142,20 @@ final class IpnHandler {
 			exit;
 		}
 
+		if ( 'order_confirm' === $notify_type && \Moksafowo\Modules\Shared\Gateways\PaidOrder::second_payment( $order, 'PChomePay', $pchome_order_id, Helper::is_sandbox() ) ) {
+			status_header( 200 );
+			header( 'Content-Type: text/plain; charset=utf-8' );
+			echo 'success';
+			exit;
+		}
+
 		// 以查詢回應優先，通知內容只補沒回的欄位。
 		$message = array_merge( $message, array_filter( $authoritative, static fn( $v ) => null !== $v && '' !== $v ) );
 
+		// 顧客可能付的是前一次結帳的編號；退款用這個欄位，要指向真的付款那筆。
+		if ( 'order_confirm' === $notify_type ) {
+			$order->update_meta_data( Keys::PCHOMEPAY_ORDER_ID, $pchome_order_id );
+		}
 		self::write_common_meta( $order, $message );
 		self::apply_notify( $order, $notify_type, $message );
 		$order->save();

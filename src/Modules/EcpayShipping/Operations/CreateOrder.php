@@ -6,6 +6,7 @@ namespace Moksafowo\Modules\EcpayShipping\Operations;
 use Moksafowo\Modules\EcpayShipping\Api\Helper;
 use Moksafowo\Modules\EcpayShipping\Methods\HomeTcat;
 use Moksafowo\Modules\EcpayShipping\Module;
+use Moksafowo\Modules\Shared\FreshOrder;
 use Moksafowo\Modules\Shipping\Methods\AbstractCvsShippingMethod;
 use Moksafowo\Modules\Shipping\Methods\AbstractHomeShippingMethod;
 use Moksafowo\Modules\Shipping\Order\SplitByTemp;
@@ -42,6 +43,14 @@ final class CreateOrder {
 		$supported_temps = array_map( 'intval', array_keys( $method->supported_temperatures() ) );
 		if ( empty( $supported_temps ) ) {
 			$supported_temps = [ ProductTemp::NORMAL ];
+		}
+
+		$unknown = SplitByTemp::unknown_message( $order, $supported_temps );
+		if ( '' !== $unknown ) {
+			return [
+				'ok'      => false,
+				'message' => $unknown,
+			];
 		}
 
 		$method_in_order = self::resolve_order_shipping_method( $order, $method_id );
@@ -222,6 +231,7 @@ final class CreateOrder {
 		}
 
 		// 綠界建單時會同步打 IPN（另一個行程），先重讀 meta 才不會寫出重複列。
+		FreshOrder::forget( $order->get_id() );
 		$order->read_meta_data( true );
 		$raw_records = $order->get_meta( Keys::ECPAY_LOGISTIC_RECORDS );
 		$records     = is_array( $raw_records ) ? array_values( $raw_records ) : [];
@@ -363,7 +373,7 @@ final class CreateOrder {
 			$payload['SenderZipCode']         = self::sender_zip();
 			$payload['SenderAddress']         = self::sender_address();
 			$payload['ReceiverZipCode']       = $order->get_shipping_postcode();
-			$payload['ReceiverAddress']       = self::full_shipping_address( $order );
+			$payload['ReceiverAddress']       = \Moksafowo\Modules\Address\ChineseAddress::shipping( $order );
 				$payload['Temperature']       = '000' . $temp;
 			$payload['Distance']              = '00';
 			$payload['Specification']         = '000' . $package_spec;
@@ -561,34 +571,5 @@ final class CreateOrder {
 		$phone = $order->get_billing_phone();
 		$phone = preg_replace( '/[^\d]/', '', $phone ) ?? '';
 		return $phone;
-	}
-
-	private static function full_shipping_address( \WC_Order $order ): string {
-		$state            = (string) $order->get_shipping_state();
-		static $tw_states = null;
-		if ( null === $tw_states ) {
-			$tw_states = include MOKSAFOWO_PLUGIN_DIR . 'src/Modules/Address/Data/states-tw.php';
-			$tw_states = $tw_states['TW'] ?? [];
-		}
-		if ( '' !== $state && isset( $tw_states[ $state ] ) ) {
-			$state = (string) $tw_states[ $state ];
-		}
-
-		$district = (string) $order->get_shipping_city();
-		if ( '' === $district ) {
-			$district = (string) $order->get_meta( '_wc_shipping/moksafowo/district' );
-		}
-
-		return trim(
-			implode(
-				'',
-				[
-					$state,
-					$district,
-					$order->get_shipping_address_1(),
-					$order->get_shipping_address_2(),
-				]
-			)
-		);
 	}
 }

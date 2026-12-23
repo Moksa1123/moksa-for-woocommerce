@@ -130,6 +130,7 @@ final class Module extends AbstractModule {
 			'category'       => 'cvs',
 			'method_ids'     => $titles,
 			'handler'        => [ Operations\PrintLabel::class, 'render' ],
+			'checker'        => [ Operations\PrintLabel::class, 'problems' ],
 			'record_counter' => $counter,
 			'record_lister'  => $lister,
 			'record_deleter' => $deleter,

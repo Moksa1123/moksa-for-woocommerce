@@ -41,8 +41,8 @@ final class OrderMetaBox {
 		}
 
 		$existing = CreateOrder::get_records( $order );
+		$force    = isset( $_POST['force'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['force'] ) );
 		if ( ! empty( $existing ) ) {
-			$force = isset( $_POST['force'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['force'] ) );
 			if ( ! $force ) {
 				wp_send_json_error(
 					[
@@ -53,7 +53,7 @@ final class OrderMetaBox {
 			}
 		}
 
-		$result = CreateOrder::run( $order );
+		$result = CreateOrder::run( $order, $force );
 		if ( $result['ok'] ) {
 			wp_send_json_success(
 				[
@@ -62,6 +62,14 @@ final class OrderMetaBox {
 						__( 'SmilePay shipment created. Shipment number: %s', 'moksa-for-woocommerce' ),
 						$result['payment_no'] ?? $result['track_num'] ?? '-'
 					),
+				]
+			);
+		}
+		if ( 'address' === ( $result['code'] ?? '' ) ) {
+			wp_send_json_error(
+				[
+					'code'    => 'address',
+					'message' => $result['message'] . "\n\n" . __( 'Have you checked the address in the SmilePay dashboard? Choose OK to create the shipment.', 'moksa-for-woocommerce' ),
 				]
 			);
 		}
@@ -222,7 +230,7 @@ final class OrderMetaBox {
           window.location.reload();
         } else {
           var d = resp && resp.data || {};
-          if (d.code === 'existing') {
+          if (d.code === 'existing' || d.code === 'address') {
             if (window.confirm(d.message || MKSP.existing)) {
               send(true);
               return;

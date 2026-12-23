@@ -26,6 +26,12 @@ final class Frontstage {
 	/** 這張訂單在付款頁選了取貨付款／宅配到付。 */
 	public const PAY_ON_DELIVERY_FLAG = '_moksafowo_payuni_shipping_pay_on_delivery';
 
+	/** 已提醒過沒收到物流單。 */
+	private const MISSING_NOTED = '_moksafowo_payuni_shipping_missing_noted';
+
+	/** 已提醒過的未知物流單，同一批不重複寫備註。 */
+	private const UNKNOWN_NOTED = '_moksafowo_payuni_shipping_unknown_noted';
+
 	/** 允許在付款頁選取貨付款。 */
 	public const COD_OPTION = 'moksafowo_payuni_shipping_upp_cod';
 
@@ -88,7 +94,12 @@ final class Frontstage {
 			return $args;
 		}
 		$goods_type = self::goods_type( $method_id, array_keys( ProductTemp::group_order_items( $order ) ) );
-		if ( '' === $goods_type ) {
+		// 溫層寫在方式名稱裡的不用看商品；其他的有商品已刪除就不能猜。
+		$unknown = ! preg_match( '/_(?:frozen|refrigerated|normal)$/', $method_id ) ? ProductTemp::unknown_items( $order ) : [];
+		if ( $unknown ) {
+			self::note_unknown_temp( $order, $unknown );
+		}
+		if ( '' === $goods_type || $unknown ) {
 			return $args; // 結帳已擋，這裡保險：不帶物流，付款照常。
 		}
 
@@ -114,7 +125,7 @@ final class Frontstage {
 		} else {
 			$args['ShipType']            = ShipType::TCAT;
 			$args['LgsType']             = LgsType::HOME;
-			$args['ConsigneeAddress']    = trim( $order->get_shipping_state() . $order->get_shipping_city() . $order->get_shipping_address_1() . $order->get_shipping_address_2() );
+			$args['ConsigneeAddress']    = \Moksafowo\Modules\Address\ChineseAddress::shipping( $order );
 			$args['ConsigneeAddressFix'] = 1;
 		}
 
@@ -315,15 +326,37 @@ final class Frontstage {
 		}
 	}
 
+	/**
+	 * 付款頁沒帶物流時留備註，顧客重複進付款頁只留一次；品項變了才再留。
+	 *
+	 * @param \WC_Order $order 訂單。
+	 * @param string[]  $names 查不到溫層的品項名稱。
+	 */
+	private static function note_unknown_temp( \WC_Order $order, array $names ): void {
+		$list = implode( ', ', $names );
+		if ( $list === (string) $order->get_meta( self::UNKNOWN_NOTED ) ) {
+			return;
+		}
+		$order->update_meta_data( self::UNKNOWN_NOTED, $list );
+		$order->save();
+		$order->add_order_note(
+			sprintf(
+				/* translators: %s: product names */
+				__( 'The PAYUNi payment page was opened without a shipment, because these items have no matching product (it was deleted, or the item was added by hand) and their temperature zone is unknown: %s. After the customer pays, create the shipment in the PAYUNi merchant dashboard.', 'moksa-for-woocommerce' ),
+				$list
+			)
+		);
+	}
+
 	/** 付款成功卻沒帶回物流序號：留備註提醒店家。 */
 	private static function note_missing_shipment( \WC_Order $order, array $info ): void {
 		if ( ! CreateMode::is_frontend() || '1' !== (string) ( $info['TradeStatus'] ?? '' ) || '' === self::order_method_id( $order ) ) {
 			return;
 		}
-		if ( '' !== (string) $order->get_meta( OrderMeta::ShipTradeNo ) || 'yes' === $order->get_meta( '_moksafowo_payuni_shipping_missing_noted' ) ) {
+		if ( '' !== (string) $order->get_meta( OrderMeta::ShipTradeNo ) || 'yes' === $order->get_meta( self::MISSING_NOTED ) ) {
 			return;
 		}
-		$order->update_meta_data( '_moksafowo_payuni_shipping_missing_noted', 'yes' );
+		$order->update_meta_data( self::MISSING_NOTED, 'yes' );
 		$order->save();
 		$order->add_order_note( __( 'The payment went through, but PAYUNi did not return a shipment for this order. Please create the shipment in the PAYUNi merchant dashboard.', 'moksa-for-woocommerce' ) );
 	}

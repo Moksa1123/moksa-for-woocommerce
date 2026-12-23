@@ -45,6 +45,7 @@ trait TradePayload {
 			$payload['reason'] = $reason;
 		}
 
+		Helper::remember_refund( $order, $reference_order_id );
 		$resp = Client::create_refund( $payload, $idempotent_key );
 
 		Helper::log(
@@ -69,6 +70,7 @@ trait TradePayload {
 			);
 		}
 
+		\Moksafowo\Modules\Shared\Gateways\PaidOrder::remember_refunded( $order, $trade_order_id );
 		$refund_order_id = (string) ( $resp['data']['refundOrderId'] ?? '' );
 		if ( '' !== $refund_order_id ) {
 			$order->update_meta_data( Keys::SLP_REFUND_ORDER_ID, $refund_order_id );

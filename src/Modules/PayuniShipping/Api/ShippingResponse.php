@@ -59,6 +59,7 @@ class ShippingResponse {
 
 		if ( '' === $encrypt_info || '' === $posted_hash || ! hash_equals( PayuniShipping::hash_info( $encrypt_info ), strtoupper( $posted_hash ) ) ) {
 			PayuniShipping::log( '7-11 notify HashInfo mismatch — rejected.' );
+			\Moksafowo\Modules\Shared\Gateways\NoticeDigest::rejected( 'PAYUNi' );
 			status_header( 403 );
 			return;
 		}
@@ -83,6 +84,7 @@ class ShippingResponse {
 
 		if ( '' === $encrypt_info || '' === $posted_hash || ! hash_equals( PayuniShipping::hash_info( $encrypt_info ), strtoupper( $posted_hash ) ) ) {
 			PayuniShipping::log( 'TCat notify HashInfo mismatch — rejected.' );
+			\Moksafowo\Modules\Shared\Gateways\NoticeDigest::rejected( 'PAYUNi' );
 			status_header( 403 );
 			return;
 		}

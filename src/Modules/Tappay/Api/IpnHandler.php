@@ -3,6 +3,7 @@ declare( strict_types=1 );
 
 namespace Moksafowo\Modules\Tappay\Api;
 
+use Moksafowo\Modules\Shared\Gateways\PaidOrder;
 use Moksafowo\Order\Meta\Keys;
 use Moksafowo\Http\Input;
 
@@ -54,10 +55,8 @@ final class IpnHandler {
 			Helper::log( 'notify order not found', [ 'order_number' => $order_number ] );
 			return [ 404, 'order not found' ];
 		}
-		// 只處理用 TapPay 付款的訂單。
 		if ( ! str_starts_with( (string) $order->get_payment_method(), 'moksafowo_tappay' ) ) {
-			Helper::warn( 'notify rejected — order not paid via TapPay', [ 'order_id' => $order->get_id() ] );
-			return [ 400, 'payment method mismatch' ];
+			return self::other_method_notify( $order, $payload );
 		}
 
 		// 已入帳的同一筆交易不必再查。
@@ -82,8 +81,23 @@ final class IpnHandler {
 		}
 		$record        = $check['record'];
 		$record_status = (int) ( $record['record_status'] ?? -1 );
+		// 同一張單的通知可能同時到，排隊並重讀訂單。
+		$order = PaidOrder::take_turn( $order );
+		// 收過錢、多半已退款的那筆，只有退款結果還要留備註。
+		if ( ! in_array( $record_status, [ 2, 3 ], true ) && PaidOrder::is_closed( $order, $rec_trade_id ) ) {
+			Helper::log( 'notify for a trade this order received earlier — order not changed', [ 'order_id' => $order->get_id() ] );
+			return [ 200, 'OK' ];
+		}
+		if ( in_array( $record_status, [ 0, 1 ], true ) && PaidOrder::second_payment( $order, 'TapPay', $rec_trade_id, Helper::is_sandbox() ) ) {
+			return [ 200, 'OK' ];
+		}
 		if ( 4 === $record_status ) {
 			self::schedule_pending_check( $order );
+			return [ 200, 'OK' ];
+		}
+		// 取消後已收到一筆錢、等店家核對的單，別筆的失敗或退款不影響它。
+		if ( PaidOrder::holds_other_payment( $order, $rec_trade_id ) ) {
+			Helper::log( 'notify for another trade on an order held for review — order not changed', [ 'order_id' => $order->get_id() ] );
 			return [ 200, 'OK' ];
 		}
 		if ( 2 === $record_status || 3 === $record_status ) {
@@ -113,11 +127,15 @@ final class IpnHandler {
 					'amount'   => $has_amount ? (int) $payload['amount'] : null,
 				]
 			);
-			// 已保留中時 update_status 不會寫備註。
-			if ( $order->is_paid() || $order->has_status( 'on-hold' ) ) {
+			if ( $order->is_paid() || ( ! $has_amount && $order->has_status( 'on-hold' ) ) ) {
 				$order->add_order_note( $note );
-			} else {
+			} elseif ( ! $has_amount ) {
+				// 沒有金額不能確定收了多少，不記成收過；同一筆之後帶著金額再來仍能入帳。
 				$order->update_status( 'on-hold', $note );
+			} else {
+				// 退款用的是這個欄位，要指向真的收到錢的那筆。
+				$order->update_meta_data( Keys::TAPPAY_REC_TRADE_ID, $rec_trade_id );
+				PaidOrder::hold_mismatch( $order, $rec_trade_id, $note, Helper::is_sandbox() );
 			}
 			return [ 200, 'OK' ];
 		}
@@ -151,8 +169,9 @@ final class IpnHandler {
 		// 已付款訂單不覆寫 rec_trade_id，退款要用付款成功那筆。
 		$other_trade = '' !== $stored_trade && $stored_trade !== (string) ( $payload['rec_trade_id'] ?? '' );
 		if ( $order->is_paid() && 0 === (int) ( $payload['status'] ?? -1 ) && $other_trade ) {
-			\Moksafowo\Modules\Shared\Gateways\PaidOrder::duplicate_payment( $order, 'TapPay', (string) ( $payload['rec_trade_id'] ?? '' ), Helper::is_sandbox() );
+			PaidOrder::duplicate_payment( $order, 'TapPay', (string) ( $payload['rec_trade_id'] ?? '' ), Helper::is_sandbox() );
 		} elseif ( $order->is_paid() && ( 0 !== (int) ( $payload['status'] ?? -1 ) || $other_trade ) ) {
+			\Moksafowo\Modules\Shared\Gateways\NoticeDigest::late_failure( $order, 'TapPay', Helper::is_sandbox() );
 			$order->add_order_note(
 				sprintf(
 					/* translators: %s: TapPay status code */
@@ -178,6 +197,43 @@ final class IpnHandler {
 		return [ 200, 'OK' ];
 	}
 
+	/**
+	 * 訂單已改用別的付款方式：向 TapPay 查到真的收了錢才通知店家，訂單不動。
+	 *
+	 * @param \WC_Order           $order   訂單。
+	 * @param array<string,mixed> $payload 通知內容。
+	 * @return array{0:int,1:string}
+	 */
+	private static function other_method_notify( \WC_Order $order, array $payload ): array {
+		// 沒有送過的紀錄就可能是共用帳號的別站訂單，不查也不提醒。
+		$is_sent = self::was_sent( Helper::sent_order_numbers( $order ), (string) ( $payload['order_number'] ?? '' ) );
+		$check   = $is_sent ? self::notify_record( $payload ) : [ 'state' => 'mismatch' ];
+		if ( 'error' === $check['state'] ) {
+			return [ 503, 'retry' ];
+		}
+		if ( 'ok' === $check['state'] && in_array( (int) ( $check['record']['record_status'] ?? -1 ), [ 0, 1 ], true ) ) {
+			PaidOrder::other_method_payment( $order, 'TapPay', (string) $check['record']['rec_trade_id'], Helper::is_sandbox() );
+			return [ 200, 'OK' ];
+		}
+		Helper::warn( 'notify rejected — order not paid via TapPay', [ 'order_id' => $order->get_id() ] );
+		return [ 400, 'payment method mismatch' ];
+	}
+
+	/** 把查回的紀錄寫進訂單；已由另一筆付清時不覆寫交易編號，退款要用原本那筆。 */
+	private static function apply_record( \WC_Order $order, array $record ): void {
+		$order = PaidOrder::take_turn( $order );
+		$rec   = (string) ( $record['rec_trade_id'] ?? '' );
+		if ( in_array( (int) ( $record['record_status'] ?? -1 ), [ 0, 1 ], true ) && PaidOrder::second_payment( $order, 'TapPay', $rec, Helper::is_sandbox() ) ) {
+			return;
+		}
+		if ( ( $order->is_paid() && $rec !== (string) $order->get_meta( Keys::TAPPAY_REC_TRADE_ID ) ) || PaidOrder::holds_other_payment( $order, $rec ) || PaidOrder::is_closed( $order, $rec ) ) {
+			return;
+		}
+		self::write_transaction_meta( $order, $record );
+		self::apply_status( $order, $record );
+		$order->save();
+	}
+
 	public static function handle_result(): void {
 		// 3DS redirect has no nonce; params only locate the order, status is queried server-side.
 		$order_number = sanitize_text_field( Input::get( 'order_number' ) );
@@ -194,13 +250,16 @@ final class IpnHandler {
 		}
 
 		$record = self::query_verified_record( $order, $rec_trade_id );
+		if ( null !== $record && ! str_starts_with( (string) $order->get_payment_method(), 'moksafowo_tappay' ) ) {
+			// 訂單已改用別的付款方式：由付款通知處理，這裡不改訂單。
+			wp_safe_redirect( $order->get_checkout_order_received_url() );
+			exit;
+		}
 		if ( null !== $record ) {
-			self::write_transaction_meta( $order, $record );
-			self::apply_status( $order, $record );
-			$order->save();
+			self::apply_record( $order, $record );
 		}
 		// 付款通知可能同時在入帳，以資料庫狀態為準。
-		$order = \Moksafowo\Modules\Shared\Gateways\PaidOrder::reload( $order );
+		$order = PaidOrder::reload( $order );
 
 		// 待付款時不要叫顧客重付。
 		if ( null !== $record && 4 === (int) ( $record['record_status'] ?? -1 ) ) {
@@ -337,6 +396,15 @@ final class IpnHandler {
 		];
 	}
 
+	/** 訂單是不是已由另一筆交易付清；$charged 是這次扣款成功的交易編號，沒扣到款就給空字串。 */
+	public static function already_paid( \WC_Order $order, string $charged ): bool {
+		if ( ! $order->is_paid() || ( '' !== $charged && $charged === (string) $order->get_transaction_id() ) ) {
+			return false;
+		}
+		\Moksafowo\Modules\Shared\Gateways\PaidOrder::second_payment( $order, 'TapPay', $charged, Helper::is_sandbox() );
+		return true;
+	}
+
 	public static function check_pending( $order_id, $attempt = 1 ): void {
 		$order = wc_get_order( (int) $order_id );
 		if ( ! $order instanceof \WC_Order || $order->is_paid() || ! str_starts_with( (string) $order->get_payment_method(), 'moksafowo_tappay' ) ) {
@@ -369,9 +437,8 @@ final class IpnHandler {
 			}
 			return;
 		}
-		self::write_transaction_meta( $order, $record );
-		self::apply_status( $order, $record );
-		$order->save();
+		self::apply_record( $order, $record );
+		PaidOrder::end_turn( $order );
 		if ( 4 === (int) ( $record['record_status'] ?? -1 ) && (int) $attempt < 3 ) {
 			self::schedule_pending_check( $order, (int) $attempt + 1 );
 		}
@@ -464,11 +531,17 @@ final class IpnHandler {
 		}
 
 		if ( 2 === $record_status || 3 === $record_status ) {
-			$order->add_order_note(
-				2 === $record_status
-					? __( 'This transaction was partially refunded in the TapPay dashboard.', 'moksa-for-woocommerce' )
-					: __( 'This transaction was refunded in the TapPay dashboard.', 'moksa-for-woocommerce' )
-			);
+			$note = 2 === $record_status
+				/* translators: %s: transaction ID */
+				? sprintf( __( 'Transaction %s was partially refunded in the TapPay dashboard.', 'moksa-for-woocommerce' ), $rec_trade_id )
+				/* translators: %s: transaction ID */
+				: sprintf( __( 'Transaction %s was refunded in the TapPay dashboard.', 'moksa-for-woocommerce' ), $rec_trade_id );
+			$paid_with = (string) $order->get_transaction_id();
+			if ( $order->is_paid() && '' !== $paid_with && $paid_with !== $rec_trade_id ) {
+				/* translators: %s: transaction ID the order was paid with */
+				$note .= ' ' . sprintf( __( 'This order was paid with transaction %s, which is not affected.', 'moksa-for-woocommerce' ), $paid_with );
+			}
+			$order->add_order_note( $note );
 			return;
 		}
 
@@ -477,7 +550,7 @@ final class IpnHandler {
 			return;
 		}
 		if ( $paid ) {
-			if ( ! $order->is_paid() && \Moksafowo\Modules\Shared\Gateways\PaidOrder::complete( $order, (string) $rec_trade_id, Helper::is_sandbox() ) ) {
+			if ( ! $order->is_paid() && PaidOrder::complete( $order, (string) $rec_trade_id, Helper::is_sandbox() ) ) {
 				\Moksafowo\Modules\Tappay\SubscriptionRenewal::promote_pending_card( $order );
 				// 錢包付款也走這裡，不能寫死「信用卡」。
 				$order->add_order_note(

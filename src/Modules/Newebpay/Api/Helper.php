@@ -99,6 +99,13 @@ final class Helper extends AbstractCredentialHelper {
 		}
 	}
 
+	/** 這張訂單有沒有送過這個單號；沒有紀錄就是沒送過。 */
+	public static function order_sent_mtn( \WC_Order $order, string $mtn ): bool {
+		$history = $order->get_meta( \Moksafowo\Order\Meta\Keys::NEWEBPAY_MTN_HISTORY );
+		return '' !== $mtn
+			&& ( $mtn === (string) $order->get_meta( \Moksafowo\Order\Meta\Keys::NEWEBPAY_MERCHANT_ORDER_NO ) || ( is_array( $history ) && in_array( $mtn, $history, true ) ) );
+	}
+
 	/** 解析出的編號要確認那張訂單真的送過這個單號，前綴改過時才不會對錯訂單。 */
 	public static function resolve_order_id( string $mtn ): ?int {
 		if ( '' === $mtn ) {
@@ -132,6 +139,13 @@ final class Helper extends AbstractCredentialHelper {
 		}
 		$history = $order->get_meta( \Moksafowo\Order\Meta\Keys::NEWEBPAY_MTN_HISTORY );
 		return is_array( $history ) && ! empty( $history ) ? null : $parsed;
+	}
+
+	/** 付款成功那筆的單號，退款、請款、查詢用；顧客換分頁重付時不一定是最後送出的那個。 */
+	public static function paid_mtn( \WC_Order $order ): string {
+		$paid = (string) $order->get_meta( \Moksafowo\Order\Meta\Keys::NEWEBPAY_PAID_MTN );
+		// 續訂單可能從原訂單複製到這個值，單號裡要有自己的訂單編號才算。
+		return str_contains( $paid, $order->get_id() . 'R' ) ? $paid : (string) $order->get_meta( \Moksafowo\Order\Meta\Keys::NEWEBPAY_MERCHANT_ORDER_NO );
 	}
 
 	/** 藍新交易金額：查詢與退款的 Amt 要等於當初付款的金額，訂單總額改過也一樣。 */

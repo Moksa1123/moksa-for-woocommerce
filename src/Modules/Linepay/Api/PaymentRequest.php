@@ -8,12 +8,20 @@ use Moksafowo\Compatibility\Subscriptions;
 use Moksafowo\Modules\Linepay\Constants;
 use Moksafowo\Modules\Linepay\LinePay;
 use Moksafowo\Modules\Linepay\StatusCode;
+use Moksafowo\Modules\Shared\Gateways\PaidOrder;
 use Moksafowo\Order\Meta\Keys;
 use WP_Error;
 
 defined( 'ABSPATH' ) || exit;
 
 final class PaymentRequest {
+
+	/** 導回訂單頁時帶的結果，由 PaymentResponse 顯示給顧客。 */
+	public const RESULT_ARG          = 'moksafowo_linepay_result';
+	public const RESULT_ALREADY_PAID = 'already_paid';
+	public const RESULT_CHECKING     = 'checking';
+	public const RESULT_NOT_CHARGED  = 'not_charged';
+	public const RESULT_AMOUNT       = 'amount_changed';
 
 	protected $gateway;
 
@@ -26,7 +34,10 @@ final class PaymentRequest {
 
 		try {
 
-			$order        = wc_get_order( $order_id );
+			$order = wc_get_order( $order_id );
+			if ( $order->is_paid() ) {
+				return $this->no_new_payment( $order );
+			}
 			$product_info = array( 'packages' => $this->get_product_info( $order ) );
 			$order_id     = $order->get_id();
 			$currency     = $order->get_currency();
@@ -102,11 +113,28 @@ final class PaymentRequest {
 				throw new Exception( sprintf( 'Execute LINE Pay Request API failed. Return code: %s. Response message: %s', $result->returnCode, $result->returnMessage ) );
 			}
 
-			$order->update_meta_data( '_moksafowo_linepay_payment_status', Constants::PAYMENT_STATUS_RESERVED );
-			$order->update_meta_data( '_moksafowo_linepay_reserved_transaction_id', $result->info->transactionId );
-			$order->update_meta_data( '_moksafowo_linepay_reserved_amount', (string) $std_amount );
-			$order->update_meta_data( '_moksafowo_linepay_capture', $capture ? 'yes' : 'no' );
-			$order->save();
+			// 等回應時，另一個分頁可能正在付款或已經付清：不蓋掉那筆的交易編號，也不再帶顧客去付款。
+			if ( ! PaidOrder::hold( $order ) ) {
+				return $this->no_new_payment( $order );
+			}
+			try {
+				$order = PaidOrder::reload( $order );
+				if ( self::has_payment( $order ) ) {
+					return $this->no_new_payment( $order );
+				}
+				$transaction_id = (string) $result->info->transactionId;
+				self::close_current( $order );
+				$order->update_meta_data( Keys::LINEPAY_PAYMENT_STATUS, Constants::PAYMENT_STATUS_RESERVED );
+				$order->update_meta_data( Keys::LINEPAY_RESERVED_TXN_ID, $transaction_id );
+				$order->update_meta_data( Keys::LINEPAY_RESERVED_AMOUNT, (string) $std_amount );
+				$order->update_meta_data( Keys::LINEPAY_CAPTURE, $capture ? 'yes' : 'no' );
+				$sent                    = self::sent_transactions( $order );
+				$sent[ $transaction_id ] = (string) $std_amount;
+				$order->update_meta_data( Keys::LINEPAY_SENT_TXNS, array_slice( $sent, -20, null, true ) );
+				$order->save();
+			} finally {
+				PaidOrder::let_go( $order );
+			}
 
 			$this->check_payment_and_update_order_note( $order, 'Check payment status after requested' );
 
@@ -128,47 +156,399 @@ final class PaymentRequest {
 		}
 	}
 
-	public function confirm( $order_id, $is_checkout = true ) {
+	/** @return array<string,string> 這張單取過的交易編號 => 金額。 */
+	private static function sent_transactions( \WC_Order $order ): array {
+		$sent = $order->get_meta( Keys::LINEPAY_SENT_TXNS );
+		$list = [];
+		foreach ( is_array( $sent ) ? $sent : [] as $id => $amount ) {
+			$list[ (string) $id ] = (string) $amount;
+		}
+		// 沒有清單的訂單只認目前這筆。
+		$current = (string) $order->get_meta( Keys::LINEPAY_RESERVED_TXN_ID );
+		if ( '' !== $current && ! isset( $list[ $current ] ) ) {
+			$list[ $current ] = (string) $order->get_meta( Keys::LINEPAY_RESERVED_AMOUNT );
+		}
+		return $list;
+	}
 
+	/** 退款後重新付款會換成新的取號：先記下原本那筆已經處理完，它的返回頁再開時才不會又被確認。 */
+	private static function close_current( \WC_Order $order ): void {
+		$current = (string) $order->get_meta( Keys::LINEPAY_RESERVED_TXN_ID );
+		if ( self::is_closed( $order, $current ) ) {
+			$closed   = self::closed_transactions( $order );
+			$closed[] = $current;
+			$order->update_meta_data(
+				Keys::LINEPAY_CLOSED_TXNS,
+				array(
+					'order' => $order->get_id(),
+					'txns'  => array_slice( array_values( array_unique( $closed ) ), -20 ),
+				)
+			);
+		}
+		$order->update_meta_data( Keys::LINEPAY_CONFIRMED, false );
+	}
+
+	/** @return string[] 續扣單會從訂閱複製欄位，記的不是這張單就不算。 */
+	private static function closed_transactions( \WC_Order $order ): array {
+		$closed = $order->get_meta( Keys::LINEPAY_CLOSED_TXNS );
+		return is_array( $closed ) && $order->get_id() === (int) ( $closed['order'] ?? 0 ) ? array_map( 'strval', (array) ( $closed['txns'] ?? [] ) ) : [];
+	}
+
+	/** 這筆已經記過付款成功或已處理完：不管 LINE Pay 查詢回什麼，都不能再確認、入帳或改訂單。 */
+	private static function is_closed( \WC_Order $order, string $transaction_id ): bool {
+		if ( '' === $transaction_id ) {
+			return false;
+		}
+		if ( (string) $order->get_transaction_id() === $transaction_id || in_array( $transaction_id, self::closed_transactions( $order ), true ) ) {
+			return true;
+		}
+		// 目前這筆：確認成功過，之後不管是請款、退款還是取消授權。
+		$status = (string) $order->get_meta( Keys::LINEPAY_PAYMENT_STATUS );
+		return (string) $order->get_meta( Keys::LINEPAY_RESERVED_TXN_ID ) === $transaction_id
+			&& ( Constants::PAYMENT_STATUS_REFUNDED === $status
+				|| ( wc_string_to_bool( $order->get_meta( Keys::LINEPAY_CONFIRMED ) ) && ! in_array( $status, [ '', Constants::PAYMENT_STATUS_RESERVED ], true ) ) );
+	}
+
+	/**
+	 * 店家在後台確認一筆已處理完的交易：訂單已付款才算成功，其他要說明沒有收款。
+	 *
+	 * @throws Exception 訂單沒有付款.
+	 */
+	private static function closed_result( \WC_Order $order ): bool {
+		if ( $order->is_paid() ) {
+			return true;
+		}
+		if ( in_array( $order->get_meta( Keys::LINEPAY_PAYMENT_STATUS ), [ Constants::PAYMENT_STATUS_REFUNDED, Constants::PAYMENT_STATUS_CANCELLED ], true ) ) {
+			throw new Exception( esc_html__( 'This LINE Pay payment was already refunded or its authorization was cancelled, so no money was collected. The order is not paid.', 'moksa-for-woocommerce' ) );
+		}
+		throw new Exception( esc_html__( 'This LINE Pay transaction was already processed earlier, so it was not charged again. The order is not marked as paid. Check the transaction in the LINE Pay merchant center.', 'moksa-for-woocommerce' ) );
+	}
+
+	/**
+	 * 先前開的付款頁沒付成，而訂單已經取了新的編號：把新的那筆放回去，訂單狀態不動。
+	 * 查不到、或查到已扣款，回 false 照一般流程處理。
+	 */
+	private function keep_newer( \WC_Order $order, string $transaction_id, string $newer, string $newer_amount ): bool {
 		try {
+			$check = $this->check( $order, $transaction_id );
+		} catch ( Exception $e ) {
+			LinePay::log( sprintf( '[confirm][order_id:%s] check failed: %s', $order->get_id(), $e->getMessage() ), 'error' );
+			return false;
+		}
+		$code  = (string) $check->returnCode;
+		$order = PaidOrder::reload( $order );
+		if ( $order->is_paid() || ! in_array( $code, [ StatusCode::UNAUTH, StatusCode::AUTHED, StatusCode::CANCELLED_EXPIRED, StatusCode::FAILED ], true ) ) {
+			return false;
+		}
+		$order->update_meta_data( Keys::LINEPAY_RESERVED_TXN_ID, $newer );
+		$order->update_meta_data( Keys::LINEPAY_RESERVED_AMOUNT, $newer_amount );
+		$order->delete_meta_data( Keys::LINEPAY_UNCLEAR_TXN );
+		$order->save();
+		$order->add_order_note(
+			\Moksafowo\Order\Note::build(
+				/* translators: %s: LINE Pay message */
+				sprintf( __( 'LINE Pay could not confirm the payment, so its status was checked: %s', 'moksa-for-woocommerce' ), (string) $check->returnMessage ),
+				[
+					__( 'Status code', 'moksa-for-woocommerce' )    => $code,
+					__( 'Transaction ID', 'moksa-for-woocommerce' ) => $transaction_id,
+				]
+			)
+		);
+		return true;
+	}
 
-			$order = wc_get_order( $order_id );
+	private static function uses_line_pay( \WC_Order $order ): bool {
+		return str_starts_with( (string) $order->get_payment_method(), Constants::ID );
+	}
+
+	/** 已授權、等店家請款。 */
+	private static function is_waiting_for_capture( \WC_Order $order ): bool {
+		return self::is_authorized_not_captured( $order ) && $order->has_status( 'on-hold' );
+	}
+
+	/** 錢已經收到或正在處理，不能再扣一筆。取消後才收到錢的訂單在保留中，不算已付款，要另外看。 */
+	private static function has_payment( \WC_Order $order ): bool {
+		return $order->is_paid()
+			|| $order->has_status( 'refunded' )
+			|| self::is_waiting_for_capture( $order )
+			|| ( $order->has_status( 'on-hold' ) && 'yes' === $order->get_meta( Keys::PAID_AFTER_CANCEL ) );
+	}
+
+	/** 已經付清或另一筆正在處理：不帶顧客去付新的一筆。 */
+	private function no_new_payment( \WC_Order $order ): array {
+		$order = PaidOrder::reload( $order );
+		return array(
+			'result'   => 'success',
+			'redirect' => $this->result_url( $order, $order->is_paid() ? self::RESULT_ALREADY_PAID : self::RESULT_CHECKING ),
+		);
+	}
+
+	private function result_url( \WC_Order $order, string $result = '' ): string {
+		$url = $this->get_return_url( $order );
+		return '' === $result ? $url : add_query_arg( self::RESULT_ARG, $result, $url );
+	}
+
+	/** @return never */
+	private function go_to_order( \WC_Order $order, string $result = '' ): void {
+		wp_safe_redirect( $this->result_url( $order, $result ) );
+		exit;
+	}
+
+	/** LINE Pay 沒有明確答覆這筆有沒有扣款：不再送一次，請店家核對。 */
+	private function ask_store_to_check( \WC_Order $order, string $transaction_id ): void {
+		PaidOrder::ask_to_check(
+			$order,
+			$transaction_id,
+			sprintf(
+				/* translators: %s: LINE Pay transaction ID */
+				__( 'LINE Pay did not clearly answer whether transaction %s was charged. It was not sent again. Check it in the LINE Pay merchant center before shipping or asking the customer to pay again.', 'moksa-for-woocommerce' ),
+				$transaction_id
+			),
+			LinePay::is_sandbox()
+		);
+	}
+
+	/** 店家核對後把訂單改回待付款，顧客就能再付；顧客自己觸發的狀態變更不算。 */
+	public static function forget_unclear( $order_id, $order = null ): void {
+		if ( ! $order instanceof \WC_Order || '' === (string) $order->get_meta( Keys::LINEPAY_UNCLEAR_TXN ) || ! current_user_can( 'edit_shop_orders' ) ) {
+			return;
+		}
+		$order->delete_meta_data( Keys::LINEPAY_UNCLEAR_TXN );
+		$order->save_meta_data();
+	}
+
+	/**
+	 * 確認這筆之前，先弄清楚之前送出、結果不明的另一筆有沒有扣款。
+	 * 回空字串才能確認這筆；其他是要告訴顧客的結果。
+	 */
+	private function settle_unclear( \WC_Order $order, string $transaction_id ): string {
+		$unclear = (string) $order->get_meta( Keys::LINEPAY_UNCLEAR_TXN );
+		if ( '' === $unclear || $unclear === $transaction_id ) {
+			return '';
+		}
+		if ( self::is_closed( $order, $unclear ) ) {
+			$order->delete_meta_data( Keys::LINEPAY_UNCLEAR_TXN );
+			$order->save();
+			return '';
+		}
+		try {
+			$code = (string) $this->check( $order, $unclear )->returnCode;
+		} catch ( Exception $e ) {
+			LinePay::log( sprintf( '[confirm][order_id:%s] check failed: %s', $order->get_id(), $e->getMessage() ), 'error' );
+			$code = '';
+		}
+		if ( StatusCode::COMPLETED === $code ) {
+			$order->add_order_note(
+				sprintf(
+					/* translators: %s: LINE Pay transaction ID */
+					__( 'LINE Pay shows that the earlier transaction %s went through, so it was recorded on this order.', 'moksa-for-woocommerce' ),
+					$unclear
+				)
+			);
+			$this->record_completed( $order, $unclear, self::sent_transactions( $order )[ $unclear ] ?? '' );
+			return $this->leave_unconfirmed( $order, $transaction_id );
+		}
+		if ( in_array( $code, [ StatusCode::UNAUTH, StatusCode::AUTHED, StatusCode::CANCELLED_EXPIRED, StatusCode::FAILED ], true ) ) {
+			$order->delete_meta_data( Keys::LINEPAY_UNCLEAR_TXN );
+			$order->save();
+			return '';
+		}
+		if ( ! $order->has_status( 'on-hold' ) ) {
+			$order->update_status( 'on-hold' );
+		}
+		PaidOrder::ask_to_check(
+			$order,
+			$transaction_id,
+			sprintf(
+				/* translators: 1: LINE Pay transaction ID that was not confirmed, 2: earlier LINE Pay transaction ID with an unknown result */
+				__( 'The customer came back from LINE Pay with another payment (transaction %1$s), but it is still unclear whether transaction %2$s was charged. Transaction %1$s was not confirmed, so LINE Pay did not charge it. Check transaction %2$s in the LINE Pay merchant center. If it was not charged, change the order status to Pending payment so the customer can pay again.', 'moksa-for-woocommerce' ),
+				$transaction_id,
+				$unclear
+			),
+			LinePay::is_sandbox()
+		);
+		return self::RESULT_CHECKING;
+	}
+
+	/** LINE Pay 查詢回「已完成」的那一筆記到訂單上。 */
+	private function record_completed( \WC_Order $order, string $transaction_id, string $amount ): void {
+		if ( self::is_closed( $order, $transaction_id ) ) {
+			return;
+		}
+		$order->update_meta_data( Keys::LINEPAY_CONFIRMED, true );
+		$order->update_meta_data( Keys::LINEPAY_RESERVED_TXN_ID, $transaction_id );
+		$order->update_meta_data( Keys::LINEPAY_RESERVED_AMOUNT, $amount );
+		$order->delete_meta_data( Keys::LINEPAY_UNCLEAR_TXN );
+		// 只授權的付款，LINE Pay 沒有說明查詢時會不會也回「已完成」：一律當成等店家請款，不直接入帳。
+		if ( 'no' === $order->get_meta( Keys::LINEPAY_CAPTURE ) ) {
+			$order->update_meta_data( Keys::LINEPAY_PAYMENT_STATUS, Constants::PAYMENT_STATUS_AUTHED );
+			$order->save();
+			$order->update_status( 'on-hold', __( 'The LINE Pay payment is authorized and awaiting confirmation', 'moksa-for-woocommerce' ) );
+			return;
+		}
+		$order->update_meta_data( Keys::LINEPAY_PAYMENT_STATUS, Constants::PAYMENT_STATUS_CONFIRMED );
+		$order->update_meta_data( Keys::LINEPAY_BALANCED_AMOUNT, $amount );
+		$order->save();
+		PaidOrder::complete( $order, $transaction_id );
+	}
+
+	/** 這筆沒有送出確認扣款：先向 LINE Pay 查清楚狀態，才告訴顧客和店家沒扣款。 */
+	private function leave_unconfirmed( \WC_Order $order, string $transaction_id ): string {
+		try {
+			$code = (string) $this->check( $order, $transaction_id )->returnCode;
+		} catch ( Exception $e ) {
+			LinePay::log( sprintf( '[confirm][order_id:%s] check failed: %s', $order->get_id(), $e->getMessage() ), 'error' );
+			$code = '';
+		}
+		if ( StatusCode::COMPLETED === $code && $order->is_paid() ) {
+			PaidOrder::duplicate_payment( $order, 'LINE Pay', $transaction_id, LinePay::is_sandbox() );
+			return self::RESULT_CHECKING;
+		}
+		if ( ! in_array( $code, [ StatusCode::UNAUTH, StatusCode::AUTHED, StatusCode::CANCELLED_EXPIRED, StatusCode::FAILED ], true ) ) {
+			$this->ask_store_to_check( $order, $transaction_id );
+			return self::RESULT_CHECKING;
+		}
+		// 有交易編號才是真的用別家付清；貨到付款這類也會是處理中，不能跟顧客說已付清。
+		if ( ! self::uses_line_pay( $order ) && ! ( $order->is_paid() && '' !== (string) $order->get_transaction_id() ) ) {
+			PaidOrder::note_once(
+				$order,
+				'unconfirmed:' . $transaction_id,
+				sprintf(
+					/* translators: 1: LINE Pay transaction ID, 2: payment method now set on the order */
+					__( 'The customer came back from a LINE Pay page opened earlier (transaction %1$s), but the payment method of this order has since been changed to %2$s. The payment was not confirmed, so LINE Pay did not charge it. The order was not changed.', 'moksa-for-woocommerce' ),
+					$transaction_id,
+					$order->get_payment_method_title() ?: $order->get_payment_method()
+				),
+				LinePay::is_sandbox()
+			);
+			return self::RESULT_NOT_CHARGED;
+		}
+		PaidOrder::note_once(
+			$order,
+			'unconfirmed:' . $transaction_id,
+			sprintf(
+				/* translators: %s: LINE Pay transaction ID */
+				__( 'The customer came back from LINE Pay with another payment (transaction %s), but this order was already paid or another payment was in progress. This payment was not confirmed, so LINE Pay did not charge it.', 'moksa-for-woocommerce' ),
+				$transaction_id
+			),
+			LinePay::is_sandbox()
+		);
+		return $order->is_paid() ? self::RESULT_ALREADY_PAID : self::RESULT_CHECKING;
+	}
+
+	/**
+	 * $transaction_id：LINE Pay 導回時帶的交易編號；店家在後台確認時沒有，用訂單上目前這筆。
+	 *
+	 * @throws Exception 店家在後台確認時，沒有確認成功就丟出原因.
+	 */
+	public function confirm( $order_id, $is_checkout = true, string $transaction_id = '' ) {
+
+		$order   = wc_get_order( $order_id );
+		$sending = false;
+		$newer   = null;
+		try {
 
 			if ( ! $order ) {
 				throw new Exception( 'Cant find order by order_id:' . $order_id );
 			}
 
-			if ( wc_string_to_bool( $order->get_meta( '_moksafowo_linepay_confirmed' ) ) ) {
-				$payment_status = $order->get_meta( '_moksafowo_linepay_payment_status' );
-				if ( Constants::PAYMENT_STATUS_CONFIRMED === $payment_status ) {
-					LinePay::log( sprintf( '[confirm][order_id:%s] Already confirmed, skipping duplicate call', $order_id ) );
-					if ( $is_checkout ) {
-						wp_safe_redirect( $this->get_return_url( $order ) );
-						exit;
-					}
-					return true;
+			$sent = self::sent_transactions( $order );
+			if ( '' === $transaction_id ) {
+				$transaction_id = (string) $order->get_meta( Keys::LINEPAY_RESERVED_TXN_ID );
+			}
+			if ( self::is_closed( $order, $transaction_id ) ) {
+				LinePay::log( sprintf( '[confirm][order_id:%s] transaction %s was already settled — not confirmed again', $order_id, $transaction_id ) );
+				if ( $is_checkout ) {
+					$this->go_to_order( $order );
 				}
-				LinePay::log( sprintf( '[confirm][order_id:%s] Confirmation in progress, waiting...', $order_id ) );
+				return self::closed_result( $order );
+			}
+			if ( ! isset( $sent[ $transaction_id ] ) ) {
+				LinePay::log( sprintf( '[confirm][order_id:%s] transaction %s was not requested by this order — not confirmed', $order_id, $transaction_id ), 'error' );
+				if ( $is_checkout ) {
+					$this->go_to_order( $order, self::RESULT_CHECKING );
+				}
+				throw new Exception( 'This LINE Pay transaction was not requested by this order.' );
+			}
+
+			// 檢查和扣款要在同一個鎖裡，別家金流才不會在中間把訂單付清。
+			if ( ! PaidOrder::hold( $order ) ) {
+				$order = PaidOrder::reload( $order );
+				// 同一筆可能正由另一個請求確認，結果由它處理。
+				if ( $transaction_id !== (string) $order->get_meta( Keys::LINEPAY_RESERVED_TXN_ID ) || ! wc_string_to_bool( $order->get_meta( Keys::LINEPAY_CONFIRMED ) ) ) {
+					$this->leave_unconfirmed( $order, $transaction_id );
+				}
+				if ( $is_checkout ) {
+					$this->go_to_order( $order, self::RESULT_CHECKING );
+				}
+				throw new Exception( 'Another payment for this order is being processed.' );
+			}
+			$order = PaidOrder::reload( $order );
+
+			$payment_status = (string) $order->get_meta( Keys::LINEPAY_PAYMENT_STATUS );
+			$is_current     = $transaction_id === (string) $order->get_meta( Keys::LINEPAY_RESERVED_TXN_ID );
+			if ( self::is_closed( $order, $transaction_id ) ) {
+				LinePay::log( sprintf( '[confirm][order_id:%s] Already confirmed, skipping duplicate call', $order_id ) );
+				if ( $is_checkout ) {
+					$this->go_to_order( $order );
+				}
+				return self::closed_result( $order );
+			}
+			$result = self::has_payment( $order ) || ! self::uses_line_pay( $order )
+				? $this->leave_unconfirmed( $order, $transaction_id )
+				: $this->settle_unclear( $order, $transaction_id );
+			if ( '' !== $result ) {
+				if ( $is_checkout ) {
+					$this->go_to_order( $order, $result );
+				}
+				throw new Exception( 'This order is already paid, or an earlier LINE Pay payment is still unclear, so LINE Pay was not charged.' );
+			}
+			if ( $is_checkout && Constants::PAYMENT_STATUS_RESERVED !== $payment_status ) {
+				LinePay::log( sprintf( 'invalid status: %s to handle callback for order id: %s', $payment_status, $order_id ) );
+				$this->go_to_order( $order );
 			}
 
 			$currency = $order->get_currency();
 
 			// 訂單金額被改過就不能拿新金額 confirm 舊的預約交易。
 			$std_amount          = Currency::get_standardized( $order->get_total(), $currency );
-			$reserved_std_amount = (string) $order->get_meta( '_moksafowo_linepay_reserved_amount' );
+			$reserved_std_amount = $sent[ $transaction_id ];
 			if ( '' === $reserved_std_amount ) {
 				$reserved_std_amount = $std_amount;
 			}
 
 			if ( (string) $std_amount !== (string) $reserved_std_amount ) {
+				if ( $is_checkout ) {
+					PaidOrder::note_once(
+						$order,
+						'amount:' . $transaction_id,
+						sprintf(
+							/* translators: 1: LINE Pay transaction ID, 2: amount of that transaction, 3: current order total */
+							__( 'The customer came back from a LINE Pay page opened before the order total changed (transaction %1$s was for %2$s, and the order total is now %3$s). The payment was not confirmed, so LINE Pay did not charge it. The order was not changed.', 'moksa-for-woocommerce' ),
+							$transaction_id,
+							$reserved_std_amount,
+							$std_amount
+						),
+						LinePay::is_sandbox()
+					);
+					$this->go_to_order( $order, self::RESULT_AMOUNT );
+				}
 				throw new Exception( sprintf( Constants::LOG_TEMPLATE_CONFIRM_FAILURE_MISMATCH_ORDER_AMOUNT, $std_amount, $reserved_std_amount ) );
 			}
 
-			$order->update_meta_data( '_moksafowo_linepay_confirmed', true );
+			$sending = true;
+			if ( ! $is_current ) {
+				$newer = array( (string) $order->get_meta( Keys::LINEPAY_RESERVED_TXN_ID ), (string) $order->get_meta( Keys::LINEPAY_RESERVED_AMOUNT ) );
+			}
+			$order->update_meta_data( Keys::LINEPAY_CONFIRMED, true );
+			// 送出前就記下，程式中斷也知道這筆可能已扣款；有明確結果才清掉。
+			$order->update_meta_data( Keys::LINEPAY_UNCLEAR_TXN, $transaction_id );
+			// 之後查詢、請款、取消授權都用正在確認的這筆，不是最後取號的那筆。
+			$order->update_meta_data( Keys::LINEPAY_RESERVED_TXN_ID, $transaction_id );
+			$order->update_meta_data( Keys::LINEPAY_RESERVED_AMOUNT, (string) $reserved_std_amount );
 			$order->save();
 
-			$reserved_transaction_id = $order->get_meta( '_moksafowo_linepay_reserved_transaction_id' );
-			$url                     = Url::request_url( Constants::REQUEST_TYPE_CONFIRM, array( 'transaction_id' => $reserved_transaction_id ) );
+			$url = Url::request_url( Constants::REQUEST_TYPE_CONFIRM, array( 'transaction_id' => $transaction_id ) );
 			LinePay::log( sprintf( '[confirm][order_id:%s] http request url : %s', $order_id, $url ) );
 
 			$body = array(
@@ -196,6 +576,17 @@ final class PaymentRequest {
 				throw new Exception( sprintf( 'Execute LINE Pay Confirm API failed. Return code: %s. Return Message: %s', $result->returnCode, $result->returnMessage ) );
 			}
 
+			// 確認期間訂單可能被別的程式改過。
+			$order = PaidOrder::reload( $order );
+			$order->delete_meta_data( Keys::LINEPAY_UNCLEAR_TXN );
+			$order->save();
+			if ( PaidOrder::second_payment( $order, 'LINE Pay', $transaction_id, LinePay::is_sandbox() ) ) {
+				if ( $is_checkout ) {
+					$this->go_to_order( $order );
+				}
+				return true;
+			}
+
 			$confirmed_amount = 0;
 			foreach ( $result->info->payInfo as $item ) {
 				$confirmed_amount += $item->amount;
@@ -206,10 +597,12 @@ final class PaymentRequest {
 			}
 
 			// 先授權後請款：confirm 只授權，商家按確認請款才入帳。
-			if ( 'no' === $order->get_meta( '_moksafowo_linepay_capture' ) ) {
-				$order->update_meta_data( '_moksafowo_linepay_payment_status', Constants::PAYMENT_STATUS_AUTHED );
+			if ( 'no' === $order->get_meta( Keys::LINEPAY_CAPTURE ) ) {
+				$order->update_meta_data( Keys::LINEPAY_PAYMENT_STATUS, Constants::PAYMENT_STATUS_AUTHED );
 				$order->save();
-				$order->update_status( 'on-hold', __( 'The LINE Pay payment is authorized and awaiting confirmation', 'moksa-for-woocommerce' ) );
+				if ( ! $order->is_paid() ) {
+					$order->update_status( 'on-hold', __( 'The LINE Pay payment is authorized and awaiting confirmation', 'moksa-for-woocommerce' ) );
+				}
 				if ( $is_checkout ) {
 					WC()->cart->empty_cart();
 					wp_safe_redirect( $this->get_return_url( $order ) );
@@ -218,11 +611,11 @@ final class PaymentRequest {
 				return true;
 			}
 
-			\Moksafowo\Modules\Shared\Gateways\PaidOrder::complete( $order, (string) $result->info->transactionId );
+			PaidOrder::complete( $order, $transaction_id );
 
 			$std_confirmed_amount = Currency::get_standardized( $confirmed_amount );
-			$order->update_meta_data( '_moksafowo_linepay_transaction_balanced_amount', $std_confirmed_amount );
-			$order->update_meta_data( '_moksafowo_linepay_payment_status', Constants::PAYMENT_STATUS_CONFIRMED );
+			$order->update_meta_data( Keys::LINEPAY_BALANCED_AMOUNT, $std_confirmed_amount );
+			$order->update_meta_data( Keys::LINEPAY_PAYMENT_STATUS, Constants::PAYMENT_STATUS_CONFIRMED );
 			$order->save();
 
 			if ( $is_checkout ) {
@@ -236,16 +629,25 @@ final class PaymentRequest {
 
 			LinePay::log( 'process payment confirm error:' . $e->getMessage() );
 
-			if ( strpos( $e->getMessage(), '1172' ) === false ) {
-				$order->update_meta_data( '_moksafowo_linepay_confirmed', false );
+			if ( ! $order ) {
+				throw $e;
+			}
+			if ( $sending && strpos( $e->getMessage(), '1172' ) === false ) {
+				$order->update_meta_data( Keys::LINEPAY_CONFIRMED, false );
 				$order->save();
 			}
 
-			if ( $is_checkout ) {
-				do_action( 'moksafowo_linepay_process_confirm_failed', $order );
-			} else {
+			if ( ! $is_checkout ) {
 				throw $e;
 			}
+			// 還沒送出確認就沒有扣款，不用查狀態，訂單也不動。
+			if ( ! $sending ) {
+				$this->go_to_order( $order );
+			}
+			if ( null !== $newer && $this->keep_newer( $order, $transaction_id, ...$newer ) ) {
+				$this->go_to_order( $order );
+			}
+			do_action( 'moksafowo_linepay_process_confirm_failed', $order );
 		}
 	}
 
@@ -253,8 +655,13 @@ final class PaymentRequest {
 
 		WC()->session->set( 'order_awaiting_payment', false );
 
+		$result = '';
 		try {
 
+			$order = PaidOrder::reload( $order );
+			if ( $order->is_paid() ) {
+				return;
+			}
 			$check_status = $this->check( $order );
 			$check_code   = $check_status->returnCode;
 			$check_msg    = $check_status->returnMessage;
@@ -268,33 +675,27 @@ final class PaymentRequest {
 				)
 			);
 
+			$checked = (string) $order->get_meta( Keys::LINEPAY_RESERVED_TXN_ID );
+			if ( $checked === (string) $order->get_meta( Keys::LINEPAY_UNCLEAR_TXN ) && in_array( $check_code, [ StatusCode::AUTHED, StatusCode::CANCELLED_EXPIRED, StatusCode::FAILED ], true ) ) {
+				$order->delete_meta_data( Keys::LINEPAY_UNCLEAR_TXN );
+			}
+
 			if ( StatusCode::COMPLETED === $check_code ) {
-				$url            = Url::request_url( Constants::REQUEST_TYPE_DETAILS, array( 'transaction_id' => $order->get_meta( '_moksafowo_linepay_reserved_transaction_id' ) ) );
-				$request_args   = $this->build_execute_request_args( $url, null, 20, 'GET' );
-				$payment_detail = $this->execute( $url, $request_args, 20 );
-				if ( $payment_detail ) {
-					$order->update_meta_data( '_moksafowo_linepay_confirmed', true );
-					$order->update_meta_data( '_moksafowo_linepay_payment_status', Constants::PAYMENT_STATUS_CONFIRMED );
-					$order->update_meta_data( '_moksafowo_linepay_transaction_balanced_amount', $payment_detail->info->amount );
-					$order->save();
-					\Moksafowo\Modules\Shared\Gateways\PaidOrder::complete( $order, (string) $payment_detail->info->transactionId );
-				}
-				wp_safe_redirect( $this->get_return_url( $order ) );
-				exit;
+				$this->record_completed( $order, $checked, (string) $order->get_meta( Keys::LINEPAY_RESERVED_AMOUNT ) );
 			} elseif ( StatusCode::AUTHED === $check_code ) {
-				$order->update_meta_data( '_moksafowo_linepay_payment_status', Constants::PAYMENT_STATUS_AUTHED );
+				$order->update_meta_data( Keys::LINEPAY_PAYMENT_STATUS, Constants::PAYMENT_STATUS_AUTHED );
 				$order->save();
 				$order->update_status( 'on-hold' );
 				$order->add_order_note( __( 'The LINE Pay payment is authorized and awaiting confirmation', 'moksa-for-woocommerce' ) );
 
 			} elseif ( StatusCode::CANCELLED_EXPIRED === $check_code ) {
-				$order->update_meta_data( '_moksafowo_linepay_payment_status', Constants::PAYMENT_STATUS_CANCELLED );
+				$order->update_meta_data( Keys::LINEPAY_PAYMENT_STATUS, Constants::PAYMENT_STATUS_CANCELLED );
 				$order->save();
 				$order->update_status( LinePay::fail_order_status() );
 				$order->add_order_note( __( 'The LINE Pay payment was cancelled or has expired', 'moksa-for-woocommerce' ) );
 
 			} elseif ( StatusCode::FAILED === $check_code ) {
-				$order->update_meta_data( '_moksafowo_linepay_payment_status', Constants::PAYMENT_STATUS_FAILED );
+				$order->update_meta_data( Keys::LINEPAY_PAYMENT_STATUS, Constants::PAYMENT_STATUS_FAILED );
 				$order->save();
 				$order->update_status( LinePay::fail_order_status() );
 				$order->add_order_note( __( 'The LINE Pay transaction failed', 'moksa-for-woocommerce' ) );
@@ -308,19 +709,24 @@ final class PaymentRequest {
 						$check_code
 					)
 				);
+				$this->ask_store_to_check( $order, $checked );
+				$result = self::RESULT_CHECKING;
 			}
 		} catch ( Exception $e ) {
 			LinePay::log( 'check status failed, error:' . $e->getMessage(), 'error' );
+			// 確認和查詢都沒有答覆：可能已扣款，轉保留才不會讓顧客再付一次。
+			$order->update_status( 'on-hold' );
+			$this->ask_store_to_check( $order, (string) $order->get_meta( Keys::LINEPAY_RESERVED_TXN_ID ) );
+			$result = self::RESULT_CHECKING;
 		} finally {
-			wp_safe_redirect( $this->get_return_url( $order ) );
-			exit;
+			$this->go_to_order( $order, $result );
 		}
 	}
 
 	public function cancel( $order_id ): void {
 
 		$order                   = wc_get_order( $order_id );
-		$reserved_transaction_id = $order->get_meta( '_moksafowo_linepay_reserved_transaction_id' );
+		$reserved_transaction_id = $order->get_meta( Keys::LINEPAY_RESERVED_TXN_ID );
 
 		WC()->session->set( 'order_awaiting_payment', false );
 
@@ -369,8 +775,8 @@ final class PaymentRequest {
 	}
 
 	public static function is_authorized_not_captured( \WC_Order $order ): bool {
-		return 'no' === $order->get_meta( '_moksafowo_linepay_capture' )
-			&& Constants::PAYMENT_STATUS_AUTHED === $order->get_meta( '_moksafowo_linepay_payment_status' )
+		return 'no' === $order->get_meta( Keys::LINEPAY_CAPTURE )
+			&& Constants::PAYMENT_STATUS_AUTHED === $order->get_meta( Keys::LINEPAY_PAYMENT_STATUS )
 			&& wc_string_to_bool( $order->get_meta( Keys::LINEPAY_CONFIRMED ) );
 	}
 
@@ -383,7 +789,7 @@ final class PaymentRequest {
 		}
 
 		if ( 0.0 === (float) $left ) {
-			$url = Url::request_url( Constants::REQUEST_TYPE_VOID, array( 'transaction_id' => (string) $order->get_meta( '_moksafowo_linepay_reserved_transaction_id' ) ) );
+			$url = Url::request_url( Constants::REQUEST_TYPE_VOID, array( 'transaction_id' => (string) $order->get_meta( Keys::LINEPAY_RESERVED_TXN_ID ) ) );
 			try {
 				$resp = $this->execute( $url, $this->build_execute_request_args( $url, null ) );
 			} catch ( Exception $e ) {
@@ -393,7 +799,7 @@ final class PaymentRequest {
 			if ( '0000' !== (string) ( $resp->returnCode ?? '' ) ) {
 				return $this->refund_before_capture_failed( $order, sprintf( '%s %s', (string) ( $resp->returnCode ?? '' ), (string) ( $resp->returnMessage ?? '' ) ) );
 			}
-			$order->update_meta_data( '_moksafowo_linepay_payment_status', Constants::PAYMENT_STATUS_CANCELLED );
+			$order->update_meta_data( Keys::LINEPAY_PAYMENT_STATUS, Constants::PAYMENT_STATUS_CANCELLED );
 			$order->save();
 			$order->add_order_note(
 				/* translators: %s: refund amount */
@@ -408,7 +814,7 @@ final class PaymentRequest {
 			// 1199、1280–1298：LINE Pay 會自動取消這筆付款。
 			$code = (int) $e->getCode();
 			if ( 1199 === $code || ( $code >= 1280 && $code <= 1298 ) ) {
-				$order->update_meta_data( '_moksafowo_linepay_payment_status', Constants::PAYMENT_STATUS_CANCELLED );
+				$order->update_meta_data( Keys::LINEPAY_PAYMENT_STATUS, Constants::PAYMENT_STATUS_CANCELLED );
 				$order->save();
 				$note = __( 'LINE Pay cancelled the whole payment after the capture failed, so the customer has not been charged anything for this order. Check the order and collect payment again if needed.', 'moksa-for-woocommerce' );
 				\Moksafowo\Refund\Guard::flag( $order, (string) $order->get_total(), $note );
@@ -451,7 +857,24 @@ final class PaymentRequest {
 	 * @throws Exception When the capture request fails（code 是 LINE Pay 的 returnCode）.
 	 */
 	public function capture( \WC_Order $order, ?string $std_amount = null ): bool {
-		$transaction_id = (string) $order->get_meta( '_moksafowo_linepay_reserved_transaction_id' );
+		if ( ! PaidOrder::hold( $order ) ) {
+			throw new Exception( esc_html__( 'Another request is handling this order. Please try again shortly.', 'moksa-for-woocommerce' ), 409 );
+		}
+		try {
+			return $this->capture_now( $order, $std_amount );
+		} finally {
+			PaidOrder::let_go( $order );
+		}
+	}
+
+	/** @throws Exception 訂單已由別筆付清，或請款失敗. */
+	private function capture_now( \WC_Order $order, ?string $std_amount ): bool {
+		// 店家可能先手動把訂單改成處理中，那種單沒有交易編號，照樣要能請款。
+		$fresh = PaidOrder::reload( $order );
+		if ( $fresh->is_paid() && ! in_array( (string) $fresh->get_transaction_id(), [ '', (string) $order->get_meta( Keys::LINEPAY_RESERVED_TXN_ID ) ], true ) ) {
+			throw new Exception( esc_html__( 'This order is already paid, so LINE Pay was not asked to capture the authorized payment.', 'moksa-for-woocommerce' ), 409 );
+		}
+		$transaction_id = (string) $order->get_meta( Keys::LINEPAY_RESERVED_TXN_ID );
 		$currency       = $order->get_currency();
 		$std_amount     = $std_amount ?? Currency::get_standardized( (float) $order->get_total() - (float) $order->get_total_refunded(), $currency );
 		if ( (float) $std_amount <= 0 ) {
@@ -470,10 +893,10 @@ final class PaymentRequest {
 		if ( ! $result || '0000' !== $result->returnCode ) {
 			throw new Exception( esc_html( sprintf( 'Execute LINE Pay Capture API failed. Return code: %s. Return Message: %s', $result->returnCode ?? '', $result->returnMessage ?? '' ) ), (int) ( $result->returnCode ?? 0 ) );
 		}
-		$order->update_meta_data( '_moksafowo_linepay_transaction_balanced_amount', $std_amount );
-		$order->update_meta_data( '_moksafowo_linepay_payment_status', Constants::PAYMENT_STATUS_CONFIRMED );
+		$order->update_meta_data( Keys::LINEPAY_BALANCED_AMOUNT, $std_amount );
+		$order->update_meta_data( Keys::LINEPAY_PAYMENT_STATUS, Constants::PAYMENT_STATUS_CONFIRMED );
 		$order->save();
-		\Moksafowo\Modules\Shared\Gateways\PaidOrder::complete( $order, (string) ( $result->info->transactionId ?? $transaction_id ) );
+		PaidOrder::complete( $order, (string) ( $result->info->transactionId ?? $transaction_id ) );
 		return true;
 	}
 
@@ -531,9 +954,9 @@ final class PaymentRequest {
 		return null;
 	}
 
-	public function check( $order ) {
+	public function check( $order, string $transaction_id = '' ) {
 
-		$reserved_transaction_id = $order->get_meta( '_moksafowo_linepay_reserved_transaction_id' );
+		$reserved_transaction_id = '' !== $transaction_id ? $transaction_id : $order->get_meta( Keys::LINEPAY_RESERVED_TXN_ID );
 
 		if ( empty( $reserved_transaction_id ) ) {
 			throw new Exception( esc_html__( 'no transaction_id is found', 'moksa-for-woocommerce' ) );
@@ -632,7 +1055,7 @@ final class PaymentRequest {
 		$order->update_meta_data( \Moksafowo\Order\Meta\Keys::LINEPAY_REFUND_TRANSACTION_ID, $refund_ids );
 
 		if ( ! $is_partial_refund ) {
-			$order->update_meta_data( '_moksafowo_linepay_payment_status', Constants::PAYMENT_STATUS_REFUNDED );
+			$order->update_meta_data( Keys::LINEPAY_PAYMENT_STATUS, Constants::PAYMENT_STATUS_REFUNDED );
 		}
 
 		$order->save();

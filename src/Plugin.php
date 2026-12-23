@@ -8,6 +8,26 @@ defined( 'ABSPATH' ) || exit;
 
 final class Plugin {
 
+	/** 加密存放的金鑰。這些模組關著時也能在設定頁填金鑰，所以加解密不跟著模組開關。 */
+	public const ENCRYPTED_OPTIONS = [
+		'moksafowo_payuni_payment_hashkey',
+		'moksafowo_payuni_payment_hashiv',
+		'moksafowo_payuni_payment_hashkey_test',
+		'moksafowo_payuni_payment_hashiv_test',
+		'moksafowo_linepay_channel_secret',
+		'moksafowo_linepay_sandbox_channel_secret',
+		'moksafowo_ktj_password',
+		'moksafowo_sf_app_key',
+		'moksafowo_sf_sandbox_app_key',
+		'moksafowo_sf_app_secret',
+		'moksafowo_sf_aes_key',
+		'moksafowo_sf_sandbox_app_secret',
+		'moksafowo_sf_sandbox_aes_key',
+		'moksafowo_sf_monthly_card',
+		'moksafowo_sf_push_key',
+		'moksafowo_sf_push_test_key',
+	];
+
 	private static ?self $instance = null;
 
 	private ModuleRegistry $modules;
@@ -80,7 +100,12 @@ final class Plugin {
 		add_filter( 'woocommerce_order_query_args', [ Order\Lookup::class, 'translate' ] );
 		add_filter( 'woocommerce_order_data_store_cpt_get_orders_query', [ Order\Lookup::class, 'translate_cpt' ], 10, 2 );
 		// Action Scheduler 在背景執行，不能只在模組啟用時掛。
-		add_action( 'moksafowo_paid_order_retry', [ Modules\Shared\Gateways\PaidOrder::class, 'retry' ], 10, 2 );
+		add_action( 'moksafowo_paid_order_retry', [ Modules\Shared\Gateways\PaidOrder::class, 'retry' ], 10, 4 );
+		add_action( 'woocommerce_order_status_changed', [ Modules\Shared\Gateways\PaidOrder::class, 'leave_hold' ], 10, 4 );
+		add_action( 'moksafowo_notice_digest_send', [ Modules\Shared\Gateways\NoticeDigest::class, 'send' ] );
+		if ( is_admin() ) {
+			Modules\Shared\Gateways\PaymentReview::init();
+		}
 		// 要在 WC 建帳號、換掉目前使用者之前驗 nonce。
 		add_action( 'woocommerce_checkout_process', [ Http\CheckoutInput::class, 'prime' ], 0 );
 		// WP 沒有依前綴刪 option 的 API，解除安裝時照表刪。
@@ -90,6 +115,13 @@ final class Plugin {
 		}
 		add_action( 'woocommerce_admin_field_moksafowo_secret', [ Settings\SecretFields::class, 'render' ] );
 		add_filter( 'woocommerce_admin_settings_sanitize_option', [ Settings\SecretFields::class, 'sanitize_any' ], 10, 3 );
+		foreach ( self::ENCRYPTED_OPTIONS as $option ) {
+			add_filter( "pre_update_option_{$option}", [ Crypto\Vault::class, 'on_update' ], 10, 3 );
+			add_filter( "option_{$option}", [ Crypto\Vault::class, 'on_read' ], 10, 2 );
+		}
+		if ( is_admin() && self::secrets_need_sealing() ) {
+			add_action( 'init', [ Settings\SecretSealer::class, 'maybe_run' ], 20 );
+		}
 		// 解不開的金鑰清單是空的就不必載入提醒類別。清單可能在這個請求中途才寫入，所以到印通知時才看。
 		if ( is_admin() ) {
 			add_action(
@@ -104,6 +136,12 @@ final class Plugin {
 		add_action( 'woocommerce_init', [ $this, 'on_woocommerce_init' ] );
 		add_filter( 'plugin_action_links_' . MOKSAFOWO_PLUGIN_BASENAME, [ $this, 'plugin_action_links' ] );
 		add_filter( 'plugin_row_meta', [ $this, 'plugin_row_meta' ], 10, 2 );
+	}
+
+	/** 金鑰還沒全部加密，而且距離上次嘗試超過一天。放在這裡，不必載入 SecretSealer 就能判斷。 */
+	public static function secrets_need_sealing(): bool {
+		$state = get_option( 'moksafowo_secrets_sealed', '' );
+		return 'yes' !== $state && (int) $state <= time() - DAY_IN_SECONDS;
 	}
 
 	public function plugin_action_links( array $links ): array {

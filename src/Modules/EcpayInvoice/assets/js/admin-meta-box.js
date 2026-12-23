@@ -237,4 +237,18 @@
 		run( c, { action: 'moksafowo_ecpay_invoice_allowance', order_id: c.order, amount: amt, nonce: c.nonce },
 			i18n.allowance_ok, i18n.allowance_fail, i18n.allowancing );
 	} );
+
+	// 結果不明的折讓：店家到綠界後台查過後回來選。
+	$( document ).on( 'click', '.moksafowo-ecpay-invoice-meta .moksafowo-inv-allowance-resolve', function ( e ) {
+		e.preventDefault();
+		const c = ctx( $( this ) );
+		run( c, {
+			action:        'moksafowo_ecpay_invoice_allowance_resolve',
+			order_id:      c.order,
+			outcome:       c.$btn.data( 'outcome' ),
+			allowance_ref: c.$btn.closest( '.moksafowo-inv-allowance-pending' ).attr( 'data-allowance-ref' ) || '',
+			issued_no:     ( c.$box.find( '.moksafowo-inv-allowance-issued-no' ).val() || '' ).trim(),
+			nonce:         c.nonce,
+		}, i18n.resolve_ok, i18n.resolve_fail, i18n.resolving );
+	} );
 } )( jQuery );

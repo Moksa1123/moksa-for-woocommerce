@@ -3,6 +3,7 @@ declare( strict_types=1 );
 
 namespace Moksafowo\Modules\SmilepayInvoice\Operations;
 
+use Moksafowo\Modules\Shared\Invoice\PendingAllowance;
 use Moksafowo\Modules\SmilepayInvoice\Api\Helper;
 use Moksafowo\Order\Meta\Keys;
 
@@ -36,6 +37,17 @@ final class Invalid {
 		$reason = trim( $reason );
 		if ( '' === $reason ) {
 			$reason = __( 'Order cancelled', 'moksa-for-woocommerce' );
+		}
+
+		$pending = PendingAllowance::blocks_void( $order, 'smilepay' );
+		if ( null !== $pending ) {
+			return $pending;
+		}
+
+		// 發票有未作廢的折讓時速買配不肯作廢，先作廢折讓。
+		$voided = AllowanceInvalid::void_all( $order, $reason );
+		if ( ! $voided['ok'] ) {
+			return $voided;
 		}
 
 		$inv_date = (string) $order->get_meta( Keys::SMILEPAY_INVOICE_DATE );

@@ -27,6 +27,20 @@ final class TrackingInfo {
 	}
 
 	/**
+	 * 信裡要列的物流：有單號才列，沒單號的不印空欄位。
+	 *
+	 * @return array<int,array<string,string>>
+	 */
+	public static function numbered( \WC_Order $order ): array {
+		return array_values( array_filter( self::entries( $order ), static fn( array $e ): bool => '' !== $e['tracking_no'] ) );
+	}
+
+	/** 會員的訂單頁有沒有顯示單號：in_account 由會在那一頁列出單號的物流標上。 */
+	public static function shown_in_account( \WC_Order $order ): bool {
+		return $order->get_customer_id() > 0 && in_array( '1', array_column( self::numbered( $order ), 'in_account' ), true );
+	}
+
+	/**
 	 * 多包裹時單號用「, 」串起來，物流商去重；連結取第一個。
 	 *
 	 * @return array{tracking_number:string,carrier:string,tracking_url:string}
@@ -82,6 +96,7 @@ final class TrackingInfo {
 				'url'         => self::text( $e['url'] ?? '' ),
 				'mode'        => self::text( $e['mode'] ?? '' ),
 				'temp_label'  => self::text( $e['temp_label'] ?? '' ),
+				'in_account'  => self::text( $e['in_account'] ?? '' ),
 			];
 		}
 		return $out;

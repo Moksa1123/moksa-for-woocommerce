@@ -21,6 +21,7 @@ final class BlockField {
 		}
 
 		add_action( 'woocommerce_set_additional_field_value', [ __CLASS__, 'sync_to_core_city' ], 10, 4 );
+		add_filter( 'woocommerce_get_default_value_for_' . self::FIELD_ID, [ __CLASS__, 'default_from_saved_city' ], 10, 3 );
 		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'enqueue_block_assets' ] );
 		add_filter( 'body_class', [ __CLASS__, 'add_body_class' ] );
 		add_filter( 'woocommerce_get_country_locale', [ __CLASS__, 'make_tw_city_optional' ], 20 );
@@ -69,6 +70,29 @@ final class BlockField {
 		$city  = isset( $_POST[ $type . '_city' ] ) && is_string( $_POST[ $type . '_city' ] ) ? sanitize_text_field( wp_unslash( $_POST[ $type . '_city' ] ) ) : '';
 
 		$_POST[ '_wc_' . $type . '/' . self::FIELD_ID ] = self::option_value( $state, $city );
+	}
+
+	/**
+	 * 顧客存的地址只有 city、沒有鄉鎮欄位時（傳統結帳、後台或匯入的地址），照縣市和 city 帶出選項。
+	 *
+	 * 只給顧客資料用：訂單的鄉鎮已經在 city，再補值會讓訂單地址多一行。
+	 *
+	 * @param mixed  $value     其他程式已給的預設值。
+	 * @param string $group     billing 或 shipping。
+	 * @param mixed  $wc_object 顧客或訂單。
+	 * @return mixed
+	 */
+	public static function default_from_saved_city( $value, $group, $wc_object ) {
+		if ( ( null !== $value && '' !== $value ) || ! $wc_object instanceof \WC_Customer || ! in_array( $group, [ 'billing', 'shipping' ], true ) ) {
+			return $value;
+		}
+		$option = self::option_from_customer( $wc_object, $group );
+		return '' === $option ? $value : $option;
+	}
+
+	private static function option_from_customer( \WC_Customer $customer, string $group ): string {
+		$get = static fn( string $prop ): string => trim( (string) $customer->{"get_{$group}_{$prop}"}( 'edit' ) );
+		return 'TW' === $get( 'country' ) ? self::option_value( $get( 'state' ), $get( 'city' ) ) : '';
 	}
 
 	/** 同名鄉鎮第二次出現起帶 |縣市；對不上回空字串。 */
@@ -213,13 +237,31 @@ final class BlockField {
 		if ( self::order_ships_to_cvs( $order ) ) {
 			return;
 		}
-		if ( '' === $order->get_shipping_city() && '' === $order->get_billing_city() ) {
+		// 自取的收件地址是自取點，不是顧客填的。
+		if ( DistrictCheck::all_local_pickup( array_map( static fn( $m ): string => (string) $m->get_method_id(), array_values( $order->get_shipping_methods() ) ) ) ) {
+			return;
+		}
+		// 收件和帳單是同一個地址，才能拿帳單的鄉鎮補。
+		if ( '' === trim( ChineseAddress::district( $order, 'shipping' ) ) && self::same_street( $order ) ) {
+			$order->set_shipping_city( ChineseAddress::district( $order, 'billing' ) );
+		}
+		if ( '' === trim( ChineseAddress::district( $order, 'shipping' ) ) ) {
 			throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException(
 				'moksafowo_district_required',
 				esc_html__( 'Please select a district for home delivery orders.', 'moksa-for-woocommerce' ),
 				400
 			);
 		}
+	}
+
+	private static function same_street( \WC_Order $order ): bool {
+		$ship_state = ChineseAddress::state( trim( (string) $order->get_shipping_state() ) );
+		$bill_state = ChineseAddress::state( trim( (string) $order->get_billing_state() ) );
+		if ( '' === trim( (string) $order->get_shipping_address_1() ) ) {
+			return '' === $ship_state || $ship_state === $bill_state;
+		}
+		return [ $ship_state, trim( (string) $order->get_shipping_address_1() ), trim( (string) $order->get_shipping_address_2() ) ]
+			=== [ $bill_state, trim( (string) $order->get_billing_address_1() ), trim( (string) $order->get_billing_address_2() ) ];
 	}
 
 	/** PAYUNi 依溫層分開的 7-11 方式沒有繼承共用超商類別，要另外登記。 */
@@ -313,7 +355,12 @@ final class BlockField {
 		return $options;
 	}
 
-	/** 存的鄉鎮值不在選單裡時，區塊結帳送出會整筆被擋（即使選超商），所以先清掉讓顧客重選。 */
+	/**
+	 * 清掉不能用的鄉鎮欄位值，改由 default_from_saved_city() 照 city 帶出。
+	 *
+	 * - 不在選單裡的值：區塊結帳送出會整筆被擋（即使選超商）。
+	 * - 跟 city 不同的值：傳統結帳和後台改地址只會改 city，照舊值送出會寄到舊的鄉鎮。
+	 */
 	public static function drop_invalid_saved_district(): void {
 		if ( ! is_user_logged_in() || ! function_exists( 'WC' ) || ! ( is_checkout() || is_cart() ) ) {
 			return;
@@ -322,7 +369,6 @@ final class BlockField {
 		if ( ! $valid ) {
 			return;
 		}
-		$keys    = [ '_wc_shipping/' . self::FIELD_ID, '_wc_billing/' . self::FIELD_ID ];
 		$targets = [];
 		if ( WC()->customer instanceof \WC_Customer ) {
 			$targets[] = WC()->customer;
@@ -330,9 +376,14 @@ final class BlockField {
 		$targets[] = new \WC_Customer( get_current_user_id() );
 		foreach ( $targets as $customer ) {
 			$changed = false;
-			foreach ( $keys as $key ) {
+			foreach ( [ 'shipping', 'billing' ] as $group ) {
+				$key   = '_wc_' . $group . '/' . self::FIELD_ID;
 				$value = $customer->get_meta( $key, true, 'edit' );
-				if ( is_string( $value ) && '' !== $value && ! in_array( $value, $valid, true ) ) {
+				if ( ! is_string( $value ) || '' === $value ) {
+					continue;
+				}
+				$from_city = self::option_from_customer( $customer, $group );
+				if ( ! in_array( $value, $valid, true ) || ( '' !== $from_city && $from_city !== $value ) ) {
 					$customer->delete_meta_data( $key );
 					$changed = true;
 				}

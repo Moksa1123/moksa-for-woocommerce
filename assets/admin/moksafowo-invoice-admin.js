@@ -229,4 +229,17 @@
 		run( c, { action: c.prefix + '_allowance', order_id: c.order, amount: amt, nonce: c.nonce },
 			cfg.allowance_ok, cfg.allowance_fail, cfg.allowancing );
 	} );
+
+	$( document ).on( 'click', '.moksafowo-invoice-meta .moksafowo-inv-allowance-resolve', function ( e ) {
+		e.preventDefault();
+		const c = ctx( $( this ) );
+		run( c, {
+			action:        c.prefix + '_allowance_resolve',
+			order_id:      c.order,
+			outcome:       c.$btn.data( 'outcome' ),
+			allowance_ref: c.$btn.closest( '.moksafowo-inv-allowance-pending' ).attr( 'data-allowance-ref' ) || '',
+			issued_no:     ( c.$box.find( '.moksafowo-inv-allowance-issued-no' ).val() || '' ).trim(),
+			nonce:         c.nonce,
+		}, cfg.resolve_ok, cfg.resolve_fail, cfg.resolving );
+	} );
 } )( jQuery );

@@ -133,11 +133,16 @@ final class Issue {
 
 		$total = (int) round( (float) $order->get_total() - (float) $order->get_total_refunded(), 0 );
 
-		$buyer_country = WC()->countries->countries[ $order->get_billing_country() ] ?? $order->get_billing_country();
-		$buyer_states  = WC()->countries->get_states( $order->get_billing_country() );
-		$buyer_state   = $buyer_states[ $order->get_billing_state() ] ?? $order->get_billing_state();
-		$buyer_address = $buyer_country . $buyer_state . $order->get_billing_city() . $order->get_billing_address_1() . $order->get_billing_address_2();
-		$buyer_name    = trim( $order->get_billing_last_name() . $order->get_billing_first_name() );
+		$tw_address = \Moksafowo\Modules\Address\ChineseAddress::billing( $order );
+		if ( 'TW' === $order->get_billing_country() || ( '' === $order->get_billing_country() && '' !== $tw_address ) ) {
+			$buyer_address = '台灣' . $tw_address;
+		} else {
+			$buyer_country = WC()->countries->countries[ $order->get_billing_country() ] ?? $order->get_billing_country();
+			$buyer_states  = WC()->countries->get_states( $order->get_billing_country() );
+			$buyer_state   = $buyer_states[ $order->get_billing_state() ] ?? $order->get_billing_state();
+			$buyer_address = $buyer_country . $buyer_state . $order->get_billing_city() . $order->get_billing_address_1() . $order->get_billing_address_2();
+		}
+		$buyer_name = trim( $order->get_billing_last_name() . $order->get_billing_first_name() );
 
 		$args = [
 			'RespondType'     => 'JSON',

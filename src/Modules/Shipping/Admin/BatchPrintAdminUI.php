@@ -232,6 +232,8 @@ final class BatchPrintAdminUI {
 					/* translators: %d: number of selected orders to print */
 					'print'       => __( 'Print (%d)', 'moksa-for-woocommerce' ),
 					'cancel'      => __( 'Cancel', 'moksa-for-woocommerce' ),
+					/* translators: %d: number of print tabs the browser blocked */
+					'blocked'     => __( 'Your browser blocked print tabs: %d. Allow pop-ups for this site, then print again.', 'moksa-for-woocommerce' ),
 					'loading'     => __( 'Loading…', 'moksa-for-woocommerce' ),
 					'error'       => __( 'Loading failed.', 'moksa-for-woocommerce' ),
 					'yes'         => __( '✓', 'moksa-for-woocommerce' ),
@@ -396,12 +398,21 @@ final class BatchPrintAdminUI {
 			wp_send_json_error( [ 'message' => __( 'Select at least one order.', 'moksa-for-woocommerce' ) ], 400 );
 		}
 
-		$mode  = isset( $_POST['mode'] ) && '2' === sanitize_text_field( wp_unslash( $_POST['mode'] ) ) ? '2' : '1';
+		$mode     = isset( $_POST['mode'] ) && '2' === sanitize_text_field( wp_unslash( $_POST['mode'] ) ) ? '2' : '1';
+		$problems = self::problems( $provider, $ids );
+		if ( $problems ) {
+			wp_send_json_error( [ 'message' => implode( "\n", $problems ) ], 400 );
+		}
 		$forms = self::run_provider( $provider, $ids, $mode );
 		if ( empty( $forms ) ) {
 			wp_send_json_error( [ 'message' => __( 'There is nothing to print.', 'moksa-for-woocommerce' ) ], 400 );
 		}
 		wp_send_json_success( [ 'forms' => $forms ] );
+	}
+
+	/** @return string[] 送出前就知道印不出來的原因；有一張印不出來就整批先停，免得漏印沒發現。 */
+	private static function problems( array $provider, array $ids ): array {
+		return is_callable( $provider['checker'] ?? null ) ? array_values( (array) call_user_func( $provider['checker'], $ids ) ) : [];
 	}
 
 	/** @return array<int,array{api_url:string,form_data:array}> */
@@ -445,6 +456,13 @@ final class BatchPrintAdminUI {
 		$forms   = [];
 		$printed = 0;
 		foreach ( $by_provider as $key => $oids ) {
+			$problems = self::problems( $registry[ $key ], $oids );
+			if ( $problems ) {
+				return [
+					'ok'      => false,
+					'message' => implode( ' ', $problems ),
+				];
+			}
 			$printed += count( $oids );
 			$forms    = array_merge( $forms, self::run_provider( $registry[ $key ], $oids, $mode ) );
 		}
@@ -506,6 +524,11 @@ final class BatchPrintAdminUI {
 		$forms   = [];
 		$printed = 0;
 		foreach ( $by_provider as $key => $oids ) {
+			$problems = self::problems( $registry[ $key ], $oids );
+			if ( $problems ) {
+				set_transient( 'moksafowo_bp_problems_' . get_current_user_id(), $problems, MINUTE_IN_SECONDS );
+				return $redirect_to;
+			}
 			$printed += count( $oids );
 			$forms    = array_merge( $forms, self::run_provider( $registry[ $key ], $oids, '1' ) ); // 基本模式固定 A4
 		}
@@ -536,6 +559,16 @@ final class BatchPrintAdminUI {
 		// 讀完即刪，避免重整時重複跳通知。
 		if ( ! self::is_orders_screen() ) {
 			return;
+		}
+		$key      = 'moksafowo_bp_problems_' . get_current_user_id();
+		$problems = get_transient( $key );
+		if ( is_array( $problems ) ) {
+			delete_transient( $key );
+			printf(
+				'<div class="notice notice-error is-dismissible"><p>%s</p><ul>%s</ul></div>',
+				esc_html__( 'The shipping labels were not printed:', 'moksa-for-woocommerce' ),
+				wp_kses_post( implode( '', array_map( static fn( $line ): string => '<li>' . esc_html( (string) $line ) . '</li>', $problems ) ) )
+			);
 		}
 		$key = 'moksafowo_bp_skipped_' . get_current_user_id();
 		if ( false === get_transient( $key ) ) {

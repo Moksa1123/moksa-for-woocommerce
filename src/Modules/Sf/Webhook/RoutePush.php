@@ -48,6 +48,7 @@ final class RoutePush {
 		$out     = self::process( $raw, $sign, self::key( Config::OPT_PUSH_KEY ), self::key( Config::OPT_PUSH_TEST_KEY ), [ Routes::class, 'dispatch_to_orders' ], null, $blocked );
 		if ( 'rejected' === $out['mode'] && ! $blocked ) {
 			RateLimit::take( $fail_key, self::FAIL_LIMIT, self::FAIL_WINDOW );
+			\Moksafowo\Modules\Shared\Gateways\NoticeDigest::rejected( 'SF Express' );
 		}
 		self::reply( $out['status'], $out['body'] );
 	}

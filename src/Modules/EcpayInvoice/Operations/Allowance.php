@@ -4,6 +4,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Modules\EcpayInvoice\Operations;
 
 use Moksafowo\Modules\EcpayInvoice\Api\Helper;
+use Moksafowo\Modules\Shared\Invoice\PendingAllowance;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -11,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 final class Allowance {
 
 
-	public static function run( \WC_Order $order, int $amount ): array {
+	public static function run( \WC_Order $order, int $amount, int $refund_id = 0 ): array {
 		$inv = (string) $order->get_meta( Keys::ECPAY_INVOICE_NUMBER );
 		if ( '' === $inv ) {
 			return [
@@ -53,7 +54,13 @@ final class Allowance {
 			],
 		];
 
+		PendingAllowance::begin( $order, 'ecpay', $amount, $refund_id );
 		$result = Helper::post( '/B2CInvoice/Allowance', $data );
+		// 成功卻沒回折讓單號，之後無法作廢，也請店家查單號補上。
+		if ( PendingAllowance::is_unclear( $result ) || ( $result['ok'] && empty( $result['data']['IA_Allow_No'] ) ) ) {
+			return PendingAllowance::hold( $order, 'ecpay' );
+		}
+		PendingAllowance::clear( $order, 'ecpay' );
 		if ( ! $result['ok'] ) {
 			$order->add_order_note(
 				sprintf(
@@ -62,6 +69,7 @@ final class Allowance {
 					$result['message']
 				)
 			);
+			$order->save();
 			return [
 				'ok'      => false,
 				'message' => $result['message'],
@@ -70,15 +78,7 @@ final class Allowance {
 
 		$resp         = $result['data'] ?? [];
 		$allowance_no = (string) ( $resp['IA_Allow_No'] ?? '' );
-		$list         = AllowanceInvalid::allowances( $order );
-		$list[]       = [
-			'no'     => $allowance_no,
-			'amount' => $amount,
-			'voided' => false,
-		];
-		$order->update_meta_data( Keys::ECPAY_INVOICE_ALLOWANCES, $list );
-		$order->update_meta_data( Keys::ECPAY_INVOICE_ALLOWANCE_NO, $allowance_no );
-		$order->update_meta_data( Keys::ECPAY_INVOICE_ALLOWANCE_AMT, $amount );
+		self::remember( $order, $allowance_no, $amount );
 		$order->add_order_note(
 			sprintf(
 			/* translators: 1: allowance no, 2: amount */
@@ -94,5 +94,18 @@ final class Allowance {
 			'message'      => $result['message'],
 			'allowance_no' => $allowance_no,
 		];
+	}
+
+	/** 把已成立的折讓記進清單，由呼叫端存檔。 */
+	public static function remember( \WC_Order $order, string $allowance_no, int $amount ): void {
+		$list   = AllowanceInvalid::allowances( $order );
+		$list[] = [
+			'no'     => $allowance_no,
+			'amount' => $amount,
+			'voided' => false,
+		];
+		$order->update_meta_data( Keys::ECPAY_INVOICE_ALLOWANCES, $list );
+		$order->update_meta_data( Keys::ECPAY_INVOICE_ALLOWANCE_NO, $allowance_no );
+		$order->update_meta_data( Keys::ECPAY_INVOICE_ALLOWANCE_AMT, $amount );
 	}
 }

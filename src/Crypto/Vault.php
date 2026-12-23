@@ -60,6 +60,48 @@ final class Vault {
 		}
 	}
 
+	/**
+	 * 把以原文存放的值改成加密存放。
+	 *
+	 * @return bool 不用再處理（已加密、空白或這次加密成功）回 true；加密功能不能用或寫不進去回 false，原值不動。
+	 */
+	public static function seal( string $option ): bool {
+		$value = self::stored( $option );
+		if ( ! is_string( $value ) || '' === $value || self::looks_encrypted( $value ) ) {
+			return true;
+		}
+		try {
+			$sealed = self::encrypt( $value );
+			if ( ! hash_equals( $value, self::decrypt( $sealed ) ) ) {
+				return false;
+			}
+		} catch ( \RuntimeException $e ) {
+			return false;
+		}
+		// 這段期間店家可能存了新的金鑰，值不同就不蓋掉。
+		wp_cache_delete( 'alloptions', 'options' );
+		wp_cache_delete( $option, 'options' );
+		if ( self::stored( $option ) !== $value ) {
+			return false;
+		}
+		update_option( $option, $sealed );
+		return self::stored( $option ) === $sealed;
+	}
+
+	/** 資料庫裡的原樣，不解密。 */
+	private static function stored( string $option ) {
+		$callback = [ self::class, 'on_read' ];
+		$priority = has_filter( "option_{$option}", $callback );
+		if ( false !== $priority ) {
+			remove_filter( "option_{$option}", $callback, $priority );
+		}
+		$value = get_option( $option, '' );
+		if ( false !== $priority ) {
+			add_filter( "option_{$option}", $callback, $priority, 2 );
+		}
+		return $value;
+	}
+
 	/** 解不開回空字串（不回密文，免得被拿去驗簽）。 */
 	public static function on_read( $value, $option = '' ) {
 		self::mark_wrapped( (string) $option );

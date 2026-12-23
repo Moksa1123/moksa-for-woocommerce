@@ -5,6 +5,7 @@ namespace Moksafowo\Modules\AmegoInvoice\Operations;
 
 use Moksafowo\Modules\AmegoInvoice\Api\Helper;
 use Moksafowo\Modules\AmegoInvoice\Api\Request;
+use Moksafowo\Modules\Shared\Invoice\PendingAllowance;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -13,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 final class Allowance {
 
 
-	public static function run( \WC_Order $order, int $amount ): array {
+	public static function run( \WC_Order $order, int $amount, int $refund_id = 0 ): array {
 		$inv = (string) $order->get_meta( Keys::AMEGO_INVOICE_NUMBER );
 		if ( '' === $inv || 'zero' === $inv || 'negative' === $inv ) {
 			return [
@@ -86,7 +87,12 @@ final class Allowance {
 		);
 
 		// data 一定要是陣列。
+		PendingAllowance::begin( $order, 'amego', $amount, $refund_id, [ 'no' => $allowance_number ] );
 		$resp = Request::post( '/json/g0401', [ $args ] );
+		if ( PendingAllowance::is_unclear( $resp ) ) {
+			return PendingAllowance::hold( $order, 'amego' );
+		}
+		PendingAllowance::clear( $order, 'amego' );
 		if ( ! $resp['ok'] ) {
 			$order->add_order_note(
 				sprintf(
@@ -105,15 +111,7 @@ final class Allowance {
 		$data         = $resp['data'];
 		$allowance_no = (string) ( $data['allowance_number'] ?? $args['AllowanceNumber'] );
 
-		$list   = AllowanceInvalid::allowances( $order );
-		$list[] = [
-			'no'     => $allowance_no,
-			'amount' => $amount,
-			'voided' => false,
-		];
-		$order->update_meta_data( Keys::AMEGO_INVOICE_ALLOWANCES, $list );
-		$order->update_meta_data( Keys::AMEGO_INVOICE_ALLOWANCE_NO, $allowance_no );
-		$order->update_meta_data( Keys::AMEGO_INVOICE_ALLOWANCE_AMT, (string) $amount );
+		self::remember( $order, $allowance_no, $amount );
 		$order->add_order_note(
 			sprintf(
 			/* translators: 1: allowance no, 2: amount */
@@ -129,5 +127,18 @@ final class Allowance {
 			'message'      => 'OK',
 			'allowance_no' => $allowance_no,
 		];
+	}
+
+	/** 把已成立的折讓記進清單，由呼叫端存檔。 */
+	public static function remember( \WC_Order $order, string $allowance_no, int $amount ): void {
+		$list   = AllowanceInvalid::allowances( $order );
+		$list[] = [
+			'no'     => $allowance_no,
+			'amount' => $amount,
+			'voided' => false,
+		];
+		$order->update_meta_data( Keys::AMEGO_INVOICE_ALLOWANCES, $list );
+		$order->update_meta_data( Keys::AMEGO_INVOICE_ALLOWANCE_NO, $allowance_no );
+		$order->update_meta_data( Keys::AMEGO_INVOICE_ALLOWANCE_AMT, (string) $amount );
 	}
 }

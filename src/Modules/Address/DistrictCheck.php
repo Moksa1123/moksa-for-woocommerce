@@ -90,7 +90,7 @@ final class DistrictCheck {
 		}
 	}
 
-	private static function all_local_pickup( array $method_ids ): bool {
+	public static function all_local_pickup( array $method_ids ): bool {
 		$method_ids = array_filter( $method_ids );
 		if ( ! $method_ids ) {
 			return false;

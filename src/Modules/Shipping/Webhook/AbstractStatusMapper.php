@@ -7,6 +7,9 @@ defined( 'ABSPATH' ) || exit;
 
 abstract class AbstractStatusMapper {
 
+	/** 退回賣家的備註只寫一次。 */
+	private const RETURNED_NOTED = '_moksafowo_returned_to_seller_noted';
+
 	abstract protected function provider_slug(): string;
 
 	abstract protected function code_map(): array;
@@ -57,8 +60,8 @@ abstract class AbstractStatusMapper {
 			);
 			return true;
 		}
-		if ( 'yes' !== $order->get_meta( '_moksafowo_returned_to_seller_noted' ) ) {
-			$order->update_meta_data( '_moksafowo_returned_to_seller_noted', 'yes' );
+		if ( 'yes' !== $order->get_meta( self::RETURNED_NOTED ) ) {
+			$order->update_meta_data( self::RETURNED_NOTED, 'yes' );
 			$order->save();
 			$order->add_order_note(
 				sprintf(

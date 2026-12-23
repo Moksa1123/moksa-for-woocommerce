@@ -12,6 +12,8 @@
  * @package Moksafowo
  */
 
+use Moksafowo\Modules\Shipping\Emails\TrackingInfo;
+
 defined( 'ABSPATH' ) || exit;
 
 do_action( 'woocommerce_email_header', $email_heading, $email );
@@ -24,8 +26,18 @@ printf( esc_html__( 'Hi %s,', 'moksa-for-woocommerce' ), esc_html( $order->get_b
 ?>
 </p>
 
+<?php if ( TrackingInfo::numbered( $order ) ) : ?>
 <p><?php esc_html_e( 'Your order has shipped and is on its way. The tracking number and shipping status are below.', 'moksa-for-woocommerce' ); ?></p>
-<?php if ( $order->get_customer_id() > 0 ) : // 訪客結帳沒有帳號，不提帳號頁。 ?>
+<?php else : ?>
+<p><?php esc_html_e( 'Your order has shipped and is on its way.', 'moksa-for-woocommerce' ); ?></p>
+<p>
+	<?php
+	/* translators: %s: store admin email */
+	printf( esc_html__( 'If you have any questions about this order, contact us at %s.', 'moksa-for-woocommerce' ), esc_html( $email->get_from_address() ) );
+	?>
+</p>
+<?php endif; ?>
+<?php if ( TrackingInfo::shown_in_account( $order ) ) : // 訪客、或帳號頁看不到單號時不提帳號頁。 ?>
 <p>
 	<?php
 	/* translators: %s: link to the order in the customer account */

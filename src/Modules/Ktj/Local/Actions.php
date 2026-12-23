@@ -8,6 +8,7 @@ use Moksafowo\Modules\Ktj\Module;
 use Moksafowo\Modules\Ktj\Shipment;
 use Moksafowo\Modules\Ktj\Support\Bln;
 use Moksafowo\Modules\Ktj\Support\Range;
+use Moksafowo\Modules\Shared\FreshOrder;
 use Moksafowo\Modules\Shared\Lock;
 use Moksafowo\Order\Meta\Keys;
 
@@ -195,7 +196,19 @@ final class Actions {
 
 	public static function ajax_create(): void {
 		[ $order, $input ] = self::guard();
-		$order             = self::lock_order( $order );
+		// 只有開單要選溫層；修改、作廢、退貨收件用不到，不能一起擋。
+		if ( '' === $input['temperature'] ) {
+			wp_send_json_error(
+				[
+					'message' => sprintf(
+						/* translators: %s: product names */
+						__( 'These items have no matching product (it was deleted, or the item was added by hand), so their temperature zone is unknown: %s. Choose the temperature before creating the waybill.', 'moksa-for-woocommerce' ),
+						implode( ', ', \Moksafowo\Modules\Shipping\Temp\ProductTemp::unknown_items( $order ) )
+					),
+				]
+			);
+		}
+		$order = self::lock_order( $order );
 		if ( Shipment::has_active( $order ) ) {
 			wp_send_json_error( [ 'message' => __( 'This order already has an active waybill. Void it first to create a new one.', 'moksa-for-woocommerce' ) ] );
 		}
@@ -402,8 +415,7 @@ final class Actions {
 			wp_send_json_error( [ 'message' => __( 'This order is being processed in another window. Please wait a moment and reload the page.', 'moksa-for-woocommerce' ) ] );
 		}
 		register_shutdown_function( [ Lock::class, 'release' ], $name );
-		$fresh = wc_get_order( $order->get_id() );
-		return $fresh instanceof \WC_Order ? $fresh : $order;
+		return FreshOrder::get( $order );
 	}
 
 	/**

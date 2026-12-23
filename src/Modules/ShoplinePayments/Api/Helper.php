@@ -4,6 +4,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Modules\ShoplinePayments\Api;
 
 use Moksafowo\Modules\Shared\Api\AbstractCredentialHelper;
+use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -152,6 +153,46 @@ final class Helper extends AbstractCredentialHelper {
 			$base .= '-' . time();
 		}
 		return preg_replace( '/[^A-Za-z0-9_-]/', '', $base ) ?? (string) $order_id;
+	}
+
+	/** 送出前先記下編號，通知比回應早到也認得。沒有清單、但送出過的舊訂單不建清單：更早的編號已無從得知，建了會認不得。 */
+	public static function remember_reference( \WC_Order $order, string $reference_id ): void {
+		$sent = $order->get_meta( Keys::SLP_SENT_REFS );
+		if ( ! is_array( $sent ) && '' !== (string) $order->get_meta( Keys::SLP_REFERENCE_ID ) ) {
+			return;
+		}
+		$sent   = is_array( $sent ) ? $sent : [];
+		$sent[] = $reference_id;
+		$order->update_meta_data( Keys::SLP_SENT_REFS, array_slice( array_values( array_unique( $sent ) ), -20 ) );
+		$order->save();
+	}
+
+	/** 送退款前先記下編號：連線失敗時 WooCommerce 會刪掉退款單，之後的通知只能靠這份清單認。 */
+	public static function remember_refund( \WC_Order $order, string $reference_id ): void {
+		$sent   = $order->get_meta( Keys::SLP_REFUND_REFS );
+		$sent   = is_array( $sent ) ? $sent : [];
+		$sent[] = $reference_id;
+		$order->update_meta_data( Keys::SLP_REFUND_REFS, array_slice( array_values( array_unique( $sent ) ), -20 ) );
+		$order->save();
+	}
+
+	/** 編號是不是這張單送出的退款；清單沒有的，看 R 後面的退款單是不是屬於這張單。 */
+	public static function order_sent_refund( \WC_Order $order, string $reference_id ): bool {
+		$sent = $order->get_meta( Keys::SLP_REFUND_REFS );
+		if ( is_array( $sent ) && in_array( $reference_id, $sent, true ) ) {
+			return true;
+		}
+		if ( ! preg_match( '/^(\d+)-R(\d+)$/', $reference_id, $m ) || (int) $m[1] !== $order->get_id() ) {
+			return false;
+		}
+		$refund = wc_get_order( (int) $m[2] );
+		return $refund instanceof \WC_Order_Refund && $refund->get_parent_id() === $order->get_id();
+	}
+
+	public static function order_sent_reference( \WC_Order $order, string $reference_id ): bool {
+		$sent = $order->get_meta( Keys::SLP_SENT_REFS );
+		return '' !== $reference_id
+			&& ( $reference_id === (string) $order->get_meta( Keys::SLP_REFERENCE_ID ) || ( is_array( $sent ) && in_array( $reference_id, $sent, true ) ) );
 	}
 
 	public static function parse_order_id( string $reference_id ): ?int {

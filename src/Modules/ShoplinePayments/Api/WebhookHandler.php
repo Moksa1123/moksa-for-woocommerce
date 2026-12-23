@@ -5,6 +5,7 @@ namespace Moksafowo\Modules\ShoplinePayments\Api;
 
 use Moksafowo\Http\Response;
 use Moksafowo\Compatibility\Subscriptions;
+use Moksafowo\Modules\Shared\Gateways\PaidOrder;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -34,6 +35,7 @@ final class WebhookHandler {
 
 		if ( ! self::verify_signature( $timestamp, $raw_body, $sign ) ) {
 			Helper::warn( 'webhook signature mismatch — rejected' );
+			\Moksafowo\Modules\Shared\Gateways\NoticeDigest::rejected( 'Shopline Payments' );
 			self::reply( 401, 'invalid signature' );
 		}
 
@@ -98,6 +100,9 @@ final class WebhookHandler {
 			self::reply( 200, 'ok' );
 		}
 
+		// 同一張單的通知可能同時到，排隊並重讀訂單。
+		$order = PaidOrder::take_turn( $order );
+
 		if ( '' !== $event_id && self::is_duplicate( $order, $event_id ) ) {
 			Helper::log(
 				'webhook duplicate event — skipped',
@@ -109,8 +114,24 @@ final class WebhookHandler {
 			self::reply( 200, 'duplicate' );
 		}
 
-		// 已付款訂單收到另一筆的失敗通知只留備註：照常處理會覆寫 tradeOrderId，退款就打到錯的交易。
-		if ( $order->is_paid() && in_array( $type, [ 'trade.failed', 'trade.expired', 'session.expired', 'session.created' ], true ) ) {
+		$is_success = in_array( $type, [ 'trade.succeeded', 'session.succeeded' ], true );
+		$trade_id   = (string) ( self::first_payment_detail( $data )['tradeOrderId'] ?? $data['tradeOrderId'] ?? '' );
+		if ( ! self::uses_shopline( $order ) && ! str_starts_with( $type, 'trade.refund.' ) ) {
+			// 顧客換了付款方式：付款成功才通知店家核對，失敗或過期不影響現在的付款方式。
+			if ( $is_success ) {
+				PaidOrder::other_method_payment( $order, 'Shopline Payments', $trade_id, Helper::is_sandbox() );
+			}
+			self::reply( 200, 'ok' );
+		}
+
+		if ( ! str_starts_with( $type, 'trade.refund.' ) && PaidOrder::is_closed( $order, $trade_id ) ) {
+			// 收過錢、多半已退款的那筆，通知再來不改訂單。
+			Helper::log( 'webhook for a trade this order received earlier — order not changed', [ 'order_id' => $order->get_id() ] );
+		} elseif ( $order->is_paid() && in_array( $type, [ 'trade.failed', 'trade.expired', 'session.expired', 'session.created' ], true ) ) {
+			// 已付款訂單收到另一筆的失敗通知只留備註：照常處理會覆寫 tradeOrderId，退款就打到錯的交易。
+			if ( 'session.created' !== $type ) {
+				\Moksafowo\Modules\Shared\Gateways\NoticeDigest::late_failure( $order, 'Shopline Payments', Helper::is_sandbox() );
+			}
 			$order->add_order_note(
 				sprintf(
 					/* translators: 1: notice type, 2: raw event type */
@@ -124,15 +145,12 @@ final class WebhookHandler {
 					$type
 				)
 			);
-		} elseif ( $order->is_paid() && in_array( $type, [ 'trade.succeeded', 'session.succeeded' ], true ) && self::is_other_trade( $order, $data ) ) {
-			// 已付款又收到另一筆成功：不覆寫原交易（退款要打原交易），只留備註。
-			$order->add_order_note(
-				sprintf(
-					/* translators: %s: Shopline Payments transaction ID */
-					__( 'Shopline Payments reported another successful payment (transaction %s) for this already paid order. This may be a duplicate charge — check it in the Shopline Payments dashboard and refund it if needed.', 'moksa-for-woocommerce' ),
-					(string) ( self::first_payment_detail( $data )['tradeOrderId'] ?? $data['tradeOrderId'] ?? '' )
-				)
-			);
+		} elseif ( ! $is_success && ! str_starts_with( $type, 'trade.refund.' ) && PaidOrder::holds_other_payment( $order, $trade_id ) ) {
+			// 取消後已收到一筆錢、等店家核對的單，別筆沒付成的通知不影響它。
+			Helper::log( 'webhook for another unpaid trade on an order held for review — order not changed', [ 'order_id' => $order->get_id() ] );
+		} elseif ( $is_success && self::is_other_trade( $order, $trade_id ) ) {
+			// 已付款又收到另一筆成功：不覆寫原交易（退款要打原交易），通知店家。
+			PaidOrder::duplicate_payment( $order, 'Shopline Payments', $trade_id, Helper::is_sandbox() );
 		} else {
 			self::write_meta( $order, $data );
 			self::dispatch( $order, $type, $data );
@@ -170,7 +188,7 @@ final class WebhookHandler {
 			$id = Helper::parse_order_id( $reference_id );
 			if ( $id ) {
 				$order = wc_get_order( $id );
-				if ( $order instanceof \WC_Order ) {
+				if ( $order instanceof \WC_Order && self::was_sent( $order, $reference_id ) ) {
 					return $order;
 				}
 			}
@@ -219,6 +237,18 @@ final class WebhookHandler {
 			}
 		}
 		return null;
+	}
+
+	/** 解析出的編號可能是共用帳號的別站訂單，要確認這張單真的送過。 */
+	private static function was_sent( \WC_Order $order, string $reference_id ): bool {
+		$changes = $order->get_meta( Keys::SLP_CHANGE_REFS );
+		if ( Helper::order_sent_reference( $order, $reference_id ) || Helper::order_sent_refund( $order, $reference_id ) || ( is_array( $changes ) && in_array( $reference_id, $changes, true ) ) ) {
+			return true;
+		}
+		// 沒有編號清單的舊訂單只記得最後一次送出的編號，仍用 Shopline 付款才採用。
+		return ! is_array( $order->get_meta( Keys::SLP_SENT_REFS ) )
+			&& '' !== (string) $order->get_meta( Keys::SLP_REFERENCE_ID )
+			&& self::uses_shopline( $order );
 	}
 
 	/** 只認這個訂閱送出過的 referenceOrderId、成功的 CardBind；寫入新憑證後才切到 SLP。 */
@@ -318,14 +348,28 @@ final class WebhookHandler {
 		}
 	}
 
-	private static function is_other_trade( \WC_Order $order, array $data ): bool {
-		$incoming = (string) ( self::first_payment_detail( $data )['tradeOrderId'] ?? $data['tradeOrderId'] ?? '' );
-		$stored   = (string) $order->get_meta( Keys::SLP_TRADE_ORDER_ID );
-		return '' !== $incoming && '' !== $stored && $incoming !== $stored;
+	private static function uses_shopline( \WC_Order $order ): bool {
+		return str_starts_with( (string) $order->get_payment_method(), 'moksafowo_shopline' );
+	}
+
+	/** 訂單已付清、已退款，或取消後才收到錢而保留，而且那筆錢不是這筆交易。 */
+	private static function is_other_trade( \WC_Order $order, string $trade_id ): bool {
+		$paid_with = (string) ( $order->get_transaction_id() ?: $order->get_meta( Keys::SLP_TRADE_ORDER_ID ) );
+		return '' !== $trade_id && '' !== $paid_with && $trade_id !== $paid_with
+			&& ( $order->is_paid() || $order->has_status( 'refunded' ) || PaidOrder::holds_other_payment( $order, $trade_id ) );
 	}
 
 	private static function write_meta( \WC_Order $order, array $data ): void {
 		$payment = self::first_payment_detail( $data );
+
+		$refund_order_id = (string) ( $data['refundOrderId'] ?? '' );
+		if ( '' !== $refund_order_id ) {
+			$order->update_meta_data( Keys::SLP_REFUND_ORDER_ID, $refund_order_id );
+		}
+		// 多付那筆、或已改用別的付款方式之後的退款通知：不覆寫訂單現在的交易編號。
+		if ( ! self::uses_shopline( $order ) || self::is_other_trade( $order, (string) ( $payment['tradeOrderId'] ?? $data['tradeOrderId'] ?? '' ) ) ) {
+			return;
+		}
 
 		$session_id = (string) ( $data['sessionId'] ?? '' );
 		if ( '' !== $session_id ) {
@@ -363,11 +407,6 @@ final class WebhookHandler {
 			$order->update_meta_data( Keys::SLP_CARD_LAST4, (string) $card['last4'] );
 		}
 
-		$refund_order_id = (string) ( $data['refundOrderId'] ?? '' );
-		if ( '' !== $refund_order_id ) {
-			$order->update_meta_data( Keys::SLP_REFUND_ORDER_ID, $refund_order_id );
-		}
-
 		// 續扣要帶會員與付款工具；會員 ID 以 data.order.customer.customerId 為主，其他位置當備援。
 		$customer_id   = (string) ( $data['order']['customer']['customerId'] ?? $data['customer']['customerId'] ?? $trade_payment['paymentCustomerId'] ?? '' );
 		$instrument_id = (string) ( $trade_payment['paymentInstrument']['paymentInstrumentId'] ?? '' );
@@ -396,7 +435,7 @@ final class WebhookHandler {
 					$txn     = (string) ( $payment['tradeOrderId'] ?? $data['tradeOrderId'] ?? '' );
 					// 試用期 0 元只綁卡，SLP 以 1 元驗卡，金額本來就對不上。
 					if ( self::is_card_bind( $data ) && (float) $order->get_total() <= 0 ) {
-						if ( \Moksafowo\Modules\Shared\Gateways\PaidOrder::complete( $order, $txn ) ) {
+						if ( PaidOrder::complete( $order, $txn ) ) {
 							$order->add_order_note( __( 'The card was saved with Shopline Payments for subscription renewals.', 'moksa-for-woocommerce' ) );
 						}
 						break;
@@ -405,14 +444,16 @@ final class WebhookHandler {
 					$paid     = self::paid_amount( $data );
 					$expected = (int) round( (float) $order->get_total() * 100 );
 					if ( $paid > 0 && $paid !== $expected ) {
-						$order->update_status(
-							'on-hold',
+						PaidOrder::hold_mismatch(
+							$order,
+							$txn,
 							sprintf(
 								/* translators: 1: paid amount, 2: order total */
 								__( 'Shopline Payments reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order.', 'moksa-for-woocommerce' ),
 								wc_format_decimal( $paid / 100, 0 ),
 								wc_format_decimal( $order->get_total(), 0 )
-							)
+							),
+							Helper::is_sandbox()
 						);
 						break;
 					}
@@ -422,7 +463,7 @@ final class WebhookHandler {
 						$order->update_status( 'on-hold', __( 'Shopline Payments reported a successful payment without an amount. Please check the payment in the Shopline Payments dashboard before fulfilling the order.', 'moksa-for-woocommerce' ) );
 						break;
 					}
-					if ( ! \Moksafowo\Modules\Shared\Gateways\PaidOrder::complete( $order, $txn ) ) {
+					if ( ! PaidOrder::complete( $order, $txn ) ) {
 						break;
 					}
 					$method = (string) $order->get_meta( Keys::SLP_PAYMENT_METHOD );

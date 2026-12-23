@@ -51,6 +51,7 @@ abstract class AbstractSmilepayGateway extends AbstractMowcGateway {
 		$order->update_meta_data( Keys::SMILEPAY_PAY_ZG, $this->pay_zg() );
 		$order->update_meta_data( Keys::SMILEPAY_CALLBACK_KEYED, 'yes' );
 		$order->update_meta_data( Keys::SMILEPAY_PAY_GATEWAY, $this->id );
+		$order->delete_meta_data( Keys::SMILEPAY_PAY_INSTALLMENT ); // 上次選分期、這次改別種時，不留舊的期數。
 		$success_text = trim( (string) $this->get_option( 'order_successed_text', '' ) );
 		if ( '' !== $success_text ) {
 			$order->update_meta_data( Keys::SMILEPAY_PAY_SUCCESS_TEXT, $success_text );
@@ -63,6 +64,10 @@ abstract class AbstractSmilepayGateway extends AbstractMowcGateway {
 
 
 	private function process_redirect_flow( \WC_Order $order ): array {
+		$extra = $this->mtmk_extra_params( $order );
+		if ( isset( $extra['Stage'] ) ) {
+			$order->update_meta_data( Keys::SMILEPAY_PAY_INSTALLMENT, (string) $extra['Stage'] );
+		}
 		$args = array_merge(
 			[
 				'Pay_zg'        => $this->pay_zg(),
@@ -78,7 +83,7 @@ abstract class AbstractSmilepayGateway extends AbstractMowcGateway {
 				'Roturl_status' => IpnHandler::ROTURL_OK,
 				'Remark'        => (string) $order->get_customer_note(),
 			],
-			$this->mtmk_extra_params( $order )
+			$extra
 		);
 
 		$url = Request::build_mtmk_url( $args );

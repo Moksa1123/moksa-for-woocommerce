@@ -4,6 +4,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Modules\EcpayInvoice\Operations;
 
 use Moksafowo\Modules\EcpayInvoice\Api\Helper;
+use Moksafowo\Modules\Shared\Invoice\PendingAllowance;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -31,6 +32,11 @@ final class Invalid {
 				'ok'      => false,
 				'message' => __( 'Please enter a reason for voiding.', 'moksa-for-woocommerce' ),
 			];
+		}
+
+		$pending = PendingAllowance::blocks_void( $order, 'ecpay' );
+		if ( null !== $pending ) {
+			return $pending;
 		}
 
 		// 有效折讓還在時不能作廢發票（5070450）。

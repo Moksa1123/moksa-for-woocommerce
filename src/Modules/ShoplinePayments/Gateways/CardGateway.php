@@ -177,6 +177,7 @@ final class CardGateway extends \WC_Payment_Gateway {
 			'client'           => $this->build_client(),
 		];
 
+		Helper::remember_reference( $order, $reference_id );
 		// 重試要換單號，否則同一把冪等金鑰可能一直拿到上次的錯誤。
 		$order->update_meta_data( Keys::SLP_REFERENCE_ID, $reference_id );
 		$order->save();
@@ -207,6 +208,15 @@ final class CardGateway extends \WC_Payment_Gateway {
 			return [
 				'result'   => 'failure',
 				'redirect' => '',
+			];
+		}
+
+		// 等回應時另一個分頁可能已經付清：不蓋掉那筆的交易編號，也不改回待付款。
+		$order = \Moksafowo\Modules\Shared\Gateways\PaidOrder::take_turn( $order );
+		if ( $order->is_paid() ) {
+			return [
+				'result'   => 'success',
+				'redirect' => $order->get_checkout_order_received_url(),
 			];
 		}
 

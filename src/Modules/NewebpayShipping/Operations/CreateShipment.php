@@ -55,15 +55,28 @@ final class CreateShipment {
 			$mtn = self::generate_mtn( $order->get_id() );
 		} else {
 			[ $mtn, $reason ] = self::paid_newebpay_mtn( $order );
+			if ( '' === $mtn && 'cvscom' !== $reason && $due <= 0 ) {
+				$reason = (float) $order->get_total() > 0 ? 'refunded' : 'free';
+			}
 			if ( '' === $mtn ) {
 				$messages = [
-					'other'  => __( 'NewebPay only creates pickup-without-payment shipments for orders paid through NewebPay. This order was paid another way, so use cash on pickup or another shipping service.', 'moksa-for-woocommerce' ),
-					'cvscom' => __( 'The customer chose to pay at store pickup on the NewebPay payment page, so this order cannot be sent as a pickup-without-payment shipment. Manage its shipment in the NewebPay merchant dashboard.', 'moksa-for-woocommerce' ),
-					'unpaid' => __( 'The NewebPay payment for this order has not been completed, so a pickup-without-payment shipment cannot be created yet.', 'moksa-for-woocommerce' ),
+					'other'    => __( 'NewebPay only creates pickup-without-payment shipments for orders paid through NewebPay. This order was paid another way, so use cash on pickup or another shipping service.', 'moksa-for-woocommerce' ),
+					'cvscom'   => __( 'The customer chose to pay at store pickup on the NewebPay payment page, so this order cannot be sent as a pickup-without-payment shipment. Manage its shipment in the NewebPay merchant dashboard.', 'moksa-for-woocommerce' ),
+					'refunded' => __( 'This order has been fully refunded, so there is nothing to collect at pickup and NewebPay cannot create a shipment for it.', 'moksa-for-woocommerce' ),
+					'free'     => __( 'This order has nothing to pay. NewebPay only ships orders paid through NewebPay or paid at pickup, so use another shipping service.', 'moksa-for-woocommerce' ),
+					'unpaid'   => __( 'The NewebPay payment for this order has not been completed, so a pickup-without-payment shipment cannot be created yet.', 'moksa-for-woocommerce' ),
 				];
 				return [
 					'ok'      => false,
 					'message' => $messages[ $reason ] ?? $messages['other'],
+				];
+			}
+			// 物流單要用付款那筆的單號，藍新一個單號只收一張。
+			$lgs_no = (string) $order->get_meta( Keys::NEWEBPAY_SHIPPING_LGS_NO );
+			if ( '' !== $lgs_no && $mtn === (string) $order->get_meta( Keys::NEWEBPAY_SHIPPING_MERCHANT_ORDER_NO ) ) {
+				return [
+					'ok'      => false,
+					'message' => self::exists_message( $lgs_no ),
 				];
 			}
 		}
@@ -98,6 +111,10 @@ final class CreateShipment {
 		);
 
 		$result = ShippingRequest::create_shipment( $args );
+		// 1103 已存在相同的商店訂單編號、1116 該交易已建立寄貨單資訊。
+		if ( ! $is_cod && in_array( $result['code'] ?? '', [ '1103', '1116' ], true ) ) {
+			$result['message'] = self::relink( $order, $mtn );
+		}
 		if ( ! $result['ok'] ) {
 			$order->add_order_note(
 				sprintf(
@@ -139,6 +156,42 @@ final class CreateShipment {
 			'lgs_no'   => $lgs_no,
 			'trade_no' => $trade_no,
 		];
+	}
+
+	/** 站上的紀錄刪掉了、藍新那張還在：查回來接到訂單上，才能列印和查貨態。回給店家看的說明。 */
+	private static function relink( \WC_Order $order, string $mtn ): string {
+		$found  = ShippingRequest::query_shipment( $mtn );
+		$data   = $found['ok'] ? (array) $found['data'] : [];
+		$lgs_no = sanitize_text_field( (string) ( $data['LgsNo'] ?? '' ) );
+		$lgs_no = '' !== $lgs_no ? $lgs_no : sanitize_text_field( (string) ( $data['TradeNo'] ?? '' ) );
+		if ( '' === $lgs_no || ( $data['MerchantOrderNo'] ?? '' ) !== $mtn ) {
+			return self::exists_message( '' );
+		}
+		$order->update_meta_data( Keys::NEWEBPAY_SHIPPING_LGS_NO, $lgs_no );
+		$order->update_meta_data( Keys::NEWEBPAY_SHIPPING_MERCHANT_ORDER_NO, $mtn );
+		$fields = [
+			'LgsType'   => Keys::NEWEBPAY_SHIPPING_LGS_TYPE,
+			'ShipType'  => Keys::NEWEBPAY_SHIPPING_SHIP_TYPE,
+			'TradeType' => Keys::NEWEBPAY_SHIPPING_TRADE_TYPE,
+		];
+		foreach ( $fields as $field => $key ) {
+			if ( '' !== (string) ( $data[ $field ] ?? '' ) ) {
+				$order->update_meta_data( $key, sanitize_text_field( (string) $data[ $field ] ) );
+			}
+		}
+		$order->save();
+		return self::exists_message( $lgs_no ) . ' ' . __( 'It has been linked to this order again. Reload the page to print or track it.', 'moksa-for-woocommerce' );
+	}
+
+	private static function exists_message( string $lgs_no ): string {
+		if ( '' === $lgs_no ) {
+			return __( 'NewebPay already has a shipment for this payment and accepts only one per payment. Check it, or change its store, in the NewebPay merchant dashboard.', 'moksa-for-woocommerce' );
+		}
+		return sprintf(
+			/* translators: %s: shipping tracking number */
+			__( 'NewebPay already has shipment %s for this payment and accepts only one per payment. To change its store or cancel it, use the NewebPay merchant dashboard.', 'moksa-for-woocommerce' ),
+			$lgs_no
+		);
 	}
 
 	private static function generate_mtn( int $order_id ): string {

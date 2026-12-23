@@ -3,6 +3,7 @@ declare( strict_types=1 );
 
 namespace Moksafowo\Modules\Payuni\Embed;
 
+use Moksafowo\Modules\Payuni\Api\PaymentInvoice;
 use Moksafowo\Modules\Payuni\Api\PaymentRequest;
 use Moksafowo\Modules\Payuni\Api\PaymentResponse;
 use Moksafowo\Modules\Payuni\Credentials;
@@ -10,6 +11,7 @@ use Moksafowo\Modules\Payuni\Gateways\Credit;
 use Moksafowo\Modules\Payuni\PayuniPayment;
 use Moksafowo\Modules\Payuni\Utils\OrderMeta;
 use Moksafowo\Modules\Payuni\Utils\TradeStatus;
+use Moksafowo\Modules\Shared\FreshOrder;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -78,7 +80,7 @@ final class Trade {
 		if ( $ip ) {
 			$info['UserIP'] = $ip;
 		}
-		if ( PayuniPayment::$einvoice_enabled ) {
+		if ( PaymentInvoice::request( $order ) ) {
 			// 免跳轉沒有付款頁可填發票。
 			$info = array_merge( $info, PaymentRequest::renewal_invoice_args( $order ) );
 		}
@@ -126,11 +128,11 @@ final class Trade {
 			if ( (int) ( $data['TradeAmt'] ?? 0 ) !== $amount ) {
 				PayuniPayment::warn( 'embed merchant_trade amount mismatch for order ' . $order->get_id() );
 			}
-			$fresh = wc_get_order( $order->get_id() );
-			if ( $fresh instanceof \WC_Order && ! $fresh->is_paid() ) {
+			$fresh = FreshOrder::get( $order );
+			if ( ! $fresh->is_paid() ) {
 				PaymentResponse::apply_backend_result( $fresh, $data, __( 'PAYUNi payment (card entered at checkout)', 'moksa-for-woocommerce' ) );
 			}
-			$fresh = wc_get_order( $order->get_id() );
+			$fresh = FreshOrder::get( $order );
 			if ( $fresh instanceof \WC_Order ) {
 				self::recover_card( $fresh, (string) ( $data['Card4No'] ?? '' ) );
 			}
@@ -203,8 +205,8 @@ final class Trade {
 	 */
 	private static function unknown( \WC_Order $order, string $reason ): array {
 		// 通知可能已先入帳，不能改回保留。
-		$fresh = wc_get_order( $order->get_id() );
-		if ( $fresh instanceof \WC_Order && $fresh->is_paid() ) {
+		$fresh = FreshOrder::get( $order );
+		if ( $fresh->is_paid() ) {
 			if ( function_exists( 'WC' ) && WC()->cart ) {
 				WC()->cart->empty_cart();
 			}

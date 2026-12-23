@@ -149,6 +149,15 @@ abstract class AbstractWalletGateway extends \WC_Payment_Gateway {
 			]
 		);
 
+		// 等 TapPay 回應時，訂單可能已由另一個分頁付清，就不用再去付款頁。
+		$order = \Moksafowo\Modules\Shared\Gateways\PaidOrder::take_turn( $order );
+		if ( \Moksafowo\Modules\Tappay\Api\IpnHandler::already_paid( $order, '' ) ) {
+			return [
+				'result'   => 'success',
+				'redirect' => $this->get_return_url( $order ),
+			];
+		}
+
 		$order->update_meta_data( Keys::TAPPAY_ORDER_NUMBER, $order_number );
 
 		if ( ! $resp['ok'] ) {

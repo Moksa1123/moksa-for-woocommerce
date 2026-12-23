@@ -71,7 +71,18 @@ final class CreateOrderUnified {
 		}
 
 		$supported_temps = array_map( 'intval', array_keys( $method->supported_temperatures() ) );
-		$packages        = SplitByTemp::for_order( $order, $supported_temps, $method instanceof \Moksafowo\Modules\Shipping\Methods\AbstractShippingMethod ? $method : null );
+
+		$unknown = SplitByTemp::unknown_message( $order, $supported_temps );
+		if ( '' !== $unknown ) {
+			// 訂單動作和自動建單都不顯示回傳的訊息，要留在訂單備註。
+			$order->add_order_note( sprintf( /* translators: %s: error message */ __( 'None of the PAYUNi shipments could be created: %s', 'moksa-for-woocommerce' ), $unknown ) );
+			return [
+				'ok'      => false,
+				'message' => $unknown,
+			];
+		}
+
+		$packages = SplitByTemp::for_order( $order, $supported_temps, $method instanceof \Moksafowo\Modules\Shipping\Methods\AbstractShippingMethod ? $method : null );
 		if ( empty( $packages ) ) {
 			return [
 				'ok'      => false,
@@ -343,7 +354,7 @@ final class CreateOrderUnified {
 			$args['NotifyURL'] = wc()->api_request_url( 'moksafowo_payuni_shipping_711_notify' );
 		} else {
 			$args['StoreID']          = '';
-			$args['ConsigneeAddress'] = self::get_shipping_address( $order );
+			$args['ConsigneeAddress'] = \Moksafowo\Modules\Address\ChineseAddress::shipping( $order );
 			$args['DeliveryTimeTag']  = PayuniShipping::get_tcat_delivery_time();
 			// 按顯示寬度切（全形算 2），跟業者算長度方式一致；mb_substr 會超長。
 			$args['ProdDesc']  = mb_strimwidth( (string) $pkg['goods_name'], 0, 50, '', 'UTF-8' );
@@ -358,33 +369,6 @@ final class CreateOrderUnified {
 		$base   = $prefix . str_pad( (string) $order->get_id(), 6, '0', STR_PAD_LEFT ) . 'R' . substr( (string) wp_generate_uuid4(), 0, 4 );
 		return mb_substr( $base, 0, 18 ) . 'T' . $temp;
 	}
-
-	private static function get_shipping_address( \WC_Order $order ): string {
-		// 縣市可能是英文要轉中文，否則黑貓回 HOME01064。
-		$state = \Moksafowo\Modules\Address\TwAddress::state_label( (string) $order->get_shipping_state() );
-		// city 空才用區塊結帳的附加欄位。
-		$city = (string) $order->get_shipping_city();
-		if ( '' === $city ) {
-			$city = (string) $order->get_meta( '_wc_shipping/moksafowo/district' );
-		}
-
-		if ( '' !== $city && '' !== $state && $city === $state ) {
-			$city = '';
-		}
-
-		return trim(
-			implode(
-				'',
-				[
-					$state,
-					$city,
-					$order->get_shipping_address_1(),
-					$order->get_shipping_address_2(),
-				]
-			)
-		);
-	}
-
 
 	private static function call_api( array $args, $method ): array {
 		PayuniShipping::log( 'CreateOrderUnified request: ' . wp_json_encode( $args, JSON_UNESCAPED_UNICODE ), 'info' );

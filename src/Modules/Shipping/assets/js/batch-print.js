@@ -176,6 +176,8 @@
 		}
 		const $btn = $( this ).prop( 'disabled', true );
 		const mode = $( '.moksafowo-batch-mode__select' ).val() || '1';
+		// 等伺服器回應後才開分頁，會被瀏覽器當成彈出視窗擋掉，所以點下去就先開一個。
+		const first = window.open( '', '_blank' );
 		$.post( cfg.ajax_url, {
 			action:    'moksafowo_shipping_batch_print_run',
 			nonce:     cfg.nonce,
@@ -184,20 +186,36 @@
 			mode:      mode,
 		} ).done( function ( resp ) {
 			if ( resp && resp.success && resp.data && Array.isArray( resp.data.forms ) ) {
-				resp.data.forms.forEach( submitInWindow );
+				const blocked = resp.data.forms.filter( function ( spec, i ) {
+					return ! submitInWindow( spec, 0 === i ? first : null );
+				} ).length;
+				if ( blocked ) {
+					// 沒說的話店家會以為全部印好了；視窗留著，允許後可以直接再按一次。
+					alert( cfg.i18n.blocked.replace( '%d', blocked ) );
+					return;
+				}
 				$( '#moksafowo-shipping-batch-print-modal' ).hide();
 			} else {
-				alert( ( resp && resp.data && resp.data.message ) || cfg.i18n.error );
+				showError( resp, first );
 			}
+		} ).fail( function ( xhr ) {
+			showError( xhr.responseJSON, first );
 		} ).always( function () {
 			$btn.prop( 'disabled', false );
 		} );
 	} );
 
-	function submitInWindow( spec ) {
-		const w = window.open( '', '_blank' );
+	function showError( resp, opened ) {
+		if ( opened ) {
+			opened.close();
+		}
+		alert( ( resp && resp.data && resp.data.message ) || cfg.i18n.error );
+	}
+
+	function submitInWindow( spec, opened ) {
+		const w = opened || window.open( '', '_blank' );
 		if ( ! w ) {
-			return;
+			return false;
 		}
 		let html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>printing…</title></head><body>';
 		html += '<form id="f" method="post" action="' + escapeAttr( spec.api_url ) + '">';
@@ -208,6 +226,7 @@
 		w.document.open();
 		w.document.write( html );
 		w.document.close();
+		return true;
 	}
 
 	function escapeAttr( s ) {

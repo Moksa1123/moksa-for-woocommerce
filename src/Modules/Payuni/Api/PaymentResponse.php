@@ -12,6 +12,7 @@ use Moksafowo\Modules\Payuni\Utils\PayType;
 use Moksafowo\Modules\Payuni\Utils\SingletonTrait;
 use Moksafowo\Modules\Payuni\Utils\TradeStatus;
 use Moksafowo\Http\Input;
+use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -44,6 +45,7 @@ class PaymentResponse {
 
 		if ( '' === $posted_hash || ! hash_equals( PayuniPayment::hash_info( $encrypt_info ), strtoupper( $posted_hash ) ) ) {
 			PayuniPayment::warn( 'PAYUNi notify HashInfo mismatch — request rejected.' );
+			\Moksafowo\Modules\Shared\Gateways\NoticeDigest::rejected( 'PAYUNi' );
 			status_header( 403 );
 			return;
 		}
@@ -68,25 +70,25 @@ class PaymentResponse {
 		$woo_order_id = PayuniPayment::parse_payuni_order_no_to_woo_order_id( $payuni_order_no );
 		$order        = PayuniPayment::order_for_trade_no( (string) $payuni_order_no );
 		if ( ! $order ) {
+			if ( self::note_other_method( $payuni_order_no, $decrypted_info ) ) {
+				status_header( 200 );
+				echo 'OK';
+				exit;
+			}
 			PayuniPayment::log( 'Cant find order by id:' . $woo_order_id );
 			return;
 		}
 
 		if ( array_key_exists( 'InvoiceNo', $decrypted_info ) ) {
-			self::save_einvoice_data( $order, $decrypted_info );
-			$order->add_order_note(
-				\Moksafowo\Order\Note::build(
-					__( 'PAYUNi sent an e-invoice notice.', 'moksa-for-woocommerce' ),
-					[
-						__( 'Invoice number', 'moksa-for-woocommerce' ) => $decrypted_info['InvoiceNo'] ?? '',
-						__( 'Status code', 'moksa-for-woocommerce' )    => $decrypted_info['InvoiceStatus'] ?? '',
-					]
-				)
-			);
-			return;
+			PaymentInvoice::apply_notice( $order, $decrypted_info );
+			status_header( 200 );
+			echo 'OK';
+			exit;
 		}
 
-		if ( $order->is_paid() || $order->get_meta( OrderMeta::TRADE_STATUS ) === TradeStatus::PAID ) {
+		$order = \Moksafowo\Modules\Shared\Gateways\PaidOrder::take_turn( $order );
+		if ( self::is_settled( $order, $decrypted_info ) ) {
+			self::note_settled_result( $order, $decrypted_info );
 			PayuniPayment::log( sprintf( 'PAYUNi Notify: Order %s already paid or transaction status has already set as success. Skip duplicate note.', $woo_order_id ) );
 		} else {
 			$order->add_order_note( self::payment_note( __( 'PAYUNi payment notice', 'moksa-for-woocommerce' ), $decrypted_info ) );
@@ -134,11 +136,17 @@ class PaymentResponse {
 		$woo_order_id = PayuniPayment::parse_payuni_order_no_to_woo_order_id( $order_id );
 		$order        = PayuniPayment::order_for_trade_no( (string) $order_id );
 		if ( ! $order ) {
+			if ( self::note_other_method( (string) $order_id, $decrypted_info ) ) {
+				wp_safe_redirect( wc_get_order( $woo_order_id )->get_checkout_order_received_url() );
+				exit;
+			}
 			PayuniPayment::log( 'Cant find order by id:' . $woo_order_id );
 			return;
 		}
 
-		if ( $order->is_paid() || $order->get_meta( OrderMeta::TRADE_STATUS ) === TradeStatus::PAID ) {
+		$order = \Moksafowo\Modules\Shared\Gateways\PaidOrder::take_turn( $order );
+		if ( self::is_settled( $order, $decrypted_info ) ) {
+			self::note_settled_result( $order, $decrypted_info );
 			PayuniPayment::log( sprintf( 'PAYUNi Return: Order %s already paid or transaction status has already set as success. Skip duplicate note.', $woo_order_id ) );
 		} else {
 			$order->add_order_note( self::payment_note( __( 'PAYUNi payment return', 'moksa-for-woocommerce' ), $decrypted_info ) );
@@ -166,6 +174,7 @@ class PaymentResponse {
 
 		$pay_type = ( $decrypted_info['PaymentType'] ?? '' );
 
+		self::record_trade( $order, $decrypted_info );
 		$order->update_meta_data( OrderMeta::STATUS, ( $decrypted_info['Status'] ?? '' ) );
 		$order->update_meta_data( OrderMeta::MESSAGE, ( $decrypted_info['Message'] ?? '' ) );
 		$order->update_meta_data( OrderMeta::PAYUNI_ORDER_NO, ( $decrypted_info['MerTradeNo'] ?? '' ) );
@@ -245,8 +254,158 @@ class PaymentResponse {
 
 	/** 幕後 API 同步回來的結果（已驗章）；$source 空字串＝訂閱續扣。 */
 	public static function apply_backend_result( $order, array $decrypted_info, string $source = '' ): void {
+		// 入過帳或已全額退款的那筆再回報一次，不能再入帳。
+		if ( self::is_recorded( $order, $decrypted_info )
+			&& ( (string) $order->get_transaction_id() === (string) $decrypted_info['TradeNo'] || '' === self::money_on_order( $order ) ) ) {
+			PayuniPayment::log( 'PAYUNi result already recorded — ignored. Order ' . $order->get_id() );
+			return;
+		}
 		$order->add_order_note( self::payment_note( '' !== $source ? $source : __( 'PAYUNi renewal charge', 'moksa-for-woocommerce' ), $decrypted_info ) );
+		if ( self::is_another_payment( $order, $decrypted_info ) ) {
+			return;
+		}
 		self::update_order_meta_and_order_status( $order, $decrypted_info );
+	}
+
+	/** 訂單已收過錢又收到結果：另一筆成功的、失敗或逾期的都通知店家。 */
+	private static function note_settled_result( \WC_Order $order, array $info ): void {
+		if ( self::is_second_payment( $order, $info ) || self::is_another_payment( $order, $info ) || ! $order->is_paid() ) {
+			return;
+		}
+		if ( in_array( (string) ( $info['TradeStatus'] ?? '' ), [ TradeStatus::FAIL, TradeStatus::CANCEL, TradeStatus::EXPIRED ], true ) ) {
+			\Moksafowo\Modules\Shared\Gateways\NoticeDigest::late_failure( $order, 'PAYUNi', Credentials::test_mode_enabled() );
+		}
+	}
+
+	/**
+	 * 這張單記過的付款成功交易，依先後排列。
+	 * 續扣單會從訂閱複製欄位，清單記著訂單 ID，不是自己的就不算。
+	 *
+	 * @return array<int|string,array{amount:int,refunds:int[]}>
+	 */
+	private static function recorded_trades( \WC_Order $order ): array {
+		$log = $order->get_meta( OrderMeta::RECORDED_TRADES );
+		if ( is_array( $log ) ) {
+			return $order->get_id() === (int) ( $log['order'] ?? 0 ) ? (array) ( $log['trades'] ?? array() ) : array();
+		}
+		// 沒有清單的訂單：入帳用的就是這個編號，或取消後才收到、金額不符而沒入帳的，才是這張單自己的付款。
+		$trade_no = (string) $order->get_meta( OrderMeta::UNI_NO );
+		$amount   = (int) $order->get_meta( OrderMeta::TRADE_AMOUNT );
+		if ( '' === $trade_no || TradeStatus::PAID !== (string) $order->get_meta( OrderMeta::TRADE_STATUS )
+			|| ( $trade_no !== (string) $order->get_transaction_id() && ! self::is_unrecorded_hold( $order, $amount ) ) ) {
+			return array();
+		}
+		return array(
+			$trade_no => array(
+				'amount'  => $amount > 0 ? $amount : (int) ceil( (float) $order->get_total() ),
+				'refunds' => array(),
+			),
+		);
+	}
+
+	/** 續扣單的這些欄位可能是從訂閱複製來的，不算。 */
+	private static function is_unrecorded_hold( \WC_Order $order, int $amount ): bool {
+		return '' === (string) $order->get_meta( '_subscription_renewal' )
+			&& ( $order->has_status( 'cancelled' )
+				|| ( $order->has_status( 'on-hold' ) && ( 'yes' === $order->get_meta( Keys::PAID_AFTER_CANCEL ) || ! self::amount_matches( $order, $amount ) ) ) );
+	}
+
+	private static function record_trade( \WC_Order $order, array $info ): void {
+		$trade_no = (string) ( $info['TradeNo'] ?? '' );
+		$trades   = self::recorded_trades( $order );
+		// 還沒有清單的訂單：下面會蓋掉舊欄位，先把收過的那筆存下來。
+		if ( array() !== $trades && ! is_array( $order->get_meta( OrderMeta::RECORDED_TRADES ) ) ) {
+			$order->update_meta_data(
+				OrderMeta::RECORDED_TRADES,
+				array(
+					'order'  => $order->get_id(),
+					'trades' => $trades,
+				)
+			);
+		}
+		if ( '' === $trade_no || TradeStatus::PAID !== (string) ( $info['TradeStatus'] ?? '' ) || isset( $trades[ $trade_no ] ) ) {
+			return;
+		}
+		$trades[ $trade_no ] = array(
+			'amount'  => (int) ( $info['TradeAmt'] ?? 0 ),
+			'refunds' => array_map( static fn( $refund ) => $refund->get_id(), $order->get_refunds() ),
+		);
+		$order->update_meta_data(
+			OrderMeta::RECORDED_TRADES,
+			array(
+				'order'  => $order->get_id(),
+				'trades' => array_slice( $trades, -20, null, true ),
+			)
+		);
+	}
+
+	private static function is_recorded( \WC_Order $order, array $info ): bool {
+		$trade_no = (string) ( $info['TradeNo'] ?? '' );
+		return '' !== $trade_no && ( (string) $order->get_transaction_id() === $trade_no || isset( self::recorded_trades( $order )[ $trade_no ] ) );
+	}
+
+	/** 錢還在這張單上的那筆交易編號；沒收過、或收了之後已全額退款，回空字串。 */
+	private static function money_on_order( \WC_Order $order ): string {
+		$trades = self::recorded_trades( $order );
+		if ( array() === $trades ) {
+			return '';
+		}
+		$trade_no = array_key_last( $trades );
+		$before   = (array) $trades[ $trade_no ]['refunds'];
+		$returned = 0.0;
+		foreach ( $order->get_refunds() as $refund ) {
+			// 收到這筆之前的退款，退的是更早的付款。
+			$returned += in_array( $refund->get_id(), $before, true ) ? 0.0 : (float) $refund->get_amount();
+		}
+		$returned = round( $returned, 2 );
+		// PAYUNi 只收整數，訂單有小數時實收可能比可退的多不到 1 元。
+		return $returned > 0 && ceil( $returned ) >= (int) $trades[ $trade_no ]['amount'] ? '' : (string) $trade_no;
+	}
+
+	/** 這則結果不能再改訂單：已付款、錢還在訂單上、訂單已退款，或是記過的那筆重送。 */
+	private static function is_settled( \WC_Order $order, array $info ): bool {
+		return $order->is_paid() || '' !== self::money_on_order( $order ) || self::is_recorded( $order, $info )
+			|| ( $order->has_status( 'refunded' ) && '' !== (string) $order->get_transaction_id() );
+	}
+
+	private static function amount_matches( \WC_Order $order, int $amount ): bool {
+		$total = (float) $order->get_total();
+		return $amount === (int) round( $total ) || $amount === (int) ceil( $total );
+	}
+
+	/** 已付款的訂單收到另一筆付款成功：通知店家並回 true。 */
+	private static function is_second_payment( \WC_Order $order, array $info ): bool {
+		$trade_no = (string) ( $info['TradeNo'] ?? '' );
+		return TradeStatus::PAID === (string) ( $info['TradeStatus'] ?? '' )
+			&& ! self::is_recorded( $order, $info )
+			&& \Moksafowo\Modules\Shared\Gateways\PaidOrder::second_payment( $order, 'PAYUNi', $trade_no, Credentials::test_mode_enabled() );
+	}
+
+	/** 訂單還不算已付款（取消後才收到、金額不符而保留），但有一筆錢還在這張單上，又收到另一筆：通知店家並回 true。 */
+	private static function is_another_payment( \WC_Order $order, array $info ): bool {
+		$trade_no = (string) ( $info['TradeNo'] ?? '' );
+		$earlier  = self::money_on_order( $order );
+		if ( TradeStatus::PAID !== (string) ( $info['TradeStatus'] ?? '' ) || '' === $trade_no || '' === $earlier || self::is_recorded( $order, $info ) ) {
+			return false;
+		}
+		\Moksafowo\Modules\Shared\Gateways\PaidOrder::another_payment( $order, 'PAYUNi', $earlier, $trade_no, Credentials::test_mode_enabled() );
+		return true;
+	}
+
+	/** 顧客改用別的付款方式後，又在先前開的 PAYUNi 頁付了款：請店家核對。回 true 表示這則已處理。 */
+	private static function note_other_method( string $payuni_order_no, array $info ): bool {
+		$order = PayuniPayment::order_that_sent( $payuni_order_no );
+		if ( ! $order || TradeStatus::PAID !== (string) ( $info['TradeStatus'] ?? '' ) || array_key_exists( 'InvoiceNo', $info ) ) {
+			return false;
+		}
+		// 已經退掉的那筆重送，不用再核對。
+		if ( self::is_recorded( $order, $info ) && self::money_on_order( $order ) !== (string) ( $info['TradeNo'] ?? '' ) ) {
+			return true;
+		}
+		// PAYUNi 的清單記得每筆退了多少，比共用清單清楚：錢還在訂單上就要提醒。
+		$trade_no = (string) ( $info['TradeNo'] ?? '' );
+		\Moksafowo\Modules\Shared\Gateways\PaidOrder::other_method_payment( $order, 'PAYUNi', $trade_no, Credentials::test_mode_enabled(), $trade_no === (string) $order->get_transaction_id() );
+		return true;
 	}
 
 	private static function update_order_meta_and_order_status( $order, $decrypted_info ) {
@@ -267,6 +426,10 @@ class PaymentResponse {
 			return;
 		}
 
+		if ( self::is_second_payment( $order, $decrypted_info ) ) {
+			return;
+		}
+
 		self::save_payuni_order_data( $order, $decrypted_info );
 
 		/** 付款頁一起建的物流單號、門市在這則通知裡，統一物流從這裡存。 */
@@ -280,8 +443,7 @@ class PaymentResponse {
 
 		if ( TradeStatus::PAID === $trade_status ) {
 			$paid_amt = (int) ( $decrypted_info['TradeAmt'] ?? 0 );
-			$total    = (float) $order->get_total();
-			if ( $paid_amt !== (int) round( $total ) && $paid_amt !== (int) ceil( $total ) ) {
+			if ( ! self::amount_matches( $order, $paid_amt ) ) {
 				// 取號後商家可能改過金額；HashInfo 只證明來源。
 				$order->update_status(
 					'on-hold',
@@ -312,16 +474,6 @@ class PaymentResponse {
 		) {
 			$order->update_status( 'failed' );
 		}
-	}
-
-	private static function save_einvoice_data( $order, $decrypted_info ) {
-		$order->update_meta_data( OrderMeta::EINVOICE_NO, ( $decrypted_info['InvoiceNo'] ?? '' ) );
-		$order->update_meta_data( OrderMeta::EINVOICE_AMT, ( $decrypted_info['TradeAmt'] ?? '' ) );
-		$order->update_meta_data( OrderMeta::EINVOICE_TIME, ( $decrypted_info['InvoiceTime'] ?? '' ) );
-		$order->update_meta_data( OrderMeta::EINVOICE_TYPE, ( $decrypted_info['InvoiceNotifyType'] ?? '' ) );
-		$order->update_meta_data( OrderMeta::EINVOICE_INFO, ( $decrypted_info['InvoiceInfo'] ?? '' ) );
-		$order->update_meta_data( OrderMeta::EINVOICE_STATUS, ( $decrypted_info['InvoiceStatus'] ?? '' ) );
-		$order->save();
 	}
 
 	private static function update_order_meta( $order, $data, $meta_key, $data_key ) {

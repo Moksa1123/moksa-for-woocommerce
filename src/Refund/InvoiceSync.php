@@ -20,6 +20,9 @@ final class InvoiceSync {
 
 	private const RETRY = [ 300, 1800, 7200 ];
 
+	// 退款時不自動開折讓的發票商：列在「待處理退款」，由人按下才送出，店家好核對結果。
+	private const MANUAL_ALLOWANCE = [ 'smilepay' ];
+
 	private const AUTO_INVALID = [
 		'ecpay'    => \Moksafowo\Modules\EcpayInvoice\Operations\AutoInvalid::class,
 		'ezpay'    => \Moksafowo\Modules\EzpayInvoice\Operations\AutoInvalid::class,
@@ -54,7 +57,7 @@ final class InvoiceSync {
 		$refund->update_meta_data( Keys::REFUND_INVOICE_REF, $ref );
 		$refund->save();
 
-		if ( in_array( $state, [ 'todo_void', 'todo_allowance', 'todo_cancel_schedule' ], true ) && self::auto( $order ) ) {
+		if ( in_array( $state, [ 'todo_void', 'todo_allowance', 'todo_cancel_schedule' ], true ) && self::auto( $order, $state ) ) {
 			self::schedule( $refund->get_id(), 30 );
 		}
 		self::refresh_open( $order );
@@ -180,7 +183,7 @@ final class InvoiceSync {
 				$refund->update_meta_data( Keys::REFUND_INVOICE_ERROR, $error );
 				Guard::audit( $refund, 'invoice', $state . ':fail' );
 				// 折讓不自動重試：逾時時可能已開，重送會多開一張；作廢重送是安全的。
-				if ( 'todo_allowance' !== $state && $tries <= count( self::RETRY ) && self::auto( $order ) && ! wp_doing_ajax() ) {
+				if ( 'todo_allowance' !== $state && $tries <= count( self::RETRY ) && self::auto( $order, $state ) && ! wp_doing_ajax() ) {
 					self::schedule( (int) $refund_id, self::RETRY[ $tries - 1 ] );
 				} else {
 					$refund->update_meta_data( Keys::REFUND_INVOICE_STATE, 'failed' );
@@ -192,6 +195,22 @@ final class InvoiceSync {
 		} finally {
 			Guard::unlock( $order_id, 'invoice' );
 		}
+	}
+
+	/** 結果不明的折讓經店家確認已開立：對應的退款記成完成，不再開第二張。 */
+	public static function allowance_confirmed( int $order_id, int $refund_id, int $amount ): void {
+		$refund = $refund_id > 0 ? wc_get_order( $refund_id ) : false;
+		if ( ! $refund instanceof \WC_Order_Refund || (int) $refund->get_parent_id() !== $order_id ) {
+			return;
+		}
+		$order = wc_get_order( $order_id );
+		$order->update_meta_data( Keys::REFUND_ALLOWANCE_SUM, (int) $order->get_meta( Keys::REFUND_ALLOWANCE_SUM ) + $amount );
+		$order->save();
+		$refund->update_meta_data( Keys::REFUND_INVOICE_STATE, 'done' );
+		$refund->delete_meta_data( Keys::REFUND_INVOICE_ERROR );
+		Guard::audit( $refund, 'invoice', 'todo_allowance:confirmed' );
+		$refund->save();
+		self::refresh_open( wc_get_order( $order_id ) );
 	}
 
 	public static function skip( \WC_Order_Refund $refund, string $reason ): void {
@@ -239,8 +258,11 @@ final class InvoiceSync {
 		return $key( $issued ) === $key( $today );
 	}
 
-	private static function auto( \WC_Order $order ): bool {
+	private static function auto( \WC_Order $order, string $state ): bool {
 		$p = InvoiceOps::provider_for( $order );
+		if ( $p && 'todo_allowance' === $state && in_array( $p['slug'], self::MANUAL_ALLOWANCE, true ) ) {
+			return false;
+		}
 		return $p && 'auto_cancel' === get_option( 'moksafowo_' . $p['slug'] . '_invoice_auto_cancel', 'manual' );
 	}
 

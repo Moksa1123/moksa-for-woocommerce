@@ -20,7 +20,7 @@ final class SettingsTab {
 				'id'      => 'moksafowo_smilepay_sandbox_enabled',
 				'type'    => 'checkbox',
 				'default' => 'no',
-				'desc'    => __( 'When ticked, transactions run through the SmilePay public test merchant (Dcvc=107) and no money changes hands. Untick it once you go live.', 'moksa-for-woocommerce' ),
+				'desc'    => __( 'When ticked, everything runs against the SmilePay test environment with the test credentials below and no money changes hands. SmilePay has no public test account, so ask your account manager for test credentials first. While the test credentials are empty, these payment methods are hidden at checkout. Untick it once you go live.', 'moksa-for-woocommerce' ),
 			],
 			[
 				'title' => __( 'Dcvc — merchant code', 'moksa-for-woocommerce' ),
@@ -46,6 +46,38 @@ final class SettingsTab {
 			[
 				'type' => 'sectionend',
 				'id'   => 'moksafowo_smilepay_section',
+			],
+
+			[
+				'title' => __( 'Test credentials', 'moksa-for-woocommerce' ),
+				'type'  => 'title',
+				'desc'  => __( 'SmilePay has no public test account, so ask your account manager for test access. Only read while test mode is on.', 'moksa-for-woocommerce' ),
+				'id'    => 'moksafowo_smilepay_sandbox_section',
+			],
+			[
+				'title' => __( 'Test Dcvc', 'moksa-for-woocommerce' ),
+				'id'    => 'moksafowo_smilepay_sandbox_dcvc',
+				'type'  => 'text',
+			],
+			[
+				'title' => __( 'Test Rvg2c', 'moksa-for-woocommerce' ),
+				'id'    => 'moksafowo_smilepay_sandbox_rvg2c',
+				'type'  => 'text',
+			],
+			[
+				'title' => __( 'Test Verify_key', 'moksa-for-woocommerce' ),
+				'id'    => 'moksafowo_smilepay_sandbox_verify_key',
+				'type'  => 'text',
+			],
+			[
+				'title' => __( 'Test Mid', 'moksa-for-woocommerce' ),
+				'id'    => 'moksafowo_smilepay_sandbox_mid',
+				'type'  => 'text',
+				'desc'  => __( 'If it is blank every test payment notification is rejected.', 'moksa-for-woocommerce' ),
+			],
+			[
+				'type' => 'sectionend',
+				'id'   => 'moksafowo_smilepay_sandbox_section',
 			],
 
 			[

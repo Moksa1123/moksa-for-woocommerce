@@ -33,7 +33,7 @@ final class EmailTrackingSection {
 
 
 	private static function collect_entries( \WC_Order $order ): array {
-		return TrackingInfo::entries( $order );
+		return TrackingInfo::numbered( $order );
 	}
 
 	private static function render_html( array $entries ): void {
@@ -53,10 +53,18 @@ final class EmailTrackingSection {
 			echo '<tr>';
 			echo '<td>' . esc_html( $carrier ) . '</td>';
 			echo '<td style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;">' . esc_html( $e['tracking_no'] ) . '</td>';
-			echo '<td><a href="' . esc_url( $e['url'] ) . '" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;">' . esc_html( $link_text ) . '</a></td>';
+			echo '<td>';
+			if ( '' !== $e['url'] ) {
+				echo '<a href="' . esc_url( $e['url'] ) . '" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;">' . esc_html( $link_text ) . '</a>';
+			}
+			echo '</td>';
 			echo '</tr>';
 		}
 		echo '</tbody></table>';
+		// 這段說明講的是黑貓一鍵查詢，沒有黑貓單號就不印。
+		if ( ! in_array( 'direct', array_column( $entries, 'mode' ), true ) ) {
+			return;
+		}
 		echo '<p style="font-size:12px;color:#64748b;margin:-8px 0 16px;">' . esc_html__( 'Note: T-Cat supports one-click tracking. For other carriers, copy the tracking number and paste it on the carrier’s own website.', 'moksa-for-woocommerce' ) . '</p>';
 	}
 
@@ -65,10 +73,11 @@ final class EmailTrackingSection {
 		foreach ( $entries as $e ) {
 			$carrier = '' !== $e['temp_label'] ? $e['carrier'] . '（' . $e['temp_label'] . '）' : $e['carrier'];
 			echo esc_html( $carrier ) . " — \n";
-			if ( '' !== $e['tracking_no'] ) {
-				echo '  ' . esc_html__( 'Tracking number:', 'moksa-for-woocommerce' ) . esc_html( $e['tracking_no'] ) . "\n";
+			echo '  ' . esc_html__( 'Tracking number:', 'moksa-for-woocommerce' ) . esc_html( $e['tracking_no'] ) . "\n";
+			if ( '' !== $e['url'] ) {
+				echo '  ' . esc_html__( 'Track:', 'moksa-for-woocommerce' ) . esc_url( $e['url'] ) . "\n";
 			}
-			echo '  ' . esc_html__( 'Track:', 'moksa-for-woocommerce' ) . esc_url( $e['url'] ) . "\n\n";
+			echo "\n";
 		}
 	}
 }

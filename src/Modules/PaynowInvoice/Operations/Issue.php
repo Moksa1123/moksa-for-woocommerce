@@ -186,9 +186,9 @@ final class Issue {
 		$buyer_name  = trim( $order->get_billing_last_name() . $order->get_billing_first_name() );
 		$buyer_email = (string) $order->get_billing_email();
 		$buyer_phone = preg_replace( '/[^0-9]/', '', (string) $order->get_billing_phone() ) ?? '';
-		// buyer_add 有值就會寄紙本：只有紙本與統編發票才送。
-		$buyer_add = ( 'b2b' === $type || ( 'b2c_carrier' === $type && '' === $carrier_t ) )
-			? $order->get_billing_address_1() . $order->get_billing_address_2()
+		// buyer_add 有值就會寄紙本：只有紙本與統編發票才送，沒有街道就不送。
+		$buyer_add = '' !== trim( (string) $order->get_billing_address_1() ) && ( 'b2b' === $type || ( 'b2c_carrier' === $type && '' === $carrier_t ) )
+			? \Moksafowo\Modules\Address\ChineseAddress::billing( $order )
 			: '';
 
 		if ( 'b2b' === $type ) {
@@ -214,7 +214,7 @@ final class Issue {
 					$orderno,
 					$buyer_id,
 					mb_substr( $buyer_name, 0, 30 ),
-					mb_substr( $buyer_add, 0, 50 ),
+					mb_substr( $buyer_add, 0, 100 ),
 					mb_substr( $buyer_phone, 0, 10 ),
 					mb_substr( $buyer_email, 0, 80 ),
 					$carrier_t,
@@ -256,7 +256,7 @@ final class Issue {
 					$orderno,
 					$buyer_id,
 					mb_substr( $buyer_name, 0, 30 ),
-					mb_substr( $buyer_add, 0, 50 ),
+					mb_substr( $buyer_add, 0, 100 ),
 					mb_substr( $buyer_phone, 0, 10 ),
 					mb_substr( $buyer_email, 0, 80 ),
 					$carrier_t,

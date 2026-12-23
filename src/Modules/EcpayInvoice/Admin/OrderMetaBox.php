@@ -4,12 +4,15 @@ declare( strict_types=1 );
 namespace Moksafowo\Modules\EcpayInvoice\Admin;
 
 use Moksafowo\Modules\EcpayInvoice\Operations\Allowance;
+use Moksafowo\Modules\EcpayInvoice\Operations\AllowanceInvalid;
 use Moksafowo\Modules\EcpayInvoice\Operations\Invalid;
 use Moksafowo\Modules\EcpayInvoice\Operations\Query;
 use Moksafowo\Modules\EcpayInvoice\Operations\Issue;
 use Moksafowo\Modules\Shared\Admin\OrderInfoLayout;
 use Moksafowo\Modules\Shared\Invoice\AdminIssueForm;
+use Moksafowo\Modules\Shared\Invoice\AllowanceVoid;
 use Moksafowo\Modules\Shared\Invoice\InvoiceChannels;
+use Moksafowo\Modules\Shared\Invoice\PendingAllowance;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -30,6 +33,7 @@ final class OrderMetaBox {
 		add_action( 'wp_ajax_moksafowo_ecpay_invoice_issue', [ __CLASS__, 'ajax_issue' ] );
 		add_action( 'wp_ajax_moksafowo_ecpay_invoice_invalid', [ __CLASS__, 'ajax_invalid' ] );
 		add_action( 'wp_ajax_moksafowo_ecpay_invoice_allowance', [ __CLASS__, 'ajax_allowance' ] );
+		add_action( 'wp_ajax_moksafowo_ecpay_invoice_allowance_resolve', [ __CLASS__, 'ajax_allowance_resolve' ] );
 		add_action( 'wp_ajax_moksafowo_ecpay_invoice_query', [ __CLASS__, 'ajax_query' ] );
 		add_action( 'admin_enqueue_scripts', [ __CLASS__, 'enqueue' ] );
 	}
@@ -98,6 +102,8 @@ final class OrderMetaBox {
 				echo '<hr style="margin:.6em 0;border:0;border-top:1px solid #dcdcde;">';
 				echo '<p style="margin:0 0 .4em;font-weight:600;">' . esc_html__( 'Reissue invoice', 'moksa-for-woocommerce' ) . '</p>';
 				self::render_issue_controls( $order );
+			} elseif ( PendingAllowance::get( $order, 'ecpay' ) ) {
+				PendingAllowance::render( $order, 'ecpay' );
 			} else {
 				echo '<p style="margin-top:.6em;">';
 				echo '<button type="button" class="button moksafowo-ecpay-invoice-invalid">' . esc_html__( 'Void invoice', 'moksa-for-woocommerce' ) . '</button> ';
@@ -105,6 +111,10 @@ final class OrderMetaBox {
 				echo '<button type="button" class="button moksafowo-ecpay-invoice-query">' . esc_html__( 'Look up', 'moksa-for-woocommerce' ) . '</button>';
 				echo '</p>';
 				echo '<div class="moksafowo-inv-invalid-form" style="display:none;margin-top:.5em;">';
+				$allowance_warning = AllowanceVoid::warning( AllowanceInvalid::allowances( $order ) );
+				if ( '' !== $allowance_warning ) {
+					echo '<p class="moksafowo-inv-allowance-warning" style="margin:0 0 .4em;color:#b32d2e;">' . esc_html( $allowance_warning ) . '</p>';
+				}
 				echo '<input type="text" class="moksafowo-inv-invalid-reason" maxlength="20" style="display:block;width:100%;margin-bottom:.4em;" placeholder="' . esc_attr__( 'Reason for voiding (up to 20 characters)', 'moksa-for-woocommerce' ) . '">';
 				echo '<button type="button" class="button button-primary moksafowo-ecpay-invoice-invalid-confirm">' . esc_html__( 'Confirm void', 'moksa-for-woocommerce' ) . '</button> ';
 				echo '<button type="button" class="button moksafowo-inv-invalid-cancel">' . esc_html__( 'Cancel', 'moksa-for-woocommerce' ) . '</button>';
@@ -213,6 +223,9 @@ final class OrderMetaBox {
 					'allowance_need_amount' => __( 'Please enter an allowance amount.', 'moksa-for-woocommerce' ),
 					'allowance_ok'          => __( 'The allowance was issued.', 'moksa-for-woocommerce' ),
 					'allowance_fail'        => __( 'Could not issue the allowance:', 'moksa-for-woocommerce' ),
+					'resolving'             => __( 'Saving…', 'moksa-for-woocommerce' ),
+					'resolve_ok'            => __( 'Saved.', 'moksa-for-woocommerce' ),
+					'resolve_fail'          => __( 'Could not save:', 'moksa-for-woocommerce' ),
 					'querying'              => __( 'Looking up…', 'moksa-for-woocommerce' ),
 					'query_ok'              => __( 'Looked up. See the order notes for what the provider reported.', 'moksa-for-woocommerce' ),
 					'query_fail'            => __( 'Could not look up:', 'moksa-for-woocommerce' ),
@@ -283,8 +296,8 @@ final class OrderMetaBox {
 			wp_send_json_error( [ 'message' => __( 'The order could not be found.', 'moksa-for-woocommerce' ) ], 404 );
 		}
 
-		// 作廢會一併作廢折讓、改寫折讓清單，跟開折讓用同一把訂單鎖。
-		$result = \Moksafowo\Modules\Shared\Invoice\InvoiceLock::with( $order->get_id(), static fn() => Invalid::run( $order, $reason ) );
+		// 作廢會一併作廢折讓、改寫折讓清單，跟開折讓用同一把訂單鎖；拿到鎖後重讀訂單。
+		$result = \Moksafowo\Modules\Shared\Invoice\InvoiceLock::with( $order->get_id(), static fn() => Invalid::run( \Moksafowo\Modules\Shared\Invoice\IssueGuard::fresh( $order ), $reason ) );
 		if ( null === $result ) {
 			$result = [
 				'ok'      => false,
@@ -307,6 +320,20 @@ final class OrderMetaBox {
 		}
 
 		$result = \Moksafowo\Modules\Shared\Invoice\AllowanceGuard::run( $order, 'ecpay', $amount, [ Allowance::class, 'run' ] );
+		$result['ok'] ? wp_send_json_success( $result ) : wp_send_json_error( $result );
+	}
+
+	public static function ajax_allowance_resolve(): void {
+		check_ajax_referer( self::NONCE_ACTION, 'nonce' );
+		if ( ! \Moksafowo\Modules\Shared\Caps::user_can( \Moksafowo\Modules\Shared\Caps::INVOICE_ALLOWANCE ) ) {
+			wp_send_json_error( [ 'message' => __( 'You do not have permission to do this.', 'moksa-for-woocommerce' ) ], 403 );
+		}
+		$fields = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
+		$order  = wc_get_order( absint( $fields['order_id'] ?? 0 ) );
+		if ( ! $order instanceof \WC_Order ) {
+			wp_send_json_error( [ 'message' => __( 'The order could not be found.', 'moksa-for-woocommerce' ) ], 404 );
+		}
+		$result = PendingAllowance::resolve( $order, 'ecpay', (string) ( $fields['outcome'] ?? '' ), (string) ( $fields['allowance_ref'] ?? '' ), (string) ( $fields['issued_no'] ?? '' ) );
 		$result['ok'] ? wp_send_json_success( $result ) : wp_send_json_error( $result );
 	}
 

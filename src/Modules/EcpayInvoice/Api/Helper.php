@@ -4,6 +4,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Modules\EcpayInvoice\Api;
 
 use Moksafowo\Modules\Shared\Api\AbstractCredentialHelper;
+use Moksafowo\Modules\Shared\Invoice\PendingAllowance;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -118,6 +119,7 @@ final class Helper extends AbstractCredentialHelper {
 			if ( false === $plain ) {
 				return [
 					'ok'      => false,
+					'unclear' => false,
 					'message' => 'json_encode failed',
 				];
 			}
@@ -126,6 +128,7 @@ final class Helper extends AbstractCredentialHelper {
 			self::log( 'invoice encrypt failed', [ 'message' => $e->getMessage() ] );
 			return [
 				'ok'      => false,
+				'unclear' => false,
 				'message' => $e->getMessage(),
 			];
 		}
@@ -155,6 +158,7 @@ final class Helper extends AbstractCredentialHelper {
 			);
 			return [
 				'ok'      => false,
+				'unclear' => true,
 				'message' => $response->get_error_message(),
 			];
 		}
@@ -171,8 +175,12 @@ final class Helper extends AbstractCredentialHelper {
 
 		$json = json_decode( $raw, true );
 		if ( ! is_array( $json ) || ! isset( $json['Data'] ) ) {
+			// 外層有回 TransCode 又不是 1，或 4xx，是明確沒受理；其他的看不出有沒有處理。
+			$refused = is_array( $json ) && isset( $json['TransCode'] ) && 1 !== (int) $json['TransCode'];
+			$http    = (int) wp_remote_retrieve_response_code( $response );
 			return [
 				'ok'      => false,
+				'unclear' => ! $refused && PendingAllowance::http_unclear( $http ),
 				'message' => 'unexpected response shape',
 				'raw'     => $raw,
 			];
@@ -193,6 +201,7 @@ final class Helper extends AbstractCredentialHelper {
 		} catch ( \Throwable $e ) {
 			return [
 				'ok'      => false,
+				'unclear' => true,
 				'message' => $e->getMessage(),
 				'raw'     => $raw,
 			];
@@ -202,6 +211,7 @@ final class Helper extends AbstractCredentialHelper {
 		if ( ! is_array( $decoded ) ) {
 			return [
 				'ok'      => false,
+				'unclear' => true,
 				'message' => 'decoded data not array',
 				'raw'     => $plain_data,
 			];
@@ -210,6 +220,7 @@ final class Helper extends AbstractCredentialHelper {
 		$rtn_code = (int) ( $decoded['RtnCode'] ?? 0 );
 		return [
 			'ok'      => 1 === $rtn_code,
+			'unclear' => ! isset( $decoded['RtnCode'] ),
 			'message' => (string) ( $decoded['RtnMsg'] ?? '' ),
 			'data'    => $decoded,
 		];

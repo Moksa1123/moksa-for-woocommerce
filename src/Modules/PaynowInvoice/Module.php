@@ -74,7 +74,7 @@ final class Module extends AbstractModule {
 			add_action( 'woocommerce_order_status_refunded', [ Operations\AutoInvalid::class, 'schedule' ] );
 			add_action( 'woocommerce_order_status_failed', [ Operations\AutoInvalid::class, 'schedule' ] );
 		}
-		add_action( Operations\AutoInvalid::HOOK, [ Operations\AutoInvalid::class, 'run' ], 10, 1 );
+		add_action( Operations\AutoInvalid::HOOK, [ Operations\AutoInvalid::class, 'run_scheduled' ], 10, 2 );
 	}
 
 	public static function maybe_issue( int $order_id ): void {
@@ -130,7 +130,7 @@ final class Module extends AbstractModule {
 			$order->save();
 			return;
 		}
-		if ( \Moksafowo\Modules\Shared\Compat\LegacyOrderData::skip_issue_if_invoiced( $order ) ) {
+		if ( \Moksafowo\Modules\Shared\Compat\LegacyOrderData::skip_auto_issue( $order ) ) {
 			return;
 		}
 		\Moksafowo\Modules\Shared\Admin\LastError::record( $order, Keys::INVOICE_LAST_ERROR, 'paynow', Issue::run( $order ) );

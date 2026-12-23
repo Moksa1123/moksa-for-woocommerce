@@ -13,12 +13,6 @@ final class Helper extends AbstractCredentialHelper {
 	public const ENDPOINT_SP_API = 'https://ssl.smse.com.tw/api/SPPayment.asp';   // 取號式（ATM / 條碼 / ibon / FamiPort）server POST。
 	public const ENDPOINT_MTMK   = 'https://ssl.smse.com.tw/ezpos/mtmk_utf.asp';  // 跳轉式（信用卡 / 分期 / 銀聯）GET redirect。
 
-	// 官方公開測試商家，可由 wp-config 常數覆寫。
-	public const SANDBOX_DCVC       = '107';
-	public const SANDBOX_RVG2C      = '1';
-	public const SANDBOX_VERIFY_KEY = '174A02F97A95F72CE301137B3F98D128';
-	public const SANDBOX_MID        = '1111';
-
 	protected static function option_prefix(): string {
 		return 'moksafowo_smilepay';
 	}
@@ -31,32 +25,36 @@ final class Helper extends AbstractCredentialHelper {
 		return 'yes' === get_option( 'moksafowo_smilepay_sandbox_enabled', 'no' );
 	}
 
+	// 測試模式讀商家自己向速買配申請的測試帳號；沒有公開測試帳號。wp-config 常數可覆寫。
 	public static function dcvc(): string {
-		if ( self::is_sandbox() ) {
-			return defined( 'MO_SMILEPAY_SANDBOX_DCVC' ) ? (string) MO_SMILEPAY_SANDBOX_DCVC : self::SANDBOX_DCVC;
-		}
-		return (string) get_option( 'moksafowo_smilepay_dcvc', '' );
+		return self::credential( 'dcvc', 'MO_SMILEPAY_SANDBOX_DCVC' );
 	}
 
 	public static function rvg2c(): string {
-		if ( self::is_sandbox() ) {
-			return defined( 'MO_SMILEPAY_SANDBOX_RVG2C' ) ? (string) MO_SMILEPAY_SANDBOX_RVG2C : self::SANDBOX_RVG2C;
-		}
-		return (string) get_option( 'moksafowo_smilepay_rvg2c', '' );
+		return self::credential( 'rvg2c', 'MO_SMILEPAY_SANDBOX_RVG2C' );
 	}
 
 	public static function verify_key(): string {
-		if ( self::is_sandbox() ) {
-			return defined( 'MO_SMILEPAY_SANDBOX_VERIFY_KEY' ) ? (string) MO_SMILEPAY_SANDBOX_VERIFY_KEY : self::SANDBOX_VERIFY_KEY;
-		}
-		return (string) get_option( 'moksafowo_smilepay_verify_key', '' );
+		return self::credential( 'verify_key', 'MO_SMILEPAY_SANDBOX_VERIFY_KEY' );
 	}
 
 	public static function mid(): string {
-		if ( self::is_sandbox() ) {
-			return defined( 'MO_SMILEPAY_SANDBOX_MID' ) ? (string) MO_SMILEPAY_SANDBOX_MID : self::SANDBOX_MID;
+		return self::credential( 'mid', 'MO_SMILEPAY_SANDBOX_MID' );
+	}
+
+	private static function credential( string $key, string $constant ): string {
+		if ( ! self::is_sandbox() ) {
+			return trim( (string) get_option( 'moksafowo_smilepay_' . $key, '' ) );
 		}
-		return (string) get_option( 'moksafowo_smilepay_mid', '' );
+		if ( defined( $constant ) ) {
+			return (string) constant( $constant );
+		}
+		return trim( (string) get_option( 'moksafowo_smilepay_sandbox_' . $key, '' ) );
+	}
+
+	/** 測試模式打開但測試帳號沒填齊：付款方式不出現在結帳頁，後台顯示提示。 */
+	public static function sandbox_missing(): bool {
+		return self::is_sandbox() && ! self::has_credentials();
 	}
 
 	public static function has_credentials(): bool {

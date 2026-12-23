@@ -6,6 +6,7 @@ namespace Moksafowo\Modules\Linepay\Admin;
 use Moksafowo\Modules\Linepay\Constants;
 use Moksafowo\Modules\Linepay\LinePay;
 use Moksafowo\Modules\Shared\Admin\OrderInfoLayout;
+use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -30,7 +31,7 @@ final class OrderMetaBox {
 	}
 
 	private static function card_html( \WC_Order $order ): string {
-		$raw_status    = (string) $order->get_meta( '_moksafowo_linepay_payment_status' );
+		$raw_status    = (string) $order->get_meta( Keys::LINEPAY_PAYMENT_STATUS );
 		$status_labels = array(
 			Constants::PAYMENT_STATUS_RESERVED  => __( 'Pre-authorized (awaiting capture)', 'moksa-for-woocommerce' ),
 			Constants::PAYMENT_STATUS_AUTHED    => __( 'Authorized (awaiting capture)', 'moksa-for-woocommerce' ),
@@ -45,7 +46,7 @@ final class OrderMetaBox {
 		echo '<table style="width:100%;font-size:12px;table-layout:fixed;">';
 		echo '<tr><th style="text-align:left;">' . esc_html__( 'Payment method', 'moksa-for-woocommerce' ) . '</th><td>' . esc_html__( 'LINE Pay', 'moksa-for-woocommerce' ) . '</td></tr>';
 		// #order-id 那列要留給 JS 讀。
-		$txn = (string) $order->get_meta( '_moksafowo_linepay_reserved_transaction_id' );
+		$txn = (string) $order->get_meta( Keys::LINEPAY_RESERVED_TXN_ID );
 		echo '<tr' . ( '' === $txn ? ' style="display:none;"' : '' ) . '><th style="text-align:left;"><div id="order-id" data-order-id="' . esc_attr( (string) $order->get_id() ) . '">' . esc_html__( 'Transaction ID', 'moksa-for-woocommerce' ) . '</div></th><td style="word-break:break-all;">' . esc_html( $txn ) . '</td></tr>';
 		if ( '' !== $status_label ) {
 			echo '<tr><th style="text-align:left;"><div>' . esc_html__( 'Transaction status', 'moksa-for-woocommerce' ) . '</div></th><td>' . esc_html( $status_label ) . '</td></tr>';

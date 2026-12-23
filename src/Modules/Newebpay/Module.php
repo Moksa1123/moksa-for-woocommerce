@@ -98,7 +98,7 @@ final class Module extends AbstractGatewayModule {
 	 * @return array{ok:bool,message:string,lines:array<string,string>}
 	 */
 	public static function query_payment_status( \WC_Order $order ): array {
-		$mtn = (string) $order->get_meta( \Moksafowo\Order\Meta\Keys::NEWEBPAY_MERCHANT_ORDER_NO );
+		$mtn = Api\Helper::paid_mtn( $order );
 		if ( '' === $mtn ) {
 			return [
 				'ok'      => false,

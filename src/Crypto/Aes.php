@@ -8,6 +8,9 @@ defined( 'ABSPATH' ) || exit;
 
 final class Aes {
 
+	/** GCM 驗證碼固定 16 bytes，長度不對就不解密。 */
+	public const TAG_BYTES = 16;
+
 	public static function encrypt_cbc_hex( string $plain, string $key, string $iv ): string {
 		// 藍新／ezPay 用標準 16-byte PKCS7 解，padding 超過 16 會回「加密資料有誤」。
 		$padded = self::pkcs7_pad( $plain, 16 );
@@ -56,7 +59,7 @@ final class Aes {
 			$iv,
 			$tag,
 			$aad,
-			16
+			self::TAG_BYTES
 		);
 		if ( false === $bin ) {
 			throw new \RuntimeException( 'openssl_encrypt (gcm) failed' );
@@ -69,6 +72,9 @@ final class Aes {
 		$tag = base64_decode( $tag_b64, true );
 		if ( false === $bin || false === $tag ) {
 			throw new \RuntimeException( 'invalid base64 input' );
+		}
+		if ( self::TAG_BYTES !== strlen( $tag ) ) {
+			throw new \RuntimeException( 'invalid gcm tag length' );
 		}
 		$plain = openssl_decrypt(
 			$bin,

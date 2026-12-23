@@ -70,17 +70,7 @@ final class Issue {
 			$customer_name = '消費者';
 		}
 
-		$customer_addr = trim(
-			implode(
-				'',
-				[
-					$order->get_billing_state(),
-					$order->get_billing_city(),
-					$order->get_billing_address_1(),
-					$order->get_billing_address_2(),
-				]
-			)
-		);
+		$customer_addr = \Moksafowo\Modules\Address\ChineseAddress::billing( $order );
 		// 列印時綠界要求買受人地址；區塊結帳會把鄉鎮同步進 city，不能只看整串是否為空。
 		$store_addr = \Moksafowo\Modules\Shipping\Frontend\CvsAddressFields::store_address( $order );
 		if ( $print && '' === trim( $order->get_billing_address_1() ) && '' !== $store_addr ) {
@@ -88,17 +78,7 @@ final class Issue {
 		}
 		// 都沒有地址就不送出列印，免得綠界拒絕。
 		if ( $print && '' === trim( $order->get_billing_address_1() ) && '' === $store_addr ) {
-			$customer_addr = trim(
-				implode(
-					'',
-					[
-						$order->get_shipping_state(),
-						$order->get_shipping_city(),
-						$order->get_shipping_address_1(),
-						$order->get_shipping_address_2(),
-					]
-				)
-			);
+			$customer_addr = \Moksafowo\Modules\Address\ChineseAddress::shipping( $order );
 			if ( '' === trim( $order->get_shipping_address_1() ) ) {
 				return [
 					'ok'      => false,

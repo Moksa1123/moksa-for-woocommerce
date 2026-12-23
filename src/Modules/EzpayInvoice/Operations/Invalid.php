@@ -4,6 +4,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Modules\EzpayInvoice\Operations;
 
 use Moksafowo\Modules\EzpayInvoice\Api\Helper;
+use Moksafowo\Modules\Shared\Invoice\PendingAllowance;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -37,6 +38,11 @@ final class Invalid {
 		$reason = trim( $reason );
 		if ( '' === $reason ) {
 			$reason = __( 'Order cancelled', 'moksa-for-woocommerce' );
+		}
+
+		$pending = PendingAllowance::blocks_void( $order, 'ezpay' );
+		if ( null !== $pending ) {
+			return $pending;
 		}
 
 		$now = new \DateTime( 'now', new \DateTimeZone( 'Asia/Taipei' ) );

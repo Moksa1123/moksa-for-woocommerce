@@ -281,7 +281,7 @@ class PayuniShipping {
 				// C2C 只能 A4。
 				'paper_modes'     => [ '1', '2' ],
 				'row_paper_modes' => static function ( \WC_Order $o ): array {
-					$lgs_type = (string) $o->get_meta( '_moksafowo_payuni_shipping_lgs_type' );
+					$lgs_type = (string) $o->get_meta( \Moksafowo\Modules\PayuniShipping\Utils\OrderMeta::LgsType );
 					return 'B2C' === $lgs_type ? [ '1', '2' ] : [ '1' ];
 				},
 			];

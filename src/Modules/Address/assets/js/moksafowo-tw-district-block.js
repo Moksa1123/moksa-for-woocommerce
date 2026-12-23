@@ -71,6 +71,11 @@
 			if ( typeof fn === 'function' ) {
 				fn( patch );
 			}
+			// 勾「使用相同地址」時，帳單要跟著收件一起改，不然重新整理後兩份地址不同，帳單會缺郵遞區號。
+			const checkout = wp.data.select( 'wc/store/checkout' );
+			if ( 'shipping' === prefix && cart && typeof cart.setBillingAddress === 'function' && checkout && typeof checkout.getUseShippingAsBilling === 'function' && checkout.getUseShippingAsBilling() ) {
+				cart.setBillingAddress( patch );
+			}
 		}, 0 );
 	}
 

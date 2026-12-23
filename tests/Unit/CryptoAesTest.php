@@ -44,6 +44,16 @@ final class CryptoAesTest extends TestCase {
 		self::assertSame( $plain, Aes::decrypt_gcm( $ct, $tag, self::KEY_32, '123456789012', $aad ) );
 	}
 
+	/** 驗證碼截短後 openssl 照樣解得開，要由外掛擋。 */
+	public function test_gcm_rejects_short_tag(): void {
+		[ $ct, $tag ] = Aes::encrypt_gcm( 'sensitive', self::KEY_32, '123456789012' );
+		$raw          = (string) base64_decode( $tag, true );
+		self::assertSame( 'sensitive', openssl_decrypt( (string) base64_decode( $ct, true ), 'aes-256-gcm', self::KEY_32, OPENSSL_RAW_DATA, '123456789012', substr( $raw, 0, 4 ) ) );
+
+		$this->expectException( \RuntimeException::class );
+		Aes::decrypt_gcm( $ct, base64_encode( substr( $raw, 0, 4 ) ), self::KEY_32, '123456789012' );
+	}
+
 	public function test_gcm_rejects_aad_tampering(): void {
 		$plain = 'sensitive';
 		[ $ct, $tag ] = Aes::encrypt_gcm( $plain, self::KEY_32, '123456789012', 'aad-1' );

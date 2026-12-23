@@ -196,7 +196,8 @@ final class ShipmentOps {
 				$ship_no = SearchableKeys::field_value( wc_get_order( $order->get_id() ), 'shipping' );
 				$done[]  = '#' . $order->get_order_number() . ( '' !== $ship_no ? ':' . $ship_no : '' );
 			} else {
-				$failed[] = '#' . $order->get_order_number();
+				$reason   = (string) ( $result['message'] ?? '' );
+				$failed[] = '#' . $order->get_order_number() . ( '' !== $reason ? ' (' . $reason . ')' : '' );
 			}
 		}
 

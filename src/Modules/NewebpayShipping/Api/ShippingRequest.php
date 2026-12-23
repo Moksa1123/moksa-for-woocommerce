@@ -81,13 +81,14 @@ final class ShippingRequest {
 		];
 	}
 
-	public static function query_shipment( string $merchant_order_no ): array {
+	public static function query_shipment( string $merchant_order_no, int $timeout = 30 ): array {
 		return self::call(
 			self::PATH_QUERY_SHIPMENT,
 			[
 				'MerchantOrderNo' => $merchant_order_no,
 				'TimeStamp'       => (string) time(),
-			]
+			],
+			$timeout
 		);
 	}
 
@@ -108,7 +109,7 @@ final class ShippingRequest {
 
 
 
-	private static function call( string $path, array $args ): array {
+	private static function call( string $path, array $args, int $timeout = 30 ): array {
 		$encrypt = self::encrypt_args( $args );
 		if ( ! $encrypt['ok'] ) {
 			return [
@@ -122,7 +123,7 @@ final class ShippingRequest {
 			[
 				'user-agent' => \Moksafowo\Http\Request::user_agent(),
 				'body'       => $post,
-				'timeout'    => 30,
+				'timeout'    => $timeout,
 			]
 		);
 		if ( is_wp_error( $resp ) ) {
@@ -157,6 +158,7 @@ final class ShippingRequest {
 		if ( 'SUCCESS' !== ( $decoded['Status'] ?? '' ) ) {
 			return [
 				'ok'      => false,
+				'code'    => (string) ( $decoded['Status'] ?? '' ),
 				'message' => sprintf( '%s (%s)', $decoded['Message'] ?? '', $decoded['Status'] ?? '' ),
 			];
 		}

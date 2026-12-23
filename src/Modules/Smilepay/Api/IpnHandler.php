@@ -77,8 +77,17 @@ final class IpnHandler {
 			self::reject_without_smseid( $order );
 		}
 
+		// 收過、之後退款的那筆又來通知：不動訂單。
+		if ( \Moksafowo\Modules\Shared\Gateways\PaidOrder::is_closed( $order, $smseid ) ) {
+			self::die_ok();
+		}
+
 		// 晚到或重送的通知不能把已入帳訂單改成失敗。
 		if ( $order->is_paid() ) {
+			// 只認取號時記下的追蹤碼，別的序號無法確認真假。
+			if ( hash_equals( (string) $order->get_meta( Keys::SMILEPAY_PAY_SMILEPAY_NO ), $smseid ) ) {
+				\Moksafowo\Modules\Shared\Gateways\PaidOrder::second_payment( $order, 'SmilePay', $smseid, Helper::is_sandbox() );
+			}
 			self::die_ok();
 		}
 
@@ -183,6 +192,8 @@ final class IpnHandler {
 		if ( self::smseid_used_elsewhere( $order, $smseid ) ) {
 			self::die_status( __( 'This SmilePay transaction belongs to another order', 'moksa-for-woocommerce' ) );
 		}
+		// 兩張卡的結果可能同時到，排隊並重讀訂單。
+		$order = \Moksafowo\Modules\Shared\Gateways\PaidOrder::take_turn( $order );
 		// 授權成功卻沒有追蹤碼的通知對不到任何一筆交易，不入帳。
 		if ( '' === $smseid && 'A' === $classif && '1' === $response_id && ! $order->is_paid() ) {
 			self::reject_without_smseid( $order );
@@ -190,6 +201,16 @@ final class IpnHandler {
 		// Roturl 上限 200 字元，付款方式名稱改讀訂單上的。
 		if ( '' === $payment_title ) {
 			$payment_title = $order->get_payment_method_title();
+		}
+
+		// 訂單已有一筆在等店家核對：別張卡的結果不覆寫它；授權成功的請店家一起核對。
+		if ( self::holds_other_card( $order, $smseid ) ) {
+			if ( 'A' === $classif && '1' === $response_id ) {
+				\Moksafowo\Modules\Shared\Gateways\PaidOrder::another_payment( $order, 'SmilePay', (string) $order->get_transaction_id(), $smseid, Helper::is_sandbox() );
+			} else {
+				Helper::log( 'credit_roturl for another card on an order held for review — order not changed', [ 'order_id' => $order_id ] );
+			}
+			self::redirect_to_received( $order );
 		}
 
 		if ( 'A' === $classif && '1' === $response_id ) {
@@ -243,6 +264,7 @@ final class IpnHandler {
 			}
 		} elseif ( $order->is_paid() ) {
 			// 晚到的失敗通知不能把已付款的單打回失敗。
+			\Moksafowo\Modules\Shared\Gateways\NoticeDigest::late_failure( $order, 'SmilePay', Helper::is_sandbox() );
 			$order->add_order_note(
 				sprintf(
 					/* translators: %s: reason */
@@ -271,6 +293,13 @@ final class IpnHandler {
 		self::redirect_to_received( $order );
 	}
 
+	/** 刷卡授權後轉保留的單沒有「已收款」標記，要看交易編號；店家核對過或退過款的不算。 */
+	private static function holds_other_card( \WC_Order $order, string $smseid ): bool {
+		$received = (string) $order->get_transaction_id();
+		return \Moksafowo\Modules\Shared\Gateways\PaidOrder::holds_other_payment( $order, $smseid )
+			|| ( $order->has_status( 'on-hold' ) && '' !== $received && $received !== $smseid && ! $order->get_date_paid() && ! $order->get_refunds() );
+	}
+
 	/** 依序驗：訂單專屬 key → 失敗次數上限 → Mid_smilepay（值很少，猜錯要計數）。$endpoints 是這個端點接受的 key 種類。 */
 	private static function authentic( \WC_Order $order, array $req, string $smseid, string $mid_smilepay, array $endpoints ): bool {
 		$order_id = $order->get_id();
@@ -287,6 +316,7 @@ final class IpnHandler {
 			}
 			if ( ! $key_ok ) {
 				Helper::warn( 'roturl rejected — callback key missing or wrong', [ 'order_id' => $order_id ] );
+				\Moksafowo\Modules\Shared\Gateways\NoticeDigest::rejected( 'SmilePay' );
 				return false;
 			}
 		}
@@ -304,6 +334,7 @@ final class IpnHandler {
 		}
 
 		Helper::warn( 'roturl Mid_smilepay mismatch', [ 'order_id' => $order_id ] );
+		\Moksafowo\Modules\Shared\Gateways\NoticeDigest::rejected( 'SmilePay' );
 		if ( ! $keyed ) {
 			set_transient( self::SITE_FAILS, (int) get_transient( self::SITE_FAILS ) + 1, HOUR_IN_SECONDS );
 		}

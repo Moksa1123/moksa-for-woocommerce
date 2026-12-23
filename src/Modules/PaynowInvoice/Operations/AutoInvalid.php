@@ -36,7 +36,7 @@ final class AutoInvalid extends AbstractAutoInvalid {
 		return '' !== $invoice_no && ! in_array( $invoice_no, [ 'zero', 'negative' ], true );
 	}
 
-	protected static function invoke_invalid( \WC_Order $order, string $reason ): void {
-		Invalid::run( $order, $reason );
+	protected static function invoke_invalid( \WC_Order $order, string $reason ): array {
+		return Invalid::run( $order, $reason );
 	}
 }

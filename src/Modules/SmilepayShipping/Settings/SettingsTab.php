@@ -20,7 +20,7 @@ final class SettingsTab {
 				'id'      => 'moksafowo_smilepay_shipping_sandbox_enabled',
 				'type'    => 'checkbox',
 				'default' => 'no',
-				'desc'    => __( 'When ticked, everything runs against the test environment and nothing is really dispatched. Untick it once you go live.', 'moksa-for-woocommerce' ),
+				'desc'    => __( 'When ticked, everything runs against the SmilePay test environment with the test credentials below and nothing is really dispatched. SmilePay has no public test account, so ask your account manager for test credentials first. While the test credentials are empty, these shipping methods are hidden at checkout and no shipment is created. T-Cat and 7-ELEVEN labels cannot be printed in test mode. Untick it once you go live.', 'moksa-for-woocommerce' ),
 			],
 			[
 				'title'    => __( 'Store pickup account type', 'moksa-for-woocommerce' ),
@@ -70,6 +70,32 @@ final class SettingsTab {
 			[
 				'type' => 'sectionend',
 				'id'   => 'moksafowo_smilepay_shipping_creds_section',
+			],
+
+			[
+				'title' => __( 'Test credentials', 'moksa-for-woocommerce' ),
+				'type'  => 'title',
+				'desc'  => __( 'SmilePay has no public test account, so ask your account manager for test access. Only read while test mode is on.', 'moksa-for-woocommerce' ),
+				'id'    => 'moksafowo_smilepay_shipping_sandbox_section',
+			],
+			[
+				'title' => __( 'Test Dcvc', 'moksa-for-woocommerce' ),
+				'id'    => 'moksafowo_smilepay_shipping_sandbox_dcvc',
+				'type'  => 'text',
+			],
+			[
+				'title' => __( 'Test Rvg2c', 'moksa-for-woocommerce' ),
+				'id'    => 'moksafowo_smilepay_shipping_sandbox_rvg2c',
+				'type'  => 'text',
+			],
+			[
+				'title' => __( 'Test Verify_key', 'moksa-for-woocommerce' ),
+				'id'    => 'moksafowo_smilepay_shipping_sandbox_verify_key',
+				'type'  => 'text',
+			],
+			[
+				'type' => 'sectionend',
+				'id'   => 'moksafowo_smilepay_shipping_sandbox_section',
 			],
 
 			[

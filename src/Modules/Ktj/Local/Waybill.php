@@ -27,8 +27,11 @@ final class Waybill {
 	public const PICKUP_NAME_MAX   = 50;
 	public const PICKUP_REMARK_MAX = 100;
 
-	/** 訂單預設溫層：照商品溫層（嘉里大榮宅配不收混溫層，所以只會有一種）。 */
+	/** 訂單預設溫層：照商品溫層（嘉里大榮宅配不收混溫層，所以只會有一種）；有商品已刪除時回空字串，由店家選。 */
 	public static function default_temperature( \WC_Order $order ): string {
+		if ( ProductTemp::unknown_items( $order ) ) {
+			return '';
+		}
 		$groups = ProductTemp::group_order_items( $order );
 		$temps  = array_keys( $groups );
 		$temp   = 1 === count( $temps ) ? (int) $temps[0] : ProductTemp::NORMAL;
@@ -249,12 +252,7 @@ final class Waybill {
 		$phone = '' !== (string) $order->get_shipping_phone() ? (string) $order->get_shipping_phone() : (string) $order->get_billing_phone();
 		$phone = preg_replace( '/[^0-9#+-]/', '', $phone ) ?? '';
 
-		$state  = (string) $order->get_shipping_state();
-		$states = function_exists( 'WC' ) && WC()->countries ? (array) WC()->countries->get_states( 'TW' ) : [];
-		if ( '' !== $state && isset( $states[ $state ] ) ) {
-			$state = (string) $states[ $state ];
-		}
-		$address = trim( $state . $order->get_shipping_city() . $order->get_shipping_address_1() . $order->get_shipping_address_2() );
+		$address = \Moksafowo\Modules\Address\ChineseAddress::shipping( $order );
 		$post    = substr( preg_replace( '/\D/', '', (string) $order->get_shipping_postcode() ) ?? '', 0, 3 );
 
 		return [
@@ -281,7 +279,7 @@ final class Waybill {
 		}
 		$address = trim( (string) get_option( 'moksafowo_ktj_sender_address', '' ) );
 		if ( '' === $address ) {
-			$address = self::store_address();
+			$address = \Moksafowo\Modules\Address\ChineseAddress::store();
 		}
 		return [
 			'customer_no' => trim( (string) get_option( 'moksafowo_ktj_customer_no', '' ) ),
@@ -290,17 +288,6 @@ final class Waybill {
 			'address'     => $address,
 			'phone'       => preg_replace( '/[^0-9#+-]/', '', (string) get_option( 'moksafowo_ktj_sender_phone', '' ) ) ?? '',
 		];
-	}
-
-	/** WooCommerce「一般」設定裡的商店地址（縣市＋鄉鎮＋地址）。 */
-	private static function store_address(): string {
-		$country = (string) get_option( 'woocommerce_default_country', '' );
-		$state   = str_contains( $country, ':' ) ? substr( $country, (int) strpos( $country, ':' ) + 1 ) : '';
-		$states  = function_exists( 'WC' ) && WC()->countries ? (array) WC()->countries->get_states( 'TW' ) : [];
-		if ( '' !== $state && isset( $states[ $state ] ) ) {
-			$state = (string) $states[ $state ];
-		}
-		return trim( $state . get_option( 'woocommerce_store_city', '' ) . get_option( 'woocommerce_store_address', '' ) . get_option( 'woocommerce_store_address_2', '' ) );
 	}
 
 	/** @return array{ok:false,error:string} */

@@ -33,6 +33,7 @@ final class IpnHandler {
 
 		if ( ! Helper::verify_trade_sha( $trade_info, $trade_sha ) ) {
 			Helper::warn( 'TradeSha mismatch' );
+			\Moksafowo\Modules\Shared\Gateways\NoticeDigest::rejected( 'NewebPay' );
 			status_header( 400 );
 			exit( '0|BadHash' );
 		}

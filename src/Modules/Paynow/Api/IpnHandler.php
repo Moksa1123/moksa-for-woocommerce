@@ -93,6 +93,7 @@ final class IpnHandler {
 					'pay_type' => $pay_type,
 				]
 			);
+			\Moksafowo\Modules\Shared\Gateways\NoticeDigest::rejected( 'PayNow' );
 			self::reply( 400, 'PASSCODE_MISMATCH' );
 		}
 
@@ -107,8 +108,19 @@ final class IpnHandler {
 			}
 		}
 
+		$order = \Moksafowo\Modules\Shared\Gateways\PaidOrder::take_turn( $order );
+		// 收過、之後退款的那筆又來通知（成功、失敗都算）：不動訂單。
+		if ( \Moksafowo\Modules\Shared\Gateways\PaidOrder::is_closed( $order, $buysafe_no ) ) {
+			self::reply( 200, 'OK' );
+		}
+		// 已收到一筆錢、等店家核對的單，別筆沒付成或取號的通知不影響它。
+		if ( ! $is_success && \Moksafowo\Modules\Shared\Gateways\PaidOrder::holds_other_payment( $order, $buysafe_no ) ) {
+			Helper::log( 'callback for another unpaid trade on an order held for review — order not changed', [ 'order_id' => $order->get_id() ] );
+			self::reply( 200, 'OK' );
+		}
 		// 晚到的通知只留備註，不覆寫交易資料（退款要用原本那筆）。
 		if ( $order->is_paid() && ! $is_success ) {
+			\Moksafowo\Modules\Shared\Gateways\NoticeDigest::late_failure( $order, 'PayNow', Helper::is_sandbox() );
 			$order->add_order_note(
 				sprintf(
 					/* translators: %s: PayNow transaction status */
@@ -119,16 +131,24 @@ final class IpnHandler {
 			self::reply( 200, 'OK' );
 		}
 
+		if ( $is_success && \Moksafowo\Modules\Shared\Gateways\PaidOrder::second_payment( $order, 'PayNow', $buysafe_no, Helper::is_sandbox() ) ) {
+			self::reply( 200, 'OK' );
+		}
+
 		// 取號後訂單金額可能被改過。
 		if ( $is_success && ! $order->is_paid() && (int) $total !== (int) ceil( (float) $order->get_total() ) ) {
-			$order->update_status(
-				'on-hold',
+			// 退款用的是這個欄位，要指向真的收到錢的那筆。
+			$order->update_meta_data( Keys::PAYNOW_BUYSAFE_NO, $buysafe_no );
+			\Moksafowo\Modules\Shared\Gateways\PaidOrder::hold_mismatch(
+				$order,
+				$buysafe_no,
 				sprintf(
 					/* translators: 1: paid amount, 2: order total */
 					__( 'PayNow reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order.', 'moksa-for-woocommerce' ),
 					(int) $total,
 					$order->get_total()
-				)
+				),
+				Helper::is_sandbox()
 			);
 			self::reply( 200, 'OK' );
 		}

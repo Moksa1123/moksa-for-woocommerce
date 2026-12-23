@@ -86,8 +86,8 @@ foreach ( array( 'woocommerce_update_options_' . \Moksafowo\Settings\SettingsTab
 	);
 }
 $mowp_writes = static function () use ( &$writes ): array {
-	// MCP 工具世代號是 updated_option 的連帶寫入（option 層級的副作用），不算設定欄位。
-	return array_filter( $writes, static fn( $n ) => str_starts_with( (string) $n, 'moksafowo_' ) && 'moksafowo_mcp_tools_gen' !== $n, ARRAY_FILTER_USE_KEY );
+	// MCP 工具世代號、option 名稱清單（第一次建立某個 option 時登記）是連帶寫入，不算設定欄位。
+	return array_filter( $writes, static fn( $n ) => str_starts_with( (string) $n, 'moksafowo_' ) && ! in_array( $n, array( 'moksafowo_mcp_tools_gen', \Moksafowo\Settings\OptionRegistry::OPTION ), true ), ARRAY_FILTER_USE_KEY );
 };
 
 $admins   = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
@@ -208,6 +208,8 @@ try {
 	$ok( 200 === $r->get_status() && '999' === get_option( $number ) && array( $toggle => 1 ) == $mowp_writes(), '舊的不合規值沒改：不擋存檔、原封不動：' . wp_json_encode( $mowp_writes() ) );
 
 	// 6. 金鑰：換掉、加密格式與 autoload 不變、回應沒有明文、清除。
+	// 加解密由 LINE Pay 模組啟動時掛上；這個站沒開 LINE Pay 時自己掛，測的是模組開著的情況。
+	\Moksafowo\Crypto\Vault::wrap_option( $secret );
 	$before_autoload = $backup[ $secret ]['autoload'] ?? null;
 	$sfields         = $rest( 'GET', 'linepay', null, $admin )->get_data()['fields'];
 	$writes          = array();

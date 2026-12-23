@@ -206,10 +206,19 @@ final class PendingPage {
 			$refund = wc_get_order( absint( wp_unslash( $_POST['refund_id'] ?? 0 ) ) );
 			if ( $refund instanceof \WC_Order_Refund ) {
 				if ( 'run' === $do ) {
-					if ( 'failed' === (string) $refund->get_meta( Keys::REFUND_INVOICE_STATE ) ) {
+					$state  = (string) $refund->get_meta( Keys::REFUND_INVOICE_STATE );
+					$failed = 'failed' === $state;
+					$ref    = '';
+					if ( $failed ) {
 						// 照最新訂單狀態重新決定作廢或折讓。
 						$order           = wc_get_order( $refund->get_parent_id() );
 						[ $state, $ref ] = InvoiceSync::plan( $order, $refund );
+					}
+					// 送到發票商的動作，權限門檻跟訂單頁一樣。
+					if ( ! Caps::user_can( 'todo_allowance' === $state ? Caps::INVOICE_ALLOWANCE : Caps::INVOICE_VOID ) ) {
+						wp_die( esc_html__( 'You do not have permission to do this.', 'moksa-for-woocommerce' ), '', 403 );
+					}
+					if ( $failed ) {
 						$refund->update_meta_data( Keys::REFUND_INVOICE_STATE, $state );
 						$refund->update_meta_data( Keys::REFUND_INVOICE_REF, $ref );
 						$refund->update_meta_data( Keys::REFUND_INVOICE_TRIES, 0 );

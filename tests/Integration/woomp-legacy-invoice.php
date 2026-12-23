@@ -83,7 +83,7 @@ $order = wc_get_order( $order_id );
 $legacy = LegacyOrderData::invoice( $order );
 $ok( null !== $legacy && 'woomp' === $legacy['source_key'] && $no === $legacy['number'], 'woomp 發票認得出來' );
 $ok( LegacyOrderData::ecpay_actionable( $legacy ), '可以由 Moksa 作廢折讓' );
-$ok( true === LegacyOrderData::skip_issue_if_invoiced( $order ), '自動開立會跳過（不重複開票）' );
+$ok( true === LegacyOrderData::skip_auto_issue( $order ), '自動開立會跳過（不重複開票）' );
 $buyer = LegacyOrderData::woomp_buyer( $order );
 $ok( in_array( '/ABC+123', $buyer, true ), 'woomp 結帳的載具資料讀得到' );
 

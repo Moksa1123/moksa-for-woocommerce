@@ -5,6 +5,7 @@ namespace Moksafowo\Modules\EcpayInvoice\Operations;
 
 use Moksafowo\Modules\EcpayInvoice\Api\Helper;
 use Moksafowo\Modules\Shared\Compat\LegacyOrderData;
+use Moksafowo\Modules\Shared\Invoice\PendingAllowance;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -49,6 +50,10 @@ final class LegacyInvalid {
 				'ok'      => false,
 				'message' => __( 'Please enter a reason for voiding.', 'moksa-for-woocommerce' ),
 			];
+		}
+		$pending = PendingAllowance::blocks_void( $order, 'legacy' );
+		if ( null !== $pending ) {
+			return $pending;
 		}
 		if ( LegacyAllowance::open_total( $order ) > 0 ) {
 			return [

@@ -5,6 +5,9 @@ namespace Moksafowo\Modules\Shared\Invoice;
 
 use Moksafowo\Modules\AmegoInvoice\Operations\AllowanceInvalid as AmegoAllowances;
 use Moksafowo\Modules\EcpayInvoice\Operations\AllowanceInvalid as EcpayAllowances;
+use Moksafowo\Modules\EcpayInvoice\Operations\LegacyAllowance;
+use Moksafowo\Modules\EzpayInvoice\Operations\Allowance as EzpayAllowance;
+use Moksafowo\Modules\SmilepayInvoice\Operations\AllowanceInvalid as SmilepayAllowances;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -14,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 final class AllowanceGuard {
 
 	/**
-	 * $allowance 收（訂單, 金額），回各家 Allowance::run 的結果陣列。
+	 * $allowance 收（訂單, 金額, 退款 ID），回各家 Allowance::run 的結果陣列。
 	 * $refund_id 是退款連動自己那筆退款，計算時不把它當成「還在排隊的折讓」。
 	 *
 	 * @param \WC_Order $order     訂單。
@@ -41,6 +44,11 @@ final class AllowanceGuard {
 						'message' => __( 'This order has no valid invoice to raise an allowance against.', 'moksa-for-woocommerce' ),
 					];
 				}
+				// 前一張結果不明時不送新的，避免同一筆金額開兩張。
+				$pending = PendingAllowance::blocked( $current, $provider );
+				if ( null !== $pending ) {
+					return $pending;
+				}
 				$left = self::remaining( $current, $provider, $refund_id );
 				if ( $amount > $left ) {
 					return [
@@ -49,7 +57,7 @@ final class AllowanceGuard {
 						'message' => self::over_message( $amount, $left ),
 					];
 				}
-				$done = (array) $allowance( $current, $amount );
+				$done = (array) $allowance( $current, $amount, $refund_id );
 				$order->read_meta_data( true );
 				return $done;
 			}
@@ -76,26 +84,40 @@ final class AllowanceGuard {
 	 * 再跟退款連動記下的累計取大的，清單不完整時不會少算。
 	 */
 	public static function allowed_so_far( \WC_Order $order, string $provider ): int {
-		$sum  = (int) $order->get_meta( Keys::REFUND_ALLOWANCE_SUM );
-		$rows = null;
-		if ( 'ecpay' === $provider ) {
-			$rows = EcpayAllowances::allowances( $order );
-		} elseif ( 'amego' === $provider ) {
-			$rows = AmegoAllowances::allowances( $order );
-		} elseif ( 'ezpay' === $provider ) {
-			$list = $order->get_meta( Keys::EZPAY_INVOICE_ALLOWANCES );
-			$rows = is_array( $list ) ? $list : [ [ 'amount' => (int) $order->get_meta( Keys::EZPAY_INVOICE_ALLOWANCE_AMT ) ] ];
-		}
-		if ( null !== $rows ) {
-			$total = 0;
-			foreach ( $rows as $row ) {
-				if ( is_array( $row ) && empty( $row['voided'] ) ) {
-					$total += (int) ( $row['amount'] ?? 0 );
-				}
+		$sum   = (int) $order->get_meta( Keys::REFUND_ALLOWANCE_SUM );
+		$total = 0;
+		foreach ( self::rows( $order, $provider ) as $row ) {
+			if ( is_array( $row ) && empty( $row['voided'] ) ) {
+				$total += (int) ( $row['amount'] ?? 0 );
 			}
-			$sum = max( $sum, $total );
 		}
-		return $sum;
+		return max( $sum, $total );
+	}
+
+	/** 這個折讓單號是不是已經記在訂單上。 */
+	public static function is_recorded( \WC_Order $order, string $provider, string $no ): bool {
+		foreach ( self::rows( $order, $provider ) as $row ) {
+			if ( is_array( $row ) && 0 === strcasecmp( (string) ( $row['no'] ?? '' ), $no ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static function rows( \WC_Order $order, string $provider ): array {
+		switch ( $provider ) {
+			case 'ecpay':
+				return EcpayAllowances::allowances( $order );
+			case 'amego':
+				return AmegoAllowances::allowances( $order );
+			case 'smilepay':
+				return SmilepayAllowances::allowances( $order );
+			case 'ezpay':
+				return EzpayAllowance::allowances( $order );
+			case 'legacy':
+				return LegacyAllowance::allowances( $order );
+		}
+		return [];
 	}
 
 	// 同一張訂單其他退款已排定、還沒開出的折讓金額。

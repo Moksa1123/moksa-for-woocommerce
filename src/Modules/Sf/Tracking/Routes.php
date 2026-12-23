@@ -167,9 +167,7 @@ final class Routes {
 
 	/** 清掉這張訂單的快取（文章表、HPOS）並重讀 meta。 */
 	public static function reload( \WC_Order $order ): \WC_Order {
-		$fresh = PaidOrder::reload( $order );
-		$fresh->read_meta_data( true );
-		return $fresh;
+		return PaidOrder::reload( $order );
 	}
 
 	/**

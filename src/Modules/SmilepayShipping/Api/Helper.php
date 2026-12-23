@@ -29,22 +29,32 @@ final class Helper extends AbstractCredentialHelper {
 		return 'smilepay-shipping';
 	}
 
-	// 測試模式就是用官方公開測試帳號打同一組 API。
-	public const SANDBOX_DCVC       = '107';
-	public const SANDBOX_RVG2C      = '1';
-	public const SANDBOX_VERIFY_KEY = '174A02F97A95F72CE301137B3F98D128';
-
 	/** 共用基底預設是 yes，沒存過設定的站會被誤判成測試模式。 */
 	public static function is_sandbox(): bool {
 		return 'yes' === get_option( 'moksafowo_smilepay_shipping_sandbox_enabled', 'no' );
 	}
 
+	// 測試模式讀商家自己向速買配申請的測試帳號；沒有公開測試帳號。
 	public static function dcvc(): string {
-		return self::is_sandbox() ? self::SANDBOX_DCVC : (string) get_option( 'moksafowo_smilepay_shipping_dcvc', '' );
+		return self::credential( 'dcvc' );
 	}
 
 	public static function rvg2c(): string {
-		return self::is_sandbox() ? self::SANDBOX_RVG2C : (string) get_option( 'moksafowo_smilepay_shipping_rvg2c', '' );
+		return self::credential( 'rvg2c' );
+	}
+
+	private static function credential( string $key ): string {
+		$prefix = self::is_sandbox() ? 'moksafowo_smilepay_shipping_sandbox_' : 'moksafowo_smilepay_shipping_';
+		return trim( (string) get_option( $prefix . $key, '' ) );
+	}
+
+	public static function has_credentials(): bool {
+		return '' !== self::dcvc() && '' !== self::rvg2c() && '' !== self::verify_key();
+	}
+
+	/** 測試模式打開但測試帳號沒填齊：結帳頁不出現這家的物流方式、不建物流單，後台顯示提示。 */
+	public static function sandbox_missing(): bool {
+		return self::is_sandbox() && ! self::has_credentials();
 	}
 
 	/** 貨態通知不帶密鑰，只能靠回呼網址上的每單 key 驗來源。 */
@@ -71,7 +81,7 @@ final class Helper extends AbstractCredentialHelper {
 	}
 
 	public static function verify_key(): string {
-		return self::is_sandbox() ? self::SANDBOX_VERIFY_KEY : (string) get_option( 'moksafowo_smilepay_shipping_verify_key', '' );
+		return self::credential( 'verify_key' );
 	}
 
 	public static function smseid(): string {

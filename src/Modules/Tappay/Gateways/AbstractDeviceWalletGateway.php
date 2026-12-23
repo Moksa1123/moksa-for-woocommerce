@@ -184,6 +184,8 @@ abstract class AbstractDeviceWalletGateway extends \WC_Payment_Gateway {
 			]
 		);
 
+		// 等 TapPay 回應時，訂單可能已由另一個分頁或通知付清。
+		$order = \Moksafowo\Modules\Shared\Gateways\PaidOrder::take_turn( $order );
 		$order->update_meta_data( Keys::TAPPAY_ORDER_NUMBER, $order_number );
 
 		// 結果不明：先查一次，查不到才轉保留。
@@ -199,12 +201,19 @@ abstract class AbstractDeviceWalletGateway extends \WC_Payment_Gateway {
 					'payment_url' => '',
 					'data'        => $resolved['record'],
 				];
-			} elseif ( 'unknown' === $resolved['state'] ) {
+			} elseif ( 'unknown' === $resolved['state'] && ! $order->is_paid() ) {
 				$order->update_meta_data( Keys::TAPPAY_TRANSACTION_STATUS, '-1' );
 				return \Moksafowo\Modules\Tappay\Api\IpnHandler::hold_unknown_charge( $order, $this->default_title() );
 			} else {
 				$resp['msg'] = (string) ( $resolved['record']['bank_result_msg'] ?? ( $resolved['record']['msg'] ?? '' ) );
 			}
+		}
+
+		if ( \Moksafowo\Modules\Tappay\Api\IpnHandler::already_paid( $order, $resp['ok'] && empty( $resp['needs_3ds'] ) ? (string) ( $resp['data']['rec_trade_id'] ?? '' ) : '' ) ) {
+			return [
+				'result'   => 'success',
+				'redirect' => $this->get_return_url( $order ),
+			];
 		}
 
 		if ( ! $resp['ok'] ) {

@@ -12,7 +12,7 @@ final class PluginSettings {
 	const CAP = 'manage_woocommerce';
 
 	// 各模組的測試模式 option 名稱與預設值不同（綠界、TapPay 未存設定時預設測試），不能自己拼。
-	private static function is_sandbox( string $slug ): bool {
+	public static function is_sandbox( string $slug ): bool {
 		$map = array(
 			'ecpay'             => \Moksafowo\Modules\Ecpay\Api\Helper::class,
 			'ecpay_shipping'    => \Moksafowo\Modules\EcpayShipping\Api\Helper::class,

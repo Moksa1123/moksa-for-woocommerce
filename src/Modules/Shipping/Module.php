@@ -9,6 +9,7 @@ use Moksafowo\Modules\Shipping\Admin\ShippingCardSection;
 use Moksafowo\Modules\Shipping\Frontend\CartTempLabel;
 use Moksafowo\Modules\Shipping\Shortcodes\AddFee;
 use Moksafowo\Modules\Shipping\Statuses\Registrar;
+use Moksafowo\Modules\Shipping\Temp\ProductTemp;
 use Moksafowo\Modules\Shipping\Temp\ProductTempField;
 
 defined( 'ABSPATH' ) || exit;
@@ -34,12 +35,18 @@ final class Module {
 			\Moksafowo\Support\RequestScope::order_screen( [ Admin\ListCreateButton::class, 'init' ] );
 		}
 		\Moksafowo\Support\RequestScope::order_screen( [ ShippingCardSection::class, 'init' ] );
+		\Moksafowo\Support\RequestScope::order_screen( [ Admin\TempChangeNotice::class, 'init' ] );
 		add_shortcode( 'moksafowo_addfee', [ AddFee::class, 'render' ] );
+		// 傳統結帳和區塊結帳都會觸發。
+		add_action( 'woocommerce_checkout_create_order_line_item', [ ProductTemp::class, 'remember' ], 10, 4 );
+		add_filter( 'wcs_renewal_order_created', [ ProductTemp::class, 'forget' ] );
+		add_filter( 'subscrpt_before_saving_renewal_order', [ ProductTemp::class, 'forget' ] );
 		if ( ! \Moksafowo\Support\RequestScope::is_admin_page() ) {
 			add_filter( 'woocommerce_package_rates', [ CartTempLabel::class, 'filter_unsupported_temp_methods' ], 100, 2 );
 			add_filter( 'woocommerce_package_rates', [ CartTempLabel::class, 'append_breakdown_to_rates' ], 110, 2 );
 		}
 		if ( is_admin() ) {
+			add_filter( 'woocommerce_hidden_order_itemmeta', [ ProductTemp::class, 'hide_item_meta' ] );
 			add_action( 'woocommerce_product_options_shipping', [ ProductTempField::class, 'render_simple_field' ] );
 			add_action( 'woocommerce_admin_process_product_object', [ ProductTempField::class, 'save_simple_field' ] );
 			add_action( 'woocommerce_variation_options', [ ProductTempField::class, 'render_variation_field' ], 10, 3 );

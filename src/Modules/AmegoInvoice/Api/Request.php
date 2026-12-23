@@ -3,6 +3,8 @@ declare( strict_types=1 );
 
 namespace Moksafowo\Modules\AmegoInvoice\Api;
 
+use Moksafowo\Modules\Shared\Invoice\PendingAllowance;
+
 defined( 'ABSPATH' ) || exit;
 
 
@@ -14,6 +16,7 @@ final class Request {
 		if ( '' === $invoice_id ) {
 			return [
 				'ok'      => false,
+				'unclear' => false,
 				'message' => __( 'The Amego invoice ID is not set.', 'moksa-for-woocommerce' ),
 				'raw'     => '',
 				'data'    => [],
@@ -25,6 +28,7 @@ final class Request {
 		if ( '' === $json ) {
 			return [
 				'ok'      => false,
+				'unclear' => false,
 				'message' => 'JSON encode failed',
 				'raw'     => '',
 				'data'    => [],
@@ -55,6 +59,7 @@ final class Request {
 		if ( is_wp_error( $resp ) ) {
 			return [
 				'ok'      => false,
+				'unclear' => true,
 				'message' => $resp->get_error_message(),
 				'raw'     => '',
 				'data'    => [],
@@ -68,6 +73,7 @@ final class Request {
 		if ( 200 !== $http ) {
 			return [
 				'ok'      => false,
+				'unclear' => PendingAllowance::http_unclear( $http ),
 				'message' => "HTTP $http",
 				'raw'     => $bdy,
 				'data'    => [],
@@ -79,6 +85,7 @@ final class Request {
 		if ( ! is_array( $json_resp ) ) {
 			return [
 				'ok'      => false,
+				'unclear' => true,
 				'message' => 'Response not JSON: ' . substr( $bdy, 0, 200 ),
 				'raw'     => $bdy,
 				'data'    => [],
@@ -91,6 +98,7 @@ final class Request {
 		if ( 0 !== $code ) {
 			return [
 				'ok'      => false,
+				'unclear' => ! isset( $json_resp['code'] ),
 				'message' => $msg !== '' ? $msg : "code $code",
 				'raw'     => $bdy,
 				'data'    => $json_resp,

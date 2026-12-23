@@ -389,7 +389,7 @@ final class Shipment {
 		$cfg   = Config::shipping();
 		$name  = trim( $order->get_shipping_last_name() . $order->get_shipping_first_name() );
 		$phone = method_exists( $order, 'get_shipping_phone' ) ? (string) $order->get_shipping_phone() : '';
-		$addr  = Config::state_name( (string) $order->get_shipping_state() ) . (string) $order->get_shipping_city() . (string) $order->get_shipping_address_1() . (string) $order->get_shipping_address_2();
+		$addr  = \Moksafowo\Modules\Address\ChineseAddress::shipping( $order );
 		return [
 			'customer_order_no' => $order_no,
 			'order_number'      => (string) $order->get_order_number(),

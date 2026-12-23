@@ -75,7 +75,7 @@ final class Module extends AbstractModule {
 			add_action( 'woocommerce_order_status_failed', [ Operations\AutoInvalid::class, 'schedule' ] );
 		}
 		// 字串和 Operations\AutoInvalid::HOOK 相同（tests/Unit/HookNameLiteralTest.php 會比對）。
-		add_action( 'moksafowo_ecpay_invoice_auto_invalid', [ Operations\AutoInvalid::class, 'run' ], 10, 1 );
+		add_action( 'moksafowo_ecpay_invoice_auto_invalid', [ Operations\AutoInvalid::class, 'run_scheduled' ], 10, 2 );
 	}
 
 	/** 訂單列表的發票欄、手動開立與舊版作廢／折讓（訂單畫面、AJAX）。 */
@@ -153,7 +153,7 @@ final class Module extends AbstractModule {
 			$order->save();
 			return;
 		}
-		if ( \Moksafowo\Modules\Shared\Compat\LegacyOrderData::skip_issue_if_invoiced( $order ) ) {
+		if ( \Moksafowo\Modules\Shared\Compat\LegacyOrderData::skip_auto_issue( $order ) ) {
 			return;
 		}
 		\Moksafowo\Modules\Shared\Admin\LastError::record( $order, Keys::INVOICE_LAST_ERROR, 'ecpay', Issue::run( $order ) );

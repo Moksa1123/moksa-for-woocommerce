@@ -123,6 +123,7 @@ final class SubscriptionRenewal {
 			'client'           => [ 'ip' => self::server_ip() ],
 		];
 
+		Helper::remember_reference( $renewal, $reference_id );
 		$resp = Client::create_payment( $body, Helper::idempotent_key( 'recurring-' . $reference_id ) );
 		$data = (array) $resp['data'];
 		Helper::log(
@@ -176,6 +177,7 @@ final class SubscriptionRenewal {
 		}
 
 		if ( 'SUCCEEDED' === $status ) {
+			\Moksafowo\Modules\Shared\Gateways\PaidOrder::remember( $renewal, $trade_order_id );
 			$renewal->payment_complete( $trade_order_id );
 			$renewal->add_order_note(
 				sprintf(

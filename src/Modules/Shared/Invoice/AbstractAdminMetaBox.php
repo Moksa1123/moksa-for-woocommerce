@@ -51,6 +51,12 @@ abstract class AbstractAdminMetaBox {
 		return '';
 	}
 
+	/** 這張發票的折讓清單 [{no, amount, voided}]，作廢區塊用來提醒會一起作廢。 */
+	protected static function allowance_rows( \WC_Order $order ): array {
+		unset( $order );
+		return [];
+	}
+
 	protected static function allowance_amt_meta_key(): string {
 		return '';
 	}
@@ -76,6 +82,7 @@ abstract class AbstractAdminMetaBox {
 		add_action( "wp_ajax_{$prefix}_invalid", [ static::class, 'ajax_invalid' ] );
 		if ( static::supports_allowance() ) {
 			add_action( "wp_ajax_{$prefix}_allowance", [ static::class, 'ajax_allowance' ] );
+			add_action( "wp_ajax_{$prefix}_allowance_resolve", [ static::class, 'ajax_allowance_resolve' ] );
 		}
 		if ( null !== static::query_callable() ) {
 			add_action( "wp_ajax_{$prefix}_query", [ static::class, 'ajax_query' ] );
@@ -156,6 +163,8 @@ abstract class AbstractAdminMetaBox {
 				echo '<hr style="margin:.6em 0;border:0;border-top:1px solid #dcdcde;">';
 				echo '<p style="margin:0 0 .4em;font-weight:600;">' . esc_html__( 'Reissue invoice', 'moksa-for-woocommerce' ) . '</p>';
 				static::render_issue_controls( $order );
+			} elseif ( PendingAllowance::get( $order, static::provider_key() ) ) {
+				PendingAllowance::render( $order, static::provider_key() );
 			} else {
 				echo '<p style="margin-top:.6em;">';
 				echo '<button type="button" class="button moksafowo-invoice-invalid">' . esc_html__( 'Void invoice', 'moksa-for-woocommerce' ) . '</button> ';
@@ -167,6 +176,10 @@ abstract class AbstractAdminMetaBox {
 				}
 				echo '</p>';
 				echo '<div class="moksafowo-inv-invalid-form" style="display:none;margin-top:.5em;">';
+				$allowance_warning = AllowanceVoid::warning( static::allowance_rows( $order ) );
+				if ( '' !== $allowance_warning ) {
+					echo '<p class="moksafowo-inv-allowance-warning" style="margin:0 0 .4em;color:#b32d2e;">' . esc_html( $allowance_warning ) . '</p>';
+				}
 				echo '<input type="text" class="moksafowo-inv-invalid-reason" maxlength="20" style="display:block;width:100%;margin-bottom:.4em;" placeholder="' . esc_attr__( 'Reason for voiding (up to 20 characters)', 'moksa-for-woocommerce' ) . '">';
 				echo '<button type="button" class="button button-primary moksafowo-invoice-invalid-confirm">' . esc_html__( 'Confirm void', 'moksa-for-woocommerce' ) . '</button> ';
 				echo '<button type="button" class="button moksafowo-inv-invalid-cancel">' . esc_html__( 'Cancel', 'moksa-for-woocommerce' ) . '</button>';
@@ -277,6 +290,9 @@ abstract class AbstractAdminMetaBox {
 					'allowance_need_amount' => __( 'Please enter an allowance amount.', 'moksa-for-woocommerce' ),
 					'allowance_ok'          => __( 'The allowance was issued.', 'moksa-for-woocommerce' ),
 					'allowance_fail'        => __( 'Could not issue the allowance:', 'moksa-for-woocommerce' ),
+					'resolving'             => __( 'Saving…', 'moksa-for-woocommerce' ),
+					'resolve_ok'            => __( 'Saved.', 'moksa-for-woocommerce' ),
+					'resolve_fail'          => __( 'Could not save:', 'moksa-for-woocommerce' ),
 					'querying'              => __( 'Looking up…', 'moksa-for-woocommerce' ),
 					'query_ok'              => __( 'Looked up. See the order notes for what the provider reported.', 'moksa-for-woocommerce' ),
 					'query_fail'            => __( 'Could not look up:', 'moksa-for-woocommerce' ),
@@ -328,8 +344,8 @@ abstract class AbstractAdminMetaBox {
 			wp_send_json_error( [ 'message' => __( 'You do not have permission to do this.', 'moksa-for-woocommerce' ) ], 403 );
 		}
 		$reason = (string) ( $fields['reason'] ?? '' );
-		// 作廢會一併作廢折讓、改寫折讓清單，跟開折讓用同一把訂單鎖。
-		$result = InvoiceLock::with( $order->get_id(), static fn() => (array) call_user_func( static::invalid_callable(), $order, $reason ) );
+		// 作廢會一併作廢折讓、改寫折讓清單，跟開折讓用同一把訂單鎖；拿到鎖後重讀訂單。
+		$result = InvoiceLock::with( $order->get_id(), static fn() => (array) call_user_func( static::invalid_callable(), IssueGuard::fresh( $order ), $reason ) );
 		if ( null === $result ) {
 			$result = [
 				'ok'      => false,
@@ -354,6 +370,15 @@ abstract class AbstractAdminMetaBox {
 		$result['ok'] ? wp_send_json_success( $result ) : wp_send_json_error( $result );
 	}
 
+
+	public static function ajax_allowance_resolve(): void {
+		[ $order, $fields ] = self::ajax_authenticate();
+		if ( ! \Moksafowo\Modules\Shared\Caps::user_can( \Moksafowo\Modules\Shared\Caps::INVOICE_ALLOWANCE ) ) {
+			wp_send_json_error( [ 'message' => __( 'You do not have permission to do this.', 'moksa-for-woocommerce' ) ], 403 );
+		}
+		$result = PendingAllowance::resolve( $order, static::provider_key(), (string) ( $fields['outcome'] ?? '' ), (string) ( $fields['allowance_ref'] ?? '' ), (string) ( $fields['issued_no'] ?? '' ) );
+		$result['ok'] ? wp_send_json_success( $result ) : wp_send_json_error( $result );
+	}
 
 	public static function ajax_query(): void {
 		[ $order ] = self::ajax_authenticate();

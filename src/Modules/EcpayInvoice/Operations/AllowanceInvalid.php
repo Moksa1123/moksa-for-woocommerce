@@ -4,6 +4,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Modules\EcpayInvoice\Operations;
 
 use Moksafowo\Modules\EcpayInvoice\Api\Helper;
+use Moksafowo\Modules\Shared\Invoice\AllowanceVoid;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -86,20 +87,16 @@ final class AllowanceInvalid {
 		];
 	}
 
-	/** 任何一張失敗就回傳錯誤，不繼續作廢發票。 */
+	/** 任何一張失敗就停下，不作廢發票，備註記下已作廢和失敗的折讓單。 */
 	public static function void_all( \WC_Order $order, string $reason ): array {
-		foreach ( self::allowances( $order ) as $row ) {
-			if ( ! empty( $row['voided'] ) ) {
-				continue;
-			}
-			$res = self::run( $order, (string) ( $row['no'] ?? '' ), $reason );
-			if ( ! $res['ok'] ) {
-				return $res;
-			}
+		$result = AllowanceVoid::run_all(
+			self::allowances( $order ),
+			static fn( string $no ): array => self::run( $order, $no, $reason )
+		);
+		if ( ! $result['ok'] && ! $result['retry'] ) {
+			$order->add_order_note( AllowanceVoid::stop_note( $result ) );
+			$order->save();
 		}
-		return [
-			'ok'      => true,
-			'message' => 'OK',
-		];
+		return $result;
 	}
 }

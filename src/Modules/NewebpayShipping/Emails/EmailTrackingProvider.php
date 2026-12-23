@@ -34,6 +34,7 @@ final class EmailTrackingProvider {
 			'url'         => (string) $info['url'],
 			'mode'        => (string) $info['mode'],
 			'temp_label'  => '', // 藍新物流沒有溫層分類
+			'in_account'  => '1',
 		];
 		return $entries;
 	}

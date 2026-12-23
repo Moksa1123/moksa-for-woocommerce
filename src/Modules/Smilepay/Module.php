@@ -64,5 +64,6 @@ final class Module extends AbstractGatewayModule {
 
 	protected function boot_extras(): void {
 		\Moksafowo\Modules\Shared\Frontend\PaymentInfoBox::register( [ Frontend\CustomerPaymentInfo::class, 'resolve' ] );
+		\Moksafowo\Modules\Shared\Admin\SmilepayTestNotice::add( __( 'SmilePay payments', 'moksa-for-woocommerce' ), $this->settings_section(), [ Api\Helper::class, 'sandbox_missing' ] );
 	}
 }

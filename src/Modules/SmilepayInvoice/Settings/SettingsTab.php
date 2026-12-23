@@ -56,6 +56,7 @@ final class SettingsTab {
 			[
 				'title'   => __( 'Void the invoice automatically when the order is refunded or cancelled', 'moksa-for-woocommerce' ),
 				'id'      => 'moksafowo_smilepay_invoice_auto_cancel',
+				'desc'    => __( 'Allowances are never sent automatically. When a refund needs one, it is listed under WooCommerce > Refunds to review for you to issue.', 'moksa-for-woocommerce' ),
 				'type'    => 'select',
 				'default' => 'manual',
 				'options' => [

@@ -5,6 +5,7 @@ namespace Moksafowo\Modules\AmegoInvoice\Operations;
 
 use Moksafowo\Modules\AmegoInvoice\Api\Helper;
 use Moksafowo\Modules\AmegoInvoice\Api\Request;
+use Moksafowo\Modules\Shared\Invoice\PendingAllowance;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -23,7 +24,8 @@ final class Invalid {
 		if ( ! $order instanceof \WC_Order || $order->get_meta( Keys::AMEGO_INVOICE_INVALID_AT ) ) {
 			return;
 		}
-		self::run( $order, $reason, $attempt );
+		$invoice_no = (string) $order->get_meta( Keys::AMEGO_INVOICE_NUMBER );
+		AutoInvalid::report_failure( $order_id, $invoice_no, self::run( $order, $reason, $attempt ) );
 	}
 
 	/** 到上限回 null，呼叫端照一般失敗處理。 */
@@ -44,6 +46,7 @@ final class Invalid {
 		}
 		return [
 			'ok'      => false,
+			'waiting' => true,
 			'message' => __( 'The allowance void is still being processed by Amego. The invoice will be voided automatically shortly.', 'moksa-for-woocommerce' ),
 		];
 	}
@@ -61,6 +64,11 @@ final class Invalid {
 				'ok'      => false,
 				'message' => __( 'This invoice has already been voided.', 'moksa-for-woocommerce' ),
 			];
+		}
+
+		$pending = PendingAllowance::blocks_void( $order, 'amego' );
+		if ( null !== $pending ) {
+			return $pending;
 		}
 
 		Helper::log(

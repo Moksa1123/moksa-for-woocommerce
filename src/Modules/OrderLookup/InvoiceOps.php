@@ -15,6 +15,7 @@ use Moksafowo\Modules\EzpayInvoice\Operations\Invalid as EzpayInvalid;
 use Moksafowo\Modules\EzpayInvoice\Operations\Issue as EzpayIssue;
 use Moksafowo\Modules\PaynowInvoice\Operations\Invalid as PaynowInvalid;
 use Moksafowo\Modules\PaynowInvoice\Operations\Issue as PaynowIssue;
+use Moksafowo\Modules\SmilepayInvoice\Operations\Allowance as SmilepayAllowance;
 use Moksafowo\Modules\SmilepayInvoice\Operations\Invalid as SmilepayInvalid;
 use Moksafowo\Modules\SmilepayInvoice\Operations\Issue as SmilepayIssue;
 use Moksafowo\Modules\Shared\Invoice\AllowanceGuard;
@@ -35,7 +36,7 @@ final class InvoiceOps {
 		return array(
 			'ecpay'    => array( EcpayIssue::class, EcpayInvalid::class, Keys::ECPAY_INVOICE_NUMBER, __( 'ECPay', 'moksa-for-woocommerce' ), EcpayAllowance::class ),
 			'ezpay'    => array( EzpayIssue::class, EzpayInvalid::class, Keys::EZPAY_INVOICE_NUMBER, __( 'ezPay', 'moksa-for-woocommerce' ), EzpayAllowance::class ),
-			'smilepay' => array( SmilepayIssue::class, SmilepayInvalid::class, Keys::SMILEPAY_INVOICE_NUMBER, __( 'SmilePay', 'moksa-for-woocommerce' ), null ),
+			'smilepay' => array( SmilepayIssue::class, SmilepayInvalid::class, Keys::SMILEPAY_INVOICE_NUMBER, __( 'SmilePay', 'moksa-for-woocommerce' ), SmilepayAllowance::class ),
 			'paynow'   => array( PaynowIssue::class, PaynowInvalid::class, Keys::PAYNOW_INVOICE_NUMBER, __( 'PayNow', 'moksa-for-woocommerce' ), null ),
 			'amego'    => array( AmegoIssue::class, AmegoInvalid::class, Keys::AMEGO_INVOICE_NUMBER, __( 'Amego', 'moksa-for-woocommerce' ), AmegoAllowance::class ),
 		);

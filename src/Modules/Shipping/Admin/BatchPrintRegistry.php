@@ -41,6 +41,7 @@ final class BatchPrintRegistry {
 				'method_ids'      => array_keys( $method_titles ),
 				'method_titles'   => $method_titles,
 				'handler'         => $entry['handler'],
+				'checker'         => is_callable( $entry['checker'] ?? null ) ? $entry['checker'] : null,
 				'record_counter'  => is_callable( $entry['record_counter'] ?? null ) ? $entry['record_counter'] : null,
 				// '1'=A4、'2'=A6，provider 可限定。
 				'paper_modes'     => array_values( array_intersect( [ '1', '2' ], (array) ( $entry['paper_modes'] ?? [ '1', '2' ] ) ) ),

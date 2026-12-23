@@ -71,9 +71,13 @@ final class SecretMap {
 		'moksafowo_sf_push_key',
 		'moksafowo_sf_push_test_key',
 		// 速買配 金流／物流／發票
+		'moksafowo_smilepay_mid',
+		'moksafowo_smilepay_sandbox_mid',
 		'moksafowo_smilepay_verify_key',
+		'moksafowo_smilepay_sandbox_verify_key',
 		'moksafowo_smilepay_mtmk_send_verify_key',
 		'moksafowo_smilepay_shipping_verify_key',
+		'moksafowo_smilepay_shipping_sandbox_verify_key',
 		'moksafowo_smilepay_invoice_verify_key',
 		'moksafowo_smilepay_invoice_sandbox_verify_key',
 		// 支付連

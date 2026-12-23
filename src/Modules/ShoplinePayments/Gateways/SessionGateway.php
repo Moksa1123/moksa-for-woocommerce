@@ -96,6 +96,7 @@ final class SessionGateway extends \WC_Payment_Gateway {
 			'client'                 => $this->build_client(),
 		];
 
+		Helper::remember_reference( $order, $reference_id );
 		$resp        = Client::create_session( $body );
 		$data        = $resp['data'];
 		$session_id  = (string) ( $data['sessionId'] ?? '' );

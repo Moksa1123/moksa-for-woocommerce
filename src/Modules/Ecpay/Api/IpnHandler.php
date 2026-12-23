@@ -3,6 +3,7 @@ declare( strict_types=1 );
 
 namespace Moksafowo\Modules\Ecpay\Api;
 
+use Moksafowo\Modules\Shared\Gateways\PaidOrder;
 use Moksafowo\Order\Meta\Keys;
 use Moksafowo\Http\Input;
 
@@ -22,6 +23,7 @@ final class IpnHandler {
 
 		if ( ! Helper::verify_check_mac_value( $raw ) ) {
 			Helper::warn( 'IPN CheckMacValue mismatch — rejected' );
+			\Moksafowo\Modules\Shared\Gateways\NoticeDigest::rejected( 'ECPay' );
 			status_header( 400 );
 			echo 'CheckMacValue mismatch';
 			exit;
@@ -50,20 +52,46 @@ final class IpnHandler {
 			echo 'Order not loadable';
 			exit;
 		}
+		$is_ecpay = str_starts_with( (string) $order->get_payment_method(), 'moksafowo_ecpay' );
+		$is_sent  = Helper::order_sent_mtn( $order, $merchant_trade_no );
+		// 顧客換了付款方式，又在先前開的綠界頁付款：錢已經收到，通知店家核對。
+		if ( ! $is_ecpay && $is_sent && 1 === (int) ( $posted['RtnCode'] ?? 0 ) && '1' !== (string) ( $posted['SimulatePaid'] ?? '0' ) ) {
+			PaidOrder::other_method_payment( $order, 'ECPay', (string) ( $posted['TradeNo'] ?? '' ), Helper::is_sandbox() );
+			echo '1|OK';
+			exit;
+		}
 		// 只處理綠界付款的訂單：沙箱金鑰公開，不擋就能把其他付款方式的單標成已付款。
-		if ( ! str_starts_with( (string) $order->get_payment_method(), 'moksafowo_ecpay' ) || ! Helper::order_sent_mtn( $order, $merchant_trade_no ) ) {
+		if ( ! $is_ecpay || ! $is_sent ) {
 			Helper::warn( 'IPN rejected — order not paid via ECPay', [ 'order_id' => $order_id ] );
 			status_header( 400 );
 			echo 'Payment method mismatch';
 			exit;
 		}
 
+		// 同一張單的通知可能同時到，排隊並重讀訂單。
+		$order = PaidOrder::take_turn( $order );
+
 		$rtn_code     = (int) ( $posted['RtnCode'] ?? 0 );
 		$payment_type = (string) ( $posted['PaymentType'] ?? '' );
 		$trade_no     = (string) ( $posted['TradeNo'] ?? '' );
 
+		// 收過錢、多半已退款的那筆，通知再來不改訂單。
+		if ( PaidOrder::is_closed( $order, $trade_no ) ) {
+			Helper::log( 'IPN for a trade this order received earlier — order not changed', [ 'order_id' => $order->get_id() ] );
+			echo '1|OK';
+			exit;
+		}
+
+		// 取消後已收到一筆錢、等店家核對的單，別筆沒付成的通知不影響它。
+		if ( 1 !== $rtn_code && PaidOrder::holds_other_payment( $order, $trade_no ) ) {
+			Helper::log( 'IPN for another unpaid trade on an order held for review — order not changed', [ 'order_id' => $order->get_id() ] );
+			echo '1|OK';
+			exit;
+		}
+
 		// 已付款的單只接受付款成功通知，免得交易編號被覆蓋。
 		if ( $order->is_paid() && 1 !== $rtn_code ) {
+			\Moksafowo\Modules\Shared\Gateways\NoticeDigest::late_failure( $order, 'ECPay', Helper::is_sandbox() );
 			$order->add_order_note(
 				sprintf(
 					/* translators: 1: rtn message, 2: rtn code */
@@ -86,9 +114,13 @@ final class IpnHandler {
 		}
 
 		// 已付款又收到另一筆交易付款成功：可能扣兩次，不覆寫交易編號，通知站長。
+		if ( 1 === $rtn_code && PaidOrder::second_payment( $order, 'ECPay', $trade_no, Helper::is_sandbox() ) ) {
+			echo '1|OK';
+			exit;
+		}
 		$stored_trade = (string) $order->get_meta( Keys::ECPAY_TRADE_NO );
 		if ( $order->is_paid() && 1 === $rtn_code && '' !== $stored_trade && '' !== $trade_no && $stored_trade !== $trade_no ) {
-			\Moksafowo\Modules\Shared\Gateways\PaidOrder::duplicate_payment( $order, 'ECPay', $trade_no, Helper::is_sandbox() );
+			PaidOrder::duplicate_payment( $order, 'ECPay', $trade_no, Helper::is_sandbox() );
 			echo '1|OK';
 			exit;
 		}
@@ -111,16 +143,18 @@ final class IpnHandler {
 				$total    = (float) $order->get_total();
 				if ( ! $order->is_paid() && $paid_amt !== (int) round( $total ) && $paid_amt !== (int) ceil( $total ) ) {
 					// 重新結帳改了金額，顧客卻在舊分頁用舊金額付款。
-					$order->update_status(
-						'on-hold',
+					PaidOrder::hold_mismatch(
+						$order,
+						(string) $trade_no,
 						sprintf(
 							/* translators: 1: paid amount, 2: order total */
 							__( 'ECPay reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order.', 'moksa-for-woocommerce' ),
 							$paid_amt,
 							$order->get_total()
-						)
+						),
+						Helper::is_sandbox()
 					);
-				} elseif ( ! $order->is_paid() && \Moksafowo\Modules\Shared\Gateways\PaidOrder::complete( $order, (string) $trade_no, Helper::is_sandbox() ) ) {
+				} elseif ( ! $order->is_paid() && PaidOrder::complete( $order, (string) $trade_no, Helper::is_sandbox() ) ) {
 					$order->add_order_note(
 						sprintf(
 						/* translators: %s: 中文化的付款方式名稱 */

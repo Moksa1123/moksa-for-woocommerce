@@ -71,6 +71,7 @@ final class Module extends AbstractModule {
 			SubscriptionRenewal::boot();
 		}
 		Embed\Embed::init();
+		Api\PaymentInvoice::init();
 
 		$ids = is_array( PayuniPayment::$allowed_payments ) ? array_keys( PayuniPayment::$allowed_payments ) : [];
 		$ids = array_values(

@@ -52,6 +52,7 @@ final class EmailTrackingProvider {
 				'url'         => (string) $info['url'],
 				'mode'        => (string) $info['mode'],
 				'temp_label'  => $temp > 0 ? ProductTemp::label( $temp ) : '',
+				'in_account'  => '1',
 			];
 		}
 		return $out;

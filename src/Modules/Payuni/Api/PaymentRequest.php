@@ -90,7 +90,7 @@ class PaymentRequest {
 			$order
 		);
 
-		if ( PayuniPayment::$einvoice_enabled ) {
+		if ( PaymentInvoice::request( $order ) ) {
 			$encrypt_info['TradeInvoice'] = 1;
 		}
 
@@ -485,7 +485,7 @@ class PaymentRequest {
 				'CreditHash' => $credit_hash,
 				'NotifyURL'  => $notify_url,
 			),
-			PayuniPayment::$einvoice_enabled ? self::renewal_invoice_args( $order ) : array()
+			PaymentInvoice::request( $order ) ? self::renewal_invoice_args( $order ) : array()
 		);
 		PayuniPayment::log( 'credit token encrypt info:' . wc_print_r( self::redact_for_log( array_diff_key( $encrypt_info, array( 'CreditHash' => '' ) ) ), true ) );
 

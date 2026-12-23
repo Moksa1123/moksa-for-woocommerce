@@ -3,6 +3,7 @@ declare( strict_types=1 );
 
 namespace Moksafowo\Modules\Newebpay\Api;
 
+use Moksafowo\Modules\Shared\Gateways\PaidOrder;
 use Moksafowo\Order\Meta\Keys;
 use Moksafowo\Http\Input;
 
@@ -96,6 +97,7 @@ final class IpnHandler {
 
 		if ( ! Helper::verify_trade_sha( $trade_info, $trade_sha ) ) {
 			Helper::warn( 'IPN TradeSha mismatch — rejected' );
+			\Moksafowo\Modules\Shared\Gateways\NoticeDigest::rejected( 'NewebPay' );
 			status_header( 400 );
 			echo 'Sha mismatch';
 			exit;
@@ -139,13 +141,6 @@ final class IpnHandler {
 			echo 'Order not loadable';
 			exit;
 		}
-		if ( ! str_starts_with( (string) $order->get_payment_method(), 'moksafowo_newebpay' ) ) {
-			Helper::warn( 'IPN rejected — order not paid via NewebPay', [ 'order_id' => $order_id ] );
-			status_header( 400 );
-			echo 'Payment method mismatch';
-			exit;
-		}
-
 		$trade_no     = (string) ( $result['TradeNo'] ?? '' );
 		$payment_type = (string) ( $result['PaymentType'] ?? '' );
 		$pay_time     = (string) ( $result['PayTime'] ?? '' );
@@ -176,9 +171,45 @@ final class IpnHandler {
 			}
 		}
 
+		$is_newebpay = str_starts_with( (string) $order->get_payment_method(), 'moksafowo_newebpay' );
+		$is_received = 'SUCCESS' === $status && '' !== $pay_time && in_array( (string) ( $result['TradeStatus'] ?? '1' ), [ '', '1' ], true );
+		if ( ! $is_newebpay && ( ! $is_received || ! Helper::order_sent_mtn( $order, $mtn ) ) ) {
+			Helper::warn( 'IPN rejected — order not paid via NewebPay', [ 'order_id' => $order_id ] );
+			status_header( 400 );
+			echo 'Payment method mismatch';
+			exit;
+		}
+
 		if ( self::rejected_by_filter( $decoded, $order, 'notify' ) ) {
 			status_header( 400 );
 			echo 'Declined';
+			exit;
+		}
+
+		// 顧客換了付款方式，又用先前的藍新頁面或繳費代碼付款：錢已經收到，通知店家核對。
+		if ( ! $is_newebpay ) {
+			$recorded = $pay_time === (string) $order->get_meta( Keys::NEWEBPAY_PAY_TIME ) && $trade_no === (string) $order->get_meta( Keys::NEWEBPAY_TRADE_NO );
+			PaidOrder::other_method_payment( $order, 'NewebPay', $trade_no, Helper::is_sandbox(), $recorded );
+			echo '1|OK';
+			exit;
+		}
+
+		// 同一張單的通知可能同時到，排隊並重讀訂單。
+		$order = PaidOrder::take_turn( $order );
+
+		// 收過錢、多半已退款的那筆，通知再來不改訂單。
+		if ( PaidOrder::is_closed( $order, $trade_no ) ) {
+			Helper::log( 'IPN for a trade this order received earlier — order not changed', [ 'order_id' => $order->get_id() ] );
+			echo '1|OK';
+			exit;
+		}
+
+		// 取消後已收到一筆錢、等店家核對的單：別筆付款成功要通知店家，沒付成的不影響它。
+		if ( PaidOrder::holds_other_payment( $order, $trade_no ) ) {
+			if ( ! $is_received || ! PaidOrder::second_payment( $order, 'NewebPay', $trade_no, Helper::is_sandbox() ) ) {
+				Helper::log( 'IPN for another unpaid trade on an order held for review — order not changed', [ 'order_id' => $order->get_id() ] );
+			}
+			echo '1|OK';
 			exit;
 		}
 
@@ -205,12 +236,12 @@ final class IpnHandler {
 			exit;
 		}
 		if ( 'duplicate' === $action ) {
-			\Moksafowo\Modules\Shared\Gateways\PaidOrder::duplicate_payment( $order, 'NewebPay', $trade_no, Helper::is_sandbox() );
+			PaidOrder::duplicate_payment( $order, 'NewebPay', $trade_no, Helper::is_sandbox() );
 			echo '1|OK';
 			exit;
 		}
 		if ( 'amount_mismatch' === $action ) {
-			\Moksafowo\Modules\Shared\Gateways\PaidOrder::amount_mismatch( $order, 'NewebPay', $trade_no, $amt, Helper::is_sandbox() );
+			PaidOrder::amount_mismatch( $order, 'NewebPay', $trade_no, $amt, Helper::is_sandbox() );
 			echo '1|OK';
 			exit;
 		}
@@ -231,6 +262,9 @@ final class IpnHandler {
 					);
 				$order->add_order_note( $note );
 				$order->save();
+				if ( 'not_success' === $action ) {
+					\Moksafowo\Modules\Shared\Gateways\NoticeDigest::late_failure( $order, 'NewebPay', Helper::is_sandbox() );
+				}
 			}
 			echo '1|OK';
 			exit;
@@ -259,15 +293,14 @@ final class IpnHandler {
 
 		if ( 'SUCCESS' === $status && ! self::amount_matches( $order, $amt ) ) {
 			// 待付款訂單被重新結帳改了金額，顧客卻在舊分頁用舊金額付款。
-			$order->update_status(
-				'on-hold',
-				sprintf(
-					/* translators: 1: paid amount, 2: order total */
-					__( 'NewebPay reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order.', 'moksa-for-woocommerce' ),
-					$amt,
-					$order->get_total()
-				)
+			$note = sprintf(
+				/* translators: 1: paid amount, 2: order total */
+				__( 'NewebPay reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order.', 'moksa-for-woocommerce' ),
+				$amt,
+				$order->get_total()
 			);
+			// 沒有付款時間的是取號，還沒收到錢。
+			PaidOrder::hold_mismatch( $order, '' !== $pay_time ? $trade_no : '', $note, Helper::is_sandbox() );
 		} elseif ( 'SUCCESS' === $status && '' === $pay_time && 'CVSCOM' === $payment_type ) {
 			// 超商取貨付款：顧客取貨時才付款。
 			if ( $order->has_status( 'pending' ) ) {
@@ -294,7 +327,7 @@ final class IpnHandler {
 				);
 			}
 		} elseif ( 'SUCCESS' === $status ) {
-			if ( ! $order->is_paid() && \Moksafowo\Modules\Shared\Gateways\PaidOrder::complete( $order, (string) $trade_no ) ) {
+			if ( ! $order->is_paid() && PaidOrder::complete( $order, (string) $trade_no ) ) {
 				$order->add_order_note(
 					sprintf(
 					/* translators: 1: payment type, 2: trade no */
@@ -377,7 +410,8 @@ final class IpnHandler {
 			exit;
 		}
 
-		if ( ! $order->is_paid() ) {
+		$order = PaidOrder::take_turn( $order );
+		if ( ! $order->is_paid() && ! PaidOrder::holds_other_payment( $order, (string) ( $result['TradeNo'] ?? '' ) ) && ! PaidOrder::is_closed( $order, (string) ( $result['TradeNo'] ?? '' ) ) ) {
 			$payment_type = (string) ( $result['PaymentType'] ?? '' );
 			$trade_no     = (string) ( $result['TradeNo'] ?? '' );
 			if ( '' !== $trade_no ) {

@@ -23,7 +23,7 @@ final class PayOnDelivery {
 
 	public static function is_pay_on_delivery( \WC_Order $order ): bool {
 		$is = in_array( (string) $order->get_payment_method(), self::methods(), true )
-			|| 'yes' === $order->get_meta( '_moksafowo_payuni_shipping_pay_on_delivery' );
+			|| 'yes' === $order->get_meta( \Moksafowo\Modules\PayuniShipping\Frontstage::PAY_ON_DELIVERY_FLAG );
 		// Filter：這張訂單是不是取貨付款（例如在統一金流付款頁選了取貨付款，付款方式 ID 不是 cod）。
 		return (bool) apply_filters( 'moksafowo_invoice_order_is_pay_on_delivery', $is, $order );
 	}

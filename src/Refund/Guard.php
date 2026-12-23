@@ -5,6 +5,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Refund;
 
 use Moksafowo\Modules\Shared\Caps;
+use Moksafowo\Modules\Shared\FreshOrder;
 use Moksafowo\Modules\Shared\Lock;
 use Moksafowo\Order\Meta\Keys;
 
@@ -97,7 +98,7 @@ final class Guard {
 		}
 
 		// 清快取，WC 算可退金額時才看得到剛完成的退款。
-		self::forget_order_cache( $order_id );
+		FreshOrder::forget( $order_id );
 
 		// 失敗時一律留訂單備註（有些金流自己不留）。
 		ob_start(
@@ -175,7 +176,7 @@ final class Guard {
 		}
 
 		if ( ! self::$succeeded && '' !== self::$http_problem && self::$api_refund && empty( self::$flagged[ $order_id ] ) ) {
-			self::forget_order_cache( $order_id );
+			FreshOrder::forget( $order_id );
 			$order = wc_get_order( $order_id );
 			if ( $order instanceof \WC_Order ) {
 				$list   = self::unknown_list( $order );
@@ -374,18 +375,7 @@ final class Guard {
 			wp_schedule_single_event( $since + self::TOKEN_TTL + 60, 'moksafowo_refund_token_cleanup', [ $token ] );
 			return;
 		}
-		Lock::release( self::token_lock( $token ) );
-	}
-
-	private static function forget_order_cache( int $order_id ): void {
-		clean_post_cache( $order_id );
-		if ( class_exists( \Automattic\WooCommerce\Caches\OrderCache::class ) && function_exists( 'wc_get_container' ) ) {
-			try {
-				wc_get_container()->get( \Automattic\WooCommerce\Caches\OrderCache::class )->remove( $order_id );
-			} catch ( \Throwable $e ) {
-				unset( $e );
-			}
-		}
+		Lock::clear( self::token_lock( $token ) );
 	}
 
 	/** wc_price 拿掉標籤後還是 HTML 實體，備註要純文字。 */

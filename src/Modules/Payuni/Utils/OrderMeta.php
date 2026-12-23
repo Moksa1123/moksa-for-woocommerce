@@ -13,6 +13,7 @@ class OrderMeta {
 	const UNI_NO          = Keys::PAYUNI_TRADE_NO;
 	const TRADE_STATUS    = Keys::PAYUNI_TRADE_STATUS;
 	const TRADE_AMOUNT    = Keys::PAYUNI_TRADE_AMOUNT;
+	const RECORDED_TRADES = Keys::PAYUNI_RECORDED_TRADES;
 	const STATUS          = Keys::PAYUNI_STATUS;
 	const MESSAGE         = Keys::PAYUNI_MESSAGE;
 	const PAY_TYPE        = Keys::PAYUNI_PAYMENT_TYPE;

@@ -35,6 +35,19 @@ final class EmailShipped extends AbstractShippingEmail {
 		$order->save();
 	}
 
+	/** 區塊信的內文存在資料庫，樣板裡不能判斷；沒有單號時，把內建那句換成不提單號的說法，店家自己改過的不動。 */
+	public function get_content() {
+		$content = (string) parent::get_content();
+		if ( ! $this->object instanceof \WC_Order || TrackingInfo::numbered( $this->object ) ) {
+			return $content;
+		}
+		return str_replace(
+			esc_html__( 'Your order has shipped and is on its way. The tracking number and shipping status are below.', 'moksa-for-woocommerce' ),
+			esc_html__( 'Your order has shipped and is on its way.', 'moksa-for-woocommerce' ),
+			$content
+		);
+	}
+
 	public function get_default_subject(): string {
 		return __( 'Your {site_title} order #{order_number} has shipped', 'moksa-for-woocommerce' );
 	}

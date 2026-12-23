@@ -3,6 +3,8 @@ declare( strict_types=1 );
 
 namespace Moksafowo\Modules\Shared\Compat;
 
+use Moksafowo\Modules\Shared\Invoice\PendingAllowance;
+
 defined( 'ABSPATH' ) || exit;
 
 // 同一位置只能有一張卡，所以接在現有卡片後面；沒有卡片時自己開一張。
@@ -52,17 +54,28 @@ final class LegacyOrderCards {
 						'nonce'   => wp_create_nonce( 'moksafowo_ecpay_legacy_allowance_void' ),
 						'confirm' => __( 'Void this allowance at ECPay?', 'moksa-for-woocommerce' ),
 					],
+					'resolve' => [
+						'action' => 'moksafowo_ecpay_legacy_allowance_resolve',
+						'nonce'  => wp_create_nonce( 'moksafowo_ecpay_legacy_allowance_resolve' ),
+					],
 					'working' => __( 'Working…', 'moksa-for-woocommerce' ),
 					'network' => __( 'The request failed. Please try again.', 'moksa-for-woocommerce' ),
 				]
 			) . ';' . <<<'JS'
 document.addEventListener('click',function(e){
-	var b=e.target.closest&&e.target.closest('.moksafowo-legacy-invoice-void,.moksafowo-legacy-invoice-allow,.moksafowo-legacy-allowance-void');
+	var b=e.target.closest&&e.target.closest('.moksafowo-legacy-invoice-void,.moksafowo-legacy-invoice-allow,.moksafowo-legacy-allowance-void,.moksafowo-legacy-pending .moksafowo-inv-allowance-resolve');
 	if(!b){return;}
 	e.preventDefault();
 	if(b.disabled){return;}
 	var c=window.moksafowoLegacyVoid,fd=new FormData(),kind=b.classList.contains('moksafowo-legacy-invoice-allow')?'allow':(b.classList.contains('moksafowo-legacy-allowance-void')?'unallow':'void'),k=c[kind];
-	if(k.prompt){
+	var w=b.closest('.moksafowo-legacy-pending');
+	if(w){
+		k=c.resolve;
+		var n=w.querySelector('.moksafowo-inv-allowance-issued-no');
+		fd.append('outcome',b.getAttribute('data-outcome'));
+		fd.append('allowance_ref',w.querySelector('[data-allowance-ref]').getAttribute('data-allowance-ref'));
+		fd.append('issued_no',n?n.value.trim():'');
+	}else if(k.prompt){
 		var v=window.prompt(k.prompt,'');
 		if(v===null||!v.trim()){return;}
 		fd.append(k.field,v.trim());
@@ -71,7 +84,7 @@ document.addEventListener('click',function(e){
 		fd.append('allowance_no',b.getAttribute('data-no'));
 	}
 	var label=b.textContent;
-	fd.append('action',k.action);fd.append('nonce',k.nonce);fd.append('order_id',b.getAttribute('data-order-id'));
+	fd.append('action',k.action);fd.append('nonce',k.nonce);fd.append('order_id',(w||b).getAttribute('data-order-id'));
 	b.disabled=true;b.textContent=c.working;
 	fetch(c.ajax,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(r){
 		if(r&&r.success){location.reload();return;}
@@ -111,14 +124,21 @@ JS
 			}
 			$html = self::block( $invoice['source'], [ $rows ] );
 			$caps = \Moksafowo\Modules\Shared\Caps::class;
-			if ( self::can( $invoice, $caps::INVOICE_ALLOWANCE ) ) {
+			// 有結果不明的折讓：先確認，其他動作都不給按。
+			$pending = PendingAllowance::get( $order, 'legacy' );
+			if ( $pending && self::can( $invoice, $caps::INVOICE_ALLOWANCE ) ) {
+				ob_start();
+				PendingAllowance::render( $order, 'legacy' );
+				$html .= '<div class="moksafowo-legacy-pending" data-order-id="' . (int) $order->get_id() . '">' . ob_get_clean() . '</div>';
+			}
+			if ( ! $pending && self::can( $invoice, $caps::INVOICE_ALLOWANCE ) ) {
 				$html .= sprintf(
 					'<button type="button" class="button button-small moksafowo-legacy-invoice-allow" data-order-id="%1$d">%2$s</button> ',
 					(int) $order->get_id(),
 					esc_html__( 'Issue an allowance', 'moksa-for-woocommerce' )
 				);
 			}
-			if ( self::can( $invoice, $caps::INVOICE_VOID ) ) {
+			if ( ! $pending && self::can( $invoice, $caps::INVOICE_VOID ) ) {
 				foreach ( $allowances as $a ) {
 					if ( empty( $a['voided'] ) ) {
 						$html .= sprintf(

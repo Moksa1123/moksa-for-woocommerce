@@ -294,7 +294,7 @@ class PayuniPayment {
 		}
 		$encrypt_data = substr( $blob, 0, $sep_pos );
 		$tag          = base64_decode( substr( $blob, $sep_pos + 3 ), true );
-		if ( false === $tag ) {
+		if ( false === $tag || \Moksafowo\Crypto\Aes::TAG_BYTES !== strlen( $tag ) ) {
 			return [];
 		}
 		$encrypt_info = openssl_decrypt( $encrypt_data, 'aes-256-gcm', $hashkey, 0, $hashiv, $tag );
@@ -343,8 +343,14 @@ class PayuniPayment {
 
 	/** 只採用真的送出過這個編號的訂單，免得兩站共用帳號時通知套到別站同號訂單。 */
 	public static function order_for_trade_no( string $payuni_order_no ): ?\WC_Order {
+		$order = self::order_that_sent( $payuni_order_no );
+		return $order && str_starts_with( (string) $order->get_payment_method(), 'moksafowo_payuni_' ) ? $order : null;
+	}
+
+	/** 送出過這個編號的訂單，不管現在用哪種付款方式。 */
+	public static function order_that_sent( string $payuni_order_no ): ?\WC_Order {
 		$order = wc_get_order( (int) self::parse_payuni_order_no_to_woo_order_id( $payuni_order_no ) );
-		if ( ! $order instanceof \WC_Order || 0 !== strpos( (string) $order->get_payment_method(), 'moksafowo_payuni_' ) ) {
+		if ( ! $order instanceof \WC_Order ) {
 			return null;
 		}
 		if ( hash_equals( (string) $order->get_meta( OrderMeta::PAYUNI_ORDER_NO ), $payuni_order_no ) ) {

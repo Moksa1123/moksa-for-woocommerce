@@ -8,6 +8,8 @@ use Moksafowo\Modules\Shipping\Temp\ProductTemp;
 use Moksafowo\Modules\SmilepayShipping\Api\Helper;
 use Moksafowo\Modules\SmilepayShipping\Api\ShippingRequest;
 use Moksafowo\Modules\SmilepayShipping\Methods\Tcat;
+use Moksafowo\Modules\SmilepayShipping\Support\Receiver;
+use Moksafowo\Modules\SmilepayShipping\Support\TcatCod;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -17,7 +19,14 @@ final class CreateOrder {
 	private const UNIFIED_TCAT_ID = 'moksafowo_smilepay_shipping_tcat';
 
 
-	public static function run( \WC_Order $order ): array {
+	/** $address_checked：店家已確認速買配那邊的地址，不再提醒。 */
+	public static function run( \WC_Order $order, bool $address_checked = false ): array {
+		if ( Helper::sandbox_missing() ) {
+			return [
+				'ok'      => false,
+				'message' => __( 'Test mode is on but the SmilePay test credentials are empty. SmilePay no longer offers a public test account: ask your account manager for test credentials, or turn off test mode.', 'moksa-for-woocommerce' ),
+			];
+		}
 		// 回呼網址都帶每單 key，通知進來時據此驗證。
 		if ( 'yes' !== $order->get_meta( Keys::SMILEPAY_SHIPPING_KEYED ) ) {
 			$order->update_meta_data( Keys::SMILEPAY_SHIPPING_KEYED, 'yes' );
@@ -57,6 +66,28 @@ final class CreateOrder {
 		}
 
 		$smseid = (string) $order->get_meta( Keys::SMILEPAY_SHIPPING_NO );
+		if ( '' === $smseid && $is_tcat && 'cod' === (string) $order->get_payment_method() ) {
+			$due = max( 1, (int) ceil( (float) $order->get_total() - (float) $order->get_total_refunded() ) );
+			if ( TcatCod::too_low( $due ) ) {
+				return self::reject_low_cod( $order, $due );
+			}
+		}
+		if ( $is_tcat && '' === $smseid ) {
+			$incomplete = Receiver::incomplete_message( $order );
+			if ( '' !== $incomplete ) {
+				return self::reject( $order, $incomplete );
+			}
+		}
+		if ( $is_tcat && '' !== $smseid && ! $address_checked && '' === (string) $order->get_meta( Keys::SMILEPAY_SHIPPING_TRACK_NO ) ) {
+			$changed = Receiver::changed_message( $order );
+			if ( '' !== $changed ) {
+				return [
+					'ok'      => false,
+					'code'    => 'address',
+					'message' => $changed,
+				];
+			}
+		}
 		if ( '' === $smseid ) {
 			$step1 = self::do_step1_request_smseid( $order, $is_cvs, $method_id );
 			if ( ! $step1['ok'] ) {
@@ -67,6 +98,9 @@ final class CreateOrder {
 			}
 			$smseid = $step1['smseid'] ?? '';
 			$order->update_meta_data( Keys::SMILEPAY_SHIPPING_NO, $smseid );
+			if ( $is_tcat ) {
+				$order->update_meta_data( Keys::SMILEPAY_SHIPPING_SENT_ADDR, Receiver::address( $order ) );
+			}
 			$order->save();
 		}
 		if ( '' === $smseid ) {
@@ -83,9 +117,29 @@ final class CreateOrder {
 	}
 
 
+	private static function reject_low_cod( \WC_Order $order, int $amount ): array {
+		return self::reject( $order, TcatCod::too_low_message( $amount ) );
+	}
+
+	private static function reject( \WC_Order $order, string $message ): array {
+		/* translators: %s: error message */
+		$order->add_order_note( sprintf( __( 'The SmilePay shipment could not be created: %s', 'moksa-for-woocommerce' ), $message ) );
+		$order->save();
+		return [
+			'ok'      => false,
+			'message' => $message,
+		];
+	}
+
 	private static function run_unified_tcat( \WC_Order $order ): array {
+		$temps   = [ ProductTemp::NORMAL, ProductTemp::REFRIGERATED, ProductTemp::FROZEN ];
+		$unknown = SplitByTemp::unknown_message( $order, $temps );
+		if ( '' !== $unknown ) {
+			return self::reject( $order, $unknown );
+		}
+
 		$method   = self::resolve_order_shipping_method( $order, self::UNIFIED_TCAT_ID );
-		$packages = SplitByTemp::for_order( $order, [ ProductTemp::NORMAL, ProductTemp::REFRIGERATED, ProductTemp::FROZEN ], $method instanceof \Moksafowo\Modules\Shipping\Methods\AbstractShippingMethod ? $method : null );
+		$packages = SplitByTemp::for_order( $order, $temps, $method instanceof \Moksafowo\Modules\Shipping\Methods\AbstractShippingMethod ? $method : null );
 		if ( empty( $packages ) ) {
 			return [
 				'ok'      => false,
@@ -100,11 +154,28 @@ final class CreateOrder {
 		$existing = self::get_records( $order );
 		$now      = current_time( 'mysql' );
 
+		// 任何一個要代收的包裹低於下限就整張不建，免得只建了一部分。
+		if ( $is_cod ) {
+			foreach ( $packages as $pkg ) {
+				if ( TcatCod::too_low( (int) $pkg['amount'] ) ) {
+					return self::reject_low_cod( $order, (int) $pkg['amount'] );
+				}
+			}
+		}
+
 		$existing_temps = [];
 		foreach ( $existing as $r ) {
 			$t = (int) ( $r['temp'] ?? 0 );
 			if ( $t > 0 ) {
 				$existing_temps[ $t ] = true;
+			}
+		}
+
+		// 還有包裹要建才檢查，在第一次取號之前。
+		if ( array_diff( array_map( 'intval', array_column( $packages, 'temp' ) ), array_keys( $existing_temps ) ) ) {
+			$incomplete = Receiver::incomplete_message( $order );
+			if ( '' !== $incomplete ) {
+				return self::reject( $order, $incomplete );
 			}
 		}
 
@@ -213,6 +284,10 @@ final class CreateOrder {
 			);
 		}
 
+		if ( ! empty( $created ) ) {
+			Receiver::add_note( $order, Receiver::address( $order ) );
+		}
+
 		if ( ! empty( $errors ) ) {
 			$order->add_order_note( sprintf( /* translators: %s: error messages */ __( 'Some temperature zones could not be created: %s', 'moksa-for-woocommerce' ), implode( ' / ', $errors ) ) );
 		}
@@ -288,25 +363,17 @@ final class CreateOrder {
 
 
 	private static function build_smseid_args_for_package( \WC_Order $order, array $pkg ): array {
-		$temp     = (int) $pkg['temp'];
-		$pur_name = trim( $order->get_shipping_last_name() . $order->get_shipping_first_name() );
-		if ( '' === $pur_name ) {
-			$pur_name = trim( $order->get_billing_last_name() . $order->get_billing_first_name() );
-		}
-		$phone   = $order->get_billing_phone();
-		$address = $order->get_shipping_address_1();
-		if ( '' === $address ) {
-			$address = $order->get_billing_address_1();
-		}
+		$temp  = (int) $pkg['temp'];
+		$phone = Receiver::phone( $order );
 
 		return [
 			// 0 元的包裹沒錢要收，不能代收。
 			'Pay_zg'           => Tcat::payzg_for_temp( $temp, 'cod' === (string) $order->get_payment_method() && (int) $pkg['amount'] > 0 ),
 			'Pay_subzg'        => 'TCAT',
-			'Pur_name'         => mb_substr( $pur_name, 0, 5 ),
+			'Pur_name'         => mb_substr( Receiver::name( $order ), 0, 5 ),
 			'Tel_number'       => $phone,
 			'Mobile_number'    => $phone,
-			'Address'          => $address,
+			'Address'          => Receiver::address( $order ),
 			'Email'            => $order->get_billing_email(),
 			'Data_id'          => (string) $order->get_id() . 'T' . $temp,
 			// 全形算 2，跟物流業者算長度的方式一致。
@@ -343,17 +410,18 @@ final class CreateOrder {
 
 		$products = self::build_product_list( $order );
 		// 扣掉已退款。
-		$amount   = max( 1, (int) ceil( (float) $order->get_total() - (float) $order->get_total_refunded() ) );
-		$pur_name = trim( $order->get_shipping_last_name() . $order->get_shipping_first_name() );
-		$phone    = $order->get_billing_phone();
+		$amount = max( 1, (int) ceil( (float) $order->get_total() - (float) $order->get_total_refunded() ) );
+		// 超商取貨通知照舊用帳單電話。
+		$phone = $is_cvs ? $order->get_billing_phone() : Receiver::phone( $order );
+		$name  = $is_cvs ? trim( $order->get_shipping_last_name() . $order->get_shipping_first_name() ) : Receiver::name( $order );
 
 		$args = [
 			'Pay_zg'           => $pay_zg,
 			'Pay_subzg'        => $pay_subzg,
-			'Pur_name'         => mb_substr( $pur_name, 0, 5 ),
+			'Pur_name'         => mb_substr( $name, 0, 5 ),
 			'Tel_number'       => $phone,
 			'Mobile_number'    => $phone,
-			'Address'          => $is_cvs ? '' : $order->get_billing_address_1(),
+			'Address'          => $is_cvs ? '' : Receiver::address( $order ),
 			'Email'            => $order->get_billing_email(),
 			'Data_id'          => (string) $order->get_id(),
 			'od_sob'           => $products,
@@ -429,6 +497,10 @@ final class CreateOrder {
 				$result['track_num'] ?? '-'
 			)
 		);
+		$sent = (string) $order->get_meta( Keys::SMILEPAY_SHIPPING_SENT_ADDR );
+		if ( '' !== $sent ) {
+			Receiver::add_note( $order, $sent );
+		}
 		$order->save();
 		return [
 			'ok'        => true,

@@ -248,6 +248,15 @@ final class Credit extends \WC_Payment_Gateway {
 			}
 		}
 
+		// 等 TapPay 回應時，訂單可能已由另一個分頁或通知付清。
+		$order = \Moksafowo\Modules\Shared\Gateways\PaidOrder::take_turn( $order );
+		if ( \Moksafowo\Modules\Tappay\Api\IpnHandler::already_paid( $order, $resp['ok'] && empty( $resp['needs_3ds'] ) ? (string) ( $resp['data']['rec_trade_id'] ?? '' ) : '' ) ) {
+			return [
+				'result'   => 'success',
+				'redirect' => $this->get_return_url( $order ),
+			];
+		}
+
 		$order->update_meta_data( Keys::TAPPAY_ORDER_NUMBER, $order_number );
 		$order->update_meta_data( Keys::TAPPAY_THREE_DOMAIN_SECURE, $use_3ds ? 'yes' : 'no' );
 		if ( '' !== $bin ) {

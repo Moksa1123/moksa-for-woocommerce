@@ -24,12 +24,22 @@ abstract class AbstractNewebpayGateway extends AbstractMowcGateway {
 	}
 
 	public function process_refund( $order_id, $amount = null, $reason = '' ) {
+		$result = $this->send_refund( $order_id, $amount, $reason );
+		$order  = true === $result ? wc_get_order( $order_id ) : null;
+		// 取號時也會寫入交易編號，訂單已付款才是收過錢的那筆。
+		if ( $order instanceof \WC_Order && $order->is_paid() ) {
+			\Moksafowo\Modules\Shared\Gateways\PaidOrder::remember_refunded( $order, (string) $order->get_transaction_id() );
+		}
+		return $result;
+	}
+
+	private function send_refund( $order_id, $amount, $reason ) {
 		$order = wc_get_order( $order_id );
 		if ( ! $order instanceof \WC_Order ) {
 			return new \WP_Error( 'moksafowo_newebpay_invalid_order', __( 'The order does not exist.', 'moksa-for-woocommerce' ) );
 		}
 		$payment_type = (string) $order->get_meta( Keys::NEWEBPAY_PAYMENT_TYPE );
-		$mtn          = (string) $order->get_meta( Keys::NEWEBPAY_MERCHANT_ORDER_NO );
+		$mtn          = \Moksafowo\Modules\Newebpay\Api\Helper::paid_mtn( $order );
 		if ( '' === $mtn ) {
 			return new \WP_Error( 'moksafowo_newebpay_missing_mtn', __( 'The order has no NewebPay transaction ID.', 'moksa-for-woocommerce' ) );
 		}

@@ -8,6 +8,7 @@ use Moksafowo\Modules\PayuniShipping\Utils\GoodsType;
 use Moksafowo\Modules\PayuniShipping\Utils\LgsType;
 use Moksafowo\Modules\PayuniShipping\Utils\OrderMeta;
 use Moksafowo\Modules\PayuniShipping\Utils\ShipType;
+use Moksafowo\Modules\Shared\FreshOrder;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -200,7 +201,7 @@ final class Admin {
 		echo '<div class="moksafowo-payuni-return-form" data-type="' . esc_attr( Store::TYPE_HOME ) . '" style="margin-top:6px;display:grid;gap:6px;">';
 		self::input( 'consignor', __( 'Customer name', 'moksa-for-woocommerce' ), trim( $order->get_shipping_last_name() . $order->get_shipping_first_name() ) );
 		self::input( 'consignor_mobile', __( 'Customer mobile (09…)', 'moksa-for-woocommerce' ), self::mobile( $order ) );
-		self::input( 'consignor_address', __( 'Pickup address', 'moksa-for-woocommerce' ), self::address( $order ) );
+		self::input( 'consignor_address', __( 'Pickup address', 'moksa-for-woocommerce' ), \Moksafowo\Modules\Address\ChineseAddress::shipping( $order ) );
 
 		echo '<label>' . esc_html__( 'Pickup date', 'moksa-for-woocommerce' ) . '<br/><select data-field="ship_date">';
 		foreach ( self::pickup_dates() as $date ) {
@@ -278,21 +279,13 @@ final class Admin {
 		wp_send_json_success();
 	}
 
-	/** 統一金流沒有取消 API，每張訂單同時只能一個建立請求；add_option 是原子的。名稱以 .lock 結尾，不會進解除安裝清單。 */
+	/** 統一金流沒有取消 API，每張訂單同時只能一個建立請求。 */
 	private static function acquire_lock( int $order_id ): bool {
-		$name = self::LOCK . $order_id . '.lock';
-		if ( add_option( $name, time(), '', false ) ) {
-			return true;
-		}
-		if ( (int) get_option( $name, 0 ) < time() - self::LOCK_TTL ) {
-			delete_option( $name );
-			return add_option( $name, time(), '', false );
-		}
-		return false;
+		return \Moksafowo\Modules\Shared\Lock::acquire( self::LOCK . $order_id, self::LOCK_TTL );
 	}
 
 	private static function release_lock( int $order_id ): void {
-		delete_option( self::LOCK . $order_id . '.lock' );
+		\Moksafowo\Modules\Shared\Lock::release( self::LOCK . $order_id );
 	}
 
 	public static function ajax_query(): void {
@@ -376,8 +369,7 @@ final class Admin {
 			'created_by'    => get_current_user_id(),
 		];
 		// 等回應期間可能有通知寫進訂單，重讀再寫，避免蓋掉。
-		$fresh = wc_get_order( $order->get_id() );
-		$order = $fresh instanceof \WC_Order ? $fresh : $order;
+		$order = FreshOrder::get( $order );
 		Store::add( $order, $record );
 		$order->save();
 
@@ -462,7 +454,7 @@ final class Admin {
 			'DeliveryTimeTag'  => $time_tag,
 			'Consignee'        => self::store_name(),
 			'ConsigneeMobile'  => self::store_mobile(),
-			'ConsigneeAddress' => self::store_address(),
+			'ConsigneeAddress' => \Moksafowo\Modules\Address\ChineseAddress::store(),
 			'Consignor'        => $consignor,
 			'ConsignorMobile'  => $mobile,
 			'ConsignorAddress' => $address,
@@ -500,8 +492,7 @@ final class Admin {
 			'created_by'   => get_current_user_id(),
 		];
 		// 等回應期間可能有通知寫進訂單，重讀再寫，避免蓋掉。
-		$fresh = wc_get_order( $order->get_id() );
-		$order = $fresh instanceof \WC_Order ? $fresh : $order;
+		$order = FreshOrder::get( $order );
 		Store::add( $order, $record );
 		$order->save();
 
@@ -591,14 +582,6 @@ final class Admin {
 		return '';
 	}
 
-	private static function address( \WC_Order $order ): string {
-		$country = $order->get_shipping_country() ?: 'TW';
-		$states  = WC()->countries->get_states( $country );
-		$state   = (string) $order->get_shipping_state();
-		$state   = is_array( $states ) && isset( $states[ $state ] ) ? $states[ $state ] : $state;
-		return trim( $state . $order->get_shipping_city() . $order->get_shipping_address_1() . $order->get_shipping_address_2() );
-	}
-
 	/** 統一金流會改用商店開通黑貓時的聯絡資料，這裡只是預設。 */
 	private static function store_name(): string {
 		$name = (string) get_option( 'moksafowo_payuni_shipping_sender_name', '' );
@@ -607,12 +590,5 @@ final class Admin {
 
 	private static function store_mobile(): string {
 		return preg_replace( '/[^0-9]/', '', (string) get_option( 'moksafowo_payuni_shipping_sender_phone', '' ) ) ?? '';
-	}
-
-	private static function store_address(): string {
-		$states = WC()->countries->get_states( WC()->countries->get_base_country() );
-		$state  = WC()->countries->get_base_state();
-		$state  = is_array( $states ) && isset( $states[ $state ] ) ? $states[ $state ] : $state;
-		return trim( $state . WC()->countries->get_base_city() . WC()->countries->get_base_address() . WC()->countries->get_base_address_2() );
 	}
 }

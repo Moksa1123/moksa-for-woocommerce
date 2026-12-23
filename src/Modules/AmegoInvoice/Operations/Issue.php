@@ -244,8 +244,8 @@ final class Issue {
 			'BuyerIdentifier'      => $buyer_identifier,
 			'BuyerName'            => mb_substr( $buyer_name, 0, 60 ),
 			// 只有紙本與統編發票才送地址。
-			'BuyerAddress'         => ( $is_b2b || ( 'b2c_carrier' === $type && '' === $carrier_type ) )
-				? mb_substr( $order->get_billing_address_1() . $order->get_billing_address_2(), 0, 100 )
+			'BuyerAddress'         => '' !== trim( (string) $order->get_billing_address_1() ) && ( $is_b2b || ( 'b2c_carrier' === $type && '' === $carrier_type ) )
+				? mb_substr( \Moksafowo\Modules\Address\ChineseAddress::billing( $order ), 0, 100 )
 				: '',
 			'BuyerTelephoneNumber' => preg_replace( '/[^0-9]/', '', (string) $order->get_billing_phone() ) ?? '',
 			'BuyerEmailAddress'    => (string) $order->get_billing_email(),

@@ -41,6 +41,7 @@ final class IpnHandler {
 
 		if ( 'yes' === $order->get_meta( Keys::SMILEPAY_SHIPPING_KEYED ) && ! Helper::key_matches( $order, $mfk ) ) {
 			Helper::warn( 'IPN callback key mismatch', [ 'order_id' => $order_id ] );
+			\Moksafowo\Modules\Shared\Gateways\NoticeDigest::rejected( 'SmilePay' );
 			status_header( 200 );
 			exit( '<Roturlstatus>key mismatch</Roturlstatus>' );
 		}

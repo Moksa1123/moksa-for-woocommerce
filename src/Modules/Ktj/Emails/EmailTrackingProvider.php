@@ -45,6 +45,7 @@ final class EmailTrackingProvider {
 			'url'         => self::TRACKING_URL,
 			'mode'        => 'prefill-needed',
 			'temp_label'  => Bln::is_temperature( $temperature ) ? Bln::temperature_label( $temperature ) : '',
+			'in_account'  => '1',
 		];
 	}
 }

@@ -138,13 +138,14 @@ final class PeriodHandler {
 			return;
 		}
 
-		// 導回與幕後通知可能同時到。
-		$lock = 'newebpay-period-' . $order->get_id();
+		// 導回與幕後通知可能同時到，排隊處理。
+		$order = \Moksafowo\Modules\Shared\Gateways\PaidOrder::take_turn( $order );
+		$lock  = 'newebpay-period-' . $order->get_id();
 		if ( ! Subscriptions::lock( $lock ) ) {
+			\Moksafowo\Modules\Shared\Gateways\PaidOrder::end_turn( $order );
 			return;
 		}
 		try {
-			$order = wc_get_order( $order->get_id() );
 			if ( isset( $result['cardStatus'] ) ) {
 				self::apply_card_update( $order, $payload );
 			} elseif ( isset( $result['AlreadyTimes'] ) ) {
@@ -154,6 +155,7 @@ final class PeriodHandler {
 			}
 		} finally {
 			Subscriptions::unlock( $lock );
+			\Moksafowo\Modules\Shared\Gateways\PaidOrder::end_turn( $order );
 		}
 	}
 

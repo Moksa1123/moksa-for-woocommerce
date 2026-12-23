@@ -27,6 +27,11 @@ final class PrintProxy {
 
 	private const PASSTHROUGH = [ 'Smseid', 'smseid', 'Pay_subzg', 'types', 'print_format', 'PaperModel' ];
 
+	/** 測試模式下黑貓和 7-11 店到店的託運單速買配不提供。 */
+	public static function sandbox_cannot_print( bool $sandbox, string $endpoint_key, string $pay_subzg ): bool {
+		return $sandbox && ( 'tcat' === $endpoint_key || '7NET' === $pay_subzg );
+	}
+
 	public static function init(): void {
 		add_action( 'admin_post_' . self::ACTION, [ __CLASS__, 'handle' ] );
 		add_action( 'admin_post_' . self::ACTION_QUICK, [ __CLASS__, 'handle_quick' ] );
@@ -227,6 +232,11 @@ CSS;
 
 		if ( empty( $body['Smseid'] ) && empty( $body['smseid'] ) ) {
 			wp_die( esc_html__( 'The tracking number is missing.', 'moksa-for-woocommerce' ), '', 400 );
+		}
+
+		// 速買配測試環境不提供黑貓、7-11 的託運單，送出只會拿到看不懂的錯誤碼。
+		if ( self::sandbox_cannot_print( Helper::is_sandbox(), $key, (string) ( $body['Pay_subzg'] ?? '' ) ) ) {
+			wp_die( esc_html__( 'SmilePay test mode cannot print T-Cat or 7-ELEVEN labels; SmilePay only provides them in live mode. FamilyMart labels can be printed in test mode.', 'moksa-for-woocommerce' ), '', 400 );
 		}
 
 		$response = wp_remote_post(

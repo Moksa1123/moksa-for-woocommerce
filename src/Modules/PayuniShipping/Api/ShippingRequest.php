@@ -781,17 +781,7 @@ class ShippingRequest {
 	}
 
 	public static function moksafowo_payuni_get_api_order_address( $order ) {
-		// 黑貓要完整中文地址；city 空才改用 district 欄位。
-		$district = (string) $order->get_shipping_city();
-		if ( '' === $district ) {
-			$district = (string) $order->get_meta( '_wc_shipping/moksafowo/district' );
-		}
-		$address  = '';
-		$address .= \Moksafowo\Modules\Address\TwAddress::state_label( (string) $order->get_shipping_state() );
-		$address .= $district;
-		$address .= $order->get_shipping_address_1();
-		$address .= $order->get_shipping_address_2();
-		return $address;
+		return \Moksafowo\Modules\Address\ChineseAddress::shipping( $order );
 	}
 
 	private static function get_prefixed_order_no( $order ) {

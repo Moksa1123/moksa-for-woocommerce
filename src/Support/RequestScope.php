@@ -88,9 +88,12 @@ final class RequestScope {
 			}
 			// 其他後台頁（排程動作手動執行、別的外掛批次改狀態）寄信或改訂單狀態時，信件也要有發票資訊；
 			// 舊版信件預覽在 admin_init 處理，比 current_screen 早，也靠這組啟動。
-			foreach ( self::CHECKOUT_FALLBACK_HOOKS as $hook ) {
+			// 後台不看 woocommerce_checkout_init：WooCommerce 在每個後台頁都可能為了讀結帳設定建立結帳物件，不代表要結帳；
+			// 真的在後台用結帳流程建訂單，會先經過 woocommerce_checkout_create_order。
+			foreach ( array_diff( self::CHECKOUT_FALLBACK_HOOKS, [ 'woocommerce_checkout_init' ] ) as $hook ) {
 				add_action( $hook, $fallback, 0, 0 );
 			}
+			add_action( 'woocommerce_checkout_create_order', $fallback, 0, 0 );
 			return;
 		}
 		if ( ! self::is_front_page_request() || (bool) apply_filters( 'moksafowo_checkout_fields_everywhere', false ) ) {

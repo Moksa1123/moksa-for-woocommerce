@@ -9,6 +9,7 @@ use Moksafowo\Modules\Linepay\Admin\OrderMetaBox;
 use Moksafowo\Modules\Linepay\Api\PaymentRequest;
 use Moksafowo\Modules\Linepay\Api\PaymentResponse;
 use Moksafowo\Modules\Linepay\Gateways\Credit;
+use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -86,6 +87,10 @@ final class LinePay {
 		return (string) self::$env_status;
 	}
 
+	public static function is_sandbox(): bool {
+		return Constants::ENV_SANDBOX === self::env_status();
+	}
+
 	public static function init(): void {
 
 		self::get_instance();
@@ -99,6 +104,7 @@ final class LinePay {
 		);
 
 		\Moksafowo\Support\RequestScope::front( [ PaymentResponse::class, 'init' ] );
+		add_action( 'woocommerce_order_status_pending', [ Api\PaymentRequest::class, 'forget_unclear' ], 10, 2 );
 		\Moksafowo\Support\RequestScope::order_screen( [ OrderMetaBox::class, 'init' ] );
 
 		add_filter( 'woocommerce_payment_gateways', array( self::get_instance(), 'add_moksafowo_linepay_payment_gateway' ) );
@@ -133,8 +139,8 @@ final class LinePay {
 		$request = new PaymentRequest( $gateway );
 
 		try {
-			$authorized = Constants::PAYMENT_STATUS_AUTHED === $order->get_meta( '_moksafowo_linepay_payment_status' )
-				&& wc_string_to_bool( $order->get_meta( '_moksafowo_linepay_confirmed' ) );
+			$authorized = Constants::PAYMENT_STATUS_AUTHED === $order->get_meta( Keys::LINEPAY_PAYMENT_STATUS )
+				&& wc_string_to_bool( $order->get_meta( Keys::LINEPAY_CONFIRMED ) );
 			if ( $authorized ? $request->capture( $order ) : $request->confirm( $order->get_id(), false ) ) {
 				$order->add_order_note( __( 'LINE Pay confirmed the payment', 'moksa-for-woocommerce' ) );
 				wp_send_json(

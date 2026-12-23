@@ -114,20 +114,42 @@ final class Helper extends AbstractCredentialHelper {
 		if ( ! empty( $ids ) ) {
 			return (int) $ids[0];
 		}
+		// 取貨不付款沿用金流的單號：先看哪張訂單真的送過它，純數字的金流前綴才不會被當成訂單編號。
+		$paid = \Moksafowo\Modules\Newebpay\Api\Helper::resolve_order_id( $merchant_order_no );
+		if ( null !== $paid && self::may_own( $paid, $merchant_order_no ) ) {
+			return $paid;
+		}
 		// 物流單號是「物流前綴＋訂單號＋R＋6 碼亂數」，跟金流前綴無關。
 		$prefix = preg_replace( '/[^A-Za-z0-9]/', '', (string) get_option( 'moksafowo_newebpay_shipping_order_prefix', '' ) ) ?? '';
 		$rest   = ( '' !== $prefix && str_starts_with( $merchant_order_no, $prefix ) ) ? substr( $merchant_order_no, strlen( $prefix ) ) : $merchant_order_no;
-		if ( preg_match( '/^(\d+)R[0-9a-f]+$/i', $rest, $m ) ) {
+		if ( preg_match( '/^(\d+)R[0-9a-f]+$/i', $rest, $m ) && self::may_own( (int) $m[1], $merchant_order_no ) ) {
 			return (int) $m[1];
 		}
 		$external = apply_filters( 'moksafowo_newebpay_shipping_parse_order_id', null, $merchant_order_no );
 		if ( null !== $external ) {
 			return (int) $external;
 		}
-		if ( preg_match( '/(\d{6})R[a-f0-9]+/i', $merchant_order_no, $m ) ) {
-			$id = (int) ltrim( $m[1], '0' );
-			return $id > 0 ? $id : 0;
+		if ( preg_match( '/(\d{6})R[a-f0-9]+/i', $merchant_order_no, $m ) && self::may_own( (int) $m[1], $merchant_order_no ) ) {
+			return (int) $m[1];
 		}
 		return 0;
+	}
+
+	/** 解析出的訂單要用藍新物流，而且沒有記著另一張物流單，才算是這個單號的訂單。 */
+	private static function may_own( int $order_id, string $merchant_order_no ): bool {
+		$order = $order_id > 0 ? wc_get_order( $order_id ) : false;
+		if ( ! $order instanceof \WC_Order ) {
+			return false;
+		}
+		$saved = (string) $order->get_meta( Keys::NEWEBPAY_SHIPPING_MERCHANT_ORDER_NO );
+		if ( '' !== $saved && $saved !== $merchant_order_no ) {
+			return false;
+		}
+		foreach ( $order->get_shipping_methods() as $method ) {
+			if ( str_starts_with( (string) $method->get_method_id(), 'moksafowo_newebpay_shipping_' ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 }

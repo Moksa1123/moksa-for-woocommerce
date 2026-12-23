@@ -5,6 +5,7 @@
  * 只讀，不寫任何 option：
  * A. 每一頁每一列有 id 的設定，不是版面列就一定接到 kit，而且是 kit 可寫的型別（沒有漏存的欄位）。
  * B. 原值 → kit 清理 → 原值逐字相同（現值合規的欄位）；不合規的舊值列出來（存檔時不擋，沒改就不驗）。
+ *    多選欄位沒存過時讀到空字串，清理後是空清單，兩者都是「沒選」；另外用假的存值（不選、選一個、全選、倒過來）各測一次。
  * C. 把整頁現值原樣送出，drop_unchanged 之後一欄都不剩（表單存檔不會重寫沒改的欄位）。
  * D. 多行文字：表單讀法加上 kit 清理，跟 WooCommerce 的 wp_kses_post( trim() ) 逐字相同。
  * E. 數字清空存空字串、金鑰欄位全部是 secret、顏色 18 欄、總覽只列有卡片的模組。
@@ -92,6 +93,10 @@ foreach ( $pages as $page ) {
 		$result = Validator::clean( $field, $stored );
 		if ( ! $result['ok'] ) {
 			$invalid_old[] = "$page/$id:" . $result['code'];
+		} elseif ( 'multiselect' === $field['type'] && '' === $stored ) {
+			if ( array() !== $result['value'] ) {
+				$bad_rt[] = $id;
+			}
 		} elseif ( Store::hash( $result['value'] ) !== Store::hash( $stored ) ) {
 			$bad_rt[] = $id;
 		}
@@ -103,6 +108,31 @@ foreach ( $pages as $page ) {
 	$left = KitScreen::drop_unchanged( $page, $changes );
 	$ok( array() === $left, "[$page] 現值原樣送出時沒有欄位要寫（" . count( $changes ) . ' 欄）' . ( $left ? '：' . implode( ', ', array_keys( $left ) ) : '' ) );
 }
+
+// B2. 多選欄位存過值的樣子：不靠這個站剛好存了什麼，用 pre_option 假裝存過，不寫資料庫。
+$multi     = 0;
+$multi_bad = array();
+foreach ( $pages as $page ) {
+	foreach ( Screen::fields( $screen, $page ) as $id => $field ) {
+		if ( 'multiselect' !== $field['type'] ) {
+			continue;
+		}
+		++$multi;
+		$all = array_map( 'strval', array_keys( (array) $field['options'] ) );
+		foreach ( array( array(), array_slice( $all, 0, 1 ), $all, array_reverse( $all ) ) as $n => $value ) {
+			$fake = static fn() => $value;
+			add_filter( 'pre_option_' . $id, $fake );
+			$stored = Store::get( $field, $screen );
+			$result = Validator::clean( $field, $stored );
+			$left   = KitScreen::drop_unchanged( $page, array( $id => $stored ) );
+			remove_filter( 'pre_option_' . $id, $fake );
+			if ( $stored !== $value || ! $result['ok'] || Store::hash( $result['value'] ) !== Store::hash( $value ) || array() !== $left ) {
+				$multi_bad[] = "$id#$n";
+			}
+		}
+	}
+}
+$ok( $multi > 0 && array() === $multi_bad, "多選欄位存過的值清理後逐字相同、原樣送出不重寫（{$multi} 欄 × 4 種）" . ( $multi_bad ? '：' . implode( ', ', $multi_bad ) : '' ) );
 
 WP_CLI::log( '型別統計：' . wp_json_encode( $types ) );
 if ( $invalid_old ) {
@@ -147,9 +177,16 @@ sort( $expected_secrets );
 $found = array_values( array_unique( $secrets ) );
 sort( $found );
 $ok( $expected_secrets === $found, '設定頁上的金鑰欄位全部是 secret（' . count( $found ) . ' 個 option）' );
-// 速買配這一項是 filter 名稱，不是設定頁上的欄位。
+// 不在設定頁上的金鑰：速買配那項是 filter 名稱；TapPay 兩項是舊版存過、現在用查單確認而不再填的；
+// site_secret 是外掛自己產生的。多一個或少一個都要回來看是不是漏接。
 $not_on_page = array_values( array_diff( SecretMap::OPTIONS, $found ) );
-$ok( array( 'moksafowo_smilepay_mtmk_send_verify_key' ) === $not_on_page, 'SecretMap 的金鑰都在設定頁上（例外：' . implode( ', ', $not_on_page ) . '）' );
+$expected    = array(
+	'moksafowo_smilepay_mtmk_send_verify_key',
+	'moksafowo_tappay_notify_secret',
+	'moksafowo_tappay_sandbox_notify_secret',
+	'moksafowo_site_secret',
+);
+$ok( $expected === $not_on_page, '其他金鑰都在設定頁上（例外：' . implode( ', ', $not_on_page ) . '）' );
 
 $adv    = Screen::fields( $screen, 'advanced' );
 $colors = array_filter( array_keys( $adv ), static fn( $id ) => str_starts_with( $id, 'moksafowo_status_color_' ) );

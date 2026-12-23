@@ -151,10 +151,11 @@ final class LegacyOrderData {
 		return self::invoice( $order )['number'] ?? '';
 	}
 
-	public static function skip_issue_if_invoiced( \WC_Order $order ): bool {
+	/** 自動開票前呼叫：舊外掛開過票，或買受人資料只有舊外掛記得時，不自動開，並告訴店家。 */
+	public static function skip_auto_issue( \WC_Order $order ): bool {
 		$legacy = self::invoice( $order );
 		if ( null === $legacy ) {
-			return false;
+			return self::skip_if_buyer_unread( $order );
 		}
 		$order->add_order_note(
 			sprintf(
@@ -165,6 +166,67 @@ final class LegacyOrderData {
 			)
 		);
 		return true;
+	}
+
+	private static function skip_if_buyer_unread( \WC_Order $order ): bool {
+		$buyer = self::unread_buyer( $order );
+		if ( ! $buyer ) {
+			return false;
+		}
+		// 好幾家發票同時啟用、或訂單狀態又變更時會再進來，備註只寫一次。
+		if ( \Moksafowo\Modules\Shared\Gateways\PaymentReview::add_legacy_buyer( $order ) ) {
+			$order->add_order_note(
+				sprintf(
+					/* translators: %s: invoice details saved by the previous plugin, such as type and tax ID */
+					__( 'The invoice was not issued automatically, because its details were saved by another plugin: %s. Choose the invoice type and issue it on this page.', 'moksa-for-woocommerce' ),
+					implode( ', ', $buyer )
+				)
+			);
+		}
+		return true;
+	}
+
+	/**
+	 * 顧客在舊外掛選了統編、捐贈、個人載具或紙本，這裡卻沒有發票類型：照預設開會漏掉這些資料。
+	 *
+	 * 選一般雲端發票的不算，預設開出來就是那樣。
+	 *
+	 * @return string[] 給店家看的內容；不用處理就是空陣列。
+	 */
+	public static function unread_buyer( \WC_Order $order ): array {
+		if ( '' !== (string) $order->get_meta( \Moksafowo\Order\Meta\Keys::INVOICE_TYPE ) || (float) $order->get_total() <= 0 ) {
+			return [];
+		}
+		$get   = static fn( string $key ): string => trim( (string) $order->get_meta( $key ) );
+		$woomp = $order->get_meta( '_ecpay_invoice_data' );
+		if ( is_array( $woomp ) && $woomp ) {
+			$old = static fn( string $key ): string => is_scalar( $woomp[ $key ] ?? null ) ? trim( (string) $woomp[ $key ] ) : '';
+			$row = [ $old( '_invoice_type' ), $old( '_invoice_individual' ), $old( '_invoice_carrier' ), $old( '_invoice_tax_id' ), $old( '_invoice_company_name' ), $old( '_invoice_donate' ) ];
+		} elseif ( '' !== $get( '_wooecpay_invoice_type' ) ) {
+			$row = [ $get( '_wooecpay_invoice_type' ), $get( '_wooecpay_invoice_carruer_type' ), $get( '_wooecpay_invoice_carruer_num' ), $get( '_wooecpay_invoice_customer_identifier' ), $get( '_wooecpay_invoice_customer_company' ), $get( '_wooecpay_invoice_love_code' ) ];
+		} elseif ( '' !== $get( '_invoice_type' ) ) {
+			$row = [ $get( '_invoice_type' ), $get( '_invoice_carruer_type' ), $get( '_invoice_carruer_no' ), $get( '_invoice_no' ), $order->get_billing_company(), $get( '_invoice_donate_no' ) ];
+		} else {
+			return [];
+		}
+		[ $type, $carrier, $carrier_no, $tax_id, $company, $love_code ] = array_map( 'sanitize_text_field', $row );
+
+		if ( in_array( $type, [ 'company', 'c' ], true ) ) {
+			return array_values( array_filter( [ __( 'Company', 'moksa-for-woocommerce' ), $tax_id, $company ] ) );
+		}
+		if ( in_array( $type, [ 'donate', 'd' ], true ) ) {
+			return array_values( array_filter( [ __( 'Donation', 'moksa-for-woocommerce' ), $love_code ] ) );
+		}
+		if ( in_array( $carrier, [ '', '1', '雲端發票', 'ecpay_host', 'ezpay_host', 'smilepay_host' ], true ) ) {
+			return [];
+		}
+		$label = match ( $carrier ) {
+			'3', '手機條碼', 'phone_barcode' => __( 'Mobile barcode', 'moksa-for-woocommerce' ),
+			'2', '自然人憑證', 'MOICA' => __( 'Citizen Digital Certificate', 'moksa-for-woocommerce' ),
+			'0', '紙本發票', 'none' => __( 'Paper invoice', 'moksa-for-woocommerce' ),
+			default => $carrier,
+		};
+		return array_values( array_filter( [ $label, $carrier_no ] ) );
 	}
 
 	/** @return array<int, array{source: string, id: string, tracking: string, type: string, status: string}> */

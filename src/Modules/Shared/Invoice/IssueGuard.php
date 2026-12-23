@@ -3,6 +3,8 @@ declare( strict_types=1 );
 
 namespace Moksafowo\Modules\Shared\Invoice;
 
+use Moksafowo\Modules\Payuni\Api\PaymentInvoice;
+use Moksafowo\Modules\Shared\FreshOrder;
 use Moksafowo\Modules\Shared\Lock;
 
 defined( 'ABSPATH' ) || exit;
@@ -26,6 +28,7 @@ final class IssueGuard {
 			$current = self::fresh( $order );
 			$blocked = self::blocked_message( $current, $provider );
 			if ( null !== $blocked ) {
+				PaymentInvoice::note_waiting( $current, $blocked );
 				return [
 					'ok'      => false,
 					'blocked' => true,
@@ -55,7 +58,7 @@ final class IssueGuard {
 				InvoiceNumber::label( $provider )
 			);
 		}
-		return null;
+		return PaymentInvoice::pending( $order ) ? PaymentInvoice::waiting_message( $order, $provider ) : null;
 	}
 
 	public static function lock_name( int $order_id ): string {
@@ -66,33 +69,9 @@ final class IssueGuard {
 		return self::LOCK_TIMEOUT;
 	}
 
-	// 不經物件、HPOS 與 meta 快取，直接從資料庫重讀訂單。
+	/** 直接從資料庫重讀訂單。 */
 	public static function fresh( \WC_Order $order ): \WC_Order {
-		$id = $order->get_id();
-		clean_post_cache( $id );
-		// HPOS 另有訂單列與 meta 的資料快取（WC 設定的「HPOS 資料快取」），要從 data store 清。
-		$store = $order->get_data_store();
-		if ( is_object( $store ) && method_exists( $store, 'get_current_class_name' ) && method_exists( (string) $store->get_current_class_name(), 'clear_cached_data' ) ) {
-			try {
-				$store->clear_cached_data( [ $id ] );
-			} catch ( \Throwable $e ) {
-				unset( $e );
-			}
-		}
-		if ( class_exists( \Automattic\WooCommerce\Caches\OrderCache::class ) && function_exists( 'wc_get_container' ) ) {
-			try {
-				wc_get_container()->get( \Automattic\WooCommerce\Caches\OrderCache::class )->remove( $id );
-			} catch ( \Throwable $e ) {
-				unset( $e );
-			}
-		}
-		$fresh = wc_get_order( $id );
-		if ( ! $fresh instanceof \WC_Order ) {
-			return $order;
-		}
-		// meta 另有本請求內的快取，不強制重讀會拿到開立前的舊值。
-		$fresh->read_meta_data( true );
-		return $fresh;
+		return FreshOrder::get( $order );
 	}
 
 	private function __construct() {}

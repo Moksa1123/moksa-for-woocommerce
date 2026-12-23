@@ -41,7 +41,7 @@ final class Crypto {
 		}
 		$encrypt_data = substr( $blob, 0, $sep_pos );
 		$tag          = base64_decode( substr( $blob, $sep_pos + 3 ), true );
-		if ( false === $tag ) {
+		if ( false === $tag || \Moksafowo\Crypto\Aes::TAG_BYTES !== strlen( $tag ) ) {
 			return [];
 		}
 		$encrypt_info = openssl_decrypt( $encrypt_data, 'aes-256-gcm', $key, 0, $iv, $tag );

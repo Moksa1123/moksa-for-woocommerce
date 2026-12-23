@@ -4,6 +4,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Modules\PayuniShipping\Returns;
 
 use Moksafowo\Modules\PayuniShipping\PayuniShipping;
+use Moksafowo\Modules\Shared\FreshOrder;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -51,8 +52,7 @@ final class Notice {
 	/** 貨態有變才寫備註。 */
 	public static function apply( \WC_Order $order, array $record, array $info ): void {
 		// 等回應期間可能有別的退貨寫進訂單，重讀再寫，避免整包覆寫。
-		$fresh  = wc_get_order( $order->get_id() );
-		$order  = $fresh instanceof \WC_Order ? $fresh : $order;
+		$order  = FreshOrder::get( $order );
 		$ref    = (string) ( $record['ref'] ?? '' );
 		$record = Store::find( $order, $ref ) ?? $record;
 		$fields = [

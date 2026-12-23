@@ -13,8 +13,9 @@ final class Helper extends AbstractCredentialHelper {
 	public const BASE_SANDBOX = 'https://ssl.smse.com.tw/api_test';
 	public const BASE_PROD    = 'https://ssl.smse.com.tw/api';
 
-	public const PATH_ISSUE   = '/SPEinvoice_Storage.asp';
-	public const PATH_INVALID = '/SPEinvoice_Storage_Modify.asp';
+	public const PATH_ISSUE     = '/SPEinvoice_Storage.asp';
+	public const PATH_INVALID   = '/SPEinvoice_Storage_Modify.asp';
+	public const PATH_ALLOWANCE = '/SPEinvoice_Storage_Allowance.asp';
 
 	protected static function option_prefix(): string {
 		return 'moksafowo_smilepay_invoice';
@@ -77,6 +78,14 @@ final class Helper extends AbstractCredentialHelper {
 	}
 
 
+	/** 剛開立的發票或折讓，速買配要過一陣子才查得到，這時操作會回「查無」；補一句讓店家知道可以晚點再試。 */
+	public static function explain( string $status, string $desc ): string {
+		if ( ! in_array( $status, [ '-1003', '-2010' ], true ) ) {
+			return $desc;
+		}
+		return trim( $desc . ' ' . __( 'If it was issued only recently, SmilePay may not be able to find it yet. Try again in about an hour; if it still fails, check it in the SmilePay dashboard.', 'moksa-for-woocommerce' ) );
+	}
+
 	public static function post( string $path, array $args ): array {
 		$response = wp_safe_remote_post(
 			self::base_url() . $path,
@@ -136,7 +145,7 @@ final class Helper extends AbstractCredentialHelper {
 		return [
 			'ok'      => '0' === $status,
 			'status'  => $status,
-			'message' => $desc,
+			'message' => self::explain( $status, $desc ),
 			'data'    => $data,
 		];
 	}

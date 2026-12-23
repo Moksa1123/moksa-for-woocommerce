@@ -4,6 +4,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Modules\EzpayInvoice\Operations;
 
 use Moksafowo\Modules\EzpayInvoice\Api\Helper;
+use Moksafowo\Modules\Shared\Invoice\PendingAllowance;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -11,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Allowance {
 
-	public static function run( \WC_Order $order, int $amount ): array {
+	public static function run( \WC_Order $order, int $amount, int $refund_id = 0 ): array {
 		$inv = (string) $order->get_meta( Keys::EZPAY_INVOICE_NUMBER );
 		if ( '' === $inv || 'zero' === $inv || 'negative' === $inv ) {
 			return [
@@ -68,7 +69,13 @@ final class Allowance {
 			]
 		);
 
+		PendingAllowance::begin( $order, 'ezpay', $amount, $refund_id );
 		$result = Helper::post( '/Api/allowance_issue', $args );
+		// 成功卻沒回折讓單號，也請店家查單號補上。
+		if ( PendingAllowance::is_unclear( $result ) || ( $result['ok'] && empty( $result['data']['AllowanceNo'] ) ) ) {
+			return PendingAllowance::hold( $order, 'ezpay' );
+		}
+		PendingAllowance::clear( $order, 'ezpay' );
 		if ( ! $result['ok'] ) {
 			$order->add_order_note(
 				sprintf(
@@ -87,25 +94,7 @@ final class Allowance {
 		$data         = $result['data'] ?? [];
 		$allowance_no = (string) ( $data['AllowanceNo'] ?? '' );
 
-		$list = $order->get_meta( Keys::EZPAY_INVOICE_ALLOWANCES );
-		if ( ! is_array( $list ) ) {
-			// 沒有清單的訂單只記得最後一筆，先放進清單，累計才不會少算。
-			$list     = [];
-			$last_amt = (int) $order->get_meta( Keys::EZPAY_INVOICE_ALLOWANCE_AMT );
-			if ( $last_amt > 0 ) {
-				$list[] = [
-					'no'     => (string) $order->get_meta( Keys::EZPAY_INVOICE_ALLOWANCE_NO ),
-					'amount' => $last_amt,
-				];
-			}
-		}
-		$list[] = [
-			'no'     => $allowance_no,
-			'amount' => $amount,
-		];
-		$order->update_meta_data( Keys::EZPAY_INVOICE_ALLOWANCES, $list );
-		$order->update_meta_data( Keys::EZPAY_INVOICE_ALLOWANCE_NO, $allowance_no );
-		$order->update_meta_data( Keys::EZPAY_INVOICE_ALLOWANCE_AMT, (string) $amount );
+		self::remember( $order, $allowance_no, $amount );
 		$order->add_order_note(
 			sprintf(
 			/* translators: 1: allowance no, 2: amount */
@@ -121,5 +110,32 @@ final class Allowance {
 			'message'      => 'OK',
 			'allowance_no' => $allowance_no,
 		];
+	}
+
+	/** 已開的折讓；沒有清單的訂單只記得最後一筆，以它補上。 */
+	public static function allowances( \WC_Order $order ): array {
+		$list = $order->get_meta( Keys::EZPAY_INVOICE_ALLOWANCES );
+		if ( is_array( $list ) ) {
+			return $list;
+		}
+		$last = (int) $order->get_meta( Keys::EZPAY_INVOICE_ALLOWANCE_AMT );
+		return $last > 0 ? [
+			[
+				'no'     => (string) $order->get_meta( Keys::EZPAY_INVOICE_ALLOWANCE_NO ),
+				'amount' => $last,
+			],
+		] : [];
+	}
+
+	/** 把已成立的折讓記進清單，由呼叫端存檔。 */
+	public static function remember( \WC_Order $order, string $allowance_no, int $amount ): void {
+		$list   = self::allowances( $order );
+		$list[] = [
+			'no'     => $allowance_no,
+			'amount' => $amount,
+		];
+		$order->update_meta_data( Keys::EZPAY_INVOICE_ALLOWANCES, $list );
+		$order->update_meta_data( Keys::EZPAY_INVOICE_ALLOWANCE_NO, $allowance_no );
+		$order->update_meta_data( Keys::EZPAY_INVOICE_ALLOWANCE_AMT, (string) $amount );
 	}
 }

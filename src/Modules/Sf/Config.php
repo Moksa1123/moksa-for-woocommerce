@@ -104,9 +104,7 @@ final class Config {
 		$address = self::text( self::OPT_SENDER_ADDRESS );
 		$post    = self::text( self::OPT_SENDER_POST );
 		if ( '' === $address ) {
-			$country = (string) get_option( 'woocommerce_default_country', '' );
-			$state   = str_contains( $country, ':' ) ? substr( $country, (int) strpos( $country, ':' ) + 1 ) : '';
-			$address = trim( self::state_name( $state ) . get_option( 'woocommerce_store_city', '' ) . get_option( 'woocommerce_store_address', '' ) . get_option( 'woocommerce_store_address_2', '' ) );
+			$address = \Moksafowo\Modules\Address\ChineseAddress::store();
 		}
 		if ( '' === $post ) {
 			$post = (string) get_option( 'woocommerce_store_postcode', '' );
@@ -133,12 +131,6 @@ final class Config {
 		} elseif ( 'yes' === get_option( self::OPT_DEBUG_LOG, 'no' ) ) {
 			Logger::info( self::LOG_SOURCE, $message, $context );
 		}
-	}
-
-	/** 台灣縣市代碼換成名稱（WooCommerce 存的是代碼）。 */
-	public static function state_name( string $state ): string {
-		$states = function_exists( 'WC' ) && WC()->countries ? (array) WC()->countries->get_states( 'TW' ) : [];
-		return '' !== $state && isset( $states[ $state ] ) ? (string) $states[ $state ] : $state;
 	}
 
 	private static function text( string $option ): string {

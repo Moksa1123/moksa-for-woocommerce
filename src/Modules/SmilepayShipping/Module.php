@@ -53,11 +53,23 @@ final class Module extends AbstractModule {
 		\Moksafowo\Support\RequestScope::front( [ Frontend\StoreSelector::class, 'init' ] );
 		\Moksafowo\Support\RequestScope::front( [ Frontend\CustomerOrderView::class, 'init' ] );
 		add_filter( 'woocommerce_order_get_formatted_shipping_address', [ __CLASS__, 'store_as_shipping_address' ], 10, 3 );
+		add_filter( 'woocommerce_available_payment_gateways', [ __CLASS__, 'hide_cod_below_tcat_min' ] );
+		foreach ( array_keys( self::method_map() ) as $method_id ) {
+			add_filter( 'woocommerce_shipping_' . $method_id . '_is_available', [ __CLASS__, 'hide_without_test_credentials' ] );
+		}
 		if ( is_admin() ) {
 			\Moksafowo\Support\RequestScope::order_screen( [ Admin\OrderMetaBox::class, 'init' ] );
 			Operations\PrintProxy::init();
+			\Moksafowo\Modules\Shared\Admin\SmilepayTestNotice::add( __( 'SmilePay shipping', 'moksa-for-woocommerce' ), $this->settings_section(), [ Api\Helper::class, 'sandbox_missing' ] );
 		}
 		Emails\EmailTrackingProvider::init();
+		add_filter( 'woocommerce_privacy_remove_order_personal_data_meta', [ __CLASS__, 'personal_data_meta' ] );
+	}
+
+	/** WooCommerce 清除訂單個資時一起清掉送出的地址。 */
+	public static function personal_data_meta( array $meta ): array {
+		$meta[ \Moksafowo\Order\Meta\Keys::SMILEPAY_SHIPPING_SENT_ADDR ] = 'text';
+		return $meta;
 	}
 
 	public static function register_cvs_store_editor( array $providers ): array {
@@ -94,6 +106,49 @@ final class Module extends AbstractModule {
 			'moksafowo_smilepay_shipping_tcat_refrige' => Methods\TcatRefrige::class,
 			'moksafowo_smilepay_shipping_tcat_freeze'  => Methods\TcatFreeze::class,
 		];
+	}
+
+	/** @param mixed $available */
+	public static function hide_without_test_credentials( $available ): bool {
+		return (bool) $available && ! Api\Helper::sandbox_missing();
+	}
+
+	/**
+	 * 選速買配黑貓、金額又低於代收下限時拿掉貨到付款；可用 moksafowo_smilepay_tcat_hide_low_cod 關掉。
+	 *
+	 * @param mixed $gateways 可用的付款方式。
+	 * @return mixed
+	 */
+	public static function hide_cod_below_tcat_min( $gateways ) {
+		if ( ! is_array( $gateways ) || ! isset( $gateways['cod'] ) || ( is_admin() && ! wp_doing_ajax() ) || ! WC()->session ) {
+			return $gateways;
+		}
+		if ( function_exists( 'is_add_payment_method_page' ) && is_add_payment_method_page() ) {
+			return $gateways;
+		}
+		$method = '';
+		$total  = 0.0;
+		// 訂單付款頁看訂單本身的運送方式和金額，工作階段裡可能是舊的選擇。
+		if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-pay' ) ) {
+			$order = wc_get_order( absint( get_query_var( 'order-pay' ) ) );
+			if ( $order instanceof \WC_Order ) {
+				foreach ( $order->get_shipping_methods() as $item ) {
+					$method = (string) $item->get_method_id();
+					break;
+				}
+				$total = (float) $order->get_total();
+			}
+		} else {
+			$chosen = (array) WC()->session->get( 'chosen_shipping_methods', [] );
+			$method = (string) ( $chosen[0] ?? '' );
+			$total  = WC()->cart ? (float) WC()->cart->get_total( 'edit' ) : 0.0;
+		}
+		if ( str_starts_with( $method, 'moksafowo_smilepay_shipping_tcat' )
+			&& Support\TcatCod::too_low( (int) ceil( $total ) )
+			&& apply_filters( 'moksafowo_smilepay_tcat_hide_low_cod', true ) ) {
+			unset( $gateways['cod'] );
+		}
+		return $gateways;
 	}
 
 	public static function register_methods( array $methods ): array {

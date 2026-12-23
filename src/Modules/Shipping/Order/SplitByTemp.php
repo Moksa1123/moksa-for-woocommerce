@@ -10,6 +10,19 @@ defined( 'ABSPATH' ) || exit;
 
 final class SplitByTemp {
 
+	/** 分不出溫層時的說明，可以分回空字串。只有一種溫層的運送方式不用分。 */
+	public static function unknown_message( \WC_Order $order, array $supported_temps ): string {
+		$names = count( $supported_temps ) > 1 ? ProductTemp::unknown_items( $order ) : [];
+		if ( ! $names ) {
+			return '';
+		}
+		return sprintf(
+			/* translators: %s: product names */
+			__( 'These items have no matching product (it was deleted, or the item was added by hand), so their temperature zone is unknown: %s. Create this shipment in the carrier dashboard.', 'moksa-for-woocommerce' ),
+			implode( ', ', $names )
+		);
+	}
+
 	public static function for_order( \WC_Order $order, array $supported_temps, ?AbstractShippingMethod $method = null ): array {
 		$split_shipping_fee = $method instanceof AbstractShippingMethod && $method->split_shipping_fee_enabled();
 		$groups             = ProductTemp::group_order_items( $order, $supported_temps );

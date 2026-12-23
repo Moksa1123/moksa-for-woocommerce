@@ -6,6 +6,8 @@ namespace Moksafowo\Modules\EcpayInvoice\Operations;
 use Moksafowo\Modules\EcpayInvoice\Api\Helper;
 use Moksafowo\Modules\Shared\Caps;
 use Moksafowo\Modules\Shared\Compat\LegacyOrderData;
+use Moksafowo\Modules\Shared\FreshOrder;
+use Moksafowo\Modules\Shared\Invoice\PendingAllowance;
 use Moksafowo\Order\Meta\Keys;
 use Moksafowo\Refund\Guard;
 
@@ -17,9 +19,12 @@ final class LegacyAllowance {
 	public const AJAX_ISSUE = 'moksafowo_ecpay_legacy_invoice_allowance';
 	public const AJAX_VOID  = 'moksafowo_ecpay_legacy_allowance_void';
 
+	public const AJAX_RESOLVE = 'moksafowo_ecpay_legacy_allowance_resolve';
+
 	public static function init(): void {
 		add_action( 'wp_ajax_' . self::AJAX_ISSUE, [ __CLASS__, 'ajax_issue' ] );
 		add_action( 'wp_ajax_' . self::AJAX_VOID, [ __CLASS__, 'ajax_void' ] );
+		add_action( 'wp_ajax_' . self::AJAX_RESOLVE, [ __CLASS__, 'ajax_resolve' ] );
 	}
 
 	/** @return array<int, array{no: string, amount: int, voided: bool}> */
@@ -56,6 +61,14 @@ final class LegacyAllowance {
 		$result['ok'] ? wp_send_json_success( $result ) : wp_send_json_error( $result );
 	}
 
+	public static function ajax_resolve(): void {
+		check_ajax_referer( self::AJAX_RESOLVE, 'nonce' );
+		$fields = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
+		$order  = self::ajax_order( absint( $fields['order_id'] ?? 0 ), Caps::INVOICE_ALLOWANCE );
+		$result = PendingAllowance::resolve( $order, 'legacy', (string) ( $fields['outcome'] ?? '' ), (string) ( $fields['allowance_ref'] ?? '' ), (string) ( $fields['issued_no'] ?? '' ) );
+		$result['ok'] ? wp_send_json_success( $result ) : wp_send_json_error( $result );
+	}
+
 	private static function ajax_order( int $order_id, string $cap ): \WC_Order {
 		if ( ! Caps::user_can( $cap ) ) {
 			wp_send_json_error( [ 'message' => __( 'You do not have permission to do this.', 'moksa-for-woocommerce' ) ], 403 );
@@ -80,6 +93,7 @@ final class LegacyAllowance {
 			];
 		}
 		try {
+			FreshOrder::forget( $order_id );
 			$fresh = wc_get_order( $order_id );
 			if ( ! $fresh instanceof \WC_Order ) {
 				return [
@@ -102,6 +116,10 @@ final class LegacyAllowance {
 				'message' => __( 'This order has no ECPay invoice from an earlier plugin that can take an allowance here.', 'moksa-for-woocommerce' ),
 			];
 		}
+		$pending = PendingAllowance::blocked( $order, 'legacy' );
+		if ( null !== $pending ) {
+			return $pending;
+		}
 		$left = (int) round( (float) $order->get_total() ) - self::open_total( $order );
 		if ( $amount <= 0 || $amount > $left ) {
 			return [
@@ -118,6 +136,7 @@ final class LegacyAllowance {
 			];
 		}
 
+		PendingAllowance::begin( $order, 'legacy', $amount, 0 );
 		$result = Helper::post(
 			'/B2CInvoice/Allowance',
 			[
@@ -141,6 +160,11 @@ final class LegacyAllowance {
 				],
 			]
 		);
+		// 成功卻沒回折讓單號，之後無法作廢，也請店家查單號補上。
+		if ( PendingAllowance::is_unclear( $result ) || ( $result['ok'] && empty( $result['data']['IA_Allow_No'] ) ) ) {
+			return PendingAllowance::hold( $order, 'legacy' );
+		}
+		PendingAllowance::clear( $order, 'legacy' );
 		if ( ! $result['ok'] ) {
 			$order->add_order_note(
 				sprintf(
@@ -151,6 +175,7 @@ final class LegacyAllowance {
 					$result['message']
 				)
 			);
+			$order->save();
 			return [
 				'ok'      => false,
 				'message' => (string) $result['message'],
@@ -158,28 +183,7 @@ final class LegacyAllowance {
 		}
 
 		$no = sanitize_text_field( (string) ( $result['data']['IA_Allow_No'] ?? '' ) );
-		if ( '' === $no ) {
-			// 沒回折讓單號就無法在這裡作廢，請店家到綠界後台確認。
-			$order->add_order_note(
-				sprintf(
-					/* translators: 1: amount, 2: invoice number */
-					__( 'ECPay accepted an allowance of %1$d on invoice %2$s but returned no allowance number. Check it in the ECPay dashboard.', 'moksa-for-woocommerce' ),
-					$amount,
-					$legacy['number']
-				)
-			);
-			return [
-				'ok'      => false,
-				'message' => __( 'ECPay returned no allowance number. Check the allowance in the ECPay dashboard.', 'moksa-for-woocommerce' ),
-			];
-		}
-		$list   = self::allowances( $order );
-		$list[] = [
-			'no'     => $no,
-			'amount' => $amount,
-			'voided' => false,
-		];
-		$order->update_meta_data( Keys::LEGACY_INVOICE_ALLOWANCES, $list );
+		self::remember( $order, $no, $amount );
 		$order->add_order_note(
 			sprintf(
 				/* translators: 1: allowance number, 2: amount, 3: invoice number */
@@ -195,6 +199,17 @@ final class LegacyAllowance {
 			'message'      => (string) $result['message'],
 			'allowance_no' => $no,
 		];
+	}
+
+	/** 把已成立的折讓記進清單，由呼叫端存檔。 */
+	public static function remember( \WC_Order $order, string $allowance_no, int $amount ): void {
+		$list   = self::allowances( $order );
+		$list[] = [
+			'no'     => $allowance_no,
+			'amount' => $amount,
+			'voided' => false,
+		];
+		$order->update_meta_data( Keys::LEGACY_INVOICE_ALLOWANCES, $list );
 	}
 
 	/** @return array{ok: bool, message: string} */

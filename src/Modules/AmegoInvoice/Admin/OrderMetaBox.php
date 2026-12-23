@@ -4,6 +4,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Modules\AmegoInvoice\Admin;
 
 use Moksafowo\Modules\AmegoInvoice\Operations\Allowance;
+use Moksafowo\Modules\AmegoInvoice\Operations\AllowanceInvalid;
 use Moksafowo\Modules\AmegoInvoice\Operations\Invalid;
 use Moksafowo\Modules\AmegoInvoice\Operations\Issue;
 use Moksafowo\Modules\Shared\Invoice\AbstractAdminMetaBox;
@@ -55,6 +56,10 @@ final class OrderMetaBox extends AbstractAdminMetaBox {
 
 	protected static function allowance_callable(): ?callable {
 		return [ Allowance::class, 'run' ];
+	}
+
+	protected static function allowance_rows( \WC_Order $order ): array {
+		return AllowanceInvalid::allowances( $order );
 	}
 
 	protected static function allowance_no_meta_key(): string {

@@ -38,7 +38,7 @@ final class BnplSettle {
 		if ( ! current_user_can( 'edit_shop_orders' ) || ! self::can_settle( $order ) ) {
 			return;
 		}
-		$mtn    = (string) $order->get_meta( Keys::NEWEBPAY_MERCHANT_ORDER_NO );
+		$mtn    = \Moksafowo\Modules\Newebpay\Api\Helper::paid_mtn( $order );
 		$amount = (int) round( (float) $order->get_total() - (float) $order->get_total_refunded() );
 		$result = PaymentRequest::bnpl_settle(
 			[

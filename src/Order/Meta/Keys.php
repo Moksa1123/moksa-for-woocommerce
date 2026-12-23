@@ -29,6 +29,7 @@ final class Keys {
 	public const LEGACY_INVOICE_VOID_REASON = '_moksafowo_legacy_invoice_void_reason';
 	public const INVOICE_EXTERNAL           = '_moksafowo_invoice_external';           // 外部系統（例如 ERP、POS）已開票的標記，值是給人看的文字或號碼；有值就不開票，也不作廢折讓.
 	public const LEGACY_INVOICE_DATE        = '_moksafowo_legacy_invoice_date';        // 舊外掛沒存開立日期時，Moksa 從備註或綠界查到的日期（Y-m-d H:i:s）.
+	public const LEGACY_ALLOWANCE_PENDING   = '_moksafowo_legacy_invoice_allowance_pending'; // 對舊發票已送出、結果不明的折讓 {ref, amount, refund_id}.
 	public const LEGACY_INVOICE_ALLOWANCES  = '_moksafowo_legacy_invoice_allowances';  // Moksa 對舊發票開的折讓 [{no, amount, voided}].
 
 	// 退款紀錄（掛在 WC 退款物件 shop_order_refund 上）.
@@ -97,6 +98,7 @@ final class Keys {
 	public const ECPAY_INVOICE_ALLOWANCE_NO       = '_moksafowo_ecpay_invoice_allowance_no';
 	public const ECPAY_INVOICE_ALLOWANCE_AMT      = '_moksafowo_ecpay_invoice_allowance_amt';
 	public const ECPAY_INVOICE_ALLOWANCES         = '_moksafowo_ecpay_invoice_allowances'; // 折讓清單 [{no, amount, voided}].
+	public const ECPAY_ALLOWANCE_PENDING          = '_moksafowo_ecpay_invoice_allowance_pending'; // 已送出、結果不明的折讓 {ref, amount, refund_id}.
 	public const ECPAY_INVOICE_TAX_TYPE           = '_moksafowo_ecpay_invoice_tax_type';
 	public const ECPAY_INVOICE_DELAY_DAYS         = '_moksafowo_ecpay_invoice_delay_days';
 	public const ECPAY_INVOICE_SCHEDULED_AT       = '_moksafowo_ecpay_invoice_scheduled_at';
@@ -175,7 +177,10 @@ final class Keys {
 	public const SMILEPAY_SHIPPING_STATUS     = '_moksafowo_smilepay_shipping_status';      // 物流狀態 (送貨中 / 已抵店 / 已取件 / 退回等).
 	public const SMILEPAY_SHIPPING_PAY_NO     = '_moksafowo_smilepay_shipping_pay_no';      // CVS 取貨付款編號 (B2C / 貨到付款用).
 	public const SMILEPAY_SHIPPING_RECORDS    = '_moksafowo_smilepay_shipping_records';
+	public const SMILEPAY_SHIPPING_SENT_ADDR  = '_moksafowo_smilepay_shipping_sent_addr';   // 單溫層黑貓取號時送出的收件地址.
 	public const SMILEPAY_SHIPPING_KEYED      = '_moksafowo_smilepay_shipping_keyed';     // 物流回呼網址帶每單簽章 key（舊單沒有）.
+
+	public const ITEM_TEMP = '_moksafowo_item_temp'; // 訂單品項：結帳當下的商品溫層 1 常溫、2 冷藏、3 冷凍.
 
 	public const KTJ_BLN         = '_moksafowo_ktj_bln';          // 嘉里大榮託運單號：常溫 11 碼、低溫 10 碼.
 	public const KTJ_TEMPERATURE = '_moksafowo_ktj_temperature';  // 1 常溫、2 冷藏、3 冷凍（同 KTJ Temperature）.
@@ -216,6 +221,11 @@ final class Keys {
 	public const LINEPAY_RENEWAL_ATTEMPT       = '_moksafowo_linepay_renewal_attempt';     // 續扣送出次數（orderId 後綴，重試不重複）.
 	public const LINEPAY_RESERVED_TXN_ID       = '_moksafowo_linepay_reserved_transaction_id';
 	public const LINEPAY_BALANCED_AMOUNT       = '_moksafowo_linepay_transaction_balanced_amount';
+	public const LINEPAY_RESERVED_AMOUNT       = '_moksafowo_linepay_reserved_amount';          // 送出付款時的金額，確認付款時比對。
+	public const LINEPAY_SENT_TXNS             = '_moksafowo_linepay_sent_transactions';        // 這張單取過的交易編號 => 金額。
+	public const LINEPAY_CLOSED_TXNS           = '_moksafowo_linepay_closed_transactions';      // 已收款、退款或取消授權後又重新取號的交易：order 訂單 ID、txns 交易編號。不再確認。
+	public const LINEPAY_UNCLEAR_TXN           = '_moksafowo_linepay_unclear_transaction';      // 已送出確認、還不知道有沒有扣款的交易編號。
+	public const LINEPAY_CAPTURE               = '_moksafowo_linepay_capture';                  // yes=直接請款，no=只授權。
 	public const LINEPAY_REFUND_TRANSACTION_ID = '_moksafowo_linepay_refund_transaction_id';
 	public const LINEPAY_LAST_ERROR_CODE       = '_moksafowo_linepay_last_error_code';
 
@@ -225,6 +235,7 @@ final class Keys {
 	public const PAYUNI_STATUS          = '_moksafowo_payuni_status';          // SUCESS|OK
 	public const PAYUNI_MESSAGE         = '_moksafowo_payuni_message';
 	public const PAYUNI_TRADE_STATUS    = '_moksafowo_payuni_trade_status';    // 0..3
+	public const PAYUNI_RECORDED_TRADES = '_moksafowo_payuni_recorded_trades'; // 這張單記過的付款成功交易：order 訂單 ID、trades 交易編號 => 金額和入帳當時已有的退款單
 	public const PAYUNI_TRADE_AMOUNT    = '_moksafowo_payuni_trade_amount';
 	public const PAYUNI_PAYMENT_TYPE    = '_moksafowo_payuni_payment_type';    // 1..9
 	public const PAYUNI_PAID_AT         = '_moksafowo_payuni_paid_at';         // TradeFinishTime
@@ -289,6 +300,10 @@ final class Keys {
 	public const PAYUNI_EINVOICE_INFO   = '_moksafowo_payuni_einvoice_info';
 	public const PAYUNI_EINVOICE_STATUS = '_moksafowo_payuni_einvoice_status'; // 1|2|5
 
+	public const PAYUNI_EINVOICE_REQUESTED = '_moksafowo_payuni_einvoice_requested'; // 付款已請 PAYUNi 開票、還沒收到結果 {at, noted, failed}.
+	public const PAYUNI_EINVOICE_NOTICES   = '_moksafowo_payuni_einvoice_notices'; // 處理過的發票通知 [ 付款單號|發票號碼|狀態 ].
+	public const PAYUNI_EINVOICE_EXTRA     = '_moksafowo_payuni_einvoice_extra'; // PAYUNi 多開的發票 { 號碼: 通知內容 }.
+
 	public const PAYNOW_ORDER_NO         = '_moksafowo_paynow_order_no';     // 商家送出的 OrderNo.
 	public const PAYNOW_BUYSAFE_NO       = '_moksafowo_paynow_buysafe_no';
 	public const PAYNOW_PAY_TYPE         = '_moksafowo_paynow_pay_type';     // 01..11.
@@ -328,10 +343,12 @@ final class Keys {
 	public const AMEGO_INVOICE_ALLOWANCE_NO   = '_moksafowo_amego_invoice_allowance_no';
 	public const AMEGO_INVOICE_ALLOWANCE_AMT  = '_moksafowo_amego_invoice_allowance_amt';
 	public const AMEGO_INVOICE_ALLOWANCES     = '_moksafowo_amego_invoice_allowances'; // 折讓清單 [{no, amount, voided}].
+	public const AMEGO_ALLOWANCE_PENDING      = '_moksafowo_amego_invoice_allowance_pending'; // 已送出、結果不明的折讓 {ref, no, amount, refund_id}.
 
 	public const EZPAY_INVOICE_ALLOWANCE_NO  = '_moksafowo_ezpay_invoice_allowance_no';
 	public const EZPAY_INVOICE_ALLOWANCE_AMT = '_moksafowo_ezpay_invoice_allowance_amt';
 	public const EZPAY_INVOICE_ALLOWANCES    = '_moksafowo_ezpay_invoice_allowances'; // 折讓清單 [{no, amount}]，ezPay 沒有作廢折讓.
+	public const EZPAY_ALLOWANCE_PENDING     = '_moksafowo_ezpay_invoice_allowance_pending'; // 已送出、結果不明的折讓 {ref, amount, refund_id}.
 
 	public const PAYNOW_INVOICE_NUMBER         = '_moksafowo_paynow_invoice_number';
 	public const PAYNOW_INVOICE_ORDER_NO       = '_moksafowo_paynow_invoice_order_no';      // 送 API 的 orderno
@@ -369,6 +386,8 @@ final class Keys {
 	public const SLP_TRADE_ORDER_ID      = '_moksafowo_slp_trade_order_id';      // 子層交易 id（退款操作對象）.
 	public const SLP_SESSION_URL         = '_moksafowo_slp_session_url';         // session/create 回傳的跳轉 URL.
 	public const SLP_REFERENCE_ID        = '_moksafowo_slp_reference_id';        // 我方送出的 referenceId（冪等對應）.
+	public const SLP_SENT_REFS           = '_moksafowo_slp_sent_refs';           // 每次送出的 referenceId（array，最多 20）.
+	public const SLP_REFUND_REFS         = '_moksafowo_slp_refund_refs';         // 每次送出退款的 referenceOrderId（array，最多 20）.
 	public const SLP_STATUS              = '_moksafowo_slp_status';              // CREATED|PROCESSING|SUCCEEDED|FAILED|EXPIRED|CANCELLED|PENDING_REFUND|REFUNDED.
 	public const SLP_SUB_STATUS          = '_moksafowo_slp_sub_status';          // 細部原因（3DS pending / issuer decline 等）.
 	public const SLP_PAYMENT_METHOD      = '_moksafowo_slp_payment_method';      // 實際成交付款方式.
@@ -410,6 +429,10 @@ final class Keys {
 	public const SMILEPAY_INVOICE_INVALID_AT     = '_moksafowo_smilepay_invoice_invalid_at';
 	public const SMILEPAY_INVOICE_INVALID_REASON = '_moksafowo_smilepay_invoice_invalid_reason';
 	public const SMILEPAY_INVOICE_SCHEDULED_AT   = '_moksafowo_smilepay_invoice_scheduled_at';
+	public const SMILEPAY_INVOICE_ALLOWANCE_NO   = '_moksafowo_smilepay_invoice_allowance_no';
+	public const SMILEPAY_INVOICE_ALLOWANCE_AMT  = '_moksafowo_smilepay_invoice_allowance_amt';
+	public const SMILEPAY_INVOICE_ALLOWANCES     = '_moksafowo_smilepay_invoice_allowances'; // 折讓清單 [{no, amount, untaxed, date, voided}].
+	public const SMILEPAY_ALLOWANCE_PENDING      = '_moksafowo_smilepay_invoice_allowance_pending'; // 已送出、結果不明的折讓 {ref, no, amount, untaxed, date, refund_id}.
 
 	public const TAPPAY_ORDER_NUMBER        = '_moksafowo_tappay_order_number';       // 送 pay-by-prime 的 order_number（冪等鍵）.
 	public const TAPPAY_SENT_ORDER_NUMBER   = '_moksafowo_tappay_sent_order_number';  // 每次送出的 order_number 各一筆（重付換編號後，舊編號的通知仍找得到訂單）.
@@ -433,8 +456,11 @@ final class Keys {
 	// WPSubscription 訂閱（subscrpt_order 文章的 post meta）：由哪個付款方式續扣.
 	public const WPS_GATEWAY = '_moksafowo_wps_gateway';
 
-	// 取消後才收到付款而轉保留的訂單（之後同一張單的付款通知都不再自動入帳）.
+	// 收到錢但不能自動入帳、保留給店家核對的訂單：取消後才收到，或金額不符（核對前同一張單的付款通知都不再自動入帳）.
 	public const PAID_AFTER_CANCEL = '_moksafowo_paid_after_cancel';
+
+	// 這張單收過錢的交易（order＝訂單 ID，trades＝交易編號），退款後同一筆的通知再來就不重複入帳.
+	public const PAID_TRADES = '_moksafowo_paid_trades';
 
 	// 測試模式收到付款成功通知而轉保留的訂單（測試環境沒有實際收款，不自動入帳）.
 	public const SANDBOX_PAYMENT_HELD = '_moksafowo_sandbox_payment_held';

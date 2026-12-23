@@ -204,20 +204,24 @@ final class BindHandler {
 
 	/** 綠界主動送來的只靠 AES 確認來源，入帳前再查單核對狀態與金額；自己呼叫 API 拿到的不用再查。 */
 	public static function apply_result( \WC_Order $order, array $data, bool $verify = false, bool $renewal = false ): void {
-		// 多個來源可能同時到，只讓一個處理。
-		$lock = 'ecpay-bind-' . $order->get_id();
+		// 多個來源可能同時到，排隊處理。
+		$fresh = \Moksafowo\Modules\Shared\Gateways\PaidOrder::take_turn( $order );
+		$lock  = 'ecpay-bind-' . $order->get_id();
 		if ( ! Subscriptions::lock( $lock ) ) {
+			\Moksafowo\Modules\Shared\Gateways\PaidOrder::end_turn( $order );
 			return;
 		}
 		try {
-			$fresh = wc_get_order( $order->get_id() );
-			if ( $fresh instanceof \WC_Order && Subscriptions::is_changing_payment_method( $fresh ) ) {
+			if ( Subscriptions::is_changing_payment_method( $fresh ) ) {
 				self::apply_change_result( $fresh, $data );
-			} elseif ( $fresh instanceof \WC_Order && ! $fresh->is_paid() ) {
+			} elseif ( ! $fresh->is_paid() ) {
 				self::apply_result_unlocked( $fresh, $data, $verify, $renewal );
+			} elseif ( 1 === (int) ( $data['RtnCode'] ?? 0 ) && '1' === (string) ( $data['OrderInfo']['TradeStatus'] ?? '' ) && '1' !== (string) ( $data['SimulatePaid'] ?? '0' ) ) {
+				\Moksafowo\Modules\Shared\Gateways\PaidOrder::second_payment( $fresh, 'ECPay', (string) ( $data['OrderInfo']['TradeNo'] ?? '' ), Helper::is_sandbox() );
 			}
 		} finally {
 			Subscriptions::unlock( $lock );
+			\Moksafowo\Modules\Shared\Gateways\PaidOrder::end_turn( $order );
 		}
 	}
 

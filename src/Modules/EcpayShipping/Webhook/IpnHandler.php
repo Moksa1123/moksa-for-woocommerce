@@ -24,6 +24,7 @@ final class IpnHandler {
 
 		if ( ! Helper::verify_check_mac_value( $raw ) ) {
 			Helper::warn( 'shipping IPN CheckMacValue mismatch — rejected' );
+			\Moksafowo\Modules\Shared\Gateways\NoticeDigest::rejected( 'ECPay' );
 			status_header( 400 );
 			echo 'CheckMacValue mismatch';
 			exit;

@@ -39,6 +39,8 @@ final class EnvBanner {
 			'moksafowo_ezpay_invoice_sandbox_enabled'     => self::group( __( 'ezPay e-invoice', 'moksa-for-woocommerce' ), 'moksafowo_ezpay_invoice_', $hash, true ),
 			'moksafowo_amego_invoice_sandbox_enabled'     => self::group( __( 'Amego e-invoice', 'moksa-for-woocommerce' ), 'moksafowo_amego_invoice_', [ 'invoice_id', 'app_key' ], true ),
 			'moksafowo_paynow_invoice_sandbox_enabled'    => self::group( __( 'PayNow e-invoice', 'moksa-for-woocommerce' ), 'moksafowo_paynow_invoice_', [ 'mem_cid', 'mem_password' ], true ),
+			'moksafowo_smilepay_sandbox_enabled'          => self::group( __( 'SmilePay payments', 'moksa-for-woocommerce' ), 'moksafowo_smilepay_', [ 'dcvc', 'rvg2c', 'verify_key', 'mid' ] ),
+			'moksafowo_smilepay_shipping_sandbox_enabled' => self::group( __( 'SmilePay shipping', 'moksa-for-woocommerce' ), 'moksafowo_smilepay_shipping_', [ 'dcvc', 'rvg2c', 'verify_key' ] ),
 			'moksafowo_smilepay_invoice_sandbox_enabled'  => self::group( __( 'SmilePay e-invoice', 'moksa-for-woocommerce' ), 'moksafowo_smilepay_invoice_', [ 'grvc', 'verify_key' ], true ),
 		];
 	}

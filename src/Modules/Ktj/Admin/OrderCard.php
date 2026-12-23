@@ -230,6 +230,9 @@ final class OrderCard {
 		<div class="moksafowo-ktj-form" style="display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center;margin-top:6px;font-size:12px;">
 			<label><?php esc_html_e( 'Temperature', 'moksa-for-woocommerce' ); ?></label>
 			<select name="temperature" <?php disabled( $active ); ?>>
+				<?php if ( '' === $temp ) : ?>
+					<option value=""><?php esc_html_e( 'Choose a temperature', 'moksa-for-woocommerce' ); ?></option>
+				<?php endif; ?>
 				<?php foreach ( Bln::temperatures() as $t ) : ?>
 					<option value="<?php echo esc_attr( $t ); ?>" <?php selected( $temp, $t ); ?>><?php echo esc_html( Bln::temperature_label( $t ) ); ?></option>
 				<?php endforeach; ?>

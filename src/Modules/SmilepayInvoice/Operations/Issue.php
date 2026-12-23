@@ -144,14 +144,46 @@ final class Issue {
 		];
 	}
 
+	/**
+	 * 載具欄位。自然人憑證、手機條碼的 CarrierID 和 CarrierID2 都帶載具號碼，照速買配規格。
+	 * 紙本或不認得的載具回空陣列，由呼叫端改寄送地址。
+	 *
+	 * @return array<string,string>
+	 */
+	public static function carrier_args( string $carrier, string $cnum ): array {
+		switch ( $carrier ) {
+			case 'member':  // SmilePay 會員載具
+				return [ 'CarrierType' => 'EJ0113' ];
+			case 'cert':    // 自然人憑證
+				return [
+					'CarrierType' => 'CQ0001',
+					'CarrierID'   => $cnum,
+					'CarrierID2'  => $cnum,
+				];
+			case 'mobile':  // 手機條碼
+				return [
+					'CarrierType' => '3J0002',
+					'CarrierID'   => $cnum,
+					'CarrierID2'  => $cnum,
+				];
+			default:
+				return [];
+		}
+	}
+
 	private static function build_args( \WC_Order $order ): array {
 		$now = new \DateTime( 'now', new \DateTimeZone( 'Asia/Taipei' ) );
 
-		$buyer_country = WC()->countries->countries[ $order->get_billing_country() ] ?? $order->get_billing_country();
-		$buyer_states  = WC()->countries->get_states( $order->get_billing_country() );
-		$buyer_state   = $buyer_states[ $order->get_billing_state() ] ?? $order->get_billing_state();
-		$buyer_address = $buyer_country . $buyer_state . $order->get_billing_city() . $order->get_billing_address_1() . $order->get_billing_address_2();
-		$buyer_name    = trim( $order->get_billing_last_name() . $order->get_billing_first_name() );
+		$tw_address = \Moksafowo\Modules\Address\ChineseAddress::billing( $order );
+		if ( 'TW' === $order->get_billing_country() || ( '' === $order->get_billing_country() && '' !== $tw_address ) ) {
+			$buyer_address = '台灣' . $tw_address;
+		} else {
+			$buyer_country = WC()->countries->countries[ $order->get_billing_country() ] ?? $order->get_billing_country();
+			$buyer_states  = WC()->countries->get_states( $order->get_billing_country() );
+			$buyer_state   = $buyer_states[ $order->get_billing_state() ] ?? $order->get_billing_state();
+			$buyer_address = $buyer_country . $buyer_state . $order->get_billing_city() . $order->get_billing_address_1() . $order->get_billing_address_2();
+		}
+		$buyer_name = trim( $order->get_billing_last_name() . $order->get_billing_first_name() );
 
 		$total = (int) round( (float) $order->get_total() - (float) $order->get_total_refunded(), 0 );
 
@@ -188,23 +220,8 @@ final class Issue {
 
 		switch ( $type ) {
 			case 'b2c_carrier':
-				switch ( $carrier ) {
-					case 'member':  // SmilePay 會員載具
-						$args['CarrierType'] = 'EJ0113';
-						break;
-					case 'cert':    // 自然人憑證
-						$args['CarrierType'] = 'CQ0001';
-						$args['CarrierID']   = $cnum;
-						break;
-					case 'mobile':  // 手機條碼
-						$args['CarrierType'] = '3J0002';
-						$args['CarrierID']   = $cnum;
-						break;
-					case 'paper':
-					default:
-						$args['Address'] = $buyer_address;
-						break;
-				}
+				$carrier_args = self::carrier_args( $carrier, $cnum );
+				$args         = array_merge( $args, [] === $carrier_args ? [ 'Address' => $buyer_address ] : $carrier_args );
 				break;
 			case 'b2b':
 				$args['Address']  = $buyer_address;

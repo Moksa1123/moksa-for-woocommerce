@@ -10,6 +10,8 @@ defined( 'ABSPATH' ) || exit;
 
 final class PrintLabel {
 
+	private const CHECK_SECONDS = 8;
+
 	public static function render( array $order_ids, array $options = [] ): array {
 		$buckets = [];  // key = "B2C-1" => mtn[]
 		foreach ( $order_ids as $oid ) {
@@ -43,6 +45,40 @@ final class PrintLabel {
 			}
 		}
 		return $forms;
+	}
+
+	/**
+	 * 寄貨單由瀏覽器直接向藍新開，失敗時店家只會看到一串 JSON，所以送出前先查一次單。
+	 *
+	 * 只擋一定印不出來的：查無商店、查無物流單、金鑰不對。連線失敗或限制主機 IP 的不擋，瀏覽器可能還是印得出來。
+	 *
+	 * @param int[] $order_ids 訂單編號。
+	 * @return string[] 給店家看的原因；都沒問題就是空陣列。
+	 */
+	public static function problems( array $order_ids ): array {
+		$out  = [];
+		$stop = microtime( true ) + self::CHECK_SECONDS;
+		foreach ( $order_ids as $id ) {
+			// 藍新回應慢時不讓店家一直等，沒查到的照樣送去列印。
+			if ( microtime( true ) > $stop ) {
+				break;
+			}
+			$order = wc_get_order( $id );
+			$mtn   = $order instanceof \WC_Order ? (string) $order->get_meta( Keys::NEWEBPAY_SHIPPING_MERCHANT_ORDER_NO ) : '';
+			if ( '' === $mtn ) {
+				continue;
+			}
+			$code = (string) ( ShippingRequest::query_shipment( $mtn, 5 )['code'] ?? '' );
+			if ( in_array( $code, [ '1102', '4103', '4104' ], true ) ) {
+				/* translators: %s: error code from NewebPay */
+				return [ sprintf( __( 'NewebPay did not accept the merchant ID or keys (%s). Check them under WooCommerce → Moksa → NewebPay shipping, including whether test mode is on.', 'moksa-for-woocommerce' ), $code ) ];
+			}
+			if ( '1109' === $code ) {
+				/* translators: %s: order number */
+				$out[] = sprintf( __( 'Order #%s: NewebPay has no shipment for this order. It may have been created with another merchant ID or in test mode.', 'moksa-for-woocommerce' ), $order->get_order_number() );
+			}
+		}
+		return $out;
 	}
 
 	public static function record_count( \WC_Order $order ): int {

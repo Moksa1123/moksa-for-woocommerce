@@ -214,11 +214,11 @@ final class CardRenderers {
 	}
 
 	private static function render_linepay( \WC_Order $order ): string {
-		$tx        = (string) $order->get_meta( '_moksafowo_linepay_reserved_transaction_id' );
+		$tx        = (string) $order->get_meta( Keys::LINEPAY_RESERVED_TXN_ID );
 		$order_id  = '' !== $tx ? (string) $order->get_id() : '';
-		$status    = (string) $order->get_meta( '_moksafowo_linepay_payment_status' );
+		$status    = (string) $order->get_meta( Keys::LINEPAY_PAYMENT_STATUS );
 		$pay_type  = '';
-		$auth_amt  = (string) $order->get_meta( '_moksafowo_linepay_transaction_balanced_amount' );
+		$auth_amt  = (string) $order->get_meta( Keys::LINEPAY_BALANCED_AMOUNT );
 		$auth_at   = '';
 		$refund_tx = self::linepay_refund_ids_text( $order->get_meta( \Moksafowo\Order\Meta\Keys::LINEPAY_REFUND_TRANSACTION_ID ) );
 
