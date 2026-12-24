@@ -241,6 +241,9 @@ final class IpnHandler {
 			exit;
 		}
 		if ( 'amount_mismatch' === $action ) {
+			if ( $is_received ) {
+				PaidOrder::received_after_paid( $order, $trade_no, (float) $amt );
+			}
 			PaidOrder::amount_mismatch( $order, 'NewebPay', $trade_no, $amt, Helper::is_sandbox() );
 			echo '1|OK';
 			exit;
@@ -300,7 +303,7 @@ final class IpnHandler {
 				$order->get_total()
 			);
 			// 沒有付款時間的是取號，還沒收到錢。
-			PaidOrder::hold_mismatch( $order, '' !== $pay_time ? $trade_no : '', $note, Helper::is_sandbox() );
+			PaidOrder::hold_mismatch( $order, '' !== $pay_time ? $trade_no : '', $note, Helper::is_sandbox(), (float) $amt );
 		} elseif ( 'SUCCESS' === $status && '' === $pay_time && 'CVSCOM' === $payment_type ) {
 			// 超商取貨付款：顧客取貨時才付款。
 			if ( $order->has_status( 'pending' ) ) {
@@ -327,7 +330,11 @@ final class IpnHandler {
 				);
 			}
 		} elseif ( 'SUCCESS' === $status ) {
-			if ( ! $order->is_paid() && PaidOrder::complete( $order, (string) $trade_no ) ) {
+			if ( $order->is_paid() ) {
+				if ( $is_received ) {
+					PaidOrder::received_after_paid( $order, $trade_no, (float) $amt );
+				}
+			} elseif ( PaidOrder::complete( $order, (string) $trade_no ) ) {
 				$order->add_order_note(
 					sprintf(
 					/* translators: 1: payment type, 2: trade no */

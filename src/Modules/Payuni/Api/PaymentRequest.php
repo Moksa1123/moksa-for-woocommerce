@@ -485,7 +485,7 @@ class PaymentRequest {
 				'CreditHash' => $credit_hash,
 				'NotifyURL'  => $notify_url,
 			),
-			PaymentInvoice::request( $order ) ? self::renewal_invoice_args( $order ) : array()
+			PaymentInvoice::direct_args( $order )
 		);
 		PayuniPayment::log( 'credit token encrypt info:' . wc_print_r( self::redact_for_log( array_diff_key( $encrypt_info, array( 'CreditHash' => '' ) ) ), true ) );
 

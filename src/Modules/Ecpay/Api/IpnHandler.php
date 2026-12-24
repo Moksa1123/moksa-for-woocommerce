@@ -152,7 +152,8 @@ final class IpnHandler {
 							$paid_amt,
 							$order->get_total()
 						),
-						Helper::is_sandbox()
+						Helper::is_sandbox(),
+						(float) $paid_amt
 					);
 				} elseif ( ! $order->is_paid() && PaidOrder::complete( $order, (string) $trade_no, Helper::is_sandbox() ) ) {
 					$order->add_order_note(

@@ -6,6 +6,7 @@ namespace Moksafowo\Modules\Linepay;
 use Moksafowo\Compatibility\Subscriptions;
 use Moksafowo\Modules\Linepay\Api\Currency;
 use Moksafowo\Modules\Linepay\Api\PaymentRequest;
+use Moksafowo\Modules\Shared\Gateways\PaidOrder;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -50,6 +51,7 @@ final class SubscriptionRenewal {
 
 		// 同一張續訂單沿用同一個 orderId（重送會被 1172 擋）；確定失敗才換，免得重試再扣一次。
 		$order_ref = self::order_ref( $renewal );
+		self::remember_sent( $renewal, $order_ref );
 
 		try {
 			$result = ( new PaymentRequest( $gateway ) )->preapproved_pay( $renewal, $reg_key, $order_ref );
@@ -120,6 +122,14 @@ final class SubscriptionRenewal {
 			$reached = false;
 		}
 		if ( null !== $found ) {
+			$amount = self::sent_amounts( $renewal )[ $order_ref ] ?? '';
+			// 扣的是當時送出的金額，等待查詢的期間訂單金額可能改過。
+			if ( '' !== $amount && self::total_of( $renewal ) !== $amount ) {
+				$transaction_id = (string) $found->transactionId;
+				self::save_payment( $renewal, $transaction_id, $amount );
+				PaidOrder::hold_mismatch( $renewal, $transaction_id, PaidOrder::mismatch_note( $renewal, $transaction_id, (float) $amount ), LinePay::is_sandbox(), (float) $amount );
+				return;
+			}
 			self::complete( $renewal, (string) $found->transactionId );
 			return;
 		}
@@ -148,12 +158,37 @@ final class SubscriptionRenewal {
 		self::next_order_ref( $renewal );
 	}
 
-	private static function complete( \WC_Order $renewal, string $transaction_id ): void {
+	private static function total_of( \WC_Order $renewal ): string {
+		return Currency::get_standardized( $renewal->get_total(), $renewal->get_currency() );
+	}
+
+	/** @return array<string,string> 送去 LINE Pay 的單號 => 金額。 */
+	private static function sent_amounts( \WC_Order $renewal ): array {
+		$sent = $renewal->get_meta( Keys::LINEPAY_SENT_TXNS );
+		return is_array( $sent ) ? array_map( 'strval', $sent ) : [];
+	}
+
+	/** 扣款前記下送出的金額；同一個單號重送時，扣到的可能是第一次那筆，不覆蓋。 */
+	private static function remember_sent( \WC_Order $renewal, string $order_ref ): void {
+		$sent = self::sent_amounts( $renewal );
+		if ( ! isset( $sent[ $order_ref ] ) ) {
+			$sent[ $order_ref ] = self::total_of( $renewal );
+			$renewal->update_meta_data( Keys::LINEPAY_SENT_TXNS, array_slice( $sent, -20, null, true ) );
+			$renewal->save();
+		}
+	}
+
+	private static function save_payment( \WC_Order $renewal, string $transaction_id, string $amount ): void {
 		$renewal->update_meta_data( Keys::LINEPAY_RESERVED_TXN_ID, $transaction_id );
 		$renewal->update_meta_data( Keys::LINEPAY_PAYMENT_STATUS, Constants::PAYMENT_STATUS_CONFIRMED );
-		$renewal->update_meta_data( Keys::LINEPAY_BALANCED_AMOUNT, Currency::get_standardized( $renewal->get_total(), $renewal->get_currency() ) );
+		$renewal->update_meta_data( Keys::LINEPAY_BALANCED_AMOUNT, $amount );
 		$renewal->update_meta_data( Keys::LINEPAY_PAY_TYPE, Constants::PAYMENT_TYPE_PREAPPROVED );
 		$renewal->save();
+	}
+
+	private static function complete( \WC_Order $renewal, string $transaction_id ): void {
+		self::save_payment( $renewal, $transaction_id, self::total_of( $renewal ) );
+		PaidOrder::remember( $renewal, $transaction_id, null, (float) $renewal->get_total() );
 		$renewal->payment_complete( $transaction_id );
 		$renewal->add_order_note(
 			sprintf(

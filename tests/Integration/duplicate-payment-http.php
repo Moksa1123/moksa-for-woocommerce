@@ -419,14 +419,14 @@ $fresh( $id )->payment_complete( 'T1' );
 $wait = as_get_scheduled_actions(
 	array(
 		'hook'   => PaidOrder::RETRY_HOOK,
-		'args'   => array( $id, 'PU1', 'moksafowo_payuni_credit', 1 ),
+		'args'   => array( $id, 'PU1', 'moksafowo_payuni_credit', 1, '100' ),
 		'status' => 'pending',
 	),
 	'ids'
 );
 PaidOrder::retry( $id, 'PU1' );
 $ok( 1 === count( $wait ) && $paid( $id, 'T1' ) && 1 === count( array_filter( $notes( $id ), static fn( $n ) => str_starts_with( $n, 'PAYUNi ' ) && str_contains( $n, 'PU1' ) && str_contains( $n, 'T1' ) ) ), '入帳時等不到鎖、重試時已由另一筆付清：通知店家，交易編號不變' );
-as_unschedule_all_actions( PaidOrder::RETRY_HOOK, array( $id, 'PU1', 'moksafowo_payuni_credit', 1 ) );
+as_unschedule_all_actions( PaidOrder::RETRY_HOOK, array( $id, 'PU1', 'moksafowo_payuni_credit', 1, '100' ) );
 
 // 等重試的期間顧客換了付款方式並付清。
 $id = $make( 'moksafowo_payuni_credit' );

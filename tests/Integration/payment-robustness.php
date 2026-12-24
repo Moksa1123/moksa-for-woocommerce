@@ -369,7 +369,7 @@ $t0 = microtime( true );
 $r3 = PaidOrder::complete( $held, 'LOCK-3' );
 \Moksafowo\Modules\Shared\Lock::release( 'moksafowo_paid_' . $held->get_id() );
 $check( '5 鎖被佔用時不入帳', false === $r3 && ! $fresh( $held->get_id() )->is_paid(), sprintf( '等了 %.1f 秒', microtime( true ) - $t0 ) );
-$retry_args = [ $held->get_id(), 'LOCK-3', 'moksafowo_tappay_credit', 1 ];
+$retry_args = [ $held->get_id(), 'LOCK-3', 'moksafowo_tappay_credit', 1, '1000' ];
 $check( '5 鎖被佔用時排了重試', as_has_scheduled_action( PaidOrder::RETRY_HOOK, $retry_args, 'moksa-for-woocommerce' ) );
 PaidOrder::retry( $held->get_id(), 'LOCK-3' );
 $held = $fresh( $held->get_id() );

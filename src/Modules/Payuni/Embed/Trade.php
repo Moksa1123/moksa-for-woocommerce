@@ -80,10 +80,7 @@ final class Trade {
 		if ( $ip ) {
 			$info['UserIP'] = $ip;
 		}
-		if ( PaymentInvoice::request( $order ) ) {
-			// 免跳轉沒有付款頁可填發票。
-			$info = array_merge( $info, PaymentRequest::renewal_invoice_args( $order ) );
-		}
+		$info = array_merge( $info, PaymentInvoice::direct_args( $order ) );
 		if ( '' !== $entry['credit_token'] ) {
 			$order->update_meta_data( OrderMeta::EMBED_CREDIT_TOKEN, $entry['credit_token'] );
 		}

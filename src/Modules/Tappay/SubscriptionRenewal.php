@@ -189,6 +189,7 @@ final class SubscriptionRenewal {
 		}
 		$renewal->update_meta_data( Keys::TAPPAY_THREE_DOMAIN_SECURE, 'no' );
 		$renewal->save();
+		\Moksafowo\Modules\Shared\Gateways\PaidOrder::remember( $renewal, $rec_trade_id, null, (float) $amt );
 		$renewal->payment_complete( $rec_trade_id );
 		$renewal->add_order_note(
 			sprintf(

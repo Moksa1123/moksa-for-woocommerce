@@ -77,6 +77,9 @@ final class IpnHandler {
 			self::reject_without_smseid( $order );
 		}
 
+		// 同一張單的通知可能同時到，排隊並重讀訂單。
+		$order = \Moksafowo\Modules\Shared\Gateways\PaidOrder::take_turn( $order );
+
 		// 收過、之後退款的那筆又來通知：不動訂單。
 		if ( \Moksafowo\Modules\Shared\Gateways\PaidOrder::is_closed( $order, $smseid ) ) {
 			self::die_ok();
@@ -91,6 +94,14 @@ final class IpnHandler {
 			self::die_ok();
 		}
 
+		// 通知帶著訂單專屬 key，或追蹤碼是取號時記下的那個，才確定真的有這筆；測試模式不算。
+		$known = ! Helper::is_sandbox() && ( 'yes' === $order->get_meta( Keys::SMILEPAY_CALLBACK_KEYED )
+			|| hash_equals( (string) $order->get_meta( Keys::SMILEPAY_PAY_SMILEPAY_NO ), $smseid ) );
+		// 已收到一筆、保留中等店家核對，又收到另一筆：通知店家，不能當成正常付清。
+		if ( $known && \Moksafowo\Modules\Shared\Gateways\PaidOrder::second_payment( $order, 'SmilePay', $smseid ) ) {
+			self::die_ok();
+		}
+
 		if ( ! self::amount_matches( $order, $amount ) ) {
 			Helper::log(
 				'roturl amount mismatch',
@@ -100,7 +111,9 @@ final class IpnHandler {
 					'order_total' => (string) (int) ceil( (float) $order->get_total() ),
 				]
 			);
-			$order->add_order_note(
+			self::hold_for_review(
+				$order,
+				$known ? $smseid : '',
 				sprintf(
 				/* translators: 1: reported amount, 2: order total */
 					__( 'SmilePay reported %1$s, which does not match the order total of %2$s. The order was put on hold for you to check.', 'moksa-for-woocommerce' ),
@@ -108,8 +121,6 @@ final class IpnHandler {
 					(string) (int) ceil( (float) $order->get_total() )
 				)
 			);
-			$order->update_status( 'on-hold' );
-			$order->save();
 			self::die_status( __( 'Amount mismatch', 'moksa-for-woocommerce' ) );
 		}
 
@@ -121,8 +132,9 @@ final class IpnHandler {
 			self::die_ok();
 		}
 		if ( '' !== $issued_no && $issued_no !== $smseid ) {
-			$order->update_status(
-				'on-hold',
+			self::hold_for_review(
+				$order,
+				$known ? $smseid : '',
 				sprintf(
 					/* translators: 1: tracking number in the notice, 2: tracking number issued with the payment code */
 					__( 'SmilePay sent a payment notice with tracking number %1$s, but the payment code for this order was issued with %2$s. The order was not marked as paid; please check it in the SmilePay back office.', 'moksa-for-woocommerce' ),
@@ -213,6 +225,22 @@ final class IpnHandler {
 			self::redirect_to_received( $order );
 		}
 
+		// 已付款的單又有另一張卡授權成功：結果無法驗證，只寫一次備註請店家核對。
+		$paid_with = (string) ( $order->get_transaction_id() ?: $order->get_meta( Keys::SMILEPAY_PAY_SMILEPAY_NO ) );
+		if ( 'A' === $classif && '1' === $response_id && $order->is_paid() && '' !== $smseid && '' !== $paid_with && $paid_with !== $smseid ) {
+			\Moksafowo\Modules\Shared\Gateways\PaidOrder::note_once(
+				$order,
+				'smilepay-card',
+				sprintf(
+					/* translators: %s: SmilePay tracking number */
+					__( 'SmilePay reported another authorized card payment (tracking number %s) for this already paid order. SmilePay card results cannot be verified automatically, so the order was not changed. Check this order in the SmilePay back office, and cancel any extra authorization.', 'moksa-for-woocommerce' ),
+					$smseid
+				),
+				Helper::is_sandbox()
+			);
+			self::redirect_to_received( $order );
+		}
+
 		if ( 'A' === $classif && '1' === $response_id ) {
 			// 只有授權成功才記追蹤碼；回呼網址顧客看得到，已付款的單不再覆寫。
 			if ( ! $order->is_paid() ) {
@@ -293,6 +321,16 @@ final class IpnHandler {
 		self::redirect_to_received( $order );
 	}
 
+	/** 轉保留請店家核對；有追蹤碼就記下這筆收過，核對前又收到另一筆才會提醒。 */
+	private static function hold_for_review( \WC_Order $order, string $smseid, string $note ): void {
+		if ( '' !== $smseid ) {
+			\Moksafowo\Modules\Shared\Gateways\PaidOrder::hold_mismatch( $order, $smseid, $note );
+			return;
+		}
+		$order->add_order_note( $note );
+		$order->update_status( 'on-hold' );
+	}
+
 	/** 刷卡授權後轉保留的單沒有「已收款」標記，要看交易編號；店家核對過或退過款的不算。 */
 	private static function holds_other_card( \WC_Order $order, string $smseid ): bool {
 		$received = (string) $order->get_transaction_id();
@@ -329,7 +367,7 @@ final class IpnHandler {
 			return false;
 		}
 
-		if ( self::verify_mid( $order, $smseid, $mid_smilepay ) ) {
+		if ( self::verify_mid( $order, $smseid, $mid_smilepay ) || ( $keyed && self::verify_paid_amount( $order, $req, $smseid, $mid_smilepay, $endpoints ) ) ) {
 			return true;
 		}
 
@@ -356,6 +394,17 @@ final class IpnHandler {
 		// 失敗通知的 Amount 是 0，金額以訂單為準。
 		$expected = Helper::calc_mid_smilepay( $mid, (string) (int) ceil( (float) $order->get_total() ), $smseid );
 		return hash_equals( $expected, $mid_smilepay );
+	}
+
+	/**
+	 * 繳的金額和訂單不同時，驗證碼可能是照繳的金額算的。呼叫前要先驗過訂單專屬 key。
+	 * 金額和訂單相同的不在這裡放行，所以通過的只會走「金額不符，轉保留」，不會付清。刷卡結果的網址顧客看得到，不適用。
+	 */
+	private static function verify_paid_amount( \WC_Order $order, array $req, string $smseid, string $mid_smilepay, array $endpoints ): bool {
+		$amount = isset( $req['Amount'] ) ? sanitize_text_field( (string) $req['Amount'] ) : '';
+		$mid    = Helper::mid();
+		return [ 'roturl' ] === $endpoints && '' !== $mid && ctype_digit( $amount ) && (int) $amount > 0 && ! self::amount_matches( $order, $amount )
+			&& hash_equals( Helper::calc_mid_smilepay( $mid, (string) (int) $amount, $smseid ), $mid_smilepay );
 	}
 
 	/** 同一個 Smseid 只能入帳到一張訂單。 */

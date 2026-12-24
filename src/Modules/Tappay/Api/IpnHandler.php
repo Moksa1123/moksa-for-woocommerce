@@ -135,7 +135,7 @@ final class IpnHandler {
 			} else {
 				// 退款用的是這個欄位，要指向真的收到錢的那筆。
 				$order->update_meta_data( Keys::TAPPAY_REC_TRADE_ID, $rec_trade_id );
-				PaidOrder::hold_mismatch( $order, $rec_trade_id, $note, Helper::is_sandbox() );
+				PaidOrder::hold_mismatch( $order, $rec_trade_id, $note, Helper::is_sandbox(), (float) $payload['amount'] );
 			}
 			return [ 200, 'OK' ];
 		}

@@ -153,6 +153,7 @@ final class LegacyOrderData {
 
 	/** 自動開票前呼叫：舊外掛開過票，或買受人資料只有舊外掛記得時，不自動開，並告訴店家。 */
 	public static function skip_auto_issue( \WC_Order $order ): bool {
+		\Moksafowo\Compatibility\WpSubscription::fill_invoice_buyer( $order );
 		$legacy = self::invoice( $order );
 		if ( null === $legacy ) {
 			return self::skip_if_buyer_unread( $order );
@@ -197,6 +198,14 @@ final class LegacyOrderData {
 		if ( '' !== (string) $order->get_meta( \Moksafowo\Order\Meta\Keys::INVOICE_TYPE ) || (float) $order->get_total() <= 0 ) {
 			return [];
 		}
+		$buyer = self::saved_buyer( $order );
+		$from  = $buyer ? 0 : absint( $order->get_meta( \Moksafowo\Order\Meta\Keys::INVOICE_BUYER_ORDER ) );
+		$first = $from ? wc_get_order( $from ) : null;
+		return $first instanceof \WC_Order ? self::saved_buyer( $first ) : $buyer;
+	}
+
+	/** @return string[] 舊外掛存在這張訂單上的買受人資料；一般雲端發票、或沒有資料，就是空陣列。 */
+	public static function saved_buyer( \WC_Order $order ): array {
 		$get   = static fn( string $key ): string => trim( (string) $order->get_meta( $key ) );
 		$woomp = $order->get_meta( '_ecpay_invoice_data' );
 		if ( is_array( $woomp ) && $woomp ) {

@@ -12,6 +12,7 @@ use Moksafowo\Modules\Payuni\Utils\PayType;
 use Moksafowo\Modules\Payuni\Utils\SingletonTrait;
 use Moksafowo\Modules\Payuni\Utils\TradeStatus;
 use Moksafowo\Http\Input;
+use Moksafowo\Modules\Shared\Gateways\TradeLog;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -284,9 +285,9 @@ class PaymentResponse {
 	 * @return array<int|string,array{amount:int,refunds:int[]}>
 	 */
 	private static function recorded_trades( \WC_Order $order ): array {
-		$log = $order->get_meta( OrderMeta::RECORDED_TRADES );
-		if ( is_array( $log ) ) {
-			return $order->get_id() === (int) ( $log['order'] ?? 0 ) ? (array) ( $log['trades'] ?? array() ) : array();
+		$trades = TradeLog::of( $order, 'PAYUNi' );
+		if ( array() !== $trades || is_array( $order->get_meta( OrderMeta::RECORDED_TRADES ) ) ) {
+			return $trades;
 		}
 		// 沒有清單的訂單：入帳用的就是這個編號，或取消後才收到、金額不符而沒入帳的，才是這張單自己的付款。
 		$trade_no = (string) $order->get_meta( OrderMeta::UNI_NO );
@@ -313,30 +314,23 @@ class PaymentResponse {
 	private static function record_trade( \WC_Order $order, array $info ): void {
 		$trade_no = (string) ( $info['TradeNo'] ?? '' );
 		$trades   = self::recorded_trades( $order );
-		// 還沒有清單的訂單：下面會蓋掉舊欄位，先把收過的那筆存下來。
-		if ( array() !== $trades && ! is_array( $order->get_meta( OrderMeta::RECORDED_TRADES ) ) ) {
-			$order->update_meta_data(
-				OrderMeta::RECORDED_TRADES,
-				array(
-					'order'  => $order->get_id(),
-					'trades' => $trades,
-				)
-			);
+		// 還沒有清單的訂單：接下來會蓋掉舊欄位，先把收過的那筆存下來。
+		if ( array() !== $trades && array() === TradeLog::of( $order, 'PAYUNi' ) ) {
+			foreach ( $trades as $id => $row ) {
+				TradeLog::note( $order, (string) $id, array( 'via' => 'PAYUNi' ) + $row );
+			}
 		}
 		if ( '' === $trade_no || TradeStatus::PAID !== (string) ( $info['TradeStatus'] ?? '' ) || isset( $trades[ $trade_no ] ) ) {
 			return;
 		}
-		$trades[ $trade_no ] = array(
-			'amount'  => (int) ( $info['TradeAmt'] ?? 0 ),
-			'refunds' => array_map( static fn( $refund ) => $refund->get_id(), $order->get_refunds() ),
+		$row = array(
+			'via'    => 'PAYUNi',
+			'amount' => (float) ( $info['TradeAmt'] ?? 0 ),
 		);
-		$order->update_meta_data(
-			OrderMeta::RECORDED_TRADES,
-			array(
-				'order'  => $order->get_id(),
-				'trades' => array_slice( $trades, -20, null, true ),
-			)
-		);
+		if ( Credentials::test_mode_enabled() ) {
+			$row['test'] = true;
+		}
+		TradeLog::note( $order, $trade_no, $row );
 	}
 
 	private static function is_recorded( \WC_Order $order, array $info ): bool {
@@ -350,16 +344,8 @@ class PaymentResponse {
 		if ( array() === $trades ) {
 			return '';
 		}
-		$trade_no = array_key_last( $trades );
-		$before   = (array) $trades[ $trade_no ]['refunds'];
-		$returned = 0.0;
-		foreach ( $order->get_refunds() as $refund ) {
-			// 收到這筆之前的退款，退的是更早的付款。
-			$returned += in_array( $refund->get_id(), $before, true ) ? 0.0 : (float) $refund->get_amount();
-		}
-		$returned = round( $returned, 2 );
-		// PAYUNi 只收整數，訂單有小數時實收可能比可退的多不到 1 元。
-		return $returned > 0 && ceil( $returned ) >= (int) $trades[ $trade_no ]['amount'] ? '' : (string) $trade_no;
+		$trade_no = (string) array_key_last( $trades );
+		return TradeLog::RETURNED === TradeLog::state( $order, $trade_no, $trades[ $trade_no ] )[0] ? '' : $trade_no;
 	}
 
 	/** 這則結果不能再改訂單：已付款、錢還在訂單上、訂單已退款，或是記過的那筆重送。 */

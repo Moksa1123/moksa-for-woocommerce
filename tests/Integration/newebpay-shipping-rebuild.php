@@ -164,7 +164,9 @@ $other = $make( 'bacs', 300 );
 $r     = $run( $other );
 $ok( $t( 'NewebPay only creates pickup-without-payment shipments for orders paid through NewebPay. This order was paid another way, so use cash on pickup or another shipping service.' ) === $r['message'], '別種付款：原本的說明不變', $r );
 
-// 3. 通知找訂單：沒有存單號時的退路。
+// 3. 通知找訂單：沒有存單號時的退路。藍新金流也啟用時結果要一樣。
+'yes' === get_option( 'moksafowo_newebpay_enabled' ) || ( new \Moksafowo\Modules\Newebpay\Module() )->boot();
+$ok( 0 === Helper::parse_order_id( 'NOSUCH' ) && 0 === Helper::parse_order_id( '999999999Rabcdef' ), '找不到訂單的單號：回 0，不中斷' );
 $a = $make( 'cod', 300 );
 $ok( $a->get_id() === Helper::parse_order_id( $a->get_id() . 'Rabcdef' ), '沒存單號：用訂單編號找到', Helper::parse_order_id( $a->get_id() . 'Rabcdef' ) );
 $b = $make( 'cod', 300, [], 'flat_rate' );

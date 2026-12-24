@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.39.5
+Stable tag: 1.39.6
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -192,6 +192,25 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 5. Issuing an e-invoice from the order screen, including carrier type and mobile barcode entry.
 
 == Changelog ==
+
+= 1.39.6 - 2026-12-24 =
+Payments
+* New: when an order is paid and an earlier payment on it has not been refunded, you are told right away by email, order note and admin notice, whichever services were used. Before, you were told only if the earlier payment's notice arrived again. If it is not clear whether the earlier payment was refunded, there is a note and an admin notice but no email. Test-mode payments are left out.
+* New: the two SmilePay cases listed as not covered in 1.39.5 are now covered. A second payment after one that did not match the order total is reported by email, order note and admin notice. A second card authorized after the order is paid is only written in an order note, because SmilePay card results cannot be verified automatically.
+* Changed: when the amount paid through SmilePay differs from the order total, the order is put on hold for you to check.
+* Fixed: if the order total changed before a NewebPay first recurring payment, a LINE Pay payment confirmed later, or a payment recorded by a background retry, the order is now put on hold for you to check instead of being marked as paid.
+* If your store has used NewebPay recurring payments, please check the first payment amounts and invoices. Some orders may have been marked as paid with a different amount.
+* Fixed: the NewebPay mandate number is now saved when the first payment notice arrives before the mandate setup notice.
+* If you refund only in the provider's dashboard, also add a manual refund to the order, or mark the order as checked in the admin notice.
+* Not covered: orders paid before 1.39.5 usually have no record of the earlier payment, and a second payment without its own transaction number, such as cash on delivery or a bank transfer, looks like the same payment.
+* Tested with simulated notices, not with real transactions.
+
+E-invoices for subscription renewals
+* Fixed: with WPSubscription, renewal invoices now use the company, donation or carrier details chosen at checkout, for every invoice service. Please check earlier renewals: PAYUNi and ECPay may have issued the invoice to a member carrier instead, and ezPay, SmilePay, Amego and PayNow may not have issued one.
+* Changed: if the subscription only has invoice details saved by another plugin, PAYUNi is not asked to issue the renewal invoice, and an admin notice asks you to issue it on the order page. With WPSubscription, later renewals follow the type you choose there. With WooCommerce Subscriptions, issue each renewal's invoice on its order page.
+
+Shipping
+* Fixed: when NewebPay payments and NewebPay shipping are both enabled, a shipping notice for an order number not found on this site no longer causes a server error.
 
 = 1.39.5 - 2026-12-24 =
 Payments
@@ -386,6 +405,9 @@ Other
 * Fixed: The MCP tool list no longer loads every ability on the site on each request.
 
 == Upgrade Notice ==
+
+= 1.39.6 =
+Tells you as soon as an order is paid while an earlier payment has not been refunded. If you use WPSubscription, please check the invoices of earlier renewals.
 
 = 1.39.5 =
 Tells you when an order is paid twice, and fixes payments after refunds and addresses on invoices and shipments. If SmilePay test mode is on, enter your own test credentials after updating.

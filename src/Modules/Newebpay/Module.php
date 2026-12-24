@@ -165,8 +165,6 @@ final class Module extends AbstractGatewayModule {
 		\Moksafowo\Modules\Shared\Frontend\PaymentInfoBox::register( [ Frontend\CustomerPaymentInfo::class, 'resolve' ] );
 		Frontend\SubscriptionCart::boot();
 		Admin\BnplSettle::init();
-
-		add_filter( 'moksafowo_newebpay_shipping_parse_order_id', [ Api\Helper::class, 'parse_order_id' ], 10, 2 );
 	}
 
 	public static function rebrand_legacy_payment_title( string $title, $order ): string {

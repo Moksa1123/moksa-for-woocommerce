@@ -103,6 +103,17 @@ final class WebhookHandler {
 		// 同一張單的通知可能同時到，排隊並重讀訂單。
 		$order = PaidOrder::take_turn( $order );
 
+		$is_success = in_array( $type, [ 'trade.succeeded', 'session.succeeded' ], true );
+		$trade_id   = (string) ( self::first_payment_detail( $data )['tradeOrderId'] ?? $data['tradeOrderId'] ?? '' );
+		if ( ! self::uses_shopline( $order ) && ! str_starts_with( $type, 'trade.refund.' ) ) {
+			// 顧客換了付款方式：付款成功才通知店家核對，失敗或過期不影響現在的付款方式。
+			// 要在重複事件之前判斷：換付款方式之前處理過的事件再來，也要提醒；同一筆只提醒一次。
+			if ( $is_success ) {
+				PaidOrder::other_method_payment( $order, 'Shopline Payments', $trade_id, Helper::is_sandbox() );
+			}
+			self::reply( 200, 'ok' );
+		}
+
 		if ( '' !== $event_id && self::is_duplicate( $order, $event_id ) ) {
 			Helper::log(
 				'webhook duplicate event — skipped',
@@ -112,16 +123,6 @@ final class WebhookHandler {
 				]
 			);
 			self::reply( 200, 'duplicate' );
-		}
-
-		$is_success = in_array( $type, [ 'trade.succeeded', 'session.succeeded' ], true );
-		$trade_id   = (string) ( self::first_payment_detail( $data )['tradeOrderId'] ?? $data['tradeOrderId'] ?? '' );
-		if ( ! self::uses_shopline( $order ) && ! str_starts_with( $type, 'trade.refund.' ) ) {
-			// 顧客換了付款方式：付款成功才通知店家核對，失敗或過期不影響現在的付款方式。
-			if ( $is_success ) {
-				PaidOrder::other_method_payment( $order, 'Shopline Payments', $trade_id, Helper::is_sandbox() );
-			}
-			self::reply( 200, 'ok' );
 		}
 
 		if ( ! str_starts_with( $type, 'trade.refund.' ) && PaidOrder::is_closed( $order, $trade_id ) ) {
@@ -430,9 +431,12 @@ final class WebhookHandler {
 			case 'trade.succeeded':
 			case 'session.succeeded':
 				// session 和 trade 成功事件各來一次，只有真的標成已付款那次寫備註。
-				if ( ! $order->is_paid() ) {
-					$payment = self::first_payment_detail( $data );
-					$txn     = (string) ( $payment['tradeOrderId'] ?? $data['tradeOrderId'] ?? '' );
+				$payment = self::first_payment_detail( $data );
+				$txn     = (string) ( $payment['tradeOrderId'] ?? $data['tradeOrderId'] ?? '' );
+				if ( $order->is_paid() ) {
+					$paid = self::paid_amount( $data );
+					PaidOrder::received_after_paid( $order, $txn, $paid > 0 ? $paid / 100 : null );
+				} else {
 					// 試用期 0 元只綁卡，SLP 以 1 元驗卡，金額本來就對不上。
 					if ( self::is_card_bind( $data ) && (float) $order->get_total() <= 0 ) {
 						if ( PaidOrder::complete( $order, $txn ) ) {
@@ -453,13 +457,18 @@ final class WebhookHandler {
 								wc_format_decimal( $paid / 100, 0 ),
 								wc_format_decimal( $order->get_total(), 0 )
 							),
-							Helper::is_sandbox()
+							Helper::is_sandbox(),
+							$paid / 100
 						);
 						break;
 					}
 					// 沒有金額就不入帳，留給商家確認。
 					if ( 0 === $paid ) {
 						Helper::log( 'success event without amount', [ 'order_id' => $order->get_id() ] );
+						if ( '' !== $txn && ! Helper::is_sandbox() ) {
+							// 只記有這筆，不算入帳：後面的通知有金額時還要照常付清。
+							\Moksafowo\Modules\Shared\Gateways\TradeLog::note( $order, $txn, [ 'via' => 'Shopline Payments' ] );
+						}
 						$order->update_status( 'on-hold', __( 'Shopline Payments reported a successful payment without an amount. Please check the payment in the Shopline Payments dashboard before fulfilling the order.', 'moksa-for-woocommerce' ) );
 						break;
 					}

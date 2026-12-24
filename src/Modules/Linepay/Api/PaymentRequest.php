@@ -9,6 +9,7 @@ use Moksafowo\Modules\Linepay\Constants;
 use Moksafowo\Modules\Linepay\LinePay;
 use Moksafowo\Modules\Linepay\StatusCode;
 use Moksafowo\Modules\Shared\Gateways\PaidOrder;
+use Moksafowo\Modules\Shared\Gateways\TradeLog;
 use Moksafowo\Order\Meta\Keys;
 use WP_Error;
 
@@ -177,6 +178,14 @@ final class PaymentRequest {
 		if ( self::is_closed( $order, $current ) ) {
 			$closed   = self::closed_transactions( $order );
 			$closed[] = $current;
+			TradeLog::note(
+				$order,
+				$current,
+				[
+					'via'  => 'LINE Pay',
+					'paid' => Constants::PAYMENT_STATUS_CANCELLED !== (string) $order->get_meta( Keys::LINEPAY_PAYMENT_STATUS ),
+				]
+			);
 			$order->update_meta_data(
 				Keys::LINEPAY_CLOSED_TXNS,
 				array(
@@ -190,8 +199,7 @@ final class PaymentRequest {
 
 	/** @return string[] 續扣單會從訂閱複製欄位，記的不是這張單就不算。 */
 	private static function closed_transactions( \WC_Order $order ): array {
-		$closed = $order->get_meta( Keys::LINEPAY_CLOSED_TXNS );
-		return is_array( $closed ) && $order->get_id() === (int) ( $closed['order'] ?? 0 ) ? array_map( 'strval', (array) ( $closed['txns'] ?? [] ) ) : [];
+		return array_map( 'strval', array_keys( TradeLog::of( $order, 'LINE Pay' ) ) );
 	}
 
 	/** 這筆已經記過付款成功或已處理完：不管 LINE Pay 查詢回什麼，都不能再確認、入帳或改訂單。 */
@@ -389,6 +397,12 @@ final class PaymentRequest {
 		$order->update_meta_data( Keys::LINEPAY_PAYMENT_STATUS, Constants::PAYMENT_STATUS_CONFIRMED );
 		$order->update_meta_data( Keys::LINEPAY_BALANCED_AMOUNT, $amount );
 		$order->save();
+		// 扣的是當時送出的金額，之後訂單金額可能改過。
+		$currency = $order->get_currency();
+		if ( '' !== $amount && ! $order->is_paid() && Currency::get_standardized( $amount, $currency ) !== Currency::get_standardized( $order->get_total(), $currency ) ) {
+			PaidOrder::hold_mismatch( $order, $transaction_id, PaidOrder::mismatch_note( $order, $transaction_id, (float) $amount ), LinePay::is_sandbox(), (float) $amount );
+			return;
+		}
 		PaidOrder::complete( $order, $transaction_id );
 	}
 

@@ -142,6 +142,7 @@ final class WpsPeriod {
 		}
 
 		if ( $ended ) {
+			\Moksafowo\Modules\Shared\Gateways\PaidOrder::remember( $renewal, $trade_no, null, (float) ( $result['AuthAmt'] ?? 0 ) );
 			$renewal->set_transaction_id( $trade_no );
 			$renewal->update_status(
 				'on-hold',
@@ -155,6 +156,7 @@ final class WpsPeriod {
 
 		$paid = (int) ( $result['AuthAmt'] ?? 0 );
 		if ( $paid !== (int) ceil( (float) $renewal->get_total() ) ) {
+			\Moksafowo\Modules\Shared\Gateways\PaidOrder::remember( $renewal, $trade_no, null, (float) ( $result['AuthAmt'] ?? 0 ) );
 			$renewal->set_transaction_id( $trade_no );
 			$renewal->update_status(
 				'on-hold',

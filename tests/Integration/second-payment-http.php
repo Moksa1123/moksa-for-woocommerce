@@ -5,6 +5,8 @@
  * 1. PAYUNi：已付款後又來另一筆成功通知（背景通知、顧客返回）會通知店家；同一筆重送不動。
  * 2. PAYUNi、Shopline、綠界、藍新、TapPay：兩筆不同交易同時送到，訂單只記一筆，交易序號和退款用的資料是同一筆，另一筆列入核對。
  *
+ * 3. 綠界、藍新、TapPay、Shopline：第一筆沒退款就改回待付款、又用別家付清，第一筆的通知再來要提醒；付清當下就提醒，重送不再提醒，全額退款的不提醒。
+ *
  * 金鑰是這支測試自己編的，跑完還原設定；不會連到金流商，TapPay 查單由暫時放進 mu-plugins 的檔案回覆，跑完刪除。
  * 測試站網址不是 localhost 就不跑。
  * 容器裡用環境變數 MOKSAFOWO_TEST_HOST 指定網站的內部主機名稱（預設 wp）。
@@ -17,6 +19,7 @@ defined( 'ABSPATH' ) || exit;
 use Moksafowo\Modules\Ecpay\Api\Helper as Ecpay;
 use Moksafowo\Modules\Newebpay\Api\Helper as Newebpay;
 use Moksafowo\Modules\Payuni\PayuniPayment;
+use Moksafowo\Modules\Shared\Gateways\PaidOrder;
 use Moksafowo\Modules\Shared\Gateways\PaymentReview;
 use Moksafowo\Modules\Tappay\Api\Helper as Tappay;
 use Moksafowo\Order\Meta\Keys;
@@ -352,6 +355,42 @@ foreach ( $cases as $who => list( $gateway, $meta, $build ) ) {
 		}
 	}
 	$ok( ! $bad, $who . ' 兩筆同時送到 5 輪：只記一筆，另一筆列入核對 ' . implode( ' ', $bad ) );
+}
+// 3. 第一筆付款後改回待付款，再用別家付清。
+$notes = static fn( int $id ): int => count( wc_get_order_notes( array( 'order_id' => $id ) ) );
+foreach ( $cases as $who => list( $gateway, $meta, $build ) ) {
+	foreach ( array( '沒退款' => 0, '只退一部分' => 30, '全額退款' => 100 ) as $how => $refund ) {
+		$order     = $make( $gateway );
+		$id        = $order->get_id();
+		list( $a ) = $build( $order );
+		$send( $a );
+		$first = $fresh( $id )->is_paid() && 'A' . $id === $fresh( $id )->get_transaction_id();
+		if ( $refund ) {
+			wc_create_refund(
+				array(
+					'order_id' => $id,
+					'amount'   => $refund,
+				)
+			);
+		}
+		$fresh( $id )->update_status( 'pending' );
+		$order = $fresh( $id );
+		$order->set_payment_method( 'moksafowo-linepay' );
+		$order->set_payment_method_title( 'LINE Pay' );
+		$order->save();
+		$n = $notes( $id );
+		$send( $a );
+		$quiet = $n === $notes( $id ) && '' === $extra( $id );
+		PaidOrder::complete( $fresh( $id ), 'OTHER' . $id );
+		$quiet = $quiet && $fresh( $id )->is_paid();
+		// 付清的當下就提醒過，之後第一筆的通知再來不會再寫。
+		$n     = $notes( $id ) - ( $extra( $id ) ? 1 : 0 );
+		$codes = array_values( array_merge( $send( $a ), $send( $a ) ) );
+		$want  = 100 === $refund ? array( '', 0 ) : array( 'A' . $id, 1 );
+		$got   = array( $extra( $id ), $notes( $id ) - $n );
+		$same  = $fresh( $id )->is_paid() && 'OTHER' . $id === $fresh( $id )->get_transaction_id();
+		$ok( $first && $quiet && $same && array( 200, 200 ) === $codes && $want === $got, "{$who} {$how}就用別家付清，第一筆重送兩次：" . ( $want[1] ? '提醒一次' : '不提醒' ) . ' ' . wp_json_encode( array( $first, $quiet, $same, $codes, $got ) ) );
+	}
 }
 global $wpdb;
 $left = array_diff( $wpdb->get_col( $locks ), $old_locks );

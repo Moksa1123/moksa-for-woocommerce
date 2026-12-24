@@ -4,6 +4,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Modules\Payuni\Api;
 
 use Moksafowo\Modules\Payuni\PayuniPayment;
+use Moksafowo\Modules\Shared\Compat\LegacyOrderData;
 use Moksafowo\Modules\Shared\Gateways\PaymentReview;
 use Moksafowo\Modules\Shared\Invoice\InvoiceNumber;
 use Moksafowo\Modules\Shared\Invoice\IssueGuard;
@@ -64,6 +65,31 @@ final class PaymentInvoice {
 		} finally {
 			Lock::release( $lock );
 		}
+	}
+
+	/**
+	 * 續扣、免跳轉沒有付款頁可填發票，送出付款前由這裡決定發票參數；空陣列代表不請 PAYUNi 開票。
+	 * 買受人資料只有舊外掛記得時也不請它開，寫備註並列入核對。
+	 *
+	 * @return array<string,string>
+	 */
+	public static function direct_args( \WC_Order $order ): array {
+		\Moksafowo\Compatibility\WpSubscription::fill_invoice_buyer( $order );
+		$buyer = PayuniPayment::$einvoice_enabled && [] === InvoiceNumber::valid( $order ) ? LegacyOrderData::unread_buyer( $order ) : [];
+		if ( ! $buyer ) {
+			return self::request( $order ) ? PaymentRequest::renewal_invoice_args( $order ) : [];
+		}
+		self::mark( $order, array_diff_key( self::row( $order ), [ 'at' => 1 ] ) );
+		if ( PaymentReview::add_legacy_buyer( $order ) ) {
+			$order->add_order_note(
+				sprintf(
+					/* translators: %s: invoice details saved by the previous plugin, such as type and tax ID */
+					__( 'PAYUNi was not asked to issue an invoice for this payment, because the invoice details were saved by another plugin: %s. After the payment succeeds, issue the invoice on this page or in the PAYUNi dashboard.', 'moksa-for-woocommerce' ),
+					implode( ', ', $buyer )
+				)
+			);
+		}
+		return [];
 	}
 
 	/** 已請 PAYUNi 開票、還沒收到結果。 */

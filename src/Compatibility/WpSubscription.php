@@ -16,6 +16,16 @@ final class WpSubscription {
 
 	private static array $created = [];
 
+	/** 結帳選的發票買受人資料；發票號碼、開立結果、折讓不在內。 */
+	private const INVOICE_BUYER = [
+		Keys::INVOICE_TYPE,
+		Keys::INVOICE_BUYER_UBN,
+		Keys::INVOICE_BUYER_NAME,
+		Keys::INVOICE_CARRIER_TYPE,
+		Keys::INVOICE_CARRIER_NUM,
+		Keys::INVOICE_LOVE_CODE,
+	];
+
 	public static function active(): bool {
 		return class_exists( Helper::class ) && class_exists( Action::class );
 	}
@@ -193,8 +203,59 @@ final class WpSubscription {
 		return false;
 	}
 
+	/**
+	 * WPSubscription 建續訂單時不帶發票資料，從上一張已付款的訂單補，沒有再看第一張；整組拿同一張的。
+	 * 兩張都沒有發票類型、只有舊外掛的資料時，記下是哪一張，不自動開票，由店家核對。
+	 */
+	public static function fill_invoice_buyer( \WC_Order $renewal, ?\WC_Order $source = null, int $subscription_id = 0 ): void {
+		if ( ! self::active() || '' !== (string) $renewal->get_meta( Keys::INVOICE_TYPE ) || $renewal->get_meta( Keys::INVOICE_BUYER_ORDER ) ) {
+			return;
+		}
+		if ( 0 === $subscription_id ) {
+			$subscription_id = self::subscription_ids( $renewal->get_id(), [ 'renew', 'early-renew' ] )[0] ?? 0;
+			if ( 0 === $subscription_id ) {
+				return;
+			}
+		}
+		$sources = array_filter( [ $source ?? self::paid_before( $renewal, $subscription_id ), self::parent_order( $subscription_id ) ] );
+		foreach ( $sources as $order ) {
+			if ( '' !== (string) $order->get_meta( Keys::INVOICE_TYPE ) ) {
+				foreach ( self::INVOICE_BUYER as $key ) {
+					$renewal->update_meta_data( $key, (string) $order->get_meta( $key ) );
+				}
+				$renewal->save_meta_data();
+				return;
+			}
+		}
+		foreach ( $sources as $order ) {
+			if ( \Moksafowo\Modules\Shared\Compat\LegacyOrderData::saved_buyer( $order ) ) {
+				$renewal->update_meta_data( Keys::INVOICE_BUYER_ORDER, (string) $order->get_id() );
+				$renewal->save_meta_data();
+				return;
+			}
+		}
+	}
+
+	private static function paid_before( \WC_Order $renewal, int $subscription_id ): ?\WC_Order {
+		$reached = false;
+		foreach ( Helper::get_related_orders( $subscription_id ) as $row ) {
+			if ( (int) $row->order_id === $renewal->get_id() ) {
+				$reached = true;
+				continue;
+			}
+			$order = $reached ? wc_get_order( (int) $row->order_id ) : null;
+			if ( $order instanceof \WC_Order && $order->is_paid() ) {
+				return $order;
+			}
+		}
+		return null;
+	}
+
 	/** WPSubscription 建續訂單時不帶付款方式與續扣憑證。 */
 	public static function prepare_renewal( $renewal, $source, $subscription_id ) {
+		if ( $renewal instanceof \WC_Order ) {
+			self::fill_invoice_buyer( $renewal, $source instanceof \WC_Order ? $source : null, (int) $subscription_id );
+		}
 		$gateway_id = self::gateway_of( (int) $subscription_id );
 		if ( '' === $gateway_id || ! $renewal instanceof \WC_Order ) {
 			return $renewal;

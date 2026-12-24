@@ -24,6 +24,7 @@ final class Keys {
 	public const INVOICE_CARRIER_NUM        = '_moksafowo_invoice_carrier_num';
 	public const INVOICE_LOVE_CODE          = '_moksafowo_invoice_love_code';
 	public const INVOICE_PROVIDER           = '_moksafowo_invoice_provider';        // ecpay|ezpay|paynow.
+	public const INVOICE_BUYER_ORDER        = '_moksafowo_invoice_buyer_order';     // 續扣單的買受人資料只有舊外掛記得時，存在哪一張訂單.
 	public const INVOICE_LAST_ERROR         = '_moksafowo_invoice_last_error';      // { provider, message, time }，開立成功即刪除.
 	public const LEGACY_INVOICE_VOIDED_AT   = '_moksafowo_legacy_invoice_voided_at';   // 舊外掛開的發票由 Moksa 作廢的時間（舊外掛的 meta 不改）.
 	public const LEGACY_INVOICE_VOID_REASON = '_moksafowo_legacy_invoice_void_reason';

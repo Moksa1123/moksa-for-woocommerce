@@ -172,16 +172,16 @@ $drivers = array(
 			return $no;
 		},
 		// 取號式付款沒有失敗通知。
-		'notify'  => static fn( WC_Order $order, string $txn, string $state ): array => array(
+		'notify'  => static fn( WC_Order $order, string $txn, string $state, string $amount = '100', string $signed = '100' ): array => array(
 			'url'     => Smilepay::keyed_roturl( $host . '/?wc-api=moksafowo_smilepay_roturl', $order ),
 			'type'    => 'POST',
 			'headers' => $head,
 			'data'    => array(
 				'Classif'      => 'B',
 				'Data_id'      => $order->get_id(),
-				'Amount'       => '100',
+				'Amount'       => $amount,
 				'Smseid'       => $txn,
-				'Mid_smilepay' => Smilepay::calc_mid_smilepay( '1234', '100', $txn ),
+				'Mid_smilepay' => Smilepay::calc_mid_smilepay( '1234', $signed, $txn ),
 				'Process_date' => '2026/12/23',
 				'Process_time' => '10:00:00',
 			),
@@ -299,7 +299,7 @@ $send( $it['notify']( $fresh( $id ), $t1, 'paid' ) );
 $ok( "completed {$t1} 0" === $now( $id ) && $t1 === (string) $fresh( $id )->get_meta( Keys::PCHOMEPAY_ORDER_ID ), 'PChomePay 重新結帳後付了前一筆：退款編號是付款那筆 ' . $now( $id ) . ' ' . $fresh( $id )->get_meta( Keys::PCHOMEPAY_ORDER_ID ) );
 
 // 速買配刷卡：結果無法驗證，一律保留；第一張卡授權後，第二張卡的結果不能蓋掉第一筆。
-$card = static function ( int $id, string $txn, bool $good, string $amount = '100' ) use ( $host, $head, $fresh, $send ): void {
+$card = static function ( int $id, string $txn, bool $good, string $amount = '100', string $signed = '100' ) use ( $host, $head, $fresh, $send ): void {
 	$send(
 		array(
 			'url'     => Smilepay::keyed_roturl( $host . '/?wc-api=moksafowo_smilepay_credit_roturl', $fresh( $id ), 'credit' ),
@@ -312,7 +312,7 @@ $card = static function ( int $id, string $txn, bool $good, string $amount = '10
 				'Amount'       => $amount,
 				'Smseid'       => $txn,
 				'Errdesc'      => $good ? '' : 'test',
-				'Mid_smilepay' => Smilepay::calc_mid_smilepay( '1234', '100', $txn ),
+				'Mid_smilepay' => Smilepay::calc_mid_smilepay( '1234', $signed, $txn ),
 				'Process_date' => '2026/12/23',
 				'Process_time' => '10:00:00',
 			),
@@ -352,6 +352,102 @@ $card( $id, 'SC' . $id . '1', false );
 $ok( 'failed' === $fresh( $id )->get_status(), 'SmilePay 第一次刷卡失敗：照常改成失敗 ' . $now( $id ) );
 $card( $id, 'SC' . $id . '2', true );
 $ok( "on-hold SC{$id}2 0" === $now( $id ), 'SmilePay 失敗後換卡授權：照常轉保留 ' . $now( $id ) );
+
+// 速買配代碼繳費金額不符而保留後，又收到金額正確的另一筆：不能直接付清，要提醒。
+foreach ( array( '付的是前一次取的號' => 2, '付的是目前的號' => 1 ) as $how => $issued ) {
+	$it = $drivers['SmilePay'];
+	$id = $new( $it['gateway'] );
+	$t1 = $it['issue']( $fresh( $id ), 1 );
+	if ( 2 === $issued ) {
+		$it['issue']( $fresh( $id ), 2 );
+	}
+	$call = static fn( string $txn, string $amount = '100' ) => $send( $it['notify']( $fresh( $id ), $txn, 'paid', $amount ) );
+	$call( $t1, '80' );
+	$n = $notes( $id );
+	$call( $t1, '80' );
+	$ok( "on-hold {$t1} 0" === $now( $id ) && $n === $notes( $id ), "SmilePay 金額不符（{$how}）：保留並記著這筆，重送不動 " . $now( $id ) );
+	$t2 = $it['issue']( $fresh( $id ), 2 );
+	$call( $t2 );
+	$call( $t2 );
+	$ok( "on-hold {$t1} 1" === $now( $id ), "SmilePay 金額不符（{$how}）後，第二筆金額正確：保留第一筆，提醒一次 " . $now( $id ) );
+	$fresh( $id )->update_status( 'processing' );
+	$call( $t2 );
+	$ok( "processing {$t1} 1" === $now( $id ), "SmilePay 店家核對後改處理中，第二筆又重送：不動，不再提醒 " . $now( $id ) );
+}
+// 金額正確，但付的是前一次取的號：保留並記著這筆，目前的號又付了要提醒。
+$it   = $drivers['SmilePay'];
+$id   = $new( $it['gateway'] );
+$t1   = $it['issue']( $fresh( $id ), 1 );
+$t2   = $it['issue']( $fresh( $id ), 2 );
+$call = static fn( string $txn ) => $send( $it['notify']( $fresh( $id ), $txn, 'paid' ) );
+$n    = $notes( $id );
+$call( $t1 );
+$call( $t1 );
+$ok( "on-hold {$t1} 0" === $now( $id ) && $n + 1 === $notes( $id ), 'SmilePay 付了前一次取的號：保留並記著這筆，備註一則 ' . $now( $id ) );
+$call( $t2 );
+$ok( "on-hold {$t1} 1" === $now( $id ), 'SmilePay 之後目前的號也付了：保留第一筆，提醒一次 ' . $now( $id ) );
+
+// 驗證碼用實際繳的金額算：有專屬 key 才接受，而且只能轉保留，不能付清。
+$it   = $drivers['SmilePay'];
+$id   = $new( $it['gateway'] );
+$t1   = $it['issue']( $fresh( $id ), 1 );
+$call = static fn( int $id, string $txn, string $amount, string $signed ) => $send( $it['notify']( $fresh( $id ), $txn, 'paid', $amount, $signed ) );
+$call( $id, $t1, '80', '80' );
+$ok( "on-hold {$t1} 0" === $now( $id ) && ! $fresh( $id )->get_date_paid() && '' === (string) $fresh( $id )->get_meta( Keys::SMILEPAY_MID_FAILS ), 'SmilePay 驗證碼照通知金額算（80，訂單 100）：保留並記著這筆，沒有付清 ' . $now( $id ) );
+$t2 = $it['issue']( $fresh( $id ), 2 );
+$call( $id, $t2, '100', '100' );
+$ok( "on-hold {$t1} 1" === $now( $id ), 'SmilePay 之後另一筆金額正確：保留第一筆，提醒一次 ' . $now( $id ) );
+foreach ( array( '通知寫 100、驗證碼照 80 算' => array( '100', '80' ), '通知寫 80、驗證碼照 70 算' => array( '80', '70' ) ) as $how => $pair ) {
+	$id = $new( $it['gateway'] );
+	$t1 = $it['issue']( $fresh( $id ), 1 );
+	$call( $id, $t1, ...$pair );
+	$ok( 'on-hold  0' === $now( $id ) && '1' === (string) $fresh( $id )->get_meta( Keys::SMILEPAY_MID_FAILS ), "SmilePay {$how}：拒絕，記一次失敗 " . $now( $id ) );
+}
+$id    = $new( $it['gateway'] );
+$t1    = $it['issue']( $fresh( $id ), 1 );
+$order = $fresh( $id );
+$order->delete_meta_data( Keys::SMILEPAY_CALLBACK_KEYED );
+$order->save();
+$call( $id, $t1, '80', '80' );
+$ok( 'on-hold  0' === $now( $id ) && '1' === (string) $fresh( $id )->get_meta( Keys::SMILEPAY_MID_FAILS ), 'SmilePay 沒有 key 的單，驗證碼照通知金額算：拒絕，記一次失敗 ' . $now( $id ) );
+delete_transient( 'moksafowo_smilepay_mid_fails' );
+$id    = $new( 'moksafowo_smilepay_credit' );
+$order = $fresh( $id );
+$order->update_meta_data( Keys::SMILEPAY_CALLBACK_KEYED, 'yes' );
+$order->save();
+$card( $id, 'SC' . $id . '1', true, '80', '80' );
+$ok( 'pending  0' === $now( $id ) && '1' === (string) $fresh( $id )->get_meta( Keys::SMILEPAY_MID_FAILS ), 'SmilePay 刷卡結果的驗證碼照通知金額算：拒絕，訂單不動 ' . $now( $id ) );
+
+// 沒有專屬 key 的單，對不上取號紀錄的追蹤碼無法確認真假：只保留，不記成收過。
+$it    = $drivers['SmilePay'];
+$id    = $new( $it['gateway'] );
+$t2    = $it['issue']( $fresh( $id ), 2 );
+$order = $fresh( $id );
+$order->delete_meta_data( Keys::SMILEPAY_CALLBACK_KEYED );
+$order->save();
+$send( $it['notify']( $fresh( $id ), 'SPGUESS', 'paid', '80' ) );
+$held = 'on-hold  0' === $now( $id );
+$send( $it['notify']( $fresh( $id ), $t2, 'paid' ) );
+$ok( $held && "completed {$t2} 0" === $now( $id ), 'SmilePay 沒有 key 的單，來路不明的金額不符通知：真的那筆仍正常入帳 ' . $now( $id ) );
+
+// 速買配刷卡單已付款，另一張卡又授權：只寫一次備註請店家核對，訂單、退款用的編號、核對清單都不動。
+$id    = $new( 'moksafowo_smilepay_credit' );
+$order = $fresh( $id );
+$order->update_meta_data( Keys::SMILEPAY_CALLBACK_KEYED, 'yes' );
+$order->save();
+$t1 = 'SC' . $id . '1';
+$t2 = 'SC' . $id . '2';
+$card( $id, $t1, true );
+$fresh( $id )->update_status( 'processing' );
+$n = $notes( $id );
+$card( $id, $t1, true );
+$ok( "processing {$t1} 0" === $now( $id ) && $n === $notes( $id ), 'SmilePay 刷卡單核對後，同一筆又導回：不動，不寫備註 ' . $now( $id ) );
+$card( $id, $t2, true );
+$card( $id, $t2, true );
+$card( $id, 'SC' . $id . '3', true );
+$same = "processing {$t1} 0" === $now( $id ) && $t1 === (string) $fresh( $id )->get_meta( Keys::SMILEPAY_PAY_SMILEPAY_NO );
+$ok( $same && $n + 1 === $notes( $id ), 'SmilePay 刷卡單已付款，另一張卡又授權：訂單不動，只寫一次備註 ' . $now( $id ) . ' 多 ' . ( $notes( $id ) - $n ) . ' 則' );
+$ok( ! isset( get_option( Moksafowo\Modules\Shared\Gateways\PaymentReview::OPTION, array() )[ $id ] ), 'SmilePay 無法驗證的結果：不列入核對清單' );
 
 WP_CLI::log( '測試單 #' . implode( '、#', $ids ) . '（帶 _moksafowo_test）' );
 if ( $fail > 0 ) {

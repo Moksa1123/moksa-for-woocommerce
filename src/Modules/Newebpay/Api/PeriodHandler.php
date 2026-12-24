@@ -5,6 +5,8 @@ namespace Moksafowo\Modules\Newebpay\Api;
 
 use Moksafowo\Compatibility\Subscriptions;
 use Moksafowo\Modules\Newebpay\Gateways\CreditPeriod;
+use Moksafowo\Modules\Shared\Gateways\PaidOrder;
+use Moksafowo\Modules\Shared\Gateways\TradeLog;
 use Moksafowo\Order\Meta\Keys;
 use Moksafowo\Http\Input;
 
@@ -139,10 +141,10 @@ final class PeriodHandler {
 		}
 
 		// 導回與幕後通知可能同時到，排隊處理。
-		$order = \Moksafowo\Modules\Shared\Gateways\PaidOrder::take_turn( $order );
+		$order = PaidOrder::take_turn( $order );
 		$lock  = 'newebpay-period-' . $order->get_id();
 		if ( ! Subscriptions::lock( $lock ) ) {
-			\Moksafowo\Modules\Shared\Gateways\PaidOrder::end_turn( $order );
+			PaidOrder::end_turn( $order );
 			return;
 		}
 		try {
@@ -155,7 +157,7 @@ final class PeriodHandler {
 			}
 		} finally {
 			Subscriptions::unlock( $lock );
-			\Moksafowo\Modules\Shared\Gateways\PaidOrder::end_turn( $order );
+			PaidOrder::end_turn( $order );
 		}
 	}
 
@@ -195,7 +197,7 @@ final class PeriodHandler {
 			SignupMandate::apply_creation( $order, $result, $period_no, $mer_order_no );
 			return;
 		}
-		if ( SignupMandate::is_upfront( $order ) || $order->is_paid() ) {
+		if ( SignupMandate::is_upfront( $order ) || $order->is_paid() || self::first_received( $order, $period_no ) ) {
 			return;
 		}
 
@@ -228,40 +230,14 @@ final class PeriodHandler {
 		}
 		$order->save();
 
-		Subscriptions::store_payment_meta(
-			$order,
-			[
-				Keys::NEWEBPAY_PERIOD_NO       => $period_no,
-				Keys::NEWEBPAY_PERIOD_ORDER_NO => $mer_order_no,
-				Keys::NEWEBPAY_PERIOD_ENDED    => '',
-			]
-		);
-		WpsPeriod::on_creation( $order, $period_no, $mer_order_no, (string) ( $result['DateArray'] ?? '' ) );
-		// 訂閱要掛在這個付款方式上，取消時才會終止委託。
-		foreach ( Subscriptions::subscriptions_for( $order ) as $subscription ) {
-			if ( CreditPeriod::GATEWAY_ID !== $subscription->get_payment_method() ) {
-				$subscription->set_payment_method( CreditPeriod::GATEWAY_ID );
-				$subscription->save();
-			}
-		}
+		self::bind_mandate( $order, $period_no, $mer_order_no, (string) ( $result['DateArray'] ?? '' ) );
 
-		$paid  = (int) ( $result['PeriodAmt'] ?? 0 );
-		$total = (int) ceil( (float) $order->get_total() );
-		if ( $paid !== $total ) {
-			$order->update_status(
-				'on-hold',
-				sprintf(
-					/* translators: 1: paid amount, 2: order total */
-					__( 'NewebPay reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order.', 'moksa-for-woocommerce' ),
-					$paid,
-					$total
-				)
-			);
+		if ( ! self::first_amount_matches( $order, $trade_no, (int) ( $result['PeriodAmt'] ?? 0 ) ) ) {
 			return;
 		}
 
 		self::$syncing = true;
-		$completed     = \Moksafowo\Modules\Shared\Gateways\PaidOrder::complete( $order, $trade_no );
+		$completed     = PaidOrder::complete( $order, $trade_no );
 		self::$syncing = false;
 		$order->add_order_note(
 			sprintf(
@@ -279,6 +255,55 @@ final class PeriodHandler {
 				self::set_next_payment( $subscription, $dates[1] );
 			}
 		}
+	}
+
+	/** 委託單號存進訂單和訂閱。訂閱要掛在這個付款方式上，取消時才會終止委託。 */
+	private static function bind_mandate( \WC_Order $order, string $period_no, string $mer_order_no, string $dates ): void {
+		Subscriptions::store_payment_meta(
+			$order,
+			[
+				Keys::NEWEBPAY_PERIOD_NO       => $period_no,
+				Keys::NEWEBPAY_PERIOD_ORDER_NO => $mer_order_no,
+				Keys::NEWEBPAY_PERIOD_ENDED    => '',
+			]
+		);
+		WpsPeriod::on_creation( $order, $period_no, $mer_order_no, $dates );
+		foreach ( Subscriptions::subscriptions_for( $order ) as $subscription ) {
+			if ( CreditPeriod::GATEWAY_ID !== $subscription->get_payment_method() ) {
+				$subscription->set_payment_method( CreditPeriod::GATEWAY_ID );
+				$subscription->save();
+			}
+		}
+	}
+
+	/**
+	 * 這張委託的首期款已經記過，還沒付清的是在等店家核對。
+	 * 建立委託和第 1 期各有一則通知，交易編號不一定相同，所以認委託單號。
+	 */
+	private static function first_received( \WC_Order $order, string $period_no ): bool {
+		return '' !== $period_no && $period_no === (string) $order->get_meta( Keys::NEWEBPAY_PERIOD_NO )
+			&& in_array( (string) $order->get_meta( Keys::NEWEBPAY_TRADE_NO ), TradeLog::booked( $order ) ?? [], true );
+	}
+
+	/** 首期實收金額要等於訂單金額（送去藍新時無條件進位）；不同就轉保留並記下實收金額。 */
+	private static function first_amount_matches( \WC_Order $order, string $trade_no, int $paid ): bool {
+		$total = (int) ceil( (float) $order->get_total() );
+		if ( $paid === $total ) {
+			return true;
+		}
+		PaidOrder::hold_mismatch(
+			$order,
+			$trade_no,
+			sprintf(
+				/* translators: 1: paid amount, 2: order total */
+				__( 'NewebPay reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order.', 'moksa-for-woocommerce' ),
+				$paid,
+				$total
+			),
+			Helper::is_sandbox(),
+			(float) $paid
+		);
+		return false;
 	}
 
 	/** 第 1 期是首期款（訂單本身），第 2 期起建續訂單。 */
@@ -312,15 +337,39 @@ final class PeriodHandler {
 				Helper::remember_mtn( $order, $order_no );
 				$order->save();
 			}
-			if ( $success && ! $order->is_paid() ) {
-				$query = Period::query( (string) ( $result['MerchantOrderNo'] ?? $order->get_meta( Keys::NEWEBPAY_PERIOD_ORDER_NO ) ), $period_no );
+			if ( $success && ! $order->is_paid() && ! self::first_received( $order, $period_no ) ) {
+				$mer_order_no = (string) ( $result['MerchantOrderNo'] ?? $order->get_meta( Keys::NEWEBPAY_PERIOD_ORDER_NO ) );
+				$query        = Period::query( $mer_order_no, $period_no );
 				if ( ! $query['ok'] || (int) ( $query['data']['AlreadyTimes'] ?? 0 ) < 1 ) {
 					self::hold_unconfirmed( $order, $period_no );
 					return;
 				}
+				$next = (string) ( $result['NextAuthDate'] ?? '' );
+				if ( '' === $stored ) {
+					self::bind_mandate( $order, $period_no, $mer_order_no, ( $result['AuthDate'] ?? '-' ) . ',' . $next );
+				}
+				// 通知沒附金額時，用查單回來的委託金額；都沒有就不能當成付清。
+				$paid = (int) ( $result['AuthAmt'] ?? 0 );
+				$paid = $paid > 0 ? $paid : (int) ( $query['data']['PeriodAmt'] ?? 0 );
+				if ( $paid <= 0 ) {
+					self::hold_unconfirmed( $order, $period_no );
+					return;
+				}
+				$order->update_meta_data( Keys::NEWEBPAY_TRADE_NO, $trade_no );
+				$order->update_meta_data( Keys::NEWEBPAY_PAYMENT_TYPE, 'CREDIT' );
+				$order->update_meta_data( Keys::NEWEBPAY_PAID_AMT, (string) $paid );
+				$order->save();
+				if ( ! self::first_amount_matches( $order, $trade_no, $paid ) ) {
+					return;
+				}
 				self::$syncing = true;
-				\Moksafowo\Modules\Shared\Gateways\PaidOrder::complete( $order, $trade_no );
+				$completed     = PaidOrder::complete( $order, $trade_no );
 				self::$syncing = false;
+				if ( $completed && '' === $stored && '' !== $next ) {
+					foreach ( Subscriptions::subscriptions_for( $order ) as $subscription ) {
+						self::set_next_payment( $subscription, $next );
+					}
+				}
 			}
 			return;
 		}
@@ -383,6 +432,7 @@ final class PeriodHandler {
 		$renewal->save();
 
 		if ( $success && $ended ) {
+			PaidOrder::remember( $renewal, $trade_no, null, (float) ( $result['AuthAmt'] ?? 0 ) );
 			$renewal->set_transaction_id( $trade_no );
 			$renewal->update_status(
 				'on-hold',
@@ -402,6 +452,7 @@ final class PeriodHandler {
 		$paid = (int) ( $result['AuthAmt'] ?? 0 );
 		if ( $success && $paid !== (int) ceil( (float) $renewal->get_total() ) ) {
 			// 委託金額建立時就固定，續訂金額改過就不自動入帳。
+			PaidOrder::remember( $renewal, $trade_no, null, (float) ( $result['AuthAmt'] ?? 0 ) );
 			$renewal->set_transaction_id( $trade_no );
 			$renewal->update_status(
 				'on-hold',
@@ -413,7 +464,7 @@ final class PeriodHandler {
 				)
 			);
 		} elseif ( $success ) {
-			if ( \Moksafowo\Modules\Shared\Gateways\PaidOrder::complete( $renewal, $trade_no ) ) {
+			if ( PaidOrder::complete( $renewal, $trade_no ) ) {
 				$renewal->add_order_note(
 					sprintf(
 						/* translators: 1: payment number, 2: total payments, 3: NewebPay trade number */

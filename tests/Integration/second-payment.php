@@ -267,6 +267,7 @@ $notice(
 	array(
 		'TradeNo'      => 'CHARGE-1',
 		'AlreadyTimes' => 1,
+		'AuthAmt'      => 100,
 		'TotalTimes'   => 12,
 		'OrderNo'      => wc_get_order( $id )->get_meta( Keys::NEWEBPAY_PERIOD_ORDER_NO ) . '_1',
 	)

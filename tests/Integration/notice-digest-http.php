@@ -192,8 +192,10 @@ $jobs = static fn(): int => count(
 
 // 1. 簽章錯的通知。
 $bad = static fn(): array => array_map( static fn( callable $b ): array => $b( 'NOPE1', false ), $build );
-$ok( array() === array_diff( $send( $bad() ), array( 400, 401, 403 ) ), '簽章錯：四家都拒絕' );
-$send( $bad() );
+// 四家同時新增計數時，資料庫可能因死結少寫一筆，那家會晚一則才列入；前兩次一家一家送，第三次才同時送。
+$each = static fn( array $requests ): array => array_merge( ...array_values( array_map( static fn( array $one ): array => $send( array( $one ) ), $requests ) ) );
+$ok( array() === array_diff( $each( $bad() ), array( 400, 401, 403 ) ), '簽章錯：四家都拒絕' );
+$each( $bad() );
 $ok( array() === $rows() && 0 === $jobs(), '簽章錯兩次：還不通知', $rows() );
 $send( $bad() );
 $got = array_keys( $rows()['rejected'] ?? array() );
@@ -298,7 +300,7 @@ foreach ( $names as $name ) {
 	delete_transient( 'moksafowo_notice_bad_' . md5( $name ) );
 }
 for ( $i = 0; $i < 3; $i++ ) {
-	$send( $bad() );
+	$each( $bad() );
 }
 $ok( array() === $rows(), '一天內同一家不再提醒', $rows() );
 

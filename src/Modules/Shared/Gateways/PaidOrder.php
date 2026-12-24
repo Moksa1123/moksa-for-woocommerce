@@ -33,8 +33,8 @@ final class PaidOrder {
 		return self::record( $order, $transaction_id, 0 );
 	}
 
-	/** $attempt：第幾次背景重試，0 是金流通知當下。 */
-	private static function record( \WC_Order $order, string $transaction_id, int $attempt ): bool {
+	/** $attempt：第幾次背景重試，0 是金流通知當下。$amount：通知當下核對過的金額，重試時才給。 */
+	private static function record( \WC_Order $order, string $transaction_id, int $attempt, ?float $amount = null ): bool {
 		$lock = 'moksafowo_paid_' . $order->get_id();
 		$mine = isset( self::$locks[ $lock ] );
 		if ( ! $mine && ! \Moksafowo\Modules\Shared\Lock::acquire_wait( $lock, 120, 50, 200 ) ) {
@@ -48,8 +48,9 @@ final class PaidOrder {
 				]
 			);
 			// 記住是哪個付款方式收的錢：等待期間顧客可能換了付款方式。
-			$key = [ $order->get_id(), $transaction_id, (string) $order->get_payment_method() ];
-			if ( ! \Moksafowo\Modules\Shared\RetryQueue::next( self::RETRY_HOOK, $key, $attempt + 1, self::RETRY_DELAYS ) ) {
+			$key     = [ $order->get_id(), $transaction_id, (string) $order->get_payment_method() ];
+			$checked = (string) ( $amount ?? (float) $order->get_total() );
+			if ( ! \Moksafowo\Modules\Shared\RetryQueue::next( self::RETRY_HOOK, $key, $attempt + 1, self::RETRY_DELAYS, [ $checked ] ) ) {
 				$fresh = self::reload( $order );
 				if ( ! $fresh->is_paid() && ! self::is_received( $fresh, $transaction_id ) ) {
 					PaymentReview::add( $fresh, $transaction_id );
@@ -60,15 +61,19 @@ final class PaidOrder {
 		try {
 			$fresh                  = self::reload( $order );
 			[ $provider, $sandbox ] = self::provider( $order );
-			if ( self::second_payment( $fresh, $provider, $transaction_id, $sandbox ) || $fresh->is_paid() ) {
+			if ( self::second_payment( $fresh, $provider, $transaction_id, $sandbox ) ) {
+				return false;
+			}
+			if ( $fresh->is_paid() ) {
+				self::received_after_paid( $fresh, $transaction_id, (float) $order->get_total() );
 				return false;
 			}
 			if ( $attempt > 0 ) {
-				return self::record_late( $fresh, $transaction_id );
+				return self::record_late( $fresh, $transaction_id, $amount );
 			}
 			$held = 'yes' === $fresh->get_meta( Keys::PAID_AFTER_CANCEL ) && $fresh->has_status( 'on-hold' );
 			if ( ! $held && ! $fresh->has_status( 'cancelled' ) ) {
-				self::remember( $order, $transaction_id, self::received_trades( $fresh ) );
+				self::remember( $order, $transaction_id, $fresh, (float) $order->get_total() );
 				$order->payment_complete( $transaction_id );
 				return true;
 			}
@@ -82,7 +87,7 @@ final class PaidOrder {
 	}
 
 	/** 隔了一段時間才補記：店家可能已經處理過，只有還在等付款的單才入帳，其他的不改狀態、請店家核對。 */
-	private static function record_late( \WC_Order $order, string $transaction_id ): bool {
+	private static function record_late( \WC_Order $order, string $transaction_id, ?float $amount ): bool {
 		if ( self::is_received( $order, $transaction_id ) ) {
 			return false;
 		}
@@ -90,14 +95,31 @@ final class PaidOrder {
 			PaymentReview::add( $order, $transaction_id );
 			return false;
 		}
-		self::remember( $order, $transaction_id );
+		if ( null !== $amount && round( $amount, 2 ) !== round( (float) $order->get_total(), 2 ) ) {
+			self::hold_mismatch( $order, $transaction_id, self::mismatch_note( $order, $transaction_id, $amount ), false, $amount );
+			return false;
+		}
+		self::remember( $order, $transaction_id, null, (float) $order->get_total() );
 		$order->payment_complete( $transaction_id );
 		return true;
 	}
 
+	/** 收款之後訂單金額才改過，要店家核對的備註。 */
+	public static function mismatch_note( \WC_Order $order, string $transaction_id, float $amount ): string {
+		return \Moksafowo\Order\Note::build(
+			/* translators: %s: order number */
+			sprintf( __( 'Check the payment amount of order #%s', 'moksa-for-woocommerce' ), $order->get_order_number() ),
+			[
+				__( 'Amount', 'moksa-for-woocommerce' ) => wc_format_decimal( $amount, '', true ),
+				__( 'Order total', 'moksa-for-woocommerce' ) => wc_format_decimal( $order->get_total(), '', true ),
+				__( 'Transaction ID', 'moksa-for-woocommerce' ) => $transaction_id,
+			]
+		);
+	}
+
 	/** 這筆早就收過，之後才取消或退款；別筆的不算，退款後重付也要記得到。 */
 	private static function is_received( \WC_Order $order, string $transaction_id ): bool {
-		if ( '' !== $transaction_id && ( is_array( $order->get_meta( Keys::PAID_TRADES ) ) || $order->get_refunds() ) ) {
+		if ( '' !== $transaction_id && ( null !== TradeLog::booked( $order ) || $order->get_refunds() ) ) {
 			return in_array( $transaction_id, self::received_trades( $order ), true );
 		}
 		return ( $order->get_date_paid() || 'yes' === $order->get_meta( Keys::PAID_AFTER_CANCEL ) )
@@ -122,11 +144,11 @@ final class PaidOrder {
 
 	/**
 	 * 收到錢但金額和訂單不同：轉保留請店家核對，並記下這筆；核對前又收到另一筆會提醒，不會當成正常付清。
-	 * 測試模式的通知簽章擋不住偽造，只轉保留。
+	 * 測試模式的通知簽章擋不住偽造，只轉保留。$amount 是實收金額，讀不到就不給。
 	 */
-	public static function hold_mismatch( \WC_Order $order, string $transaction_id, string $note, bool $sandbox = false ): void {
+	public static function hold_mismatch( \WC_Order $order, string $transaction_id, string $note, bool $sandbox = false, ?float $amount = null ): void {
 		if ( ! $sandbox && '' !== $transaction_id && ! $order->is_paid() ) {
-			self::remember( $order, $transaction_id );
+			self::remember( $order, $transaction_id, null, $amount );
 			$order->set_transaction_id( $transaction_id );
 			$order->update_meta_data( Keys::PAID_AFTER_CANCEL, 'yes' );
 			// 已經是保留時，改狀態不會寫備註。
@@ -207,27 +229,46 @@ final class PaidOrder {
 			&& ! ( $order->is_paid() && $transaction_id === (string) $order->get_transaction_id() );
 	}
 
-	/** 入帳時記下交易編號，由呼叫端儲存訂單；$earlier 是之前記過的，null 表示從訂單讀。 */
-	public static function remember( \WC_Order $order, string $transaction_id, ?array $earlier = null ): void {
-		$trades = $earlier ?? self::received_trades( $order );
+	/** 這筆的錢已經退完，或本來就沒收到。清單沒有這筆的，看退款合計有沒有達到訂單金額。 */
+	private static function is_returned( \WC_Order $order, string $transaction_id ): bool {
+		$state = TradeLog::state( $order, $transaction_id )[0];
+		if ( '' !== $state ) {
+			return in_array( $state, [ TradeLog::RETURNED, TradeLog::UNPAID ], true );
+		}
+		$returned = round( (float) $order->get_total_refunded(), 2 );
+		return $returned > 0 && $returned >= round( (float) $order->get_total(), 2 );
+	}
+
+	/**
+	 * 入帳時記下這筆，由呼叫端儲存訂單。
+	 *
+	 * @param \WC_Order      $order          訂單。
+	 * @param string         $transaction_id 交易編號。
+	 * @param \WC_Order|null $from           從哪一份訂單讀之前記過的，預設就是 $order。
+	 * @param float|null     $amount         實收金額；不知道就不給，不要拿訂單金額代替。
+	 */
+	public static function remember( \WC_Order $order, string $transaction_id, ?\WC_Order $from = null, ?float $amount = null ): void {
+		$from ??= $order;
+		$trades = self::received_trades( $from );
 		if ( '' === $transaction_id || in_array( $transaction_id, $trades, true ) ) {
 			return;
 		}
-		$trades[] = $transaction_id;
-		$order->update_meta_data(
-			Keys::PAID_TRADES,
-			[
-				'order'  => $order->get_id(),
-				'trades' => array_slice( $trades, -20 ),
-			]
-		);
+		[ $via, $sandbox ] = self::provider( $order );
+		$row               = [ 'via' => $via ];
+		if ( $sandbox ) {
+			$row['test'] = true;
+		}
+		if ( null !== $amount ) {
+			$row['amount'] = $amount;
+		}
+		TradeLog::book( $order, $transaction_id, $row, $trades, $from );
 	}
 
-	/** @return string[] 這張單收過錢的交易編號；欄位可能是從別張單複製來的，訂單 ID 不同就不算。 */
+	/** @return string[] 這張單收過錢的交易編號。 */
 	private static function received_trades( \WC_Order $order ): array {
-		$log = $order->get_meta( Keys::PAID_TRADES );
-		if ( is_array( $log ) ) {
-			return $order->get_id() === (int) ( $log['order'] ?? 0 ) ? array_map( 'strval', (array) ( $log['trades'] ?? [] ) ) : [];
+		$booked = TradeLog::booked( $order );
+		if ( null !== $booked ) {
+			return $booked;
 		}
 		// 沒有清單、付款後退過款的訂單：綠界和 TapPay 的交易編號只在入帳時寫入，就是收過錢的那筆。
 		// 藍新取號、Shopline 建立交易時就會寫入，不能這樣推斷，否則會漏掉還沒入帳的付款。
@@ -235,6 +276,98 @@ final class PaidOrder {
 		$sure   = str_starts_with( $method, 'moksafowo_ecpay' ) || str_starts_with( $method, 'moksafowo_tappay' );
 		$txn    = (string) $order->get_transaction_id();
 		return $sure && '' !== $txn && $order->get_date_paid() && $order->get_refunds() ? [ $txn ] : [];
+	}
+
+	/**
+	 * 訂單剛變成已付款：前面收過的錢還沒退，就提醒店家。
+	 * 這時訂單正在儲存，只用傳進來的這份，不重讀、不拿鎖、不改狀態。
+	 */
+	public static function check_earlier( $order_id, $from, $to, $order = null ): void {
+		if ( ! $order instanceof \WC_Order || ! $order->is_paid() || in_array( $from, wc_get_is_paid_statuses(), true ) ) {
+			return;
+		}
+		self::remind_all_earlier( $order );
+	}
+
+	/** 收到錢之前就把交易編號寫進訂單的金流；其他家的交易編號，都是收到錢或授權成功才寫。 */
+	private const NUMBER_FIRST = [ 'moksafowo_newebpay', 'moksafowo_paynow', 'moksafowo_shopline' ];
+
+	/** 訂單現在的交易編號只是取號或沒付成的，還沒收到錢。 */
+	private static function is_only_number( \WC_Order $order ): bool {
+		$method = (string) $order->get_payment_method();
+		foreach ( self::NUMBER_FIRST as $prefix ) {
+			if ( str_starts_with( $method, $prefix ) ) {
+				return ! isset( TradeLog::all( $order )[ (string) $order->get_transaction_id() ] );
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * 店家先把訂單改成已付款，這筆取過號的錢才真的收到：記下來，前面那筆還沒退就提醒。
+	 * 前面沒收過別筆的不用記，清單維持原樣。
+	 */
+	public static function received_after_paid( \WC_Order $order, string $transaction_id, ?float $amount = null ): void {
+		if ( '' === $transaction_id || $transaction_id !== (string) $order->get_transaction_id() || ! $order->is_paid()
+			|| ! TradeLog::all( $order ) || ! self::is_only_number( $order ) || self::provider( $order )[1] ) {
+			return;
+		}
+		self::remember( $order, $transaction_id, null, $amount );
+		$order->save_meta_data();
+		self::remind_all_earlier( $order );
+	}
+
+	private static function remind_all_earlier( \WC_Order $order ): void {
+		$current = (string) $order->get_transaction_id();
+		$list    = TradeLog::all( $order );
+		unset( $list[ $current ] );
+		// 現在付清的這筆提醒過，就是店家已經知道有兩筆；測試模式付清的、這筆還沒收到錢的不提醒。
+		if ( '' === $current || ! $list || in_array( $current, self::alerted( $order ), true ) || self::provider( $order )[1] || self::is_only_number( $order ) ) {
+			return;
+		}
+		foreach ( array_filter( $list, static fn( array $row ): bool => empty( $row['test'] ) ) as $id => $row ) {
+			self::remind_earlier( $order, (string) $id, (string) ( $row['via'] ?? '' ) );
+		}
+	}
+
+	/** @return string[] 已提醒過的交易編號。 */
+	private static function alerted( \WC_Order $order ): array {
+		return array_filter( explode( ',', (string) $order->get_meta( Keys::DUPLICATE_PAYMENT_ALERTED ) ) );
+	}
+
+	/** 前面那筆還沒退：備註、寄信、列入核對；看不出退了沒有：不寄信。記號和 duplicate_payment() 共用，同一筆只提醒一次。 */
+	private static function remind_earlier( \WC_Order $order, string $transaction_id, string $provider ): void {
+		[ $state, $left ] = TradeLog::state( $order, $transaction_id );
+		$provider         = '' !== $provider ? $provider : __( 'provider not recorded', 'moksa-for-woocommerce' );
+		if ( TradeLog::UNSURE === $state ) {
+			$message = sprintf(
+				/* translators: 1: payment provider name, 2: transaction ID of the earlier payment, 3: transaction ID the order is now paid with */
+				__( 'This order was paid before (%1$s, transaction %2$s) and has now been paid again with transaction %3$s. Some refunds were made, but it is not clear whether the earlier payment was fully refunded. Please check it.', 'moksa-for-woocommerce' ),
+				$provider,
+				$transaction_id,
+				(string) $order->get_transaction_id()
+			);
+			if ( self::note_once( $order, $transaction_id, $message ) ) {
+				PaymentReview::add_duplicate( $order, $transaction_id );
+			}
+			return;
+		}
+		if ( TradeLog::KEPT !== $state ) {
+			return;
+		}
+		$message = sprintf(
+			/* translators: 1: payment provider name, 2: transaction ID of the earlier payment, 3: amount not refunded yet, 4: transaction ID the order is now paid with */
+			__( 'The customer may have been charged twice: an earlier payment on this order (%1$s, transaction %2$s, not refunded: %3$s) is still there, and the order has now been paid again with transaction %4$s. Check both payments and refund the extra one. If you already refunded it in the payment provider dashboard, add a manual refund to this order.', 'moksa-for-woocommerce' ),
+			$provider,
+			$transaction_id,
+			null === $left ? __( 'amount not recorded', 'moksa-for-woocommerce' ) : wc_format_decimal( $left, wc_get_price_decimals(), true ),
+			(string) $order->get_transaction_id()
+		);
+		if ( self::note_once( $order, $transaction_id, $message ) ) {
+			PaymentReview::add_duplicate( $order, $transaction_id );
+			/* translators: %s: order number */
+			self::mail( $order, sprintf( __( 'Order #%s may have been charged twice', 'moksa-for-woocommerce' ), $order->get_order_number() ), $message );
+		}
 	}
 
 	/** 訂單取消後才收到錢、保留中等店家核對，而且收到的不是這筆。 */
@@ -264,12 +397,19 @@ final class PaidOrder {
 
 	/**
 	 * 訂單已改用別的付款方式，卻收到這家的付款成功（呼叫端已驗過簽章）：訂單不動，通知店家核對。
-	 * $recorded：呼叫端確定這筆不用再提醒（true）或要提醒（false）；取號時就寫入交易編號、或自己有收款清單的金流，以呼叫端的判斷為準。
+	 * 記過的那筆，是訂單現在的付款、或已經退掉的，不用提醒；沒退款就又用別家付清的，錢收了兩次，要提醒。
+	 * $recorded：這筆有沒有記過。取號時就寫入交易編號、或自己有收款清單的金流，以呼叫端的判斷為準。
 	 */
 	public static function other_method_payment( \WC_Order $order, string $provider, string $transaction_id, bool $sandbox = false, ?bool $recorded = null ): void {
-		$order = self::take_turn( $order );
-		$same  = $transaction_id === (string) $order->get_transaction_id();
-		if ( '' === $transaction_id || ( $recorded ?? ( $same || self::is_closed( $order, $transaction_id ) ) ) ) {
+		$order      = self::take_turn( $order );
+		$same       = $transaction_id === (string) $order->get_transaction_id();
+		$recorded ??= $same || self::is_closed( $order, $transaction_id );
+		if ( '' === $transaction_id || ( $recorded && ( $same || self::is_returned( $order, $transaction_id ) ) ) ) {
+			return;
+		}
+		// 看不出退了沒有的，備註並列入核對，不寄信。
+		if ( ! $sandbox && ! $same && $order->is_paid() && TradeLog::UNSURE === TradeLog::state( $order, $transaction_id )[0] ) {
+			self::remind_earlier( $order, $transaction_id, $provider );
 			return;
 		}
 		if ( ! $same && ( $order->is_paid() || $order->has_status( 'refunded' ) || self::holds_other_payment( $order, $transaction_id ) ) ) {
@@ -373,7 +513,7 @@ final class PaidOrder {
 	private const RETRY_DELAYS = [ 3, 10, 30, 120, 360 ];
 
 	// 簽章與金額已在呼叫前驗過。
-	public static function retry( $order_id, $transaction_id = '', $method = '', $attempt = 1 ): void {
+	public static function retry( $order_id, $transaction_id = '', $method = '', $attempt = 1, $amount = null ): void {
 		$order = wc_get_order( absint( $order_id ) );
 		if ( ! $order instanceof \WC_Order ) {
 			return;
@@ -390,7 +530,7 @@ final class PaidOrder {
 			self::end_turn( $order );
 			return;
 		}
-		if ( self::record( $order, (string) $transaction_id, max( 1, (int) $attempt ) ) ) {
+		if ( self::record( $order, (string) $transaction_id, max( 1, (int) $attempt ), is_numeric( $amount ) ? (float) $amount : null ) ) {
 			$order->add_order_note( __( 'The payment was recorded by a scheduled retry because another request was handling this order when the payment notice arrived.', 'moksa-for-woocommerce' ) );
 		}
 	}
@@ -512,7 +652,7 @@ final class PaidOrder {
 		}
 
 		if ( '' !== $transaction_id ) {
-			self::remember( $order, $transaction_id, self::received_trades( self::reload( $order ) ) );
+			self::remember( $order, $transaction_id, self::reload( $order ), (float) $order->get_total() );
 			$order->set_transaction_id( $transaction_id );
 		}
 		$order->update_meta_data( Keys::PAID_AFTER_CANCEL, 'yes' );

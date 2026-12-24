@@ -100,8 +100,9 @@ final class Plugin {
 		add_filter( 'woocommerce_order_query_args', [ Order\Lookup::class, 'translate' ] );
 		add_filter( 'woocommerce_order_data_store_cpt_get_orders_query', [ Order\Lookup::class, 'translate_cpt' ], 10, 2 );
 		// Action Scheduler 在背景執行，不能只在模組啟用時掛。
-		add_action( 'moksafowo_paid_order_retry', [ Modules\Shared\Gateways\PaidOrder::class, 'retry' ], 10, 4 );
+		add_action( 'moksafowo_paid_order_retry', [ Modules\Shared\Gateways\PaidOrder::class, 'retry' ], 10, 5 );
 		add_action( 'woocommerce_order_status_changed', [ Modules\Shared\Gateways\PaidOrder::class, 'leave_hold' ], 10, 4 );
+		add_action( 'woocommerce_order_status_changed', [ Modules\Shared\Gateways\PaidOrder::class, 'check_earlier' ], 20, 4 );
 		add_action( 'moksafowo_notice_digest_send', [ Modules\Shared\Gateways\NoticeDigest::class, 'send' ] );
 		if ( is_admin() ) {
 			Modules\Shared\Gateways\PaymentReview::init();
