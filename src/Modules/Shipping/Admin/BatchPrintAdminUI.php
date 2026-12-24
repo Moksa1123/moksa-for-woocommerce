@@ -93,6 +93,7 @@ final class BatchPrintAdminUI {
 		if ( ! in_array( $column, [ 'moksafowo_shipping_label_no', 'moksafowo_shipping_method' ], true ) ) {
 			return;
 		}
+		self::prime_classic_list();
 		$order = wc_get_order( $post_id );
 		if ( ! $order instanceof \WC_Order ) {
 			echo '—';
@@ -104,6 +105,24 @@ final class BatchPrintAdminUI {
 			return;
 		}
 		echo wp_kses_post( self::label_cell( $order ) );
+	}
+
+	/** 傳統訂單列表不會預載訂單品項，每張單要各查幾次；第一次畫欄位時整頁一次讀完。HPOS 列表由 WooCommerce 自己預載。 */
+	private static function prime_classic_list(): void {
+		static $done = false;
+		if ( $done ) {
+			return;
+		}
+		$done  = true;
+		$query = $GLOBALS['wp_query'] ?? null;
+		$ids   = $query instanceof \WP_Query ? array_map( 'intval', wp_list_pluck( array_filter( (array) $query->posts, static fn( $post ): bool => $post instanceof \WP_Post && 'shop_order' === $post->post_type ), 'ID' ) ) : [];
+		if ( count( $ids ) < 2 ) {
+			return;
+		}
+		$store = \WC_Data_Store::load( 'order' );
+		if ( $store->has_callable( 'prime_caches_for_orders' ) ) {
+			$store->prime_caches_for_orders( array_values( $ids ), [] );
+		}
 	}
 
 	private static function find_method_label( \WC_Order $order ): string {
@@ -560,7 +579,18 @@ final class BatchPrintAdminUI {
 		if ( ! self::is_orders_screen() ) {
 			return;
 		}
-		$key      = 'moksafowo_bp_problems_' . get_current_user_id();
+		$user = get_current_user_id();
+		if ( ! wp_using_ext_object_cache() ) {
+			\Moksafowo\Settings\Preload::prime(
+				[
+					'_transient_moksafowo_bp_problems_' . $user,
+					'_transient_timeout_moksafowo_bp_problems_' . $user,
+					'_transient_moksafowo_bp_skipped_' . $user,
+					'_transient_timeout_moksafowo_bp_skipped_' . $user,
+				]
+			);
+		}
+		$key      = 'moksafowo_bp_problems_' . $user;
 		$problems = get_transient( $key );
 		if ( is_array( $problems ) ) {
 			delete_transient( $key );
@@ -570,7 +600,7 @@ final class BatchPrintAdminUI {
 				wp_kses_post( implode( '', array_map( static fn( $line ): string => '<li>' . esc_html( (string) $line ) . '</li>', $problems ) ) )
 			);
 		}
-		$key = 'moksafowo_bp_skipped_' . get_current_user_id();
+		$key = 'moksafowo_bp_skipped_' . $user;
 		if ( false === get_transient( $key ) ) {
 			return;
 		}

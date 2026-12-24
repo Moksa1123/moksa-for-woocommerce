@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Moksa for WooCommerce\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
-"PO-Revision-Date: 2026-12-23 00:00+0800\n"
+"PO-Revision-Date: 2026-12-24 00:00+0800\n"
 "Last-Translator: Moksa <support@moksaweb.com>\n"
 "Language-Team: Traditional Chinese (Taiwan)\n"
 "Language: zh_TW\n"
@@ -263,21 +263,21 @@ msgstr "不存在的提示樣板：%s"
 #: src/Modules/OrderLookup/Ability.php:1359
 #: src/Modules/OrderLookup/AddOrderNote.php:16
 #: src/Modules/Payuni/Embed/Embed.php:395
-#: src/Modules/Payuni/PayuniPayment.php:217
+#: src/Modules/Payuni/PayuniPayment.php:220
 #: src/Modules/PayuniShipping/Operations/PrintProxy.php:89
 #: src/Modules/Sf/Admin/OrderCard.php:241
 #: src/Modules/Shared/Admin/PaymentQuery.php:51
-#: src/Modules/Shared/Gateways/PaymentReview.php:244
+#: src/Modules/Shared/Gateways/PaymentReview.php:311
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:344
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:362
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:377
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:413
 #: src/Modules/Shared/Invoice/OrderListColumn.php:106
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:297
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:388
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:441
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:516
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:596
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:316
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:407
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:460
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:535
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:626
 #: src/Modules/Shipping/Admin/ListCreateButton.php:70
 #: src/Modules/Shipping/Statuses/LegacyStatuses.php:81
 #: src/Modules/SmilepayShipping/Admin/OrderMetaBox.php:35
@@ -2806,7 +2806,7 @@ msgstr "確認執行"
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:125
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:185
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:191
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:234
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:253
 #: src/Settings/KitScreen.php:645
 msgid "Cancel"
 msgstr "取消"
@@ -3036,11 +3036,11 @@ msgstr "Amego 發票已作廢 (#%1$s)：%2$s"
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:146
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:171
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:196
-#: src/Modules/Paynow/Api/IpnHandler.php:356
+#: src/Modules/Paynow/Api/IpnHandler.php:358
 #: src/Modules/Paynow/Gateways/AbstractPaynowGateway.php:153
 #: src/Modules/PaynowInvoice/Operations/Invalid.php:62
 #: src/Modules/Pchomepay/Gateways/AbstractPchomepayGateway.php:164
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:490
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:497
 #: src/Modules/ShoplinePayments/Gateways/TradePayload.php:84
 #: src/Modules/Smilepay/Gateways/AbstractSmilepayGateway.php:258
 #: src/Modules/Tappay/Gateways/Credit.php:407
@@ -3498,7 +3498,7 @@ msgid "Look up another order"
 msgstr "查其他訂單"
 
 #: src/Modules/CustomerService/Module.php:101
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:275
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:294
 msgid "Close"
 msgstr "關閉"
 
@@ -3514,13 +3514,14 @@ msgid "Unpaid"
 msgstr "未付款"
 
 #: src/Modules/CustomerService/Module.php:104
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:228
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:247
 #: src/Modules/Shipping/Statuses/Registrar.php:157
 msgid "Order status"
 msgstr "訂單狀態"
 
 #: src/Modules/CustomerService/Module.php:105
 #: src/Modules/NewebpayShipping/Operations/PickupNotice.php:175
+#: src/Modules/Shared/Gateways/PaidOrder.php:142
 msgid "Order total"
 msgstr "訂單金額"
 
@@ -3571,7 +3572,7 @@ msgstr "超商繳費代碼"
 #: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:70
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:62
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:67
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:227
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:246
 msgid "Shipping method"
 msgstr "運送方式"
 
@@ -3964,7 +3965,7 @@ msgid "Payment information"
 msgstr "金流資訊"
 
 #. translators: %s: site name
-#: src/Modules/Ecpay/Api/BindHandler.php:72
+#: src/Modules/Ecpay/Api/BindHandler.php:73
 #: src/Modules/Ecpay/Gateways/AbstractEcpayGateway.php:191
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:366
 #: src/Modules/Paynow/Gateways/AbstractPaynowGateway.php:142
@@ -3975,8 +3976,8 @@ msgstr "金流資訊"
 msgid "%s order"
 msgstr "%s 訂單"
 
-#: src/Modules/Ecpay/Api/BindHandler.php:84
-#: src/Modules/Ecpay/Api/BindHandler.php:89
+#: src/Modules/Ecpay/Api/BindHandler.php:85
+#: src/Modules/Ecpay/Api/BindHandler.php:90
 #: src/Modules/Ecpay/Gateways/AbstractEcpayGateway.php:48
 #: src/Modules/Ecpay/Gateways/CreditBind.php:274
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:248
@@ -4019,120 +4020,120 @@ msgstr "%s 訂單"
 msgid "The order could not be found."
 msgstr "找不到訂單。"
 
-#: src/Modules/Ecpay/Api/BindHandler.php:95
+#: src/Modules/Ecpay/Api/BindHandler.php:96
 #: src/Modules/ShoplinePayments/Gateways/CardGateway.php:137
 #: src/Modules/ShoplinePayments/Gateways/CardGateway.php:346
 msgid "The card details were not received. Please enter the card again."
 msgstr "沒有收到信用卡資料，請重新輸入卡號。"
 
-#: src/Modules/Ecpay/Api/BindHandler.php:99
+#: src/Modules/Ecpay/Api/BindHandler.php:100
 #: src/Modules/ShoplinePayments/Gateways/CardGateway.php:350
 #: src/Modules/Tappay/Gateways/Credit.php:162
 msgid "You have changed or tried to change your card too many times today. Please try again tomorrow or contact the store."
 msgstr "你今天換卡或嘗試換卡的次數太多了，請明天再試或聯絡商店。"
 
 #. translators: %s: ECPay message
-#: src/Modules/Ecpay/Api/BindHandler.php:114
+#: src/Modules/Ecpay/Api/BindHandler.php:115
 #, php-format
 msgid "ECPay could not save the card: %s"
 msgstr "綠界綁卡失敗：%s"
 
-#: src/Modules/Ecpay/Api/BindHandler.php:118
-#: src/Modules/Ecpay/Api/BindHandler.php:125
-#: src/Modules/Ecpay/Api/BindHandler.php:177
+#: src/Modules/Ecpay/Api/BindHandler.php:119
+#: src/Modules/Ecpay/Api/BindHandler.php:126
+#: src/Modules/Ecpay/Api/BindHandler.php:178
 #: src/Modules/Ecpay/Gateways/CreditBind.php:242
-#: src/Modules/Newebpay/Api/PeriodHandler.php:76
+#: src/Modules/Newebpay/Api/PeriodHandler.php:78
 #: src/Modules/Newebpay/Api/SignupMandate.php:92
 #: src/Modules/ShoplinePayments/Blocks/ShoplinePaymentsBlocksMethod.php:49
 #: src/Modules/ShoplinePayments/Module.php:110
 msgid "The card payment did not go through. Please check the card and try again."
 msgstr "刷卡沒有成功，請確認卡片資料後再試一次。"
 
-#: src/Modules/Ecpay/Api/BindHandler.php:124
+#: src/Modules/Ecpay/Api/BindHandler.php:125
 msgid "ECPay returned a payment that belongs to another order, so this order was not marked as paid."
 msgstr "綠界回傳的是另一張訂單的付款，這張訂單沒有標成已付款。"
 
-#: src/Modules/Ecpay/Api/BindHandler.php:233
+#: src/Modules/Ecpay/Api/BindHandler.php:234
 msgid "ECPay sent a simulated payment notice from its merchant dashboard. The order was not marked as paid."
 msgstr "綠界送來的是廠商後台「模擬付款」通知，訂單沒有標為已付款。"
 
-#: src/Modules/Ecpay/Api/BindHandler.php:245
+#: src/Modules/Ecpay/Api/BindHandler.php:246
 msgid "ECPay is still confirming this card payment. Check the payment in the ECPay dashboard before shipping."
 msgstr "綠界還在確認這筆刷卡結果，請先到綠界廠商後台確認付款再出貨。"
 
 #. translators: 1: ECPay message, 2: code
-#: src/Modules/Ecpay/Api/BindHandler.php:252
+#: src/Modules/Ecpay/Api/BindHandler.php:253
 #, php-format
 msgid "The ECPay card payment failed: %1$s (code %2$d)"
 msgstr "綠界刷卡失敗：%1$s（代碼 %2$d）"
 
 #. translators: 1: amount, 2: ECPay message
-#: src/Modules/Ecpay/Api/BindHandler.php:300
+#: src/Modules/Ecpay/Api/BindHandler.php:306
 #, php-format
 msgid "The card was saved, but the NT$%1$d card check could not be cancelled automatically: %2$s. Cancel it in the ECPay dashboard."
 msgstr "卡片已綁定，但 NT$%1$d 的驗卡授權無法自動取消：%2$s。請到綠界廠商後台放棄這筆授權。"
 
-#: src/Modules/Ecpay/Api/BindHandler.php:307
+#: src/Modules/Ecpay/Api/BindHandler.php:313
 msgid "The card was saved with ECPay for subscription renewals."
 msgstr "已在綠界綁定信用卡，供訂閱續扣使用。"
 
 #. translators: 1: paid amount, 2: order total
-#: src/Modules/Ecpay/Api/BindHandler.php:317
+#: src/Modules/Ecpay/Api/BindHandler.php:324
 #: src/Modules/Ecpay/Api/IpnHandler.php:151
 #, php-format
 msgid "ECPay reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order."
 msgstr "綠界回報的付款金額 %1$s 與訂單金額 %2$s 不符，請先核對款項再出貨。"
 
 #. translators: 1: ECPay trade number, 2: card last four digits
-#: src/Modules/Ecpay/Api/BindHandler.php:330
+#: src/Modules/Ecpay/Api/BindHandler.php:339
 #, php-format
 msgid "ECPay card payment completed — trade number %1$s (card ending %2$s)"
 msgstr "綠界刷卡成功，交易編號 %1$s（卡號末四碼 %2$s）"
 
 #. translators: 1: ECPay message, 2: code
-#: src/Modules/Ecpay/Api/BindHandler.php:364
+#: src/Modules/Ecpay/Api/BindHandler.php:373
 #, php-format
 msgid "The customer tried to change the card, but ECPay could not check the new card: %1$s (code %2$d). The subscription still uses the current payment method."
 msgstr "顧客嘗試換卡，但綠界無法驗證新卡：%1$s（代碼 %2$d）。訂閱仍使用原本的付款方式。"
 
 #. translators: 1: ECPay status, 2: amount
-#: src/Modules/Ecpay/Api/BindHandler.php:382
+#: src/Modules/Ecpay/Api/BindHandler.php:391
 #, php-format
 msgid "A card change result from ECPay could not be confirmed (status %1$s, amount %2$d), so the subscription still uses the current payment method."
 msgstr "無法向綠界確認換卡結果（狀態 %1$s，金額 %2$d），訂閱仍使用原本的付款方式。"
 
-#: src/Modules/Ecpay/Api/BindHandler.php:395
+#: src/Modules/Ecpay/Api/BindHandler.php:404
 #: src/Modules/ShoplinePayments/Api/WebhookHandler.php:297
 msgid "A card change finished after this subscription ended, so the card was not saved."
 msgstr "換卡完成時這個訂閱已經結束，所以沒有儲存這張卡。"
 
 #. translators: %s: card last four digits
-#: src/Modules/Ecpay/Api/BindHandler.php:413
+#: src/Modules/Ecpay/Api/BindHandler.php:422
 #: src/Modules/ShoplinePayments/Api/WebhookHandler.php:326
 #, php-format
 msgid "The customer changed the card for this subscription. Renewals now use the card ending %s."
 msgstr "顧客已更換這個訂閱的信用卡，之後續扣改用末四碼 %s 的卡。"
 
 #. translators: 1: amount, 2: ECPay message, 3: ECPay trade number
-#: src/Modules/Ecpay/Api/BindHandler.php:427
+#: src/Modules/Ecpay/Api/BindHandler.php:436
 #, php-format
 msgid "The NT$%1$d card check could not be cancelled automatically: %2$s. Cancel trade %3$s in the ECPay dashboard before it is captured."
 msgstr "NT$%1$d 的驗卡授權無法自動取消：%2$s。請在請款前到綠界後台取消交易 %3$s。"
 
 #. translators: %s: subscription number
-#: src/Modules/Ecpay/Api/BindHandler.php:435
+#: src/Modules/Ecpay/Api/BindHandler.php:444
 #, php-format
 msgid "A card check needs to be cancelled (subscription #%s)"
 msgstr "有一筆驗卡授權需要取消（訂閱 #%s）"
 
 #. translators: %s: error message
-#: src/Modules/Ecpay/Api/BindHandler.php:449
+#: src/Modules/Ecpay/Api/BindHandler.php:458
 #, php-format
 msgid "ECPay reported a card payment, but it could not be confirmed with ECPay (%s). Check the payment in the ECPay dashboard before shipping."
 msgstr "綠界通知刷卡成功，但向綠界查詢時無法確認（%s）。請先到綠界廠商後台確認付款再出貨。"
 
 #. translators: 1: ECPay status, 2: amount
-#: src/Modules/Ecpay/Api/BindHandler.php:461
+#: src/Modules/Ecpay/Api/BindHandler.php:470
 #, php-format
 msgid "An ECPay payment notice did not match the transaction at ECPay (status %1$s, amount %2$d), so the order was not marked as paid."
 msgstr "綠界付款通知與綠界端的交易對不上（狀態 %1$s，金額 %2$d），訂單沒有標為已付款。"
@@ -6042,7 +6043,7 @@ msgstr "查詢失敗："
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:350
 #: src/Modules/Linepay/LinePay.php:197
 #: src/Modules/Payuni/Embed/Embed.php:381
-#: src/Modules/Payuni/PayuniPayment.php:209
+#: src/Modules/Payuni/PayuniPayment.php:212
 #: src/Modules/Shared/Admin/PaymentQuery.php:113
 msgid "Connection error. Please try again later."
 msgstr "連線錯誤，請稍後再試。"
@@ -6167,7 +6168,7 @@ msgstr "取貨門市"
 #: src/Modules/PayuniShipping/Frontend/CustomerOrderView.php:132
 #: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:69
 #: src/Modules/Sf/Api/Payloads.php:118
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:226
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:245
 #: src/Modules/SmilepayShipping/Frontend/CustomerOrderView.php:116
 msgid "Recipient"
 msgstr "收件人"
@@ -6294,7 +6295,7 @@ msgstr "7-11"
 #: src/Modules/PayuniShipping/Providers/TCat/HDUnified.php:64
 #: src/Modules/PayuniShipping/Utils/GoodsType.php:16
 #: src/Modules/Sf/Methods/Home.php:39
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:249
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:268
 #: src/Modules/Shipping/Methods/AbstractShippingMethod.php:66
 #: src/Modules/Shipping/Temp/ProductTemp.php:203
 #: src/Modules/SmilepayShipping/Methods/Tcat.php:40
@@ -6311,7 +6312,7 @@ msgstr "常溫"
 #: src/Modules/PayuniShipping/Providers/SevenEleven/C2CUnified.php:64
 #: src/Modules/PayuniShipping/Providers/TCat/HDUnified.php:66
 #: src/Modules/PayuniShipping/Utils/GoodsType.php:18
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:251
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:270
 #: src/Modules/Shipping/Temp/ProductTemp.php:202
 #: src/Modules/SmilepayShipping/Methods/Tcat.php:42
 #: src/Modules/SmilepayShipping/Methods/TcatFreeze.php:36
@@ -6381,7 +6382,7 @@ msgstr "向黑貓申報的包裹尺寸。實際包裹比申報的大時，黑貓
 #: src/Modules/Ktj/Support/Bln.php:58
 #: src/Modules/PayuniShipping/Providers/TCat/HDUnified.php:65
 #: src/Modules/PayuniShipping/Utils/GoodsType.php:20
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:250
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:269
 #: src/Modules/Shipping/Temp/ProductTemp.php:201
 #: src/Modules/SmilepayShipping/Methods/Tcat.php:41
 #: src/Modules/SmilepayShipping/Methods/TcatRefrige.php:36
@@ -6744,9 +6745,9 @@ msgstr "綠界物流編號"
 
 #: src/Modules/EcpayShipping/Webhook/IpnHandler.php:103
 #: src/Modules/Linepay/Api/PaymentRequest.php:260
-#: src/Modules/Linepay/Api/PaymentRequest.php:580
-#: src/Modules/Linepay/Api/PaymentRequest.php:682
-#: src/Modules/Linepay/Api/PaymentRequest.php:1184
+#: src/Modules/Linepay/Api/PaymentRequest.php:586
+#: src/Modules/Linepay/Api/PaymentRequest.php:688
+#: src/Modules/Linepay/Api/PaymentRequest.php:1190
 #: src/Modules/NewebpayShipping/Api/IpnHandler.php:120
 #: src/Modules/Payuni/Api/PaymentInvoice.php:249
 #: src/Modules/Payuni/Api/PaymentRequest.php:716
@@ -7812,6 +7813,7 @@ msgstr "LINE Pay"
 #: src/Modules/Newebpay/Module.php:136
 #: src/Modules/Payuni/Admin/OrderMetaBoxes.php:47
 #: src/Modules/Pchomepay/Module.php:100
+#: src/Modules/Shared/Gateways/PaidOrder.php:143
 #: src/Modules/ShoplinePayments/Module.php:148
 #: src/Modules/Tappay/Api/IpnHandler.php:564
 #: src/Modules/Tappay/Module.php:95
@@ -7844,7 +7846,7 @@ msgstr "這筆 LINE Pay 交易之前已經處理過，沒有再扣款。訂單�
 
 #. translators: %s: LINE Pay message
 #: src/Modules/Linepay/Api/PaymentRequest.php:258
-#: src/Modules/Linepay/Api/PaymentRequest.php:681
+#: src/Modules/Linepay/Api/PaymentRequest.php:687
 #, php-format
 msgid "LINE Pay could not confirm the payment, so its status was checked: %s"
 msgstr "LINE Pay 付款確認未成功，已查詢付款狀態：%s"
@@ -7868,149 +7870,149 @@ msgid "The customer came back from LINE Pay with another payment (transaction %1
 msgstr "顧客又從 LINE Pay 帶著另一筆付款回來（交易 %1$s），但還不確定交易 %2$s 有沒有扣款。交易 %1$s 沒有確認，LINE Pay 沒有扣款。請到 LINE Pay 商家後台核對交易 %2$s；如果沒有扣款，把訂單狀態改成「等待付款中」，顧客就能再付一次。"
 
 #: src/Modules/Linepay/Api/PaymentRequest.php:394
-#: src/Modules/Linepay/Api/PaymentRequest.php:612
-#: src/Modules/Linepay/Api/PaymentRequest.php:697
+#: src/Modules/Linepay/Api/PaymentRequest.php:618
+#: src/Modules/Linepay/Api/PaymentRequest.php:703
 msgid "The LINE Pay payment is authorized and awaiting confirmation"
 msgstr "LINE Pay 付款已授權，等待確認"
 
 #. translators: 1: LINE Pay transaction ID, 2: payment method now set on the order
-#: src/Modules/Linepay/Api/PaymentRequest.php:426
+#: src/Modules/Linepay/Api/PaymentRequest.php:432
 #, php-format
 msgid "The customer came back from a LINE Pay page opened earlier (transaction %1$s), but the payment method of this order has since been changed to %2$s. The payment was not confirmed, so LINE Pay did not charge it. The order was not changed."
 msgstr "顧客從先前開的 LINE Pay 頁面回來（交易 %1$s），但這張訂單的付款方式後來改成了 %2$s。這筆沒有確認，LINE Pay 沒有扣款。訂單沒有變動。"
 
 #. translators: %s: LINE Pay transaction ID
-#: src/Modules/Linepay/Api/PaymentRequest.php:439
+#: src/Modules/Linepay/Api/PaymentRequest.php:445
 #, php-format
 msgid "The customer came back from LINE Pay with another payment (transaction %s), but this order was already paid or another payment was in progress. This payment was not confirmed, so LINE Pay did not charge it."
 msgstr "顧客又從 LINE Pay 帶回另一筆付款（交易 %s），但這張訂單已經付款，或有另一筆付款正在處理。這一筆沒有確認，LINE Pay 沒有扣款。"
 
 #. translators: 1: LINE Pay transaction ID, 2: amount of that transaction, 3: current order total
-#: src/Modules/Linepay/Api/PaymentRequest.php:535
+#: src/Modules/Linepay/Api/PaymentRequest.php:541
 #, php-format
 msgid "The customer came back from a LINE Pay page opened before the order total changed (transaction %1$s was for %2$s, and the order total is now %3$s). The payment was not confirmed, so LINE Pay did not charge it. The order was not changed."
 msgstr "顧客從訂單金額變動前開啟的 LINE Pay 付款頁返回（交易編號 %1$s 的金額是 %2$s，目前訂單總額是 %3$s）。這筆沒有確認，LINE Pay 沒有扣款。訂單沒有變更。"
 
 #. translators: %s: LINE Pay message
-#: src/Modules/Linepay/Api/PaymentRequest.php:579
+#: src/Modules/Linepay/Api/PaymentRequest.php:585
 #, php-format
 msgid "LINE Pay declined the payment: %s"
 msgstr "LINE Pay 拒絕這筆付款：%s"
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:703
+#: src/Modules/Linepay/Api/PaymentRequest.php:709
 msgid "The LINE Pay payment was cancelled or has expired"
 msgstr "LINE Pay 付款已取消或過期"
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:709
+#: src/Modules/Linepay/Api/PaymentRequest.php:715
 msgid "The LINE Pay transaction failed"
 msgstr "LINE Pay 交易失敗"
 
 #. translators: %s: LINE Pay check status return code
-#: src/Modules/Linepay/Api/PaymentRequest.php:716
+#: src/Modules/Linepay/Api/PaymentRequest.php:722
 #, php-format
 msgid "LINE Pay could not confirm the payment (status code %s)"
 msgstr "LINE Pay 確認付款失敗（狀態碼 %s）"
 
 #. translators: %s: WooCommerce order ID being refunded
 #. translators:  %s is the order id
-#: src/Modules/Linepay/Api/PaymentRequest.php:757
+#: src/Modules/Linepay/Api/PaymentRequest.php:763
 #: src/Modules/Payuni/Api/PaymentRequest.php:148
 #, php-format
 msgid "Unable to find order #%s"
 msgstr "找不到訂單 #%s"
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:775
+#: src/Modules/Linepay/Api/PaymentRequest.php:781
 msgid "This LINE Pay payment has not been completed, so there is nothing to refund through LINE Pay."
 msgstr "這筆 LINE Pay 付款還沒完成，沒有可以透過 LINE Pay 退的款項。"
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:796
+#: src/Modules/Linepay/Api/PaymentRequest.php:802
 #: src/Modules/Payuni/Api/PaymentRequest.php:366
 msgid "The refund amount is more than the payment amount."
 msgstr "退款金額超過付款金額。"
 
 #. translators: %s: refund amount
-#: src/Modules/Linepay/Api/PaymentRequest.php:814
+#: src/Modules/Linepay/Api/PaymentRequest.php:820
 #, php-format
 msgid "LINE Pay cancelled the authorisation for this refund of %s, so the customer is not charged."
 msgstr "這筆退款 %s：LINE Pay 已取消授權，顧客不會被扣款。"
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:827
+#: src/Modules/Linepay/Api/PaymentRequest.php:833
 msgid "LINE Pay cancelled the whole payment after the capture failed, so the customer has not been charged anything for this order. Check the order and collect payment again if needed."
 msgstr "請款失敗後 LINE Pay 已取消整筆付款，這張訂單顧客一毛都沒有付。請確認訂單，需要的話重新收款。"
 
 #. translators: 1: refund amount, 2: amount captured
-#: src/Modules/Linepay/Api/PaymentRequest.php:840
+#: src/Modules/Linepay/Api/PaymentRequest.php:846
 #, php-format
 msgid "For this refund of %1$s, LINE Pay captured only the remaining %2$s."
 msgstr "這筆退款 %1$s：LINE Pay 只請款剩下的 %2$s。"
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:850
+#: src/Modules/Linepay/Api/PaymentRequest.php:856
 msgid "Could not confirm the result with LINE Pay. LINE Pay may have already cancelled or captured this payment, so check it in the LINE Pay merchant center before trying again."
 msgstr "無法向 LINE Pay 確認結果。LINE Pay 可能已經取消授權或請款，請先到 LINE Pay 商家後台確認，再決定要不要重試。"
 
 #. translators: %s: LINE Pay error
-#: src/Modules/Linepay/Api/PaymentRequest.php:857
+#: src/Modules/Linepay/Api/PaymentRequest.php:863
 #, php-format
 msgid "The LINE Pay payment is not captured yet, and cancelling or reducing it failed: %s"
 msgstr "這筆 LINE Pay 付款還沒請款，取消授權或改請剩餘金額失敗：%s"
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:869
+#: src/Modules/Linepay/Api/PaymentRequest.php:875
 msgid "Another request is handling this order. Please try again shortly."
 msgstr "這張訂單正在處理另一個要求，請稍後再試。"
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:883
+#: src/Modules/Linepay/Api/PaymentRequest.php:889
 msgid "This order is already paid, so LINE Pay was not asked to capture the authorized payment."
 msgstr "這張訂單已經付清，所以沒有向 LINE Pay 請款。"
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:889
+#: src/Modules/Linepay/Api/PaymentRequest.php:895
 msgid "Nothing is left to capture on this order."
 msgstr "這張訂單已經沒有可以請款的金額。"
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:970
+#: src/Modules/Linepay/Api/PaymentRequest.php:976
 msgid "no transaction_id is found"
 msgstr "找不到 transaction_id"
 
 #. translators: 1: refund transaction id, 2: returnCode, 3: returnMessage
-#: src/Modules/Linepay/Api/PaymentRequest.php:1044
+#: src/Modules/Linepay/Api/PaymentRequest.php:1050
 #, php-format
 msgid "Refund via LINE Pay failed. Refund transaction id: %1$s, returnCode: %2$s, returnMessage: %3$s"
 msgstr "透過 LINE Pay 退款失敗。退款交易編號：%1$s，returnCode：%2$s，returnMessage：%3$s"
 
 #. translators: %s: LINE Pay refund transaction id returned by API
-#: src/Modules/Linepay/Api/PaymentRequest.php:1074
+#: src/Modules/Linepay/Api/PaymentRequest.php:1080
 #, php-format
 msgid "LINE Pay refunded the payment (refund number %s)"
 msgstr "LINE Pay 退款成功（退款編號 %s）"
 
 #. translators:  %1$s is product name, %2$s is the order item count
-#: src/Modules/Linepay/Api/PaymentRequest.php:1130
+#: src/Modules/Linepay/Api/PaymentRequest.php:1136
 #, php-format
 msgid "%1$s and total %2$s products"
 msgstr "%1$s 等共 %2$s 項商品"
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:1174
+#: src/Modules/Linepay/Api/PaymentRequest.php:1180
 msgid "After the payment request"
 msgstr "付款請求後"
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:1175
+#: src/Modules/Linepay/Api/PaymentRequest.php:1181
 msgid "Before confirming the payment"
 msgstr "確認付款前"
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:1176
+#: src/Modules/Linepay/Api/PaymentRequest.php:1182
 msgid "After confirming the payment"
 msgstr "確認付款後"
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:1177
+#: src/Modules/Linepay/Api/PaymentRequest.php:1183
 msgid "After the refund"
 msgstr "退款後"
 
 #. translators: %s: LINE Pay message
-#: src/Modules/Linepay/Api/PaymentRequest.php:1182
+#: src/Modules/Linepay/Api/PaymentRequest.php:1188
 #, php-format
 msgid "LINE Pay payment status: %s"
 msgstr "LINE Pay 付款狀態：%s"
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:1185
+#: src/Modules/Linepay/Api/PaymentRequest.php:1191
 msgid "Checked"
 msgstr "查詢時機"
 
@@ -8050,7 +8052,7 @@ msgstr "已收到您的訂單，但尚未付款，請重新付款。"
 
 #: src/Modules/Linepay/LinePay.php:129
 #: src/Modules/Payuni/Embed/Embed.php:153
-#: src/Modules/Payuni/PayuniPayment.php:227
+#: src/Modules/Payuni/PayuniPayment.php:230
 msgid "That order could not be found."
 msgstr "找不到此訂單。"
 
@@ -8313,59 +8315,59 @@ msgstr "以 LINE Pay 自動扣 WooCommerce Subscriptions 的續訂款項"
 msgid "View logs"
 msgstr "檢視日誌"
 
-#: src/Modules/Linepay/SubscriptionRenewal.php:47
+#: src/Modules/Linepay/SubscriptionRenewal.php:48
 msgid "LINE Pay renewal failed: no automatic payment key is linked to this subscription."
 msgstr "LINE Pay 續扣失敗：這個訂閱沒有自動付款金鑰。"
 
 #. translators: 1: LINE Pay return code, 2: message
-#: src/Modules/Linepay/SubscriptionRenewal.php:89
+#: src/Modules/Linepay/SubscriptionRenewal.php:91
 #, php-format
 msgid "LINE Pay rejected the automatic payment key (return code %1$s): %2$s. Ask the customer to pay this order with LINE Pay again to authorize a new key."
 msgstr "LINE Pay 拒絕這組自動付款金鑰（回傳碼 %1$s）：%2$s。請顧客用 LINE Pay 付這張訂單，重新授權新的金鑰。"
 
 #. translators: 1: LINE Pay return code, 2: message
-#: src/Modules/Linepay/SubscriptionRenewal.php:101
+#: src/Modules/Linepay/SubscriptionRenewal.php:103
 #, php-format
 msgid "The LINE Pay renewal charge failed (return code %1$s): %2$s"
 msgstr "LINE Pay 續扣失敗（回傳碼 %1$s）：%2$s"
 
 #. translators: %s: LINE Pay order ID
-#: src/Modules/Linepay/SubscriptionRenewal.php:135
+#: src/Modules/Linepay/SubscriptionRenewal.php:145
 #, php-format
 msgid "LINE Pay could not be reached to check order ID %s. Check the payment in the LINE Pay merchant center before charging the customer again."
 msgstr "無法連線到 LINE Pay 查詢訂單編號 %s。請先到 LINE Pay 商家後台確認付款，再決定是否重新扣款。"
 
 #. translators: %s: LINE Pay order ID
-#: src/Modules/Linepay/SubscriptionRenewal.php:144
+#: src/Modules/Linepay/SubscriptionRenewal.php:154
 #, php-format
 msgid "LINE Pay has no payment for order ID %s. If the customer was not charged, change this order to Failed so the subscription can retry."
 msgstr "LINE Pay 查不到訂單編號 %s 的付款。若確認顧客沒有被扣款，請把這張訂單改為「失敗」，訂閱才會重試。"
 
 #. translators: %s: LINE Pay transaction ID
-#: src/Modules/Linepay/SubscriptionRenewal.php:161
+#: src/Modules/Linepay/SubscriptionRenewal.php:196
 #, php-format
 msgid "LINE Pay renewal charge completed — transaction ID %s"
 msgstr "LINE Pay 續扣成功，交易編號 %s"
 
 #. translators: %s: LINE Pay order ID
-#: src/Modules/Linepay/SubscriptionRenewal.php:172
+#: src/Modules/Linepay/SubscriptionRenewal.php:207
 #, php-format
 msgid "The LINE Pay renewal charge (order ID %s) could not be confirmed. It will be checked again automatically; do not charge the customer again until then."
 msgstr "無法確認 LINE Pay 續扣結果（訂單編號 %s），稍後會自動再查詢；查到結果前請勿再向顧客扣款。"
 
-#: src/Modules/Linepay/SubscriptionRenewal.php:230
+#: src/Modules/Linepay/SubscriptionRenewal.php:265
 msgid "The LINE Pay automatic payment key was discarded because no subscription uses it any more."
 msgstr "已沒有訂閱使用這組 LINE Pay 自動付款金鑰，已向 LINE Pay 註銷。"
 
-#: src/Modules/Linepay/SubscriptionRenewal.php:231
+#: src/Modules/Linepay/SubscriptionRenewal.php:266
 msgid "The LINE Pay automatic payment key could not be discarded. It can be removed in the LINE Pay merchant center."
 msgstr "無法註銷這組 LINE Pay 自動付款金鑰，可到 LINE Pay 商家後台移除。"
 
-#: src/Modules/Linepay/SubscriptionRenewal.php:240
+#: src/Modules/Linepay/SubscriptionRenewal.php:275
 msgid "LINE Pay automatic payment key (regKey)"
 msgstr "LINE Pay 自動付款金鑰（regKey）"
 
-#: src/Modules/Linepay/SubscriptionRenewal.php:249
+#: src/Modules/Linepay/SubscriptionRenewal.php:284
 msgid "Enter the LINE Pay automatic payment key (regKey)."
 msgstr "請填寫 LINE Pay 自動付款金鑰（regKey）。"
 
@@ -8386,62 +8388,62 @@ msgid "AFTEE capture of NT$%s was requested from NewebPay."
 msgstr "已向藍新請款 AFTEE NT$%s。"
 
 #. translators: 1: status, 2: transaction ID or message
-#: src/Modules/Newebpay/Api/IpnHandler.php:253
+#: src/Modules/Newebpay/Api/IpnHandler.php:256
 #, php-format
 msgid "NewebPay sent a %1$s notice (%2$s) for another transaction. The payment details already issued for this order are still valid, so the order was not changed."
 msgstr "藍新送來另一筆交易的 %1$s 通知（%2$s）。這張訂單已取得的繳費資訊仍然有效，所以訂單沒有變動。"
 
 #. translators: 1: status, 2: message
-#: src/Modules/Newebpay/Api/IpnHandler.php:259
+#: src/Modules/Newebpay/Api/IpnHandler.php:262
 #, php-format
 msgid "NewebPay sent a %1$s notice (%2$s) for this already paid order. The order was not changed."
 msgstr "藍新對這張已付款的訂單送來 %1$s 通知（%2$s），訂單未變更。"
 
 #. translators: 1: paid amount, 2: order total
-#: src/Modules/Newebpay/Api/IpnHandler.php:298
-#: src/Modules/Newebpay/Api/PeriodHandler.php:255
-#: src/Modules/Newebpay/Api/PeriodHandler.php:410
-#: src/Modules/Newebpay/Api/WpsPeriod.php:162
+#: src/Modules/Newebpay/Api/IpnHandler.php:301
+#: src/Modules/Newebpay/Api/PeriodHandler.php:299
+#: src/Modules/Newebpay/Api/PeriodHandler.php:461
+#: src/Modules/Newebpay/Api/WpsPeriod.php:164
 #, php-format
 msgid "NewebPay reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order."
 msgstr "藍新回報的付款金額 %1$s 與訂單金額 %2$s 不符，請先核對款項再出貨。"
 
-#: src/Modules/Newebpay/Api/IpnHandler.php:307
+#: src/Modules/Newebpay/Api/IpnHandler.php:310
 msgid "NewebPay store pickup order confirmed. The customer pays when collecting the parcel."
 msgstr "藍新超商取貨付款訂單已成立，顧客取貨時付款。"
 
 #. translators: %s: payment type
-#: src/Modules/Newebpay/Api/IpnHandler.php:320
+#: src/Modules/Newebpay/Api/IpnHandler.php:323
 #, php-format
 msgid "NewebPay reported that the %s payment failed."
 msgstr "藍新回報這筆%s付款失敗。"
 
 #. translators: %s: payment type
-#: src/Modules/Newebpay/Api/IpnHandler.php:326
+#: src/Modules/Newebpay/Api/IpnHandler.php:329
 #, php-format
 msgid "NewebPay has not confirmed the %s payment yet. Do not ship until it is paid."
 msgstr "藍新尚未確認這筆%s付款，付款完成前請先不要出貨。"
 
 #. translators: 1: payment type, 2: trade no
-#: src/Modules/Newebpay/Api/IpnHandler.php:334
+#: src/Modules/Newebpay/Api/IpnHandler.php:341
 #, php-format
 msgid "NewebPay payment completed — %1$s (transaction ID %2$s)"
 msgstr "藍新付款完成 — %1$s（交易編號 %2$s）"
 
 #. translators: 1: status, 2: message
-#: src/Modules/Newebpay/Api/IpnHandler.php:346
+#: src/Modules/Newebpay/Api/IpnHandler.php:353
 #, php-format
 msgid "The NewebPay payment failed: %1$s (%2$s)"
 msgstr "藍新付款失敗：%1$s（%2$s）"
 
 #. translators: 1: status, 2: message
-#: src/Modules/Newebpay/Api/IpnHandler.php:403
+#: src/Modules/Newebpay/Api/IpnHandler.php:410
 #, php-format
 msgid "NewebPay could not issue the payment details: %1$s (%2$s)"
 msgstr "藍新取號失敗：%1$s（%2$s）"
 
 #. translators: %s: payment type
-#: src/Modules/Newebpay/Api/IpnHandler.php:453
+#: src/Modules/Newebpay/Api/IpnHandler.php:460
 #, php-format
 msgid "NewebPay issued the %s payment details and is waiting for the customer to pay."
 msgstr "藍新已產生 %s 付款資訊，等待顧客付款。"
@@ -8454,140 +8456,140 @@ msgstr "藍新查詢回傳格式錯誤"
 msgid "The response from NewebPay could not be read."
 msgstr "無法讀取藍新的回應。"
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:58
+#: src/Modules/Newebpay/Api/PeriodHandler.php:60
 msgid "Automatic payments for this order were already submitted to NewebPay. This page updates once NewebPay confirms them."
 msgstr "這張訂單的自動扣款已經送到藍新，藍新確認後這個頁面就會更新。"
 
 #. translators: %s: NewebPay message
-#: src/Modules/Newebpay/Api/PeriodHandler.php:62
+#: src/Modules/Newebpay/Api/PeriodHandler.php:64
 #, php-format
 msgid "Automatic payments were not set up: %s"
 msgstr "自動扣款沒有設定成功：%s"
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:75
+#: src/Modules/Newebpay/Api/PeriodHandler.php:77
 #, php-format
 msgid "The NewebPay recurring payment was not set up: %s"
 msgstr "藍新定期定額委託沒有建立：%s"
 
 #. translators: 1: NewebPay status, 2: message
-#: src/Modules/Newebpay/Api/PeriodHandler.php:177
+#: src/Modules/Newebpay/Api/PeriodHandler.php:179
 #, php-format
 msgid "The NewebPay recurring payment was not set up (%1$s): %2$s"
 msgstr "藍新定期定額委託沒有建立（%1$s）：%2$s"
 
 #. translators: %s: NewebPay mandate number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:214
+#: src/Modules/Newebpay/Api/PeriodHandler.php:216
 #, php-format
 msgid "A NewebPay recurring payment notice for mandate %s did not match the mandate status at NewebPay. Check it in the NewebPay dashboard before fulfilling the order."
 msgstr "委託單 %s 的藍新定期定額通知與藍新端的委託狀態對不上，請先到藍新後台確認再出貨。"
 
 #. translators: 1: NewebPay mandate number, 2: authorized periods
-#: src/Modules/Newebpay/Api/PeriodHandler.php:269
+#: src/Modules/Newebpay/Api/PeriodHandler.php:245
 #, php-format
 msgid "NewebPay recurring payment set up — mandate %1$s, %2$d payments scheduled. This order is the first payment."
 msgstr "藍新定期定額委託已建立，委託單號 %1$s，共排定 %2$d 期。這張訂單是第一期。"
 
 #. translators: %s: NewebPay order number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:351
+#: src/Modules/Newebpay/Api/PeriodHandler.php:400
 #: src/Modules/Newebpay/Api/WpsPeriod.php:98
 #, php-format
 msgid "A NewebPay renewal notice (%s) did not match the mandate status at NewebPay, so no renewal order was created. Check the mandate in the NewebPay dashboard."
 msgstr "藍新續扣通知（%s）與藍新的委託狀態對不上，沒有建立續訂單。請到藍新後台確認這筆委託。"
 
 #. translators: 1: payment number, 2: NewebPay trade number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:391
-#: src/Modules/Newebpay/Api/WpsPeriod.php:149
+#: src/Modules/Newebpay/Api/PeriodHandler.php:441
+#: src/Modules/Newebpay/Api/WpsPeriod.php:150
 #, php-format
 msgid "NewebPay charged payment %1$d (trade number %2$s) although this subscription was already cancelled. Refund this order and make sure the mandate is terminated in the NewebPay dashboard."
 msgstr "這個訂閱已取消，藍新仍扣了第 %1$d 期（交易序號 %2$s）。請退款這張訂單，並到藍新後台確認委託已終止。"
 
 #. translators: 1: payment number, 2: total payments, 3: NewebPay trade number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:420
-#: src/Modules/Newebpay/Api/WpsPeriod.php:176
+#: src/Modules/Newebpay/Api/PeriodHandler.php:471
+#: src/Modules/Newebpay/Api/WpsPeriod.php:178
 #, php-format
 msgid "NewebPay recurring payment %1$d of %2$d completed — trade number %3$s"
 msgstr "藍新定期定額第 %1$d／%2$d 期扣款成功，交易序號 %3$s"
 
 #. translators: 1: payment number, 2: NewebPay message
-#: src/Modules/Newebpay/Api/PeriodHandler.php:433
+#: src/Modules/Newebpay/Api/PeriodHandler.php:484
 #: src/Modules/Newebpay/Api/WpsPeriod.php:139
 #, php-format
 msgid "NewebPay recurring payment %1$d failed: %2$s. NewebPay will still try the next scheduled payment."
 msgstr "藍新定期定額第 %1$d 期扣款失敗：%2$s。藍新仍會依排程扣下一期。"
 
 #. translators: %d: number of payments
-#: src/Modules/Newebpay/Api/PeriodHandler.php:463
-#: src/Modules/Newebpay/Api/WpsPeriod.php:192
+#: src/Modules/Newebpay/Api/PeriodHandler.php:514
+#: src/Modules/Newebpay/Api/WpsPeriod.php:194
 #, php-format
 msgid "The NewebPay mandate has finished all %d payments, so nothing more will be charged. Ask the customer to subscribe again to continue."
 msgstr "藍新委託的 %d 期已全部扣完，之後不會再扣款。如要繼續，請顧客重新訂閱。"
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:476
-#: src/Modules/Newebpay/Api/WpsPeriod.php:202
+#: src/Modules/Newebpay/Api/PeriodHandler.php:527
+#: src/Modules/Newebpay/Api/WpsPeriod.php:204
 msgid "NewebPay updated the card expiry date for this subscription. Payments continue as scheduled."
 msgstr "藍新已更新這個訂閱的信用卡效期，之後照排程扣款。"
 
 #. translators: %s: NewebPay card status
-#: src/Modules/Newebpay/Api/PeriodHandler.php:485
+#: src/Modules/Newebpay/Api/PeriodHandler.php:536
 #, php-format
 msgid "NewebPay stopped this recurring payment because the card can no longer be charged (%s). Ask the customer to subscribe again with another card."
 msgstr "這張卡已無法扣款（%s），藍新已停止定期定額。請顧客改用其他卡重新訂閱。"
 
 #. translators: %s: NewebPay mandate number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:506
+#: src/Modules/Newebpay/Api/PeriodHandler.php:557
 #, php-format
 msgid "NewebPay could not confirm recurring payment mandate %s, so this order was not marked as paid. Check it in the NewebPay dashboard before fulfilling the order."
 msgstr "無法向藍新確認定期定額委託 %s，因此這張訂單沒有標成已付款。出貨前請先到藍新後台確認。"
 
 #. translators: 1: NewebPay mandate number, 2: NewebPay trade number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:540
+#: src/Modules/Newebpay/Api/PeriodHandler.php:591
 #, php-format
 msgid "The second NewebPay mandate %1$s charged the card again (trade number %2$s). Terminate it in the NewebPay dashboard and refund this payment."
 msgstr "第二張藍新委託 %1$s 又扣款了（交易序號 %2$s）。請到藍新後台終止這張委託並退還這筆款項。"
 
 #. translators: 1: NewebPay mandate number, 2: result, 3: NewebPay trade number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:562
+#: src/Modules/Newebpay/Api/PeriodHandler.php:613
 #, php-format
 msgid "NewebPay created a second mandate (%1$s) for this order. Termination: %2$s. If it charged the card (trade number %3$s), refund that payment in the NewebPay dashboard."
 msgstr "這張訂單在藍新多建立了一張委託（%1$s）。終止結果：%2$s。如果它已扣款（交易序號 %3$s），請到藍新後台退款。"
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:564
+#: src/Modules/Newebpay/Api/PeriodHandler.php:615
 msgid "done"
 msgstr "完成"
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:564
+#: src/Modules/Newebpay/Api/PeriodHandler.php:615
 msgid "failed"
 msgstr "失敗"
 
 #. translators: %s: order number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:577
+#: src/Modules/Newebpay/Api/PeriodHandler.php:628
 #, php-format
 msgid "[NewebPay] Order #%s needs a refund check"
 msgstr "【藍新】訂單 #%s 需要確認是否退款"
 
 #. translators: %s: order edit URL
-#: src/Modules/Newebpay/Api/PeriodHandler.php:582
+#: src/Modules/Newebpay/Api/PeriodHandler.php:633
 #, php-format
 msgid "NewebPay charged a recurring payment that should not have been charged. Open the order, read the latest note and refund the payment in the NewebPay dashboard if needed: %s"
 msgstr "藍新扣了一筆不該扣的定期定額款項。請開啟訂單查看最新備註，必要時到藍新後台退款：%s"
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:632
+#: src/Modules/Newebpay/Api/PeriodHandler.php:683
 msgid "This subscription cannot be reactivated because its NewebPay mandate has ended. Ask the customer to subscribe again."
 msgstr "這個訂閱的藍新委託已結束，無法重新啟用。請顧客重新訂閱。"
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:644
-#: src/Modules/Newebpay/Api/WpsPeriod.php:300
+#: src/Modules/Newebpay/Api/PeriodHandler.php:695
+#: src/Modules/Newebpay/Api/WpsPeriod.php:302
 msgid "The NewebPay mandate could not be restarted, so the subscription was put back on hold. Restart it in the NewebPay dashboard first."
 msgstr "藍新委託無法重新啟用，訂閱已轉回保留。請先到藍新後台啟用委託。"
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:691
-#: src/Modules/Newebpay/Api/WpsPeriod.php:323
+#: src/Modules/Newebpay/Api/PeriodHandler.php:742
+#: src/Modules/Newebpay/Api/WpsPeriod.php:325
 #, php-format
 msgid "NewebPay mandate updated (%1$s): %2$s"
 msgstr "藍新委託已更新（%1$s）：%2$s"
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:693
-#: src/Modules/Newebpay/Api/WpsPeriod.php:325
+#: src/Modules/Newebpay/Api/PeriodHandler.php:744
+#: src/Modules/Newebpay/Api/WpsPeriod.php:327
 #, php-format
 msgid "The NewebPay mandate could not be updated (%1$s): %2$s. Update it in the NewebPay dashboard so the customer is charged correctly."
 msgstr "藍新委託更新失敗（%1$s）：%2$s。請到藍新後台手動調整，以免扣錯款。"
@@ -8668,24 +8670,24 @@ msgid "NewebPay charged payment %1$d (trade number %2$s), but no renewal order c
 msgstr "藍新已扣第 %1$d 期（交易序號 %2$s），但這個訂閱沒有已付款的訂單可以複製，無法建立續訂單。請手動記錄這筆款項。"
 
 #. translators: %s: NewebPay card status
-#: src/Modules/Newebpay/Api/WpsPeriod.php:209
+#: src/Modules/Newebpay/Api/WpsPeriod.php:211
 #, php-format
 msgid "NewebPay stopped this recurring payment because the card can no longer be charged (%s). The subscription ends after the current period; ask the customer to subscribe again with another card."
 msgstr "這張卡已無法扣款（%s），藍新已停止定期定額。訂閱會在這一期結束後取消，請顧客改用其他卡重新訂閱。"
 
-#: src/Modules/Newebpay/Api/WpsPeriod.php:226
+#: src/Modules/Newebpay/Api/WpsPeriod.php:228
 msgid "The NewebPay mandate for this subscription has ended, so NewebPay will not charge this order. Ask the customer to pay it or to subscribe again."
 msgstr "這個訂閱的藍新委託已結束，藍新不會扣這張訂單的款。請顧客自行付款或重新訂閱。"
 
-#: src/Modules/Newebpay/Api/WpsPeriod.php:227
+#: src/Modules/Newebpay/Api/WpsPeriod.php:229
 msgid "NewebPay charges this renewal on its own schedule. The order is updated when NewebPay sends the payment notice."
 msgstr "這期款項由藍新依委託排程扣款，收到藍新的扣款通知後會自動更新這張訂單。"
 
-#: src/Modules/Newebpay/Api/WpsPeriod.php:270
+#: src/Modules/Newebpay/Api/WpsPeriod.php:272
 msgid "This subscription is on hold, but NewebPay keeps charging the card because mandate status changes are not enabled. Cancel the subscription instead if the customer should not be charged."
 msgstr "訂閱已暫停，但商店沒有開通修改委託狀態，藍新仍會照常扣款。如果不該再向顧客收款，請改為取消訂閱。"
 
-#: src/Modules/Newebpay/Api/WpsPeriod.php:287
+#: src/Modules/Newebpay/Api/WpsPeriod.php:289
 msgid "This subscription cannot be reactivated because its NewebPay mandate has ended, so it was set back to pending cancellation. Ask the customer to subscribe again."
 msgstr "這個訂閱的藍新委託已結束，無法重新啟用，已改回待取消。請顧客重新訂閱。"
 
@@ -9136,6 +9138,7 @@ msgstr "付款方式"
 #: src/Modules/Newebpay/Module.php:134
 #: src/Modules/Payuni/Api/PaymentRequest.php:700
 #: src/Modules/Pchomepay/Module.php:98
+#: src/Modules/Shared/Gateways/PaidOrder.php:141
 #: src/Modules/ShoplinePayments/Module.php:146
 #: src/Modules/Tappay/Module.php:94
 #: src/Refund/PendingPage.php:123
@@ -10930,19 +10933,19 @@ msgid "PayNow reported a payment of %1$s, which does not match the order total o
 msgstr "PayNow 回報的付款金額 %1$s 與訂單金額 %2$s 不符，請先核對款項再出貨。"
 
 #. translators: %s: payment type
-#: src/Modules/Paynow/Api/IpnHandler.php:328
+#: src/Modules/Paynow/Api/IpnHandler.php:330
 #, php-format
 msgid "PayNow payment completed — %s"
 msgstr "PayNow 付款完成 — %s"
 
 #. translators: %s: payment type
-#: src/Modules/Paynow/Api/IpnHandler.php:343
+#: src/Modules/Paynow/Api/IpnHandler.php:345
 #, php-format
 msgid "PayNow issued the %s payment details and is waiting for the customer to pay."
 msgstr "PayNow 已產生 %s 付款資訊，等待顧客付款。"
 
 #. translators: 1: payment type, 2: error
-#: src/Modules/Paynow/Api/IpnHandler.php:354
+#: src/Modules/Paynow/Api/IpnHandler.php:356
 #, php-format
 msgid "The PayNow %1$s payment failed: %2$s"
 msgstr "PayNow %1$s 付款失敗：%2$s"
@@ -11533,7 +11536,7 @@ msgstr "PAYUNi 已產生繳費資訊，等待顧客付款。"
 
 #: src/Modules/Payuni/Embed/Embed.php:144
 #: src/Modules/Payuni/Embed/Embed.php:398
-#: src/Modules/Payuni/PayuniPayment.php:220
+#: src/Modules/Payuni/PayuniPayment.php:223
 msgid "The security check failed. Please refresh the page and try again."
 msgstr "安全驗證失敗，請重新整理後再試。"
 
@@ -12207,16 +12210,16 @@ msgstr "退款金額"
 msgid "Refund Time"
 msgstr "退款時間"
 
-#: src/Modules/Payuni/PayuniPayment.php:237
+#: src/Modules/Payuni/PayuniPayment.php:240
 msgid "The PAYUNi order lookup succeeded."
 msgstr "PAYUNi 訂單查詢成功。"
 
-#: src/Modules/Payuni/PayuniPayment.php:243
+#: src/Modules/Payuni/PayuniPayment.php:246
 msgid "The PAYUNi order lookup failed. See the order notes for details."
 msgstr "PAYUNi 訂單查詢失敗，詳情請見訂單備註。"
 
 #. translators: %s: error message
-#: src/Modules/Payuni/PayuniPayment.php:249
+#: src/Modules/Payuni/PayuniPayment.php:252
 #, php-format
 msgid "The PAYUNi order lookup failed: %s"
 msgstr "PAYUNi 訂單查詢失敗，結果：%s"
@@ -12938,7 +12941,7 @@ msgid "Open the store map"
 msgstr "開啟超商地圖"
 
 #: src/Modules/PayuniShipping/Frontend/StoreSelector.php:282
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:237
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:256
 #: src/Settings/KitScreen.php:651
 msgid "Loading…"
 msgstr "載入中…"
@@ -15069,164 +15072,169 @@ msgstr "前往付款頁"
 msgid "The payment method description shown at checkout."
 msgstr "結帳頁付款方式描述。"
 
-#: src/Modules/Shared/Gateways/NoticeDigest.php:102
+#: src/Modules/Shared/Gateways/NoticeDigest.php:105
 msgid "Please check your payment and shipping notices"
 msgstr "請檢查金流與物流的通知"
 
 #. translators: %s: comma-separated provider names
-#: src/Modules/Shared/Gateways/NoticeDigest.php:114
+#: src/Modules/Shared/Gateways/NoticeDigest.php:117
 #, php-format
 msgid "Several notices claiming to be from these providers could not be verified, so they were ignored: %s."
 msgstr "以下服務商的通知有好幾筆驗證沒過，已經略過：%s。"
 
-#: src/Modules/Shared/Gateways/NoticeDigest.php:117
+#: src/Modules/Shared/Gateways/NoticeDigest.php:120
 msgid "If orders are not updating after customers pay or parcels move, check that the keys in the plugin settings match the provider dashboard. If orders are updating normally, someone else probably sent these notices and you can ignore this email."
 msgstr "如果顧客付款或包裹有進度後，訂單沒有跟著更新，請確認外掛設定裡的金鑰和服務商後台的一樣。如果訂單都正常更新，這些通知多半是別人亂送的，可以不用理會這封信。"
 
-#: src/Modules/Shared/Gateways/NoticeDigest.php:132
+#: src/Modules/Shared/Gateways/NoticeDigest.php:135
 msgid "These orders are already paid, but the provider then sent a failed or expired payment notice. The orders were not changed. It is usually an earlier attempt by the customer; if you are not sure, check the payment in the provider dashboard before shipping."
 msgstr "以下訂單已經付款，之後又收到付款失敗或逾期的通知，訂單沒有更動。多半是顧客前一次付款沒成功；不確定的話，出貨前請到服務商後台核對。"
 
-#: src/Modules/Shared/Gateways/PaidOrder.php:287
+#. translators: %s: order number
+#: src/Modules/Shared/Gateways/PaidOrder.php:139
+#: src/Modules/Shared/Gateways/PaidOrder.php:674
+#, php-format
+msgid "Check the payment amount of order #%s"
+msgstr "請核對訂單 #%s 的付款金額"
+
+#: src/Modules/Shared/Gateways/PaidOrder.php:386
 msgid "provider not recorded"
 msgstr "沒有記錄是哪家金流"
 
 #. translators: 1: payment provider name, 2: transaction ID of the earlier payment, 3: transaction ID the order is now paid with
-#: src/Modules/Shared/Gateways/PaidOrder.php:291
+#: src/Modules/Shared/Gateways/PaidOrder.php:390
 #, php-format
 msgid "This order was paid before (%1$s, transaction %2$s) and has now been paid again with transaction %3$s. Some refunds were made, but it is not clear whether the earlier payment was fully refunded. Please check it."
 msgstr "這張訂單之前付過款（%1$s，交易 %2$s），現在又用交易 %3$s 付清。訂單有退款紀錄，但看不出前一筆有沒有全部退完，請核對。"
 
 #. translators: 1: payment provider name, 2: transaction ID of the earlier payment, 3: amount not refunded yet, 4: transaction ID the order is now paid with
-#: src/Modules/Shared/Gateways/PaidOrder.php:306
+#: src/Modules/Shared/Gateways/PaidOrder.php:405
 #, php-format
 msgid "The customer may have been charged twice: an earlier payment on this order (%1$s, transaction %2$s, not refunded: %3$s) is still there, and the order has now been paid again with transaction %4$s. Check both payments and refund the extra one. If you already refunded it in the payment provider dashboard, add a manual refund to this order."
 msgstr "顧客可能被重複扣款：這張訂單先前的付款（%1$s，交易 %2$s，還沒退款：%3$s）還在，現在又用交易 %4$s 付清。請核對兩筆付款，並退還多收的那筆。如果已經在金流後台退款，請在這張訂單補一筆手動退款。"
 
-#: src/Modules/Shared/Gateways/PaidOrder.php:309
+#: src/Modules/Shared/Gateways/PaidOrder.php:408
 msgid "amount not recorded"
 msgstr "沒有記錄金額"
 
 #. translators: %s: order number
-#: src/Modules/Shared/Gateways/PaidOrder.php:315
-#: src/Modules/Shared/Gateways/PaidOrder.php:393
-#: src/Modules/Shared/Gateways/PaidOrder.php:521
+#: src/Modules/Shared/Gateways/PaidOrder.php:414
+#: src/Modules/Shared/Gateways/PaidOrder.php:492
+#: src/Modules/Shared/Gateways/PaidOrder.php:620
 #, php-format
 msgid "Order #%s may have been charged twice"
 msgstr "訂單 #%s 可能重複扣款"
 
 #. translators: 1: payment provider name, 2: transaction ID, 3: payment method now set on the order
-#: src/Modules/Shared/Gateways/PaidOrder.php:370
+#: src/Modules/Shared/Gateways/PaidOrder.php:469
 #, php-format
 msgid "%1$s reported a successful payment (transaction %2$s), but the payment method of this order has since been changed to %3$s. The order was not changed. Check the payment in the %1$s dashboard, then update the order or refund the payment."
 msgstr "%1$s 回報付款成功（交易 %2$s），但這張訂單的付款方式後來改成了 %3$s。訂單沒有變動。請到 %1$s 後台核對這筆付款，再更新訂單或退款。"
 
 #. translators: 1: payment provider name, 2: order number, 3: transaction ID of the extra payment, 4: transaction ID received earlier
-#: src/Modules/Shared/Gateways/PaidOrder.php:383
+#: src/Modules/Shared/Gateways/PaidOrder.php:482
 #, php-format
 msgid "%1$s reported another successful payment for order #%2$s (transaction %3$s), but an earlier payment (transaction %4$s) had already been received. The customer may have been charged twice. The order was not changed. Check both payments in the %1$s dashboard and refund the extra one."
 msgstr "%1$s 通知訂單 #%2$s 又有一筆付款成功（交易編號 %3$s），但先前已經收到一筆付款（交易編號 %4$s），顧客可能被重複扣款。訂單沒有變更。請到 %1$s 後台核對這兩筆，並把多付的那筆退款。"
 
 #. translators: %s: order number
-#: src/Modules/Shared/Gateways/PaidOrder.php:403
+#: src/Modules/Shared/Gateways/PaidOrder.php:502
 #, php-format
 msgid "Please check the payment for order #%s"
 msgstr "請核對訂單 #%s 的付款"
 
-#: src/Modules/Shared/Gateways/PaidOrder.php:480
+#: src/Modules/Shared/Gateways/PaidOrder.php:579
 msgid "The payment was recorded by a scheduled retry because another request was handling this order when the payment notice arrived."
 msgstr "付款通知送達時另一個請求正在處理這張訂單，所以這筆付款改由排程重試入帳。"
 
 #. translators: 1: payment provider name, 2: order number, 3: transaction ID of the extra payment, 4: transaction ID the order was paid with
-#: src/Modules/Shared/Gateways/PaidOrder.php:510
+#: src/Modules/Shared/Gateways/PaidOrder.php:609
 #, php-format
 msgid "%1$s reported another successful payment for order #%2$s, which was already paid. The customer may have been charged twice. Extra transaction: %3$s (the order was paid with %4$s). The order was not changed. Check the payment in the %1$s dashboard and refund the extra one."
 msgstr "%1$s 回報訂單 #%2$s 又有一筆付款成功，但這張訂單已經付過款，顧客可能被扣了兩次。多出來的交易：%3$s（訂單是用 %4$s 付款的）。訂單沒有變動。請到 %1$s 後台確認，並退還多扣的那一筆。"
 
-#: src/Modules/Shared/Gateways/PaidOrder.php:533
-#: src/Modules/Shared/Gateways/PaidOrder.php:578
+#: src/Modules/Shared/Gateways/PaidOrder.php:632
+#: src/Modules/Shared/Gateways/PaidOrder.php:677
 msgid "Open the order"
 msgstr "開啟訂單"
 
 #. translators: 1: payment provider name, 2: order number, 3: transaction ID, 4: amount in the notice, 5: order total
-#: src/Modules/Shared/Gateways/PaidOrder.php:558
+#: src/Modules/Shared/Gateways/PaidOrder.php:657
 #, php-format
 msgid "%1$s sent a successful payment notice for order #%2$s, which was already paid, with the same transaction %3$s but an amount of %4$s instead of the order total of %5$s. The order was not changed. Check the transaction in the %1$s dashboard."
 msgstr "%1$s 對已付款的訂單 #%2$s 送來付款成功通知，交易編號同樣是 %3$s，金額卻是 %4$s，跟訂單總額 %5$s 不同。訂單沒有變動，請到 %1$s 後台核對這筆交易。"
 
-#. translators: %s: order number
-#: src/Modules/Shared/Gateways/PaidOrder.php:575
-#, php-format
-msgid "Check the payment amount of order #%s"
-msgstr "請核對訂單 #%s 的付款金額"
-
 #. translators: %s: payment method title
-#: src/Modules/Shared/Gateways/PaidOrder.php:609
+#: src/Modules/Shared/Gateways/PaidOrder.php:708
 #, php-format
 msgid "%s reported a payment for this order after it was cancelled. The order was not marked as paid. Check the payment, then fulfil the order or refund the customer."
 msgstr "%s 在這筆訂單取消後才回報收到付款，訂單沒有改成已付款。請先核對款項，再決定出貨或退款給顧客。"
 
 #. translators: %s: payment method title
-#: src/Modules/Shared/Gateways/PaidOrder.php:630
+#: src/Modules/Shared/Gateways/PaidOrder.php:729
 #, php-format
 msgid "%s reported a successful payment while in test mode. Test payments are not real, so the order was not marked as paid. If this is a real order, turn off test mode in the payment settings and check the payment before fulfilling it."
 msgstr "%s 在測試模式下回報付款成功。測試模式的付款不會實際收款，所以訂單沒有標成已付款。如果這是正式訂單，請到金流設定關掉測試模式，並確認款項後再出貨。"
 
 #. translators: %s: transaction ID
-#: src/Modules/Shared/Gateways/PaymentReview.php:54
+#: src/Modules/Shared/Gateways/PaymentReview.php:60
 #, php-format
 msgid "The customer may have paid: the payment provider reported a successful payment (transaction %s), but it could not be recorded on this order. The order was not changed. Check the payment in the provider dashboard."
 msgstr "顧客可能已付款，請核對：金流商通知付款成功（交易序號 %s），但沒能記到這張訂單上。訂單沒有變更，請到金流商後台確認這筆付款。"
 
 #. translators: %s: invoice number
-#: src/Modules/Shared/Gateways/PaymentReview.php:118
+#: src/Modules/Shared/Gateways/PaymentReview.php:124
 #, php-format
 msgid "The order was cancelled or refunded, but invoice %s was not voided because one of its allowances is waiting to be confirmed. Confirm the allowance on the order page first."
 msgstr "訂單已取消或退款，但發票 %s 有一筆折讓等你確認，所以還沒作廢。請先到訂單頁確認那筆折讓。"
 
 #. translators: 1: invoice number, 2: error message from the e-invoice service
-#: src/Modules/Shared/Gateways/PaymentReview.php:122
+#: src/Modules/Shared/Gateways/PaymentReview.php:128
 #, php-format
 msgid "The order was cancelled or refunded, but invoice %1$s could not be voided: %2$s"
 msgstr "訂單已取消或退款，但發票 %1$s 作廢失敗：%2$s"
 
 #. translators: %s: invoice number
-#: src/Modules/Shared/Gateways/PaymentReview.php:125
+#: src/Modules/Shared/Gateways/PaymentReview.php:131
 #, php-format
 msgid "The order was cancelled or refunded, but invoice %s was not voided. Void it on the order page."
 msgstr "訂單已取消或退款，但發票 %s 還沒作廢，請到訂單頁作廢。"
 
-#: src/Modules/Shared/Gateways/PaymentReview.php:194
+#: src/Modules/Shared/Gateways/PaymentReview.php:248
 msgid "Please check these orders:"
 msgstr "請核對這些訂單："
 
-#: src/Modules/Shared/Gateways/PaymentReview.php:206
-msgid "The customer may have paid, but the payment could not be recorded. Check it in the payment provider dashboard."
-msgstr "顧客可能已付款，但沒能記到訂單上，請到金流商後台核對。"
+#. translators: %s: transaction IDs, separated by commas
+#: src/Modules/Shared/Gateways/PaymentReview.php:263
+#, php-format
+msgid "The customer may have paid, but the payment could not be recorded on this order. Check it in the payment provider dashboard. Transaction: %s."
+msgstr "顧客可能已付款，但沒能記到這張訂單上，請到金流商後台核對。交易序號：%s。"
 
-#: src/Modules/Shared/Gateways/PaymentReview.php:209
-msgid "The customer may have paid twice. Check it in the payment provider dashboard."
-msgstr "顧客可能重複付款，請到金流商後台核對。"
+#. translators: %s: transaction IDs, separated by commas
+#: src/Modules/Shared/Gateways/PaymentReview.php:270
+#, php-format
+msgid "The customer may have paid more than once. Check it in the payment provider dashboard. Transaction: %s."
+msgstr "顧客可能重複付款，請到金流商後台核對。交易序號：%s。"
 
-#: src/Modules/Shared/Gateways/PaymentReview.php:216
+#: src/Modules/Shared/Gateways/PaymentReview.php:279
 msgid "This order is paid but has no invoice: PAYUNi reported that it could not issue one. Issue the invoice on the order page."
 msgstr "這張訂單已付款但沒有發票：PAYUNi 回覆開立失敗。請到訂單頁開立發票。"
 
-#: src/Modules/Shared/Gateways/PaymentReview.php:217
+#: src/Modules/Shared/Gateways/PaymentReview.php:280
 msgid "This order is paid but has no invoice: PAYUNi has not sent the result for more than a day. Check the PAYUNi dashboard first, and issue the invoice on the order page only if PAYUNi did not."
 msgstr "這張訂單已付款但沒有發票：超過一天沒收到 PAYUNi 的開立結果。請先到 PAYUNi 後台確認，沒有開立再到訂單頁開。"
 
 #. translators: %s: e-invoice services and invoice numbers
-#: src/Modules/Shared/Gateways/PaymentReview.php:222
+#: src/Modules/Shared/Gateways/PaymentReview.php:285
 #, php-format
 msgid "This order has more than one valid invoice: %s. Void the one that is not needed. PAYUNi invoices are voided in the PAYUNi dashboard."
 msgstr "這張訂單有不只一張有效發票：%s。請作廢不需要的那張；PAYUNi 的發票要到 PAYUNi 後台作廢。"
 
-#: src/Modules/Shared/Gateways/PaymentReview.php:227
+#: src/Modules/Shared/Gateways/PaymentReview.php:290
 msgid "The invoice was not issued automatically, because its details were saved by another plugin. See the order notes, then issue the invoice on the order page."
 msgstr "沒有自動開立發票：發票資料是其他外掛存的。請先看訂單備註，再到訂單頁開立。"
 
-#: src/Modules/Shared/Gateways/PaymentReview.php:236
+#: src/Modules/Shared/Gateways/PaymentReview.php:299
 msgid "I have checked it"
 msgstr "我已核對"
 
@@ -15509,155 +15517,155 @@ msgstr "%1$s 已到%2$s後台查過：NT$%3$d 的折讓沒有開立，可以重�
 msgid "You do not have permission to do this"
 msgstr "權限不足"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:224
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:243
 msgid "Bulk print"
 msgstr "批次列印"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:225
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:244
 msgid "Orders"
 msgstr "訂單"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:229
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:248
 msgid "Printable"
 msgstr "可印"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:230
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:249
 msgid "There are no printable orders."
 msgstr "沒有可列印的訂單。"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:231
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:250
 msgid "Select at least one."
 msgstr "請至少選擇一筆。"
 
 #. translators: %d: number of selected orders to print
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:233
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:252
 #, php-format
 msgid "Print (%d)"
 msgstr "列印 (%d)"
 
 #. translators: %d: number of print tabs the browser blocked
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:236
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:255
 #, php-format
 msgid "Your browser blocked print tabs: %d. Allow pop-ups for this site, then print again."
 msgstr "瀏覽器擋下了 %d 個列印分頁。請允許這個網站開啟彈出視窗，再印一次。"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:238
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:257
 msgid "Loading failed."
 msgstr "載入失敗。"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:239
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:258
 msgid "✓"
 msgstr "✓"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:240
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:259
 msgid "—"
 msgstr "—"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:241
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:280
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:260
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:299
 msgid "Paper:"
 msgstr "紙張："
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:242
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:282
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:261
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:301
 msgid "A4 standard"
 msgstr "A4 標準"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:243
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:283
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:262
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:302
 msgid "A6 label printer"
 msgstr "A6 標籤機"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:244
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:263
 msgid "(not supported by this carrier)"
 msgstr "（此物流不支援）"
 
 #. translators: %s: paper size such as A4
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:246
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:265
 #, php-format
 msgid "(%s not supported)"
 msgstr "（不支援 %s）"
 
 #. translators: %d: number of parcels
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:248
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:267
 #, php-format
 msgid "%d parcels"
 msgstr "%d 件"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:302
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:393
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:321
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:412
 msgid "That shipping module could not be found."
 msgstr "找不到此物流模組。"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:398
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:417
 msgid "Select at least one order."
 msgstr "請至少選擇一筆訂單。"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:408
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:427
 msgid "There is nothing to print."
 msgstr "沒有可列印的內容。"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:448
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:467
 msgid "No order was specified."
 msgstr "沒有指定訂單。"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:474
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:493
 msgid "The selected orders have no printable shipping labels — the shipments may not have been created yet."
 msgstr "所選訂單沒有可列印的物流標籤（可能尚未建立託運單）。"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:506
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:525
 msgid "Print shipping labels (carrier detected automatically)"
 msgstr "列印物流單（自動判斷物流商）"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:569
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:599
 msgid "The shipping labels were not printed:"
 msgstr "寄貨單沒有列印："
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:580
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:610
 msgid "None of the selected orders has a printable label for this carrier, so all of them were skipped."
 msgstr "所選訂單沒有符合此物流的可列印標籤（已全部跳過）。"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:587
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:593
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:617
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:623
 msgid "The print link has expired. Please try again."
 msgstr "列印連結已失效，請重試。"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:602
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:632
 msgid "There is nothing to print, or the link has expired."
 msgstr "沒有可列印的內容，或連結已過期。"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:621
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:625
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:651
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:655
 msgid "Bulk print shipping labels"
 msgstr "批次列印物流標籤"
 
 #. translators: 1: number of orders printed, 2: number of print pages
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:629
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:659
 #, php-format
 msgid "%1$d order sent to print (%2$d print pages)."
 msgid_plural "%1$d orders sent to print (%2$d print pages)."
 msgstr[0] "已送出 %1$d 張訂單列印（共 %2$d 份列印頁）。"
 
 #. translators: %d: number of orders without a shipment
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:633
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:663
 #, php-format
 msgid "%d order skipped because its shipment has not been created yet."
 msgid_plural "%d orders skipped because their shipments have not been created yet."
 msgstr[0] "%d 張訂單尚未建立物流單，已略過。"
 
 #. translators: %d: number of orders shipped by another carrier
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:638
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:668
 #, php-format
 msgid "%d order skipped because it uses another carrier."
 msgid_plural "%d orders skipped because they use another carrier."
 msgstr[0] "%d 張訂單使用其他物流，已略過。"
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:644
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:674
 msgid "Click the buttons below to open each label — this stops the browser from blocking pop-ups:"
 msgstr "請點擊下列按鈕開啟各份標籤（避免瀏覽器擋自動彈窗）："
 
 #. translators: %d: label sequence number
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:647
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:677
 #, php-format
 msgid "Print label %d"
 msgstr "列印第 %d 份"
@@ -16440,55 +16448,55 @@ msgstr "顧客嘗試換卡，但 Shopline Payments 無法驗證新卡。訂閱�
 msgid "Shopline Payments reported a card change without the saved card details, so the subscription still uses the current payment method."
 msgstr "Shopline Payments 回報的換卡結果沒有綁定卡資料，訂閱仍使用原本的付款方式。"
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:440
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:443
 msgid "The card was saved with Shopline Payments for subscription renewals."
 msgstr "已在 Shopline Payments 綁定信用卡，供訂閱續扣使用。"
 
 #. translators: 1: paid amount, 2: order total
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:453
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:456
 #, php-format
 msgid "Shopline Payments reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order."
 msgstr "Shopline Payments 回報的付款金額 %1$s 與訂單金額 %2$s 不符，請先核對款項再出貨。"
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:465
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:472
 msgid "Shopline Payments reported a successful payment without an amount. Please check the payment in the Shopline Payments dashboard before fulfilling the order."
 msgstr "Shopline Payments 回報付款成功但沒有金額，請先到 Shopline Payments 後台確認付款再出貨。"
 
 #. translators: %s: payment method
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:476
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:483
 #, php-format
 msgid "The Shopline Payments payment completed (%s)."
 msgstr "Shopline Payments 付款完成（%s）。"
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:479
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:486
 msgid "The Shopline Payments payment completed."
 msgstr "Shopline Payments 付款完成。"
 
 #. translators: %s: sub status
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:489
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:496
 #, php-format
 msgid "The Shopline Payments payment failed (%s)."
 msgstr "Shopline Payments 付款失敗（%s）。"
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:498
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:505
 msgid "The Shopline Payments transaction expired before it completed."
 msgstr "Shopline Payments 交易逾時未完成。"
 
 #. translators: %s: refund order id
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:506
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:513
 #, php-format
 msgid "Shopline Payments refunded the payment (refund number %s)."
 msgstr "Shopline Payments 退款成功（退款編號 %s）。"
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:507
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:514
 msgid "No number"
 msgstr "無編號"
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:513
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:520
 msgid "The Shopline Payments refund failed. Please check the Shopline Payments dashboard."
 msgstr "Shopline Payments 退款失敗 — 請至 SLP 後台確認。"
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:518
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:525
 msgid "The Shopline Payments transaction was cancelled before payment."
 msgstr "Shopline Payments 交易在付款前已取消。"
 
@@ -18166,20 +18174,20 @@ msgid "The TapPay renewal charge failed (status code %1$d): %2$s"
 msgstr "TapPay 續扣失敗（狀態碼 %1$d）：%2$s"
 
 #. translators: 1: amount, 2: rec_trade_id
-#: src/Modules/Tappay/SubscriptionRenewal.php:196
+#: src/Modules/Tappay/SubscriptionRenewal.php:197
 #, php-format
 msgid "TapPay renewal charge of NT$%1$s completed — transaction ID %2$s"
 msgstr "TapPay 續扣 NT$%1$s 成功，交易編號 %2$s"
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:208
+#: src/Modules/Tappay/SubscriptionRenewal.php:209
 msgid "TapPay card key"
 msgstr "TapPay 卡片金鑰"
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:212
+#: src/Modules/Tappay/SubscriptionRenewal.php:213
 msgid "TapPay card token"
 msgstr "TapPay 卡片代碼"
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:223
+#: src/Modules/Tappay/SubscriptionRenewal.php:224
 msgid "Enter both the TapPay card key and card token."
 msgstr "請填寫 TapPay 卡片金鑰與卡片代碼。"
 

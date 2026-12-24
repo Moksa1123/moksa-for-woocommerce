@@ -34,7 +34,10 @@ final class NoticeDigest {
 			return;
 		}
 		++$count;
-		set_transient( $key, $count, HOUR_IN_SECONDS );
+		// 幾家的通知同時到，資料庫可能因死結沒寫進去，再寫一次。
+		if ( ! set_transient( $key, $count, HOUR_IN_SECONDS ) ) {
+			set_transient( $key, $count, HOUR_IN_SECONDS );
+		}
 		if ( $count === self::MIN_REJECTED && false === get_transient( self::mailed_key( $provider ) ) ) {
 			self::queue( 'rejected', $provider, $provider );
 		}

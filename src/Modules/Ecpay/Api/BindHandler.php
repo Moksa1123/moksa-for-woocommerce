@@ -5,6 +5,7 @@ namespace Moksafowo\Modules\Ecpay\Api;
 
 use Moksafowo\Compatibility\Subscriptions;
 use Moksafowo\Modules\Ecpay\Gateways\CreditBind;
+use Moksafowo\Modules\Shared\Gateways\PaidOrder;
 use Moksafowo\Order\Meta\Keys;
 use Moksafowo\Http\Input;
 
@@ -205,10 +206,10 @@ final class BindHandler {
 	/** 綠界主動送來的只靠 AES 確認來源，入帳前再查單核對狀態與金額；自己呼叫 API 拿到的不用再查。 */
 	public static function apply_result( \WC_Order $order, array $data, bool $verify = false, bool $renewal = false ): void {
 		// 多個來源可能同時到，排隊處理。
-		$fresh = \Moksafowo\Modules\Shared\Gateways\PaidOrder::take_turn( $order );
+		$fresh = PaidOrder::take_turn( $order );
 		$lock  = 'ecpay-bind-' . $order->get_id();
 		if ( ! Subscriptions::lock( $lock ) ) {
-			\Moksafowo\Modules\Shared\Gateways\PaidOrder::end_turn( $order );
+			PaidOrder::end_turn( $order );
 			return;
 		}
 		try {
@@ -217,11 +218,11 @@ final class BindHandler {
 			} elseif ( ! $fresh->is_paid() ) {
 				self::apply_result_unlocked( $fresh, $data, $verify, $renewal );
 			} elseif ( 1 === (int) ( $data['RtnCode'] ?? 0 ) && '1' === (string) ( $data['OrderInfo']['TradeStatus'] ?? '' ) && '1' !== (string) ( $data['SimulatePaid'] ?? '0' ) ) {
-				\Moksafowo\Modules\Shared\Gateways\PaidOrder::second_payment( $fresh, 'ECPay', (string) ( $data['OrderInfo']['TradeNo'] ?? '' ), Helper::is_sandbox() );
+				PaidOrder::second_payment( $fresh, 'ECPay', (string) ( $data['OrderInfo']['TradeNo'] ?? '' ), Helper::is_sandbox() );
 			}
 		} finally {
 			Subscriptions::unlock( $lock );
-			\Moksafowo\Modules\Shared\Gateways\PaidOrder::end_turn( $order );
+			PaidOrder::end_turn( $order );
 		}
 	}
 
@@ -254,6 +255,11 @@ final class BindHandler {
 					$rtn_code
 				)
 			);
+			return;
+		}
+
+		// 收過、正在等店家核對的那筆再送來，不能改訂單。
+		if ( PaidOrder::is_closed( $order, $trade_no ) ) {
 			return;
 		}
 
@@ -303,25 +309,28 @@ final class BindHandler {
 					)
 				);
 			}
-			if ( \Moksafowo\Modules\Shared\Gateways\PaidOrder::complete( $order, '', $sandbox ) ) {
+			if ( PaidOrder::complete( $order, '', $sandbox ) ) {
 				$order->add_order_note( __( 'The card was saved with ECPay for subscription renewals.', 'moksa-for-woocommerce' ) );
 			}
 			return;
 		}
 
 		if ( $paid !== $total ) {
-			$order->update_status(
-				'on-hold',
+			PaidOrder::hold_mismatch(
+				$order,
+				$trade_no,
 				sprintf(
 					/* translators: 1: paid amount, 2: order total */
 					__( 'ECPay reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order.', 'moksa-for-woocommerce' ),
 					$paid,
 					$total
-				)
+				),
+				$sandbox,
+				(float) $paid
 			);
 			return;
 		}
-		if ( ! \Moksafowo\Modules\Shared\Gateways\PaidOrder::complete( $order, (string) $trade_no, $sandbox ) ) {
+		if ( ! PaidOrder::complete( $order, (string) $trade_no, $sandbox ) ) {
 			return;
 		}
 		$order->add_order_note(

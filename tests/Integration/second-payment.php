@@ -353,7 +353,7 @@ ob_start();
 PaymentReview::render();
 $html = (string) ob_get_clean();
 $ok( array( 'unrecorded' ) === $listed( $waiting ) && false !== strpos( $html, '>#' . $waiting . '<' ), '還沒入帳的留在清單' );
-$ok( array( 'duplicate' ) === $listed( $later ), '後來入帳：只留重複付款' );
+$ok( array( 'unrecorded', 'duplicate' ) === $listed( $later ), '後來是別筆付清：沒能入帳的那筆和重複付款都留著' );
 $ok( array() === $listed( $deleted ), '訂單已刪除：移出清單' );
 $ok( in_array( PaymentReview::OPTION, OptionRegistry::names(), true ), '解除安裝會刪掉核對清單' );
 

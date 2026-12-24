@@ -205,6 +205,24 @@ delete_option( NoticeDigest::OPTION );
 $send( $bad() );
 $ok( array() === $rows(), '第四次以後：不再寫資料庫', $rows() );
 
+// 計數第一次寫入失敗。
+$reset();
+$broken = 0;
+$break  = static function ( $sql ) use ( &$broken ) {
+	if ( 0 === $broken && str_starts_with( ltrim( $sql ), 'INSERT' ) && str_contains( $sql, "'_transient_moksafowo_notice_bad_" ) ) {
+		++$broken;
+		return '';
+	}
+	return $sql;
+};
+add_filter( 'query', $break );
+for ( $i = 0; $i < 3; $i++ ) {
+	NoticeDigest::rejected( 'ECPay' );
+}
+remove_filter( 'query', $break );
+$ok( 1 === $broken && array( 'ECPay' ) === array_keys( $rows()['rejected'] ?? array() ), '計數有一次寫不進去：還是第三次就列入', array( $broken, $rows() ) );
+$reset();
+
 // 2. 已付款的訂單收到失敗通知。
 $ids  = array();
 $make = static function ( string $name ) use ( &$ids ): string {

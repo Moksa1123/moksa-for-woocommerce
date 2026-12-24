@@ -258,7 +258,7 @@ $send( $payuni( $one, 'T1' ) );
 $ok( '' === $extra( $id ) && count( wc_get_order_notes( array( 'order_id' => $id ) ) ) === $n, 'PAYUNi 同一筆重送：不動' );
 $ok( array( 200 ) === $send( $payuni( $two, 'T2' ) ) && 'T2' === $extra( $id ), 'PAYUNi 背景通知另一筆：列入核對' );
 $ok( 'T1' === $fresh( $id )->get_transaction_id() && 'T1' === $fresh( $id )->get_meta( Keys::PAYUNI_TRADE_NO ), 'PAYUNi 另一筆：原交易資料不變' );
-$ok( array( 302 ) === $send( $payuni( $two, 'T3', 'moksafowo_payuni_return' ) ) && 'T3' === $extra( $id ), 'PAYUNi 顧客返回帶另一筆：列入核對' );
+$ok( array( 302 ) === $send( $payuni( $two, 'T3', 'moksafowo_payuni_return' ) ) && array( 'T2', 'T3' ) === explode( PHP_EOL, $extra( $id ) ), 'PAYUNi 顧客返回帶另一筆：列入核對' );
 
 // 2. 同時送到，各跑幾輪。每家回：付款方式、交易編號欄位、送出的兩則通知、退款用的單號該是什麼。
 $cases = array(

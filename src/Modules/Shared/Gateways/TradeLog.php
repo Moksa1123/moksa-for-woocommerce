@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * - order：訂單 ID。續扣單、複製的訂單會帶到別張的清單，ID 不同就不算。
  * - trades：入過帳的交易編號。
- * - detail：交易編號 => via 金流、amount 實收金額、refunds 收到這筆時已有的退款單、paid=false 沒收到錢就結束、test 測試模式。
+ * - detail：交易編號 => via 金流、amount 實收金額、refunds 收到這筆時已有的退款單、paid=false 沒收到錢就結束、test 測試模式、listed 列入過核對清單。
  *   還沒入帳的也可能在這裡，所以要看有沒有入帳只能看 trades。
  *
  * PAYUNi、LINE Pay 另有自己的欄位，讀的時候合併。只讀訂單上已載入的資料，算退款時才查退款單。
@@ -43,7 +43,7 @@ final class TradeLog {
 	/**
 	 * 這張單知道的每一筆，依先後排列。
 	 *
-	 * @return array<int|string,array{via?:string,amount?:float,refunds?:int[],paid?:bool,test?:bool}>
+	 * @return array<int|string,array{via?:string,amount?:float,refunds?:int[],paid?:bool,test?:bool,listed?:bool}>
 	 */
 	public static function all( \WC_Order $order ): array {
 		$shared = self::own( $order, Keys::PAID_TRADES );
@@ -85,7 +85,7 @@ final class TradeLog {
 	 *
 	 * @param \WC_Order $order 訂單。
 	 * @param string    $id    交易編號。
-	 * @param array     $row   這筆的 via、amount、refunds、paid、test。
+	 * @param array     $row   這筆的 via、amount、refunds、paid、test、listed。
 	 */
 	public static function note( \WC_Order $order, string $id, array $row ): void {
 		self::write( $order, $id, $row, self::booked( $order ), $order );

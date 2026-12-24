@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.39.6
+Stable tag: 1.39.7
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -192,6 +192,14 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 5. Issuing an e-invoice from the order screen, including carrier type and mobile barcode entry.
 
 == Changelog ==
+
+= 1.39.7 - 2026-12-24 =
+* Fixed: you are now also told about an earlier payment when that payment was only listed for you to check, such as a SmilePay card payment you confirmed yourself, a payment that could not be recorded after several retries, or a NewebPay, PayNow or Shopline payment received after you changed the order to processing.
+* Fixed: when an ECPay saved card payment or renewal does not match the order total, the amount received is now recorded. If the order is then paid another way, you are told about the earlier payment.
+* Fixed: the count behind the summary email for rejected notices is saved again if the database was busy, so the email is not sent one notice late.
+* Fixed: when an order had already been paid once and a later payment could not be recorded on it, that payment disappeared from the admin notice of orders to check, and only the order note was left. An order with several such payments showed only the last one. Each payment now stays in the notice, with its transaction number, until it is recorded or you select "I have checked it". If you have orders that were recently refunded and then paid again, please check their order notes.
+* Improved: the orders list uses fewer database queries, mostly on stores where HPOS is off or where only some ECPay payment methods are enabled.
+* Tested with simulated notices, not with real transactions.
 
 = 1.39.6 - 2026-12-24 =
 Payments
@@ -405,6 +413,9 @@ Other
 * Fixed: The MCP tool list no longer loads every ability on the site on each request.
 
 == Upgrade Notice ==
+
+= 1.39.7 =
+Tells you about earlier payments in more cases and keeps unrecorded payments in the admin notice. If you have orders that were recently refunded and then paid again, please check their order notes.
 
 = 1.39.6 =
 Tells you as soon as an order is paid while an earlier payment has not been refunded. If you use WPSubscription, please check the invoices of earlier renewals.

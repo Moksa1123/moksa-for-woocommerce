@@ -86,11 +86,14 @@ abstract class AbstractGatewayModule extends AbstractModule {
 		// 退款時要列出全部付款方式；只可能發生在 AJAX、admin.php（HPOS 訂單）、post.php（舊版訂單），其他頁不必載入判斷類別。
 		$all = is_admin() && ( wp_doing_ajax() || in_array( $GLOBALS['pagenow'] ?? '', [ 'admin.php', 'post.php' ], true ) )
 			&& \Moksafowo\Modules\Shared\Admin\RefundContext::needs_all_gateways();
+		$ids = [];
 		foreach ( static::gateway_map() as $id => $class ) {
 			if ( $all || static::should_register_gateway( (string) $id, $mode, $allowlist ) ) {
 				$gateways[] = $class;
+				$ids[]      = (string) $id;
 			}
 		}
+		\Moksafowo\Settings\Preload::add_gateways( $ids );
 		return $gateways;
 	}
 

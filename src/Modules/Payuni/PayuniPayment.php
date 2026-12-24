@@ -148,12 +148,15 @@ class PayuniPayment {
 		}
 
 		$all = \Moksafowo\Modules\Shared\Admin\RefundContext::needs_all_gateways();
+		$ids = array();
 		foreach ( self::$allowed_payments as $id => $class ) {
 			if ( ! $all && ! self::should_register_gateway( $id ) ) {
 				continue;
 			}
 			$methods[ $id ] = $class;
+			$ids[]          = $id;
 		}
+		\Moksafowo\Settings\Preload::add_gateways( $ids );
 		return $methods;
 	}
 

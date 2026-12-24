@@ -128,11 +128,37 @@ final class Preload {
 		'woocommerce_moksafowo-linepay_settings',
 	];
 
+	/** @var string[] 這個請求登記的付款方式的設定名稱。 */
+	private static array $gateways = [];
+
 	/** 主檔在載入 moksa-kit 之後呼叫。 */
 	public static function register(): void {
+		add_filter( 'woocommerce_payment_gateways', [ __CLASS__, 'prime_gateways' ], PHP_INT_MAX );
 		if ( function_exists( 'moksa_kit_register_options' ) ) {
 			moksa_kit_register_options( 'moksafowo', self::NAMES );
 		}
+	}
+
+	/**
+	 * 各家登記付款方式時呼叫。沒存過設定的付款方式，建立物件時每個都要查一次資料庫。
+	 *
+	 * @param string[] $ids 付款方式代號。
+	 */
+	public static function add_gateways( array $ids ): void {
+		foreach ( $ids as $id ) {
+			self::$gateways[ $id ] = 'woocommerce_' . $id . '_settings';
+		}
+	}
+
+	/**
+	 * 所有付款方式都登記完、WooCommerce 建立物件之前，用一次查詢讀完設定。
+	 *
+	 * @param mixed $gateways 付款方式清單，原樣傳回。
+	 * @return mixed
+	 */
+	public static function prime_gateways( $gateways ) {
+		self::prime( array_values( self::$gateways ) );
+		return $gateways;
 	}
 
 	/**

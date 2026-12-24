@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-23T17:50:54+00:00\n"
-"Project-Id-Version: Moksa for WooCommerce 1.39.6\n"
+"POT-Creation-Date: 2026-12-24T05:33:45+00:00\n"
+"Project-Id-Version: Moksa for WooCommerce 1.39.7\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
 "X-Domain: moksa-for-woocommerce\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -262,21 +262,21 @@ msgstr ""
 #: src/Modules/OrderLookup/Ability.php:1359
 #: src/Modules/OrderLookup/AddOrderNote.php:16
 #: src/Modules/Payuni/Embed/Embed.php:395
-#: src/Modules/Payuni/PayuniPayment.php:217
+#: src/Modules/Payuni/PayuniPayment.php:220
 #: src/Modules/PayuniShipping/Operations/PrintProxy.php:89
 #: src/Modules/Sf/Admin/OrderCard.php:241
 #: src/Modules/Shared/Admin/PaymentQuery.php:51
-#: src/Modules/Shared/Gateways/PaymentReview.php:244
+#: src/Modules/Shared/Gateways/PaymentReview.php:311
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:344
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:362
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:377
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:413
 #: src/Modules/Shared/Invoice/OrderListColumn.php:106
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:297
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:388
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:441
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:516
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:596
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:316
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:407
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:460
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:535
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:626
 #: src/Modules/Shipping/Admin/ListCreateButton.php:70
 #: src/Modules/Shipping/Statuses/LegacyStatuses.php:81
 #: src/Modules/SmilepayShipping/Admin/OrderMetaBox.php:35
@@ -2805,7 +2805,7 @@ msgstr ""
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:125
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:185
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:191
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:234
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:253
 #: src/Settings/KitScreen.php:645
 msgid "Cancel"
 msgstr ""
@@ -3035,11 +3035,11 @@ msgstr ""
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:146
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:171
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:196
-#: src/Modules/Paynow/Api/IpnHandler.php:356
+#: src/Modules/Paynow/Api/IpnHandler.php:358
 #: src/Modules/Paynow/Gateways/AbstractPaynowGateway.php:153
 #: src/Modules/PaynowInvoice/Operations/Invalid.php:62
 #: src/Modules/Pchomepay/Gateways/AbstractPchomepayGateway.php:164
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:490
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:497
 #: src/Modules/ShoplinePayments/Gateways/TradePayload.php:84
 #: src/Modules/Smilepay/Gateways/AbstractSmilepayGateway.php:258
 #: src/Modules/Tappay/Gateways/Credit.php:407
@@ -3497,7 +3497,7 @@ msgid "Look up another order"
 msgstr ""
 
 #: src/Modules/CustomerService/Module.php:101
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:275
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:294
 msgid "Close"
 msgstr ""
 
@@ -3513,13 +3513,14 @@ msgid "Unpaid"
 msgstr ""
 
 #: src/Modules/CustomerService/Module.php:104
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:228
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:247
 #: src/Modules/Shipping/Statuses/Registrar.php:157
 msgid "Order status"
 msgstr ""
 
 #: src/Modules/CustomerService/Module.php:105
 #: src/Modules/NewebpayShipping/Operations/PickupNotice.php:175
+#: src/Modules/Shared/Gateways/PaidOrder.php:142
 msgid "Order total"
 msgstr ""
 
@@ -3570,7 +3571,7 @@ msgstr ""
 #: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:70
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:62
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:67
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:227
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:246
 msgid "Shipping method"
 msgstr ""
 
@@ -3963,7 +3964,7 @@ msgid "Payment information"
 msgstr ""
 
 #. translators: %s: site name
-#: src/Modules/Ecpay/Api/BindHandler.php:72
+#: src/Modules/Ecpay/Api/BindHandler.php:73
 #: src/Modules/Ecpay/Gateways/AbstractEcpayGateway.php:191
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:366
 #: src/Modules/Paynow/Gateways/AbstractPaynowGateway.php:142
@@ -3974,8 +3975,8 @@ msgstr ""
 msgid "%s order"
 msgstr ""
 
-#: src/Modules/Ecpay/Api/BindHandler.php:84
-#: src/Modules/Ecpay/Api/BindHandler.php:89
+#: src/Modules/Ecpay/Api/BindHandler.php:85
+#: src/Modules/Ecpay/Api/BindHandler.php:90
 #: src/Modules/Ecpay/Gateways/AbstractEcpayGateway.php:48
 #: src/Modules/Ecpay/Gateways/CreditBind.php:274
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:248
@@ -4018,120 +4019,120 @@ msgstr ""
 msgid "The order could not be found."
 msgstr ""
 
-#: src/Modules/Ecpay/Api/BindHandler.php:95
+#: src/Modules/Ecpay/Api/BindHandler.php:96
 #: src/Modules/ShoplinePayments/Gateways/CardGateway.php:137
 #: src/Modules/ShoplinePayments/Gateways/CardGateway.php:346
 msgid "The card details were not received. Please enter the card again."
 msgstr ""
 
-#: src/Modules/Ecpay/Api/BindHandler.php:99
+#: src/Modules/Ecpay/Api/BindHandler.php:100
 #: src/Modules/ShoplinePayments/Gateways/CardGateway.php:350
 #: src/Modules/Tappay/Gateways/Credit.php:162
 msgid "You have changed or tried to change your card too many times today. Please try again tomorrow or contact the store."
 msgstr ""
 
 #. translators: %s: ECPay message
-#: src/Modules/Ecpay/Api/BindHandler.php:114
+#: src/Modules/Ecpay/Api/BindHandler.php:115
 #, php-format
 msgid "ECPay could not save the card: %s"
 msgstr ""
 
-#: src/Modules/Ecpay/Api/BindHandler.php:118
-#: src/Modules/Ecpay/Api/BindHandler.php:125
-#: src/Modules/Ecpay/Api/BindHandler.php:177
+#: src/Modules/Ecpay/Api/BindHandler.php:119
+#: src/Modules/Ecpay/Api/BindHandler.php:126
+#: src/Modules/Ecpay/Api/BindHandler.php:178
 #: src/Modules/Ecpay/Gateways/CreditBind.php:242
-#: src/Modules/Newebpay/Api/PeriodHandler.php:76
+#: src/Modules/Newebpay/Api/PeriodHandler.php:78
 #: src/Modules/Newebpay/Api/SignupMandate.php:92
 #: src/Modules/ShoplinePayments/Blocks/ShoplinePaymentsBlocksMethod.php:49
 #: src/Modules/ShoplinePayments/Module.php:110
 msgid "The card payment did not go through. Please check the card and try again."
 msgstr ""
 
-#: src/Modules/Ecpay/Api/BindHandler.php:124
+#: src/Modules/Ecpay/Api/BindHandler.php:125
 msgid "ECPay returned a payment that belongs to another order, so this order was not marked as paid."
 msgstr ""
 
-#: src/Modules/Ecpay/Api/BindHandler.php:233
+#: src/Modules/Ecpay/Api/BindHandler.php:234
 msgid "ECPay sent a simulated payment notice from its merchant dashboard. The order was not marked as paid."
 msgstr ""
 
-#: src/Modules/Ecpay/Api/BindHandler.php:245
+#: src/Modules/Ecpay/Api/BindHandler.php:246
 msgid "ECPay is still confirming this card payment. Check the payment in the ECPay dashboard before shipping."
 msgstr ""
 
 #. translators: 1: ECPay message, 2: code
-#: src/Modules/Ecpay/Api/BindHandler.php:252
+#: src/Modules/Ecpay/Api/BindHandler.php:253
 #, php-format
 msgid "The ECPay card payment failed: %1$s (code %2$d)"
 msgstr ""
 
 #. translators: 1: amount, 2: ECPay message
-#: src/Modules/Ecpay/Api/BindHandler.php:300
+#: src/Modules/Ecpay/Api/BindHandler.php:306
 #, php-format
 msgid "The card was saved, but the NT$%1$d card check could not be cancelled automatically: %2$s. Cancel it in the ECPay dashboard."
 msgstr ""
 
-#: src/Modules/Ecpay/Api/BindHandler.php:307
+#: src/Modules/Ecpay/Api/BindHandler.php:313
 msgid "The card was saved with ECPay for subscription renewals."
 msgstr ""
 
 #. translators: 1: paid amount, 2: order total
-#: src/Modules/Ecpay/Api/BindHandler.php:317
+#: src/Modules/Ecpay/Api/BindHandler.php:324
 #: src/Modules/Ecpay/Api/IpnHandler.php:151
 #, php-format
 msgid "ECPay reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order."
 msgstr ""
 
 #. translators: 1: ECPay trade number, 2: card last four digits
-#: src/Modules/Ecpay/Api/BindHandler.php:330
+#: src/Modules/Ecpay/Api/BindHandler.php:339
 #, php-format
 msgid "ECPay card payment completed — trade number %1$s (card ending %2$s)"
 msgstr ""
 
 #. translators: 1: ECPay message, 2: code
-#: src/Modules/Ecpay/Api/BindHandler.php:364
+#: src/Modules/Ecpay/Api/BindHandler.php:373
 #, php-format
 msgid "The customer tried to change the card, but ECPay could not check the new card: %1$s (code %2$d). The subscription still uses the current payment method."
 msgstr ""
 
 #. translators: 1: ECPay status, 2: amount
-#: src/Modules/Ecpay/Api/BindHandler.php:382
+#: src/Modules/Ecpay/Api/BindHandler.php:391
 #, php-format
 msgid "A card change result from ECPay could not be confirmed (status %1$s, amount %2$d), so the subscription still uses the current payment method."
 msgstr ""
 
-#: src/Modules/Ecpay/Api/BindHandler.php:395
+#: src/Modules/Ecpay/Api/BindHandler.php:404
 #: src/Modules/ShoplinePayments/Api/WebhookHandler.php:297
 msgid "A card change finished after this subscription ended, so the card was not saved."
 msgstr ""
 
 #. translators: %s: card last four digits
-#: src/Modules/Ecpay/Api/BindHandler.php:413
+#: src/Modules/Ecpay/Api/BindHandler.php:422
 #: src/Modules/ShoplinePayments/Api/WebhookHandler.php:326
 #, php-format
 msgid "The customer changed the card for this subscription. Renewals now use the card ending %s."
 msgstr ""
 
 #. translators: 1: amount, 2: ECPay message, 3: ECPay trade number
-#: src/Modules/Ecpay/Api/BindHandler.php:427
+#: src/Modules/Ecpay/Api/BindHandler.php:436
 #, php-format
 msgid "The NT$%1$d card check could not be cancelled automatically: %2$s. Cancel trade %3$s in the ECPay dashboard before it is captured."
 msgstr ""
 
 #. translators: %s: subscription number
-#: src/Modules/Ecpay/Api/BindHandler.php:435
+#: src/Modules/Ecpay/Api/BindHandler.php:444
 #, php-format
 msgid "A card check needs to be cancelled (subscription #%s)"
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/Ecpay/Api/BindHandler.php:449
+#: src/Modules/Ecpay/Api/BindHandler.php:458
 #, php-format
 msgid "ECPay reported a card payment, but it could not be confirmed with ECPay (%s). Check the payment in the ECPay dashboard before shipping."
 msgstr ""
 
 #. translators: 1: ECPay status, 2: amount
-#: src/Modules/Ecpay/Api/BindHandler.php:461
+#: src/Modules/Ecpay/Api/BindHandler.php:470
 #, php-format
 msgid "An ECPay payment notice did not match the transaction at ECPay (status %1$s, amount %2$d), so the order was not marked as paid."
 msgstr ""
@@ -6041,7 +6042,7 @@ msgstr ""
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:350
 #: src/Modules/Linepay/LinePay.php:197
 #: src/Modules/Payuni/Embed/Embed.php:381
-#: src/Modules/Payuni/PayuniPayment.php:209
+#: src/Modules/Payuni/PayuniPayment.php:212
 #: src/Modules/Shared/Admin/PaymentQuery.php:113
 msgid "Connection error. Please try again later."
 msgstr ""
@@ -6166,7 +6167,7 @@ msgstr ""
 #: src/Modules/PayuniShipping/Frontend/CustomerOrderView.php:132
 #: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:69
 #: src/Modules/Sf/Api/Payloads.php:118
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:226
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:245
 #: src/Modules/SmilepayShipping/Frontend/CustomerOrderView.php:116
 msgid "Recipient"
 msgstr ""
@@ -6293,7 +6294,7 @@ msgstr ""
 #: src/Modules/PayuniShipping/Providers/TCat/HDUnified.php:64
 #: src/Modules/PayuniShipping/Utils/GoodsType.php:16
 #: src/Modules/Sf/Methods/Home.php:39
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:249
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:268
 #: src/Modules/Shipping/Methods/AbstractShippingMethod.php:66
 #: src/Modules/Shipping/Temp/ProductTemp.php:203
 #: src/Modules/SmilepayShipping/Methods/Tcat.php:40
@@ -6310,7 +6311,7 @@ msgstr ""
 #: src/Modules/PayuniShipping/Providers/SevenEleven/C2CUnified.php:64
 #: src/Modules/PayuniShipping/Providers/TCat/HDUnified.php:66
 #: src/Modules/PayuniShipping/Utils/GoodsType.php:18
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:251
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:270
 #: src/Modules/Shipping/Temp/ProductTemp.php:202
 #: src/Modules/SmilepayShipping/Methods/Tcat.php:42
 #: src/Modules/SmilepayShipping/Methods/TcatFreeze.php:36
@@ -6380,7 +6381,7 @@ msgstr ""
 #: src/Modules/Ktj/Support/Bln.php:58
 #: src/Modules/PayuniShipping/Providers/TCat/HDUnified.php:65
 #: src/Modules/PayuniShipping/Utils/GoodsType.php:20
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:250
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:269
 #: src/Modules/Shipping/Temp/ProductTemp.php:201
 #: src/Modules/SmilepayShipping/Methods/Tcat.php:41
 #: src/Modules/SmilepayShipping/Methods/TcatRefrige.php:36
@@ -6743,9 +6744,9 @@ msgstr ""
 
 #: src/Modules/EcpayShipping/Webhook/IpnHandler.php:103
 #: src/Modules/Linepay/Api/PaymentRequest.php:260
-#: src/Modules/Linepay/Api/PaymentRequest.php:580
-#: src/Modules/Linepay/Api/PaymentRequest.php:682
-#: src/Modules/Linepay/Api/PaymentRequest.php:1184
+#: src/Modules/Linepay/Api/PaymentRequest.php:586
+#: src/Modules/Linepay/Api/PaymentRequest.php:688
+#: src/Modules/Linepay/Api/PaymentRequest.php:1190
 #: src/Modules/NewebpayShipping/Api/IpnHandler.php:120
 #: src/Modules/Payuni/Api/PaymentInvoice.php:249
 #: src/Modules/Payuni/Api/PaymentRequest.php:716
@@ -7811,6 +7812,7 @@ msgstr ""
 #: src/Modules/Newebpay/Module.php:136
 #: src/Modules/Payuni/Admin/OrderMetaBoxes.php:47
 #: src/Modules/Pchomepay/Module.php:100
+#: src/Modules/Shared/Gateways/PaidOrder.php:143
 #: src/Modules/ShoplinePayments/Module.php:148
 #: src/Modules/Tappay/Api/IpnHandler.php:564
 #: src/Modules/Tappay/Module.php:95
@@ -7843,7 +7845,7 @@ msgstr ""
 
 #. translators: %s: LINE Pay message
 #: src/Modules/Linepay/Api/PaymentRequest.php:258
-#: src/Modules/Linepay/Api/PaymentRequest.php:681
+#: src/Modules/Linepay/Api/PaymentRequest.php:687
 #, php-format
 msgid "LINE Pay could not confirm the payment, so its status was checked: %s"
 msgstr ""
@@ -7867,149 +7869,149 @@ msgid "The customer came back from LINE Pay with another payment (transaction %1
 msgstr ""
 
 #: src/Modules/Linepay/Api/PaymentRequest.php:394
-#: src/Modules/Linepay/Api/PaymentRequest.php:612
-#: src/Modules/Linepay/Api/PaymentRequest.php:697
+#: src/Modules/Linepay/Api/PaymentRequest.php:618
+#: src/Modules/Linepay/Api/PaymentRequest.php:703
 msgid "The LINE Pay payment is authorized and awaiting confirmation"
 msgstr ""
 
 #. translators: 1: LINE Pay transaction ID, 2: payment method now set on the order
-#: src/Modules/Linepay/Api/PaymentRequest.php:426
+#: src/Modules/Linepay/Api/PaymentRequest.php:432
 #, php-format
 msgid "The customer came back from a LINE Pay page opened earlier (transaction %1$s), but the payment method of this order has since been changed to %2$s. The payment was not confirmed, so LINE Pay did not charge it. The order was not changed."
 msgstr ""
 
 #. translators: %s: LINE Pay transaction ID
-#: src/Modules/Linepay/Api/PaymentRequest.php:439
+#: src/Modules/Linepay/Api/PaymentRequest.php:445
 #, php-format
 msgid "The customer came back from LINE Pay with another payment (transaction %s), but this order was already paid or another payment was in progress. This payment was not confirmed, so LINE Pay did not charge it."
 msgstr ""
 
 #. translators: 1: LINE Pay transaction ID, 2: amount of that transaction, 3: current order total
-#: src/Modules/Linepay/Api/PaymentRequest.php:535
+#: src/Modules/Linepay/Api/PaymentRequest.php:541
 #, php-format
 msgid "The customer came back from a LINE Pay page opened before the order total changed (transaction %1$s was for %2$s, and the order total is now %3$s). The payment was not confirmed, so LINE Pay did not charge it. The order was not changed."
 msgstr ""
 
 #. translators: %s: LINE Pay message
-#: src/Modules/Linepay/Api/PaymentRequest.php:579
+#: src/Modules/Linepay/Api/PaymentRequest.php:585
 #, php-format
 msgid "LINE Pay declined the payment: %s"
 msgstr ""
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:703
+#: src/Modules/Linepay/Api/PaymentRequest.php:709
 msgid "The LINE Pay payment was cancelled or has expired"
 msgstr ""
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:709
+#: src/Modules/Linepay/Api/PaymentRequest.php:715
 msgid "The LINE Pay transaction failed"
 msgstr ""
 
 #. translators: %s: LINE Pay check status return code
-#: src/Modules/Linepay/Api/PaymentRequest.php:716
+#: src/Modules/Linepay/Api/PaymentRequest.php:722
 #, php-format
 msgid "LINE Pay could not confirm the payment (status code %s)"
 msgstr ""
 
 #. translators: %s: WooCommerce order ID being refunded
 #. translators:  %s is the order id
-#: src/Modules/Linepay/Api/PaymentRequest.php:757
+#: src/Modules/Linepay/Api/PaymentRequest.php:763
 #: src/Modules/Payuni/Api/PaymentRequest.php:148
 #, php-format
 msgid "Unable to find order #%s"
 msgstr ""
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:775
+#: src/Modules/Linepay/Api/PaymentRequest.php:781
 msgid "This LINE Pay payment has not been completed, so there is nothing to refund through LINE Pay."
 msgstr ""
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:796
+#: src/Modules/Linepay/Api/PaymentRequest.php:802
 #: src/Modules/Payuni/Api/PaymentRequest.php:366
 msgid "The refund amount is more than the payment amount."
 msgstr ""
 
 #. translators: %s: refund amount
-#: src/Modules/Linepay/Api/PaymentRequest.php:814
+#: src/Modules/Linepay/Api/PaymentRequest.php:820
 #, php-format
 msgid "LINE Pay cancelled the authorisation for this refund of %s, so the customer is not charged."
 msgstr ""
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:827
+#: src/Modules/Linepay/Api/PaymentRequest.php:833
 msgid "LINE Pay cancelled the whole payment after the capture failed, so the customer has not been charged anything for this order. Check the order and collect payment again if needed."
 msgstr ""
 
 #. translators: 1: refund amount, 2: amount captured
-#: src/Modules/Linepay/Api/PaymentRequest.php:840
+#: src/Modules/Linepay/Api/PaymentRequest.php:846
 #, php-format
 msgid "For this refund of %1$s, LINE Pay captured only the remaining %2$s."
 msgstr ""
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:850
+#: src/Modules/Linepay/Api/PaymentRequest.php:856
 msgid "Could not confirm the result with LINE Pay. LINE Pay may have already cancelled or captured this payment, so check it in the LINE Pay merchant center before trying again."
 msgstr ""
 
 #. translators: %s: LINE Pay error
-#: src/Modules/Linepay/Api/PaymentRequest.php:857
+#: src/Modules/Linepay/Api/PaymentRequest.php:863
 #, php-format
 msgid "The LINE Pay payment is not captured yet, and cancelling or reducing it failed: %s"
 msgstr ""
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:869
+#: src/Modules/Linepay/Api/PaymentRequest.php:875
 msgid "Another request is handling this order. Please try again shortly."
 msgstr ""
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:883
+#: src/Modules/Linepay/Api/PaymentRequest.php:889
 msgid "This order is already paid, so LINE Pay was not asked to capture the authorized payment."
 msgstr ""
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:889
+#: src/Modules/Linepay/Api/PaymentRequest.php:895
 msgid "Nothing is left to capture on this order."
 msgstr ""
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:970
+#: src/Modules/Linepay/Api/PaymentRequest.php:976
 msgid "no transaction_id is found"
 msgstr ""
 
 #. translators: 1: refund transaction id, 2: returnCode, 3: returnMessage
-#: src/Modules/Linepay/Api/PaymentRequest.php:1044
+#: src/Modules/Linepay/Api/PaymentRequest.php:1050
 #, php-format
 msgid "Refund via LINE Pay failed. Refund transaction id: %1$s, returnCode: %2$s, returnMessage: %3$s"
 msgstr ""
 
 #. translators: %s: LINE Pay refund transaction id returned by API
-#: src/Modules/Linepay/Api/PaymentRequest.php:1074
+#: src/Modules/Linepay/Api/PaymentRequest.php:1080
 #, php-format
 msgid "LINE Pay refunded the payment (refund number %s)"
 msgstr ""
 
 #. translators:  %1$s is product name, %2$s is the order item count
-#: src/Modules/Linepay/Api/PaymentRequest.php:1130
+#: src/Modules/Linepay/Api/PaymentRequest.php:1136
 #, php-format
 msgid "%1$s and total %2$s products"
 msgstr ""
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:1174
+#: src/Modules/Linepay/Api/PaymentRequest.php:1180
 msgid "After the payment request"
 msgstr ""
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:1175
+#: src/Modules/Linepay/Api/PaymentRequest.php:1181
 msgid "Before confirming the payment"
 msgstr ""
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:1176
+#: src/Modules/Linepay/Api/PaymentRequest.php:1182
 msgid "After confirming the payment"
 msgstr ""
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:1177
+#: src/Modules/Linepay/Api/PaymentRequest.php:1183
 msgid "After the refund"
 msgstr ""
 
 #. translators: %s: LINE Pay message
-#: src/Modules/Linepay/Api/PaymentRequest.php:1182
+#: src/Modules/Linepay/Api/PaymentRequest.php:1188
 #, php-format
 msgid "LINE Pay payment status: %s"
 msgstr ""
 
-#: src/Modules/Linepay/Api/PaymentRequest.php:1185
+#: src/Modules/Linepay/Api/PaymentRequest.php:1191
 msgid "Checked"
 msgstr ""
 
@@ -8049,7 +8051,7 @@ msgstr ""
 
 #: src/Modules/Linepay/LinePay.php:129
 #: src/Modules/Payuni/Embed/Embed.php:153
-#: src/Modules/Payuni/PayuniPayment.php:227
+#: src/Modules/Payuni/PayuniPayment.php:230
 msgid "That order could not be found."
 msgstr ""
 
@@ -8312,59 +8314,59 @@ msgstr ""
 msgid "View logs"
 msgstr ""
 
-#: src/Modules/Linepay/SubscriptionRenewal.php:47
+#: src/Modules/Linepay/SubscriptionRenewal.php:48
 msgid "LINE Pay renewal failed: no automatic payment key is linked to this subscription."
 msgstr ""
 
 #. translators: 1: LINE Pay return code, 2: message
-#: src/Modules/Linepay/SubscriptionRenewal.php:89
+#: src/Modules/Linepay/SubscriptionRenewal.php:91
 #, php-format
 msgid "LINE Pay rejected the automatic payment key (return code %1$s): %2$s. Ask the customer to pay this order with LINE Pay again to authorize a new key."
 msgstr ""
 
 #. translators: 1: LINE Pay return code, 2: message
-#: src/Modules/Linepay/SubscriptionRenewal.php:101
+#: src/Modules/Linepay/SubscriptionRenewal.php:103
 #, php-format
 msgid "The LINE Pay renewal charge failed (return code %1$s): %2$s"
 msgstr ""
 
 #. translators: %s: LINE Pay order ID
-#: src/Modules/Linepay/SubscriptionRenewal.php:135
+#: src/Modules/Linepay/SubscriptionRenewal.php:145
 #, php-format
 msgid "LINE Pay could not be reached to check order ID %s. Check the payment in the LINE Pay merchant center before charging the customer again."
 msgstr ""
 
 #. translators: %s: LINE Pay order ID
-#: src/Modules/Linepay/SubscriptionRenewal.php:144
+#: src/Modules/Linepay/SubscriptionRenewal.php:154
 #, php-format
 msgid "LINE Pay has no payment for order ID %s. If the customer was not charged, change this order to Failed so the subscription can retry."
 msgstr ""
 
 #. translators: %s: LINE Pay transaction ID
-#: src/Modules/Linepay/SubscriptionRenewal.php:161
+#: src/Modules/Linepay/SubscriptionRenewal.php:196
 #, php-format
 msgid "LINE Pay renewal charge completed — transaction ID %s"
 msgstr ""
 
 #. translators: %s: LINE Pay order ID
-#: src/Modules/Linepay/SubscriptionRenewal.php:172
+#: src/Modules/Linepay/SubscriptionRenewal.php:207
 #, php-format
 msgid "The LINE Pay renewal charge (order ID %s) could not be confirmed. It will be checked again automatically; do not charge the customer again until then."
 msgstr ""
 
-#: src/Modules/Linepay/SubscriptionRenewal.php:230
+#: src/Modules/Linepay/SubscriptionRenewal.php:265
 msgid "The LINE Pay automatic payment key was discarded because no subscription uses it any more."
 msgstr ""
 
-#: src/Modules/Linepay/SubscriptionRenewal.php:231
+#: src/Modules/Linepay/SubscriptionRenewal.php:266
 msgid "The LINE Pay automatic payment key could not be discarded. It can be removed in the LINE Pay merchant center."
 msgstr ""
 
-#: src/Modules/Linepay/SubscriptionRenewal.php:240
+#: src/Modules/Linepay/SubscriptionRenewal.php:275
 msgid "LINE Pay automatic payment key (regKey)"
 msgstr ""
 
-#: src/Modules/Linepay/SubscriptionRenewal.php:249
+#: src/Modules/Linepay/SubscriptionRenewal.php:284
 msgid "Enter the LINE Pay automatic payment key (regKey)."
 msgstr ""
 
@@ -8385,62 +8387,62 @@ msgid "AFTEE capture of NT$%s was requested from NewebPay."
 msgstr ""
 
 #. translators: 1: status, 2: transaction ID or message
-#: src/Modules/Newebpay/Api/IpnHandler.php:253
+#: src/Modules/Newebpay/Api/IpnHandler.php:256
 #, php-format
 msgid "NewebPay sent a %1$s notice (%2$s) for another transaction. The payment details already issued for this order are still valid, so the order was not changed."
 msgstr ""
 
 #. translators: 1: status, 2: message
-#: src/Modules/Newebpay/Api/IpnHandler.php:259
+#: src/Modules/Newebpay/Api/IpnHandler.php:262
 #, php-format
 msgid "NewebPay sent a %1$s notice (%2$s) for this already paid order. The order was not changed."
 msgstr ""
 
 #. translators: 1: paid amount, 2: order total
-#: src/Modules/Newebpay/Api/IpnHandler.php:298
-#: src/Modules/Newebpay/Api/PeriodHandler.php:255
-#: src/Modules/Newebpay/Api/PeriodHandler.php:410
-#: src/Modules/Newebpay/Api/WpsPeriod.php:162
+#: src/Modules/Newebpay/Api/IpnHandler.php:301
+#: src/Modules/Newebpay/Api/PeriodHandler.php:299
+#: src/Modules/Newebpay/Api/PeriodHandler.php:461
+#: src/Modules/Newebpay/Api/WpsPeriod.php:164
 #, php-format
 msgid "NewebPay reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/IpnHandler.php:307
+#: src/Modules/Newebpay/Api/IpnHandler.php:310
 msgid "NewebPay store pickup order confirmed. The customer pays when collecting the parcel."
 msgstr ""
 
 #. translators: %s: payment type
-#: src/Modules/Newebpay/Api/IpnHandler.php:320
+#: src/Modules/Newebpay/Api/IpnHandler.php:323
 #, php-format
 msgid "NewebPay reported that the %s payment failed."
 msgstr ""
 
 #. translators: %s: payment type
-#: src/Modules/Newebpay/Api/IpnHandler.php:326
+#: src/Modules/Newebpay/Api/IpnHandler.php:329
 #, php-format
 msgid "NewebPay has not confirmed the %s payment yet. Do not ship until it is paid."
 msgstr ""
 
 #. translators: 1: payment type, 2: trade no
-#: src/Modules/Newebpay/Api/IpnHandler.php:334
+#: src/Modules/Newebpay/Api/IpnHandler.php:341
 #, php-format
 msgid "NewebPay payment completed — %1$s (transaction ID %2$s)"
 msgstr ""
 
 #. translators: 1: status, 2: message
-#: src/Modules/Newebpay/Api/IpnHandler.php:346
+#: src/Modules/Newebpay/Api/IpnHandler.php:353
 #, php-format
 msgid "The NewebPay payment failed: %1$s (%2$s)"
 msgstr ""
 
 #. translators: 1: status, 2: message
-#: src/Modules/Newebpay/Api/IpnHandler.php:403
+#: src/Modules/Newebpay/Api/IpnHandler.php:410
 #, php-format
 msgid "NewebPay could not issue the payment details: %1$s (%2$s)"
 msgstr ""
 
 #. translators: %s: payment type
-#: src/Modules/Newebpay/Api/IpnHandler.php:453
+#: src/Modules/Newebpay/Api/IpnHandler.php:460
 #, php-format
 msgid "NewebPay issued the %s payment details and is waiting for the customer to pay."
 msgstr ""
@@ -8453,140 +8455,140 @@ msgstr ""
 msgid "The response from NewebPay could not be read."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:58
+#: src/Modules/Newebpay/Api/PeriodHandler.php:60
 msgid "Automatic payments for this order were already submitted to NewebPay. This page updates once NewebPay confirms them."
 msgstr ""
 
 #. translators: %s: NewebPay message
-#: src/Modules/Newebpay/Api/PeriodHandler.php:62
+#: src/Modules/Newebpay/Api/PeriodHandler.php:64
 #, php-format
 msgid "Automatic payments were not set up: %s"
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:75
+#: src/Modules/Newebpay/Api/PeriodHandler.php:77
 #, php-format
 msgid "The NewebPay recurring payment was not set up: %s"
 msgstr ""
 
 #. translators: 1: NewebPay status, 2: message
-#: src/Modules/Newebpay/Api/PeriodHandler.php:177
+#: src/Modules/Newebpay/Api/PeriodHandler.php:179
 #, php-format
 msgid "The NewebPay recurring payment was not set up (%1$s): %2$s"
 msgstr ""
 
 #. translators: %s: NewebPay mandate number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:214
+#: src/Modules/Newebpay/Api/PeriodHandler.php:216
 #, php-format
 msgid "A NewebPay recurring payment notice for mandate %s did not match the mandate status at NewebPay. Check it in the NewebPay dashboard before fulfilling the order."
 msgstr ""
 
 #. translators: 1: NewebPay mandate number, 2: authorized periods
-#: src/Modules/Newebpay/Api/PeriodHandler.php:269
+#: src/Modules/Newebpay/Api/PeriodHandler.php:245
 #, php-format
 msgid "NewebPay recurring payment set up — mandate %1$s, %2$d payments scheduled. This order is the first payment."
 msgstr ""
 
 #. translators: %s: NewebPay order number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:351
+#: src/Modules/Newebpay/Api/PeriodHandler.php:400
 #: src/Modules/Newebpay/Api/WpsPeriod.php:98
 #, php-format
 msgid "A NewebPay renewal notice (%s) did not match the mandate status at NewebPay, so no renewal order was created. Check the mandate in the NewebPay dashboard."
 msgstr ""
 
 #. translators: 1: payment number, 2: NewebPay trade number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:391
-#: src/Modules/Newebpay/Api/WpsPeriod.php:149
+#: src/Modules/Newebpay/Api/PeriodHandler.php:441
+#: src/Modules/Newebpay/Api/WpsPeriod.php:150
 #, php-format
 msgid "NewebPay charged payment %1$d (trade number %2$s) although this subscription was already cancelled. Refund this order and make sure the mandate is terminated in the NewebPay dashboard."
 msgstr ""
 
 #. translators: 1: payment number, 2: total payments, 3: NewebPay trade number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:420
-#: src/Modules/Newebpay/Api/WpsPeriod.php:176
+#: src/Modules/Newebpay/Api/PeriodHandler.php:471
+#: src/Modules/Newebpay/Api/WpsPeriod.php:178
 #, php-format
 msgid "NewebPay recurring payment %1$d of %2$d completed — trade number %3$s"
 msgstr ""
 
 #. translators: 1: payment number, 2: NewebPay message
-#: src/Modules/Newebpay/Api/PeriodHandler.php:433
+#: src/Modules/Newebpay/Api/PeriodHandler.php:484
 #: src/Modules/Newebpay/Api/WpsPeriod.php:139
 #, php-format
 msgid "NewebPay recurring payment %1$d failed: %2$s. NewebPay will still try the next scheduled payment."
 msgstr ""
 
 #. translators: %d: number of payments
-#: src/Modules/Newebpay/Api/PeriodHandler.php:463
-#: src/Modules/Newebpay/Api/WpsPeriod.php:192
+#: src/Modules/Newebpay/Api/PeriodHandler.php:514
+#: src/Modules/Newebpay/Api/WpsPeriod.php:194
 #, php-format
 msgid "The NewebPay mandate has finished all %d payments, so nothing more will be charged. Ask the customer to subscribe again to continue."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:476
-#: src/Modules/Newebpay/Api/WpsPeriod.php:202
+#: src/Modules/Newebpay/Api/PeriodHandler.php:527
+#: src/Modules/Newebpay/Api/WpsPeriod.php:204
 msgid "NewebPay updated the card expiry date for this subscription. Payments continue as scheduled."
 msgstr ""
 
 #. translators: %s: NewebPay card status
-#: src/Modules/Newebpay/Api/PeriodHandler.php:485
+#: src/Modules/Newebpay/Api/PeriodHandler.php:536
 #, php-format
 msgid "NewebPay stopped this recurring payment because the card can no longer be charged (%s). Ask the customer to subscribe again with another card."
 msgstr ""
 
 #. translators: %s: NewebPay mandate number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:506
+#: src/Modules/Newebpay/Api/PeriodHandler.php:557
 #, php-format
 msgid "NewebPay could not confirm recurring payment mandate %s, so this order was not marked as paid. Check it in the NewebPay dashboard before fulfilling the order."
 msgstr ""
 
 #. translators: 1: NewebPay mandate number, 2: NewebPay trade number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:540
+#: src/Modules/Newebpay/Api/PeriodHandler.php:591
 #, php-format
 msgid "The second NewebPay mandate %1$s charged the card again (trade number %2$s). Terminate it in the NewebPay dashboard and refund this payment."
 msgstr ""
 
 #. translators: 1: NewebPay mandate number, 2: result, 3: NewebPay trade number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:562
+#: src/Modules/Newebpay/Api/PeriodHandler.php:613
 #, php-format
 msgid "NewebPay created a second mandate (%1$s) for this order. Termination: %2$s. If it charged the card (trade number %3$s), refund that payment in the NewebPay dashboard."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:564
+#: src/Modules/Newebpay/Api/PeriodHandler.php:615
 msgid "done"
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:564
+#: src/Modules/Newebpay/Api/PeriodHandler.php:615
 msgid "failed"
 msgstr ""
 
 #. translators: %s: order number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:577
+#: src/Modules/Newebpay/Api/PeriodHandler.php:628
 #, php-format
 msgid "[NewebPay] Order #%s needs a refund check"
 msgstr ""
 
 #. translators: %s: order edit URL
-#: src/Modules/Newebpay/Api/PeriodHandler.php:582
+#: src/Modules/Newebpay/Api/PeriodHandler.php:633
 #, php-format
 msgid "NewebPay charged a recurring payment that should not have been charged. Open the order, read the latest note and refund the payment in the NewebPay dashboard if needed: %s"
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:632
+#: src/Modules/Newebpay/Api/PeriodHandler.php:683
 msgid "This subscription cannot be reactivated because its NewebPay mandate has ended. Ask the customer to subscribe again."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:644
-#: src/Modules/Newebpay/Api/WpsPeriod.php:300
+#: src/Modules/Newebpay/Api/PeriodHandler.php:695
+#: src/Modules/Newebpay/Api/WpsPeriod.php:302
 msgid "The NewebPay mandate could not be restarted, so the subscription was put back on hold. Restart it in the NewebPay dashboard first."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:691
-#: src/Modules/Newebpay/Api/WpsPeriod.php:323
+#: src/Modules/Newebpay/Api/PeriodHandler.php:742
+#: src/Modules/Newebpay/Api/WpsPeriod.php:325
 #, php-format
 msgid "NewebPay mandate updated (%1$s): %2$s"
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:693
-#: src/Modules/Newebpay/Api/WpsPeriod.php:325
+#: src/Modules/Newebpay/Api/PeriodHandler.php:744
+#: src/Modules/Newebpay/Api/WpsPeriod.php:327
 #, php-format
 msgid "The NewebPay mandate could not be updated (%1$s): %2$s. Update it in the NewebPay dashboard so the customer is charged correctly."
 msgstr ""
@@ -8667,24 +8669,24 @@ msgid "NewebPay charged payment %1$d (trade number %2$s), but no renewal order c
 msgstr ""
 
 #. translators: %s: NewebPay card status
-#: src/Modules/Newebpay/Api/WpsPeriod.php:209
+#: src/Modules/Newebpay/Api/WpsPeriod.php:211
 #, php-format
 msgid "NewebPay stopped this recurring payment because the card can no longer be charged (%s). The subscription ends after the current period; ask the customer to subscribe again with another card."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/WpsPeriod.php:226
+#: src/Modules/Newebpay/Api/WpsPeriod.php:228
 msgid "The NewebPay mandate for this subscription has ended, so NewebPay will not charge this order. Ask the customer to pay it or to subscribe again."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/WpsPeriod.php:227
+#: src/Modules/Newebpay/Api/WpsPeriod.php:229
 msgid "NewebPay charges this renewal on its own schedule. The order is updated when NewebPay sends the payment notice."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/WpsPeriod.php:270
+#: src/Modules/Newebpay/Api/WpsPeriod.php:272
 msgid "This subscription is on hold, but NewebPay keeps charging the card because mandate status changes are not enabled. Cancel the subscription instead if the customer should not be charged."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/WpsPeriod.php:287
+#: src/Modules/Newebpay/Api/WpsPeriod.php:289
 msgid "This subscription cannot be reactivated because its NewebPay mandate has ended, so it was set back to pending cancellation. Ask the customer to subscribe again."
 msgstr ""
 
@@ -9135,6 +9137,7 @@ msgstr ""
 #: src/Modules/Newebpay/Module.php:134
 #: src/Modules/Payuni/Api/PaymentRequest.php:700
 #: src/Modules/Pchomepay/Module.php:98
+#: src/Modules/Shared/Gateways/PaidOrder.php:141
 #: src/Modules/ShoplinePayments/Module.php:146
 #: src/Modules/Tappay/Module.php:94
 #: src/Refund/PendingPage.php:123
@@ -10931,19 +10934,19 @@ msgid "PayNow reported a payment of %1$s, which does not match the order total o
 msgstr ""
 
 #. translators: %s: payment type
-#: src/Modules/Paynow/Api/IpnHandler.php:328
+#: src/Modules/Paynow/Api/IpnHandler.php:330
 #, php-format
 msgid "PayNow payment completed — %s"
 msgstr ""
 
 #. translators: %s: payment type
-#: src/Modules/Paynow/Api/IpnHandler.php:343
+#: src/Modules/Paynow/Api/IpnHandler.php:345
 #, php-format
 msgid "PayNow issued the %s payment details and is waiting for the customer to pay."
 msgstr ""
 
 #. translators: 1: payment type, 2: error
-#: src/Modules/Paynow/Api/IpnHandler.php:354
+#: src/Modules/Paynow/Api/IpnHandler.php:356
 #, php-format
 msgid "The PayNow %1$s payment failed: %2$s"
 msgstr ""
@@ -11534,7 +11537,7 @@ msgstr ""
 
 #: src/Modules/Payuni/Embed/Embed.php:144
 #: src/Modules/Payuni/Embed/Embed.php:398
-#: src/Modules/Payuni/PayuniPayment.php:220
+#: src/Modules/Payuni/PayuniPayment.php:223
 msgid "The security check failed. Please refresh the page and try again."
 msgstr ""
 
@@ -12208,16 +12211,16 @@ msgstr ""
 msgid "Refund Time"
 msgstr ""
 
-#: src/Modules/Payuni/PayuniPayment.php:237
+#: src/Modules/Payuni/PayuniPayment.php:240
 msgid "The PAYUNi order lookup succeeded."
 msgstr ""
 
-#: src/Modules/Payuni/PayuniPayment.php:243
+#: src/Modules/Payuni/PayuniPayment.php:246
 msgid "The PAYUNi order lookup failed. See the order notes for details."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/Payuni/PayuniPayment.php:249
+#: src/Modules/Payuni/PayuniPayment.php:252
 #, php-format
 msgid "The PAYUNi order lookup failed: %s"
 msgstr ""
@@ -12939,7 +12942,7 @@ msgid "Open the store map"
 msgstr ""
 
 #: src/Modules/PayuniShipping/Frontend/StoreSelector.php:282
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:237
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:256
 #: src/Settings/KitScreen.php:651
 msgid "Loading…"
 msgstr ""
@@ -15071,164 +15074,169 @@ msgstr ""
 msgid "The payment method description shown at checkout."
 msgstr ""
 
-#: src/Modules/Shared/Gateways/NoticeDigest.php:102
+#: src/Modules/Shared/Gateways/NoticeDigest.php:105
 msgid "Please check your payment and shipping notices"
 msgstr ""
 
 #. translators: %s: comma-separated provider names
-#: src/Modules/Shared/Gateways/NoticeDigest.php:114
+#: src/Modules/Shared/Gateways/NoticeDigest.php:117
 #, php-format
 msgid "Several notices claiming to be from these providers could not be verified, so they were ignored: %s."
 msgstr ""
 
-#: src/Modules/Shared/Gateways/NoticeDigest.php:117
+#: src/Modules/Shared/Gateways/NoticeDigest.php:120
 msgid "If orders are not updating after customers pay or parcels move, check that the keys in the plugin settings match the provider dashboard. If orders are updating normally, someone else probably sent these notices and you can ignore this email."
 msgstr ""
 
-#: src/Modules/Shared/Gateways/NoticeDigest.php:132
+#: src/Modules/Shared/Gateways/NoticeDigest.php:135
 msgid "These orders are already paid, but the provider then sent a failed or expired payment notice. The orders were not changed. It is usually an earlier attempt by the customer; if you are not sure, check the payment in the provider dashboard before shipping."
 msgstr ""
 
-#: src/Modules/Shared/Gateways/PaidOrder.php:287
+#. translators: %s: order number
+#: src/Modules/Shared/Gateways/PaidOrder.php:139
+#: src/Modules/Shared/Gateways/PaidOrder.php:674
+#, php-format
+msgid "Check the payment amount of order #%s"
+msgstr ""
+
+#: src/Modules/Shared/Gateways/PaidOrder.php:386
 msgid "provider not recorded"
 msgstr ""
 
 #. translators: 1: payment provider name, 2: transaction ID of the earlier payment, 3: transaction ID the order is now paid with
-#: src/Modules/Shared/Gateways/PaidOrder.php:291
+#: src/Modules/Shared/Gateways/PaidOrder.php:390
 #, php-format
 msgid "This order was paid before (%1$s, transaction %2$s) and has now been paid again with transaction %3$s. Some refunds were made, but it is not clear whether the earlier payment was fully refunded. Please check it."
 msgstr ""
 
 #. translators: 1: payment provider name, 2: transaction ID of the earlier payment, 3: amount not refunded yet, 4: transaction ID the order is now paid with
-#: src/Modules/Shared/Gateways/PaidOrder.php:306
+#: src/Modules/Shared/Gateways/PaidOrder.php:405
 #, php-format
 msgid "The customer may have been charged twice: an earlier payment on this order (%1$s, transaction %2$s, not refunded: %3$s) is still there, and the order has now been paid again with transaction %4$s. Check both payments and refund the extra one. If you already refunded it in the payment provider dashboard, add a manual refund to this order."
 msgstr ""
 
-#: src/Modules/Shared/Gateways/PaidOrder.php:309
+#: src/Modules/Shared/Gateways/PaidOrder.php:408
 msgid "amount not recorded"
 msgstr ""
 
 #. translators: %s: order number
-#: src/Modules/Shared/Gateways/PaidOrder.php:315
-#: src/Modules/Shared/Gateways/PaidOrder.php:393
-#: src/Modules/Shared/Gateways/PaidOrder.php:521
+#: src/Modules/Shared/Gateways/PaidOrder.php:414
+#: src/Modules/Shared/Gateways/PaidOrder.php:492
+#: src/Modules/Shared/Gateways/PaidOrder.php:620
 #, php-format
 msgid "Order #%s may have been charged twice"
 msgstr ""
 
 #. translators: 1: payment provider name, 2: transaction ID, 3: payment method now set on the order
-#: src/Modules/Shared/Gateways/PaidOrder.php:370
+#: src/Modules/Shared/Gateways/PaidOrder.php:469
 #, php-format
 msgid "%1$s reported a successful payment (transaction %2$s), but the payment method of this order has since been changed to %3$s. The order was not changed. Check the payment in the %1$s dashboard, then update the order or refund the payment."
 msgstr ""
 
 #. translators: 1: payment provider name, 2: order number, 3: transaction ID of the extra payment, 4: transaction ID received earlier
-#: src/Modules/Shared/Gateways/PaidOrder.php:383
+#: src/Modules/Shared/Gateways/PaidOrder.php:482
 #, php-format
 msgid "%1$s reported another successful payment for order #%2$s (transaction %3$s), but an earlier payment (transaction %4$s) had already been received. The customer may have been charged twice. The order was not changed. Check both payments in the %1$s dashboard and refund the extra one."
 msgstr ""
 
 #. translators: %s: order number
-#: src/Modules/Shared/Gateways/PaidOrder.php:403
+#: src/Modules/Shared/Gateways/PaidOrder.php:502
 #, php-format
 msgid "Please check the payment for order #%s"
 msgstr ""
 
-#: src/Modules/Shared/Gateways/PaidOrder.php:480
+#: src/Modules/Shared/Gateways/PaidOrder.php:579
 msgid "The payment was recorded by a scheduled retry because another request was handling this order when the payment notice arrived."
 msgstr ""
 
 #. translators: 1: payment provider name, 2: order number, 3: transaction ID of the extra payment, 4: transaction ID the order was paid with
-#: src/Modules/Shared/Gateways/PaidOrder.php:510
+#: src/Modules/Shared/Gateways/PaidOrder.php:609
 #, php-format
 msgid "%1$s reported another successful payment for order #%2$s, which was already paid. The customer may have been charged twice. Extra transaction: %3$s (the order was paid with %4$s). The order was not changed. Check the payment in the %1$s dashboard and refund the extra one."
 msgstr ""
 
-#: src/Modules/Shared/Gateways/PaidOrder.php:533
-#: src/Modules/Shared/Gateways/PaidOrder.php:578
+#: src/Modules/Shared/Gateways/PaidOrder.php:632
+#: src/Modules/Shared/Gateways/PaidOrder.php:677
 msgid "Open the order"
 msgstr ""
 
 #. translators: 1: payment provider name, 2: order number, 3: transaction ID, 4: amount in the notice, 5: order total
-#: src/Modules/Shared/Gateways/PaidOrder.php:558
+#: src/Modules/Shared/Gateways/PaidOrder.php:657
 #, php-format
 msgid "%1$s sent a successful payment notice for order #%2$s, which was already paid, with the same transaction %3$s but an amount of %4$s instead of the order total of %5$s. The order was not changed. Check the transaction in the %1$s dashboard."
 msgstr ""
 
-#. translators: %s: order number
-#: src/Modules/Shared/Gateways/PaidOrder.php:575
-#, php-format
-msgid "Check the payment amount of order #%s"
-msgstr ""
-
 #. translators: %s: payment method title
-#: src/Modules/Shared/Gateways/PaidOrder.php:609
+#: src/Modules/Shared/Gateways/PaidOrder.php:708
 #, php-format
 msgid "%s reported a payment for this order after it was cancelled. The order was not marked as paid. Check the payment, then fulfil the order or refund the customer."
 msgstr ""
 
 #. translators: %s: payment method title
-#: src/Modules/Shared/Gateways/PaidOrder.php:630
+#: src/Modules/Shared/Gateways/PaidOrder.php:729
 #, php-format
 msgid "%s reported a successful payment while in test mode. Test payments are not real, so the order was not marked as paid. If this is a real order, turn off test mode in the payment settings and check the payment before fulfilling it."
 msgstr ""
 
 #. translators: %s: transaction ID
-#: src/Modules/Shared/Gateways/PaymentReview.php:54
+#: src/Modules/Shared/Gateways/PaymentReview.php:60
 #, php-format
 msgid "The customer may have paid: the payment provider reported a successful payment (transaction %s), but it could not be recorded on this order. The order was not changed. Check the payment in the provider dashboard."
 msgstr ""
 
 #. translators: %s: invoice number
-#: src/Modules/Shared/Gateways/PaymentReview.php:118
+#: src/Modules/Shared/Gateways/PaymentReview.php:124
 #, php-format
 msgid "The order was cancelled or refunded, but invoice %s was not voided because one of its allowances is waiting to be confirmed. Confirm the allowance on the order page first."
 msgstr ""
 
 #. translators: 1: invoice number, 2: error message from the e-invoice service
-#: src/Modules/Shared/Gateways/PaymentReview.php:122
+#: src/Modules/Shared/Gateways/PaymentReview.php:128
 #, php-format
 msgid "The order was cancelled or refunded, but invoice %1$s could not be voided: %2$s"
 msgstr ""
 
 #. translators: %s: invoice number
-#: src/Modules/Shared/Gateways/PaymentReview.php:125
+#: src/Modules/Shared/Gateways/PaymentReview.php:131
 #, php-format
 msgid "The order was cancelled or refunded, but invoice %s was not voided. Void it on the order page."
 msgstr ""
 
-#: src/Modules/Shared/Gateways/PaymentReview.php:194
+#: src/Modules/Shared/Gateways/PaymentReview.php:248
 msgid "Please check these orders:"
 msgstr ""
 
-#: src/Modules/Shared/Gateways/PaymentReview.php:206
-msgid "The customer may have paid, but the payment could not be recorded. Check it in the payment provider dashboard."
+#. translators: %s: transaction IDs, separated by commas
+#: src/Modules/Shared/Gateways/PaymentReview.php:263
+#, php-format
+msgid "The customer may have paid, but the payment could not be recorded on this order. Check it in the payment provider dashboard. Transaction: %s."
 msgstr ""
 
-#: src/Modules/Shared/Gateways/PaymentReview.php:209
-msgid "The customer may have paid twice. Check it in the payment provider dashboard."
+#. translators: %s: transaction IDs, separated by commas
+#: src/Modules/Shared/Gateways/PaymentReview.php:270
+#, php-format
+msgid "The customer may have paid more than once. Check it in the payment provider dashboard. Transaction: %s."
 msgstr ""
 
-#: src/Modules/Shared/Gateways/PaymentReview.php:216
+#: src/Modules/Shared/Gateways/PaymentReview.php:279
 msgid "This order is paid but has no invoice: PAYUNi reported that it could not issue one. Issue the invoice on the order page."
 msgstr ""
 
-#: src/Modules/Shared/Gateways/PaymentReview.php:217
+#: src/Modules/Shared/Gateways/PaymentReview.php:280
 msgid "This order is paid but has no invoice: PAYUNi has not sent the result for more than a day. Check the PAYUNi dashboard first, and issue the invoice on the order page only if PAYUNi did not."
 msgstr ""
 
 #. translators: %s: e-invoice services and invoice numbers
-#: src/Modules/Shared/Gateways/PaymentReview.php:222
+#: src/Modules/Shared/Gateways/PaymentReview.php:285
 #, php-format
 msgid "This order has more than one valid invoice: %s. Void the one that is not needed. PAYUNi invoices are voided in the PAYUNi dashboard."
 msgstr ""
 
-#: src/Modules/Shared/Gateways/PaymentReview.php:227
+#: src/Modules/Shared/Gateways/PaymentReview.php:290
 msgid "The invoice was not issued automatically, because its details were saved by another plugin. See the order notes, then issue the invoice on the order page."
 msgstr ""
 
-#: src/Modules/Shared/Gateways/PaymentReview.php:236
+#: src/Modules/Shared/Gateways/PaymentReview.php:299
 msgid "I have checked it"
 msgstr ""
 
@@ -15512,130 +15520,130 @@ msgstr ""
 msgid "You do not have permission to do this"
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:224
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:243
 msgid "Bulk print"
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:225
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:244
 msgid "Orders"
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:229
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:248
 msgid "Printable"
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:230
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:249
 msgid "There are no printable orders."
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:231
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:250
 msgid "Select at least one."
 msgstr ""
 
 #. translators: %d: number of selected orders to print
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:233
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:252
 #, php-format
 msgid "Print (%d)"
 msgstr ""
 
 #. translators: %d: number of print tabs the browser blocked
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:236
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:255
 #, php-format
 msgid "Your browser blocked print tabs: %d. Allow pop-ups for this site, then print again."
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:238
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:257
 msgid "Loading failed."
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:239
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:258
 msgid "✓"
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:240
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:259
 msgid "—"
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:241
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:280
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:260
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:299
 msgid "Paper:"
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:242
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:282
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:261
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:301
 msgid "A4 standard"
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:243
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:283
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:262
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:302
 msgid "A6 label printer"
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:244
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:263
 msgid "(not supported by this carrier)"
 msgstr ""
 
 #. translators: %s: paper size such as A4
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:246
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:265
 #, php-format
 msgid "(%s not supported)"
 msgstr ""
 
 #. translators: %d: number of parcels
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:248
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:267
 #, php-format
 msgid "%d parcels"
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:302
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:393
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:321
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:412
 msgid "That shipping module could not be found."
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:398
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:417
 msgid "Select at least one order."
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:408
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:427
 msgid "There is nothing to print."
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:448
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:467
 msgid "No order was specified."
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:474
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:493
 msgid "The selected orders have no printable shipping labels — the shipments may not have been created yet."
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:506
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:525
 msgid "Print shipping labels (carrier detected automatically)"
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:569
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:599
 msgid "The shipping labels were not printed:"
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:580
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:610
 msgid "None of the selected orders has a printable label for this carrier, so all of them were skipped."
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:587
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:593
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:617
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:623
 msgid "The print link has expired. Please try again."
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:602
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:632
 msgid "There is nothing to print, or the link has expired."
 msgstr ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:621
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:625
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:651
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:655
 msgid "Bulk print shipping labels"
 msgstr ""
 
 #. translators: 1: number of orders printed, 2: number of print pages
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:629
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:659
 #, php-format
 msgid "%1$d order sent to print (%2$d print pages)."
 msgid_plural "%1$d orders sent to print (%2$d print pages)."
@@ -15643,7 +15651,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of orders without a shipment
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:633
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:663
 #, php-format
 msgid "%d order skipped because its shipment has not been created yet."
 msgid_plural "%d orders skipped because their shipments have not been created yet."
@@ -15651,19 +15659,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of orders shipped by another carrier
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:638
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:668
 #, php-format
 msgid "%d order skipped because it uses another carrier."
 msgid_plural "%d orders skipped because they use another carrier."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:644
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:674
 msgid "Click the buttons below to open each label — this stops the browser from blocking pop-ups:"
 msgstr ""
 
 #. translators: %d: label sequence number
-#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:647
+#: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:677
 #, php-format
 msgid "Print label %d"
 msgstr ""
@@ -16457,55 +16465,55 @@ msgstr ""
 msgid "Shopline Payments reported a card change without the saved card details, so the subscription still uses the current payment method."
 msgstr ""
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:440
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:443
 msgid "The card was saved with Shopline Payments for subscription renewals."
 msgstr ""
 
 #. translators: 1: paid amount, 2: order total
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:453
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:456
 #, php-format
 msgid "Shopline Payments reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order."
 msgstr ""
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:465
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:472
 msgid "Shopline Payments reported a successful payment without an amount. Please check the payment in the Shopline Payments dashboard before fulfilling the order."
 msgstr ""
 
 #. translators: %s: payment method
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:476
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:483
 #, php-format
 msgid "The Shopline Payments payment completed (%s)."
 msgstr ""
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:479
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:486
 msgid "The Shopline Payments payment completed."
 msgstr ""
 
 #. translators: %s: sub status
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:489
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:496
 #, php-format
 msgid "The Shopline Payments payment failed (%s)."
 msgstr ""
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:498
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:505
 msgid "The Shopline Payments transaction expired before it completed."
 msgstr ""
 
 #. translators: %s: refund order id
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:506
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:513
 #, php-format
 msgid "Shopline Payments refunded the payment (refund number %s)."
 msgstr ""
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:507
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:514
 msgid "No number"
 msgstr ""
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:513
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:520
 msgid "The Shopline Payments refund failed. Please check the Shopline Payments dashboard."
 msgstr ""
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:518
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:525
 msgid "The Shopline Payments transaction was cancelled before payment."
 msgstr ""
 
@@ -18183,20 +18191,20 @@ msgid "The TapPay renewal charge failed (status code %1$d): %2$s"
 msgstr ""
 
 #. translators: 1: amount, 2: rec_trade_id
-#: src/Modules/Tappay/SubscriptionRenewal.php:196
+#: src/Modules/Tappay/SubscriptionRenewal.php:197
 #, php-format
 msgid "TapPay renewal charge of NT$%1$s completed — transaction ID %2$s"
 msgstr ""
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:208
+#: src/Modules/Tappay/SubscriptionRenewal.php:209
 msgid "TapPay card key"
 msgstr ""
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:212
+#: src/Modules/Tappay/SubscriptionRenewal.php:213
 msgid "TapPay card token"
 msgstr ""
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:223
+#: src/Modules/Tappay/SubscriptionRenewal.php:224
 msgid "Enter both the TapPay card key and card token."
 msgstr ""
 

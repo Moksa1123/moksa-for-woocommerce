@@ -6,7 +6,7 @@
  * 2. 只付一次的訂單，取號後付清，沒有任何重複付款的提醒。
  * 3. 收到錢或授權成功後才寫交易編號的（速買配刷卡、Shopline 沒附金額的成功通知），照舊提醒。
  * 4. LINE Pay、TapPay 續扣有記進收款清單。
- * 5. 沒有收款清單的舊訂單切換狀態、通知重送：不提醒，也不改清單。
+ * 5. 沒有收款清單的舊訂單切換狀態：不提醒，也不改清單；成功通知重送：不提醒，補記這一筆。
  * 6. 藍新定期定額金額不符、訂閱已取消還扣到款：記進收款清單，同一筆通知再來不變（要啟用 WPSubscription 或 WooCommerce Subscriptions，沒有就略過）。
  *
  * 金鑰是這支測試自己編的，跑完還原；不會連到金流商。通知真的 POST 到本站，站台內部主機名稱用 MOKSAFOWO_TEST_HOST 指定（預設 wp）。
@@ -246,15 +246,16 @@ foreach ( $cases as $who => list( $gateway, $number, $failed, $paid ) ) {
 	$order->save();
 	$got = $told(
 		$id,
-		static function () use ( $fresh, $id, $paid ): void {
+		static function () use ( $fresh, $id ): void {
 			foreach ( array( 'on-hold', 'processing', 'completed', 'pending', 'processing' ) as $status ) {
 				$fresh( $id )->update_status( $status );
 			}
-			$paid( $id, '1' );
 		},
 		"BB{$id}"
 	);
-	$ok( ! $got[0] && ! $got[2] && 0 === $count( $id ) && null === TradeLog::booked( $fresh( $id ) ), "{$who}：沒有收款清單的舊訂單切換狀態、通知重送，不提醒、不改清單", array( $got, TradeLog::booked( $fresh( $id ) ) ) );
+	$ok( ! $got[0] && ! $got[2] && 0 === $count( $id ) && null === TradeLog::booked( $fresh( $id ) ), "{$who}：沒有收款清單的舊訂單切換狀態，不提醒、不改清單", array( $got, TradeLog::booked( $fresh( $id ) ) ) );
+	$got = $told( $id, static fn() => array( $paid( $id, '1' ), $paid( $id, '2' ) ), "BB{$id}" );
+	$ok( ! $got[0] && ! $got[2] && 0 === $count( $id ) && array( "BB{$id}" ) === $booked( $id ), "{$who}：沒有收款清單的舊訂單，成功通知重送，不提醒、只補記這一筆", array( $got, $booked( $id ) ) );
 }
 
 // 藍新：改成處理中之後，付款成功但金額不同，前一筆也要提醒。

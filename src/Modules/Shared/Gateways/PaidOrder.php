@@ -53,7 +53,7 @@ final class PaidOrder {
 			if ( ! \Moksafowo\Modules\Shared\RetryQueue::next( self::RETRY_HOOK, $key, $attempt + 1, self::RETRY_DELAYS, [ $checked ] ) ) {
 				$fresh = self::reload( $order );
 				if ( ! $fresh->is_paid() && ! self::is_received( $fresh, $transaction_id ) ) {
-					PaymentReview::add( $fresh, $transaction_id );
+					self::leave_to_store( $fresh, $transaction_id, (float) $checked );
 				}
 			}
 			return false;
@@ -92,7 +92,7 @@ final class PaidOrder {
 			return false;
 		}
 		if ( ! $order->has_status( [ 'pending', 'on-hold', 'failed' ] ) ) {
-			PaymentReview::add( $order, $transaction_id );
+			self::leave_to_store( $order, $transaction_id, $amount );
 			return false;
 		}
 		if ( null !== $amount && round( $amount, 2 ) !== round( (float) $order->get_total(), 2 ) ) {
@@ -102,6 +102,34 @@ final class PaidOrder {
 		self::remember( $order, $transaction_id, null, (float) $order->get_total() );
 		$order->payment_complete( $transaction_id );
 		return true;
+	}
+
+	/**
+	 * 金流確定收到錢，但沒能入帳：列入核對，並記下這筆（不算入帳），之後又用別筆付清才會提醒。
+	 * 列過的記在這筆上：店家核對完，同一筆的通知再來也不重列。沒有交易編號的分不出是不是同一筆，會再列。
+	 */
+	private static function leave_to_store( \WC_Order $order, string $transaction_id, ?float $amount ): void {
+		$known = '' !== $transaction_id ? TradeLog::all( $order )[ $transaction_id ] ?? null : null;
+		if ( ! empty( $known['listed'] ) ) {
+			return;
+		}
+		PaymentReview::add( $order, $transaction_id );
+		if ( '' === $transaction_id ) {
+			return;
+		}
+		$row = [ 'listed' => true ];
+		if ( null === $known ) {
+			[ $via, $sandbox ] = self::provider( $order );
+			$row              += [
+				'via'    => $via,
+				'amount' => $amount ?? (float) $order->get_total(),
+			];
+			if ( $sandbox ) {
+				$row['test'] = true;
+			}
+		}
+		TradeLog::note( $order, $transaction_id, $row );
+		$order->save_meta_data();
 	}
 
 	/** 收款之後訂單金額才改過，要店家核對的備註。 */
@@ -286,7 +314,20 @@ final class PaidOrder {
 		if ( ! $order instanceof \WC_Order || ! $order->is_paid() || in_array( $from, wc_get_is_paid_statuses(), true ) ) {
 			return;
 		}
+		self::remember_checked_card( $order );
 		self::remind_all_earlier( $order );
+	}
+
+	/** 速買配刷卡的授權結果無法自動驗證，訂單會保留；店家核對後改成已付款，才確定這筆有收到。 */
+	private static function remember_checked_card( \WC_Order $order ): void {
+		$txn = (string) $order->get_transaction_id();
+		if ( '' === $txn || ! str_starts_with( (string) $order->get_payment_method(), 'moksafowo_smilepay_credit' )
+			|| $txn !== (string) $order->get_meta( Keys::SMILEPAY_PAY_SMILEPAY_NO ) || isset( TradeLog::all( $order )[ $txn ] ) ) {
+			return;
+		}
+		$amount = (string) $order->get_meta( Keys::SMILEPAY_PAY_AMOUNT );
+		self::remember( $order, $txn, null, is_numeric( $amount ) ? (float) $amount : null );
+		$order->save_meta_data();
 	}
 
 	/** 收到錢之前就把交易編號寫進訂單的金流；其他家的交易編號，都是收到錢或授權成功才寫。 */
@@ -305,11 +346,11 @@ final class PaidOrder {
 
 	/**
 	 * 店家先把訂單改成已付款，這筆取過號的錢才真的收到：記下來，前面那筆還沒退就提醒。
-	 * 前面沒收過別筆的不用記，清單維持原樣。
+	 * 還沒有清單、但已經開過退款單的不記：看不出退的是不是這筆。
 	 */
 	public static function received_after_paid( \WC_Order $order, string $transaction_id, ?float $amount = null ): void {
 		if ( '' === $transaction_id || $transaction_id !== (string) $order->get_transaction_id() || ! $order->is_paid()
-			|| ! TradeLog::all( $order ) || ! self::is_only_number( $order ) || self::provider( $order )[1] ) {
+			|| ! self::is_only_number( $order ) || self::provider( $order )[1] || ( ! TradeLog::all( $order ) && $order->get_refunds() ) ) {
 			return;
 		}
 		self::remember( $order, $transaction_id, null, $amount );
@@ -323,6 +364,10 @@ final class PaidOrder {
 		unset( $list[ $current ] );
 		// 現在付清的這筆提醒過，就是店家已經知道有兩筆；測試模式付清的、這筆還沒收到錢的不提醒。
 		if ( '' === $current || ! $list || in_array( $current, self::alerted( $order ), true ) || self::provider( $order )[1] || self::is_only_number( $order ) ) {
+			return;
+		}
+		// 訂單上的交易編號可能還是退完的那筆，之後收到的只列入核對；清單裡沒退的那筆才是要留的錢。
+		if ( TradeLog::RETURNED === TradeLog::state( $order, $current )[0] ) {
 			return;
 		}
 		foreach ( array_filter( $list, static fn( array $row ): bool => empty( $row['test'] ) ) as $id => $row ) {
