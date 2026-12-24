@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-24T05:33:45+00:00\n"
-"Project-Id-Version: Moksa for WooCommerce 1.39.7\n"
+"POT-Creation-Date: 2026-12-24T09:40:07+00:00\n"
+"Project-Id-Version: Moksa for WooCommerce 1.39.8\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
 "X-Domain: moksa-for-woocommerce\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -40,6 +40,14 @@ msgstr ""
 msgid "https://moksaweb.com/"
 msgstr ""
 
+#: src/Compatibility/CardRevocation.php:83
+msgid "The saved card of this ended subscription was not removed from the payment provider, because a new order for the same subscription is still waiting for payment or the payment method is turned off. If the card is no longer needed, remove it in the payment provider's dashboard."
+msgstr ""
+
+#: src/Compatibility/CardRevocation.php:227
+msgid "A saved card that this subscription no longer uses could not be removed from the payment provider. Please remove it in the payment provider's dashboard. If the customer has just changed cards, make sure you remove the old one."
+msgstr ""
+
 #. translators: 1: required PHP, 2: current PHP.
 #: src/Compatibility/Requirements.php:19
 #, php-format
@@ -62,16 +70,16 @@ msgstr ""
 msgid "Moksa requires WooCommerce %1$s or higher. You are running %2$s."
 msgstr ""
 
-#: src/Compatibility/Subscriptions.php:107
+#: src/Compatibility/Subscriptions.php:108
 #: src/Modules/ShoplinePayments/Gateways/CardGateway.php:438
 msgid "Your new card was saved. Your subscription will renew with it."
 msgstr ""
 
-#: src/Compatibility/Subscriptions.php:109
+#: src/Compatibility/Subscriptions.php:110
 msgid "ECPay is still confirming the new card. Check this page again in a few minutes."
 msgstr ""
 
-#: src/Compatibility/Subscriptions.php:111
+#: src/Compatibility/Subscriptions.php:112
 #: src/Modules/ShoplinePayments/Gateways/CardGateway.php:440
 msgid "The new card was not saved, so your subscription keeps using the current payment method. Please try again or contact the store."
 msgstr ""
@@ -5091,50 +5099,50 @@ msgstr ""
 msgid "For a free trial or when a customer changes the card on a subscription, the card is checked with this amount and the authorization is then cancelled. It must be at least the minimum transaction amount in your ECPay contract."
 msgstr ""
 
-#: src/Modules/Ecpay/SubscriptionRenewal.php:63
+#: src/Modules/Ecpay/SubscriptionRenewal.php:62
 msgid "ECPay renewal failed: no saved card is linked to this subscription."
 msgstr ""
 
-#: src/Modules/Ecpay/SubscriptionRenewal.php:75
+#: src/Modules/Ecpay/SubscriptionRenewal.php:74
 msgid "ECPay renewal skipped: this saved card was declined before, and ECPay does not allow charging it again. Ask the customer to pay this order and save a new card."
 msgstr ""
 
 #. translators: 1: ECPay merchant trade number, 2: message
-#: src/Modules/Ecpay/SubscriptionRenewal.php:110
+#: src/Modules/Ecpay/SubscriptionRenewal.php:109
 #, php-format
 msgid "The ECPay renewal charge (trade number %1$s) is not confirmed yet: %2$s. Check it in the ECPay dashboard before charging again."
 msgstr ""
 
 #. translators: 1: ECPay message, 2: code
-#: src/Modules/Ecpay/SubscriptionRenewal.php:128
+#: src/Modules/Ecpay/SubscriptionRenewal.php:127
 #, php-format
 msgid "The ECPay renewal charge failed: %1$s (code %2$d)."
 msgstr ""
 
 #. translators: 1: ECPay message, 2: code
-#: src/Modules/Ecpay/SubscriptionRenewal.php:147
+#: src/Modules/Ecpay/SubscriptionRenewal.php:146
 #, php-format
 msgid "The ECPay renewal charge was declined: %1$s (code %2$d). This card will not be charged again; ask the customer to pay this order and save a new card."
 msgstr ""
 
-#: src/Modules/Ecpay/SubscriptionRenewal.php:176
+#: src/Modules/Ecpay/SubscriptionRenewal.php:182
 msgid "The saved card was deleted from ECPay because no subscription uses it any more."
 msgstr ""
 
-#: src/Modules/Ecpay/SubscriptionRenewal.php:178
+#: src/Modules/Ecpay/SubscriptionRenewal.php:184
 #, php-format
 msgid "The saved card could not be deleted from ECPay: %s"
 msgstr ""
 
-#: src/Modules/Ecpay/SubscriptionRenewal.php:187
+#: src/Modules/Ecpay/SubscriptionRenewal.php:193
 msgid "ECPay saved card ID (BindCardID)"
 msgstr ""
 
-#: src/Modules/Ecpay/SubscriptionRenewal.php:191
+#: src/Modules/Ecpay/SubscriptionRenewal.php:197
 msgid "ECPay member ID (MerchantMemberID)"
 msgstr ""
 
-#: src/Modules/Ecpay/SubscriptionRenewal.php:201
+#: src/Modules/Ecpay/SubscriptionRenewal.php:207
 msgid "Enter both the ECPay saved card ID and member ID."
 msgstr ""
 
@@ -8354,19 +8362,19 @@ msgstr ""
 msgid "The LINE Pay renewal charge (order ID %s) could not be confirmed. It will be checked again automatically; do not charge the customer again until then."
 msgstr ""
 
-#: src/Modules/Linepay/SubscriptionRenewal.php:265
+#: src/Modules/Linepay/SubscriptionRenewal.php:277
 msgid "The LINE Pay automatic payment key was discarded because no subscription uses it any more."
 msgstr ""
 
-#: src/Modules/Linepay/SubscriptionRenewal.php:266
+#: src/Modules/Linepay/SubscriptionRenewal.php:278
 msgid "The LINE Pay automatic payment key could not be discarded. It can be removed in the LINE Pay merchant center."
 msgstr ""
 
-#: src/Modules/Linepay/SubscriptionRenewal.php:275
+#: src/Modules/Linepay/SubscriptionRenewal.php:287
 msgid "LINE Pay automatic payment key (regKey)"
 msgstr ""
 
-#: src/Modules/Linepay/SubscriptionRenewal.php:284
+#: src/Modules/Linepay/SubscriptionRenewal.php:296
 msgid "Enter the LINE Pay automatic payment key (regKey)."
 msgstr ""
 
@@ -11698,7 +11706,7 @@ msgid "PAYUNi has not confirmed this card payment yet (%s). It will be checked a
 msgstr ""
 
 #: src/Modules/Payuni/Embed/Trade.php:263
-#: src/Modules/Payuni/SubscriptionRenewal.php:122
+#: src/Modules/Payuni/SubscriptionRenewal.php:121
 msgid "Confirmed by transaction lookup"
 msgstr ""
 
@@ -12395,39 +12403,39 @@ msgstr ""
 msgid "Go to Payment Settings"
 msgstr ""
 
-#: src/Modules/Payuni/SubscriptionRenewal.php:64
+#: src/Modules/Payuni/SubscriptionRenewal.php:63
 msgid "PAYUNi renewal failed: no agreed card is linked to this subscription."
 msgstr ""
 
 #. translators: 1: PAYUNi status code, 2: message
-#: src/Modules/Payuni/SubscriptionRenewal.php:83
+#: src/Modules/Payuni/SubscriptionRenewal.php:82
 #, php-format
 msgid "The PAYUNi renewal charge failed (%1$s): %2$s"
 msgstr ""
 
-#: src/Modules/Payuni/SubscriptionRenewal.php:94
+#: src/Modules/Payuni/SubscriptionRenewal.php:93
 msgid "PAYUNi has not confirmed the renewal charge yet. It will be checked again automatically; do not charge the customer again until then."
 msgstr ""
 
-#: src/Modules/Payuni/SubscriptionRenewal.php:136
+#: src/Modules/Payuni/SubscriptionRenewal.php:135
 msgid "PAYUNi still has not confirmed this renewal charge. Check it in the PAYUNi dashboard before charging the customer again."
 msgstr ""
 
-#: src/Modules/Payuni/SubscriptionRenewal.php:158
-#: src/Modules/Payuni/SubscriptionRenewal.php:185
+#: src/Modules/Payuni/SubscriptionRenewal.php:164
+#: src/Modules/Payuni/SubscriptionRenewal.php:191
 msgid "The agreed card was cancelled at PAYUNi because no subscription uses it any more."
 msgstr ""
 
-#: src/Modules/Payuni/SubscriptionRenewal.php:159
-#: src/Modules/Payuni/SubscriptionRenewal.php:186
+#: src/Modules/Payuni/SubscriptionRenewal.php:165
+#: src/Modules/Payuni/SubscriptionRenewal.php:192
 msgid "The agreed card could not be cancelled at PAYUNi. Cancel it in the PAYUNi dashboard."
 msgstr ""
 
-#: src/Modules/Payuni/SubscriptionRenewal.php:195
+#: src/Modules/Payuni/SubscriptionRenewal.php:201
 msgid "PAYUNi CreditHash"
 msgstr ""
 
-#: src/Modules/Payuni/SubscriptionRenewal.php:204
+#: src/Modules/Payuni/SubscriptionRenewal.php:210
 msgid "Enter the PAYUNi CreditHash."
 msgstr ""
 
@@ -16678,50 +16686,50 @@ msgstr ""
 msgid "Limits which methods are offered on the payment page. Leave blank for no limit. What actually appears depends on what Shopline Payments has activated for you."
 msgstr ""
 
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:66
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:72
 msgid "The saved card was unbound from Shopline Payments because no subscription uses it any more."
 msgstr ""
 
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:68
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:74
 #, php-format
 msgid "The saved card could not be unbound from Shopline Payments: %s"
 msgstr ""
 
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:86
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:92
 msgid "Shopline Payments renewal failed: the saved card is missing, expired or no longer usable. Ask the customer to pay with a new card."
 msgstr ""
 
 #. translators: 1: merchant order number, 2: error message
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:159
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:165
 #, php-format
 msgid "The Shopline Payments renewal charge (order number %1$s) could not be confirmed: %2$s. Wait for the payment notice or check the Shopline Payments dashboard before charging again."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:172
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:178
 #, php-format
 msgid "The Shopline Payments renewal charge failed: %s"
 msgstr ""
 
 #. translators: %s: Shopline Payments transaction ID
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:185
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:191
 #, php-format
 msgid "Shopline Payments renewal charge completed — transaction ID %s"
 msgstr ""
 
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:193
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:199
 msgid "Shopline Payments is still processing the renewal charge. The order will be updated when the result arrives."
 msgstr ""
 
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:233
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:239
 msgid "Shopline Payments customer ID"
 msgstr ""
 
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:237
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:243
 msgid "Shopline Payments payment instrument ID"
 msgstr ""
 
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:246
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:252
 msgid "Enter the Shopline Payments customer ID."
 msgstr ""
 
@@ -18165,46 +18173,46 @@ msgstr ""
 msgid "Worth turning on: it shifts liability and cuts down on chargeback disputes. Customers are sent to their bank's verification page and returned here once it is done."
 msgstr ""
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:85
+#: src/Modules/Tappay/SubscriptionRenewal.php:91
 msgid "The saved TapPay card was removed from TapPay because no subscription uses it any more."
 msgstr ""
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:87
+#: src/Modules/Tappay/SubscriptionRenewal.php:93
 #, php-format
 msgid "The saved TapPay card could not be removed from TapPay: %s"
 msgstr ""
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:103
+#: src/Modules/Tappay/SubscriptionRenewal.php:109
 msgid "TapPay renewal failed: no saved card is linked to this subscription."
 msgstr ""
 
 #. translators: %s: TapPay order number
-#: src/Modules/Tappay/SubscriptionRenewal.php:155
+#: src/Modules/Tappay/SubscriptionRenewal.php:161
 #, php-format
 msgid "The TapPay renewal charge (order number %s) could not be confirmed. It will be checked again automatically; do not charge the customer again until then."
 msgstr ""
 
 #. translators: 1: status code, 2: message
-#: src/Modules/Tappay/SubscriptionRenewal.php:169
+#: src/Modules/Tappay/SubscriptionRenewal.php:175
 #, php-format
 msgid "The TapPay renewal charge failed (status code %1$d): %2$s"
 msgstr ""
 
 #. translators: 1: amount, 2: rec_trade_id
-#: src/Modules/Tappay/SubscriptionRenewal.php:197
+#: src/Modules/Tappay/SubscriptionRenewal.php:203
 #, php-format
 msgid "TapPay renewal charge of NT$%1$s completed — transaction ID %2$s"
 msgstr ""
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:209
+#: src/Modules/Tappay/SubscriptionRenewal.php:215
 msgid "TapPay card key"
 msgstr ""
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:213
+#: src/Modules/Tappay/SubscriptionRenewal.php:219
 msgid "TapPay card token"
 msgstr ""
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:224
+#: src/Modules/Tappay/SubscriptionRenewal.php:230
 msgid "Enter both the TapPay card key and card token."
 msgstr ""
 

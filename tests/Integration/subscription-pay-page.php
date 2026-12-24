@@ -7,7 +7,8 @@
  * 什麼時候會碰到（對照 woocommerce-subscriptions-core 原始碼）：
  * - 母單待付款或失敗：WCS_Cart_Initial_Payment::maybe_setup_cart 會把顧客導回結帳頁，
  *   WC_Subscriptions_Checkout::process_checkout 刪掉舊訂閱，再用訂單的付款方式建立新的。不會碰到。
- * - 重新訂閱的訂單，或網站用 wcs_setup_cart_for_subscription_initial_payment 關掉導回：會停在付款頁，才會碰到。
+ * - 重新訂閱的訂單：WCS_Cart_Resubscribe::maybe_setup_cart 一樣導回結帳頁。不會碰到。
+ * - 網站用 wcs_setup_cart_for_subscription_initial_payment 關掉導回：會停在付款頁，才會碰到。
  *
  * @package Moksafowo
  */

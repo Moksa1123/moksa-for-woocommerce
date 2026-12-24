@@ -31,8 +31,7 @@ final class SubscriptionRenewal {
 		add_filter( 'woocommerce_subscription_payment_meta', [ self::class, 'payment_meta' ], 10, 2 );
 		add_action( 'woocommerce_subscription_validate_payment_meta_' . CreditBind::GATEWAY_ID, [ self::class, 'validate_payment_meta' ], 10, 2 );
 		add_action( 'woocommerce_subscription_failing_payment_method_updated_' . CreditBind::GATEWAY_ID, [ self::class, 'update_failing_payment_method' ], 10, 2 );
-		add_action( 'woocommerce_subscription_status_cancelled', [ self::class, 'revoke_on_end' ] );
-		add_action( 'woocommerce_subscription_status_expired', [ self::class, 'revoke_on_end' ] );
+		add_filter( 'moksafowo_subscription_card_revokers', [ self::class, 'card_revoker' ] );
 		add_action( 'moksafowo_subscription_credentials_replaced', [ self::class, 'revoke_replaced' ], 10, 2 );
 		// 綁卡成功才切換付款方式。
 		add_filter( 'moksafowo_subscription_delayed_change_gateways', [ self::class, 'delayed_change_gateway' ] );
@@ -149,6 +148,13 @@ final class SubscriptionRenewal {
 				$rtn_code
 			)
 		);
+	}
+
+	/** 訂閱結束後隔一天由 CardRevocation 呼叫 revoke_on_end。 */
+	public static function card_revoker( $revokers ): array {
+		$revokers                           = (array) $revokers;
+		$revokers[ CreditBind::GATEWAY_ID ] = [ Keys::ECPAY_BIND_CARD_ID, [ self::class, 'revoke_on_end' ] ];
+		return $revokers;
 	}
 
 	/** 綁定卡沒有其他訂閱在用就刪除（每位會員最多綁 5 張）。 */

@@ -472,6 +472,9 @@ final class Keys {
 	// 已通知站長的金額不符「交易編號:金額」.
 	public const AMOUNT_MISMATCH_ALERTED = '_moksafowo_amount_mismatch_alerted';
 
+	// 結束的訂閱等著撤銷存在金流的卡；值是已經延後的次數.
+	public const CARD_REVOKE_DELAYS = '_moksafowo_card_revoke_delays';
+
 	/** 可再次扣款的卡片憑證，解除安裝時清掉。新增記卡的金流要加進來。 */
 	public const PAYMENT_CREDENTIALS = [
 		self::ECPAY_BIND_CARD_ID,

@@ -3,7 +3,7 @@
  * Plugin Name:        Moksa for WooCommerce
  * Plugin URI:         https://github.com/Moksa1123/moksa-for-woocommerce
  * Description:        Taiwan payment, shipping and e-invoice toolkit for WooCommerce. Enable the provider modules you need (ECPay, NewebPay, PAYUNi, SmilePay, LINE Pay, PayNow, PChomePay, TapPay, Shopline Payments, ezPay, AMEGO). HPOS-ready, Block Checkout-ready.
- * Version:            1.39.7
+ * Version:            1.39.8
  * Requires at least:  7.0
  * Requires PHP:       8.2
  * Requires Plugins:   woocommerce
@@ -23,7 +23,7 @@ declare( strict_types=1 );
 
 defined( 'ABSPATH' ) || exit;
 
-const MOKSAFOWO_VERSION    = '1.39.7';
+const MOKSAFOWO_VERSION    = '1.39.8';
 const MOKSAFOWO_MIN_PHP    = '8.2';
 const MOKSAFOWO_MIN_WP     = '7.0';
 const MOKSAFOWO_MIN_WC     = '9.9';
@@ -84,7 +84,21 @@ add_action(
 	}
 );
 
-/* 停用時只解除排程，不動資料。 */
+/*
+ * 本外掛、WooCommerce 或訂閱外掛停用時，到期的卡片撤銷排程不會執行；有外掛啟用時就檢查一次、補排。
+ * 不分是哪一支：查詢只有一次，而且外掛資料夾可能改過名稱。
+ */
+add_action(
+	'activated_plugin',
+	static function (): void {
+		// 同一個請求裡換成別的版本再啟用時，檔案可能已經沒有這個類別。
+		if ( class_exists( \Moksafowo\Compatibility\CardRevocation::class ) ) {
+			\Moksafowo\Compatibility\CardRevocation::schedule_resume();
+		}
+	}
+);
+
+/* 停用時只解除物流狀態更新的排程，不動資料。撤銷卡片的排程要留著，重新啟用才能接著做。 */
 register_deactivation_hook(
 	MOKSAFOWO_PLUGIN_FILE,
 	static function (): void {

@@ -53,6 +53,7 @@ final class Subscriptions {
 		}
 		add_filter( 'wc_subscriptions_object_data', [ self::class, 'filter_copied_meta' ], 10, 4 );
 		add_filter( 'woocommerce_subscriptions_update_payment_via_pay_shortcode', [ self::class, 'delay_payment_method_change' ], 10, 3 );
+		CardRevocation::init();
 	}
 
 	/** WCS 綁卡前就切換付款方式，綁卡失敗會留下沒卡的訂閱；改由 finish_payment_method_change() 在綁卡成功後切換。 */
@@ -139,6 +140,11 @@ final class Subscriptions {
 			&& wcs_order_contains_subscription( $order, [ 'parent', 'renewal', 'resubscribe', 'switch' ] );
 	}
 
+	/**
+	 * 這張訂單的付款結果要寫進哪些訂閱。
+	 * 不含 resubscribe：那個關聯指向顧客原本的訂閱，新的訂閱用 parent 就拿得到。
+	 * order_has_subscription() 只判斷是不是訂閱的訂單，所以要含 resubscribe。
+	 */
 	public static function subscriptions_for( \WC_Order $order ): array {
 		if ( ! self::active() ) {
 			return [];
@@ -146,7 +152,7 @@ final class Subscriptions {
 		if ( wcs_is_subscription( $order ) ) {
 			return [ $order ];
 		}
-		return array_values( wcs_get_subscriptions_for_order( $order, [ 'order_type' => 'any' ] ) );
+		return array_values( wcs_get_subscriptions_for_order( $order, [ 'order_type' => [ 'parent', 'renewal', 'switch' ] ] ) );
 	}
 
 	/** 不能看 $is_request_to_change_payment：網址帶 change_payment_method 就會被設起來；只有變更付款方式時 WCS 才傳訂閱進來。 */

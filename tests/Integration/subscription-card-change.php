@@ -48,6 +48,10 @@ foreach ( [ CreditBind::GATEWAY_ID, TappayCredit::GATEWAY_ID ] as $gw ) {
 	}
 }
 
+$product = new WC_Product_Simple();
+$product->set_name( '換卡測試商品' );
+$product->set_regular_price( '100' );
+$product->save();
 $sub = wcs_create_subscription(
 	[
 		'customer_id'      => $user_id,
@@ -56,7 +60,7 @@ $sub = wcs_create_subscription(
 		'start_date'       => gmdate( 'Y-m-d H:i:s' ),
 	]
 );
-$sub->add_product( wc_get_product( 5412 ), 1 );
+$sub->add_product( $product, 1 );
 $sub->set_payment_method( 'moksafowo_tappay_credit' );
 $sub->update_meta_data( '_moksafowo_test', 'subscription-card-change' );
 $sub->calculate_totals();
@@ -191,7 +195,7 @@ $sub2 = wcs_create_subscription(
 		'start_date'       => gmdate( 'Y-m-d H:i:s' ),
 	]
 );
-$sub2->add_product( wc_get_product( 5412 ), 1 );
+$sub2->add_product( $product, 1 );
 $sub2->set_payment_method( CreditBind::GATEWAY_ID );
 $sub2->update_meta_data( '_moksafowo_test', 'subscription-card-change' );
 $sub2->calculate_totals();
@@ -205,7 +209,7 @@ use Moksafowo\Modules\ShoplinePayments\Api\Helper as SlpHelper;
 use Moksafowo\Modules\ShoplinePayments\Gateways\CardGateway as SlpCard;
 
 if ( '' === SlpHelper::sign_key() ) {
-	WP_CLI::warning( '測試站沒有 Shopline Payments 簽章金鑰，略過 SLP 項目。' );
+	$ok( false, 'SLP：測試站要先開 Shopline Payments 並填一組自己編的簽章金鑰' );
 } else {
 	$slp = WC()->payment_gateways()->payment_gateways()[ SlpCard::GATEWAY_ID ];
 	$ok( $slp->supports( 'subscription_payment_method_change_customer' ), 'SLP：開放顧客換卡' );
@@ -220,7 +224,11 @@ if ( '' === SlpHelper::sign_key() ) {
 	$s->update_meta_data( Keys::SLP_CHANGE_REFS, [ $sub_id . '-1001', $sub_id . '-1002', $sub_id . '-1003', $sub_id . '-1004', $sub_id . '-1005' ] );
 	$s->save();
 
-	$send = static function ( string $type, array $data, string $event_id ): int {
+	// 容器裡連不到 localhost 的對外埠，改連網站的內部主機名稱（MOKSAFOWO_TEST_HOST）。
+	$inner = getenv( 'MOKSAFOWO_TEST_HOST' );
+	$hook  = $inner ? 'http://' . $inner . '/?wc-api=moksafowo_shopline_payments' : home_url( '/wc-api/moksafowo_shopline_payments' );
+	$site  = $inner ? [ 'Host' => 'localhost:' . wp_parse_url( home_url(), PHP_URL_PORT ) ] : [];
+	$send  = static function ( string $type, array $data, string $event_id ) use ( $hook, $site ): int {
 		$body = (string) wp_json_encode(
 			[
 				'id'   => $event_id,
@@ -229,21 +237,13 @@ if ( '' === SlpHelper::sign_key() ) {
 			]
 		);
 		$ts   = (string) (int) round( microtime( true ) * 1000 );
-		$resp = wp_remote_post(
-			home_url( '/wc-api/moksafowo_shopline_payments' ),
-			[
-				'timeout'   => 30,
-				'sslverify' => false,
-				'headers'   => [
-					'Content-Type' => 'application/json',
-					'sign'         => hash_hmac( 'sha256', $ts . '.' . $body, SlpHelper::sign_key() ),
-					'timestamp'    => $ts,
-					'apiVersion'   => 'V1',
-				],
-				'body'      => $body,
-			]
-		);
-		return (int) wp_remote_retrieve_response_code( $resp );
+		$sent = [
+			'Content-Type' => 'application/json',
+			'sign'         => hash_hmac( 'sha256', $ts . '.' . $body, SlpHelper::sign_key() ),
+			'timestamp'    => $ts,
+			'apiVersion'   => 'V1',
+		];
+		return (int) WpOrg\Requests\Requests::post( $hook, $site + $sent, $body, [ 'timeout' => 30 ] )->status_code;
 	};
 	$event = static function ( string $ref, string $behavior, string $instrument ): array {
 		return [
@@ -279,28 +279,23 @@ if ( '' === SlpHelper::sign_key() ) {
 	$send( 'trade.succeeded', $event( $sub_id . '-1003', 'Regular', 'INST1' ), 'ev-' . wp_generate_password( 8, false ) );
 	$ok( $before === $slp_state(), 'SLP：不是綁卡交易 → 不動訂閱' );
 
-	$code = $send( 'trade.succeeded', $event( $sub_id . '-1004', 'CardBind', 'INST1' ), 'ev-ok1' );
+	$code = $send( 'trade.succeeded', $event( $sub_id . '-1004', 'CardBind', 'INST1' ), 'ev-ok1-' . $sub_id );
 	$after = $slp_state();
 	$ok( 200 === $code && SlpCard::GATEWAY_ID === $after[0] && 'INST1' === $after[1] && $before[2] === $after[2], 'SLP：綁卡成功 → 寫入新付款工具、切到 SLP、訂閱狀態不變（' . implode( '/', $after ) . '）' );
 	$ok( ! SlpCard::change_pending( wc_get_order( $sub_id ) ), 'SLP：成功後換卡期限清掉' );
 
-	$send( 'trade.succeeded', $event( $sub_id . '-1004', 'CardBind', 'INST2' ), 'ev-ok2' );
+	$send( 'trade.succeeded', $event( $sub_id . '-1004', 'CardBind', 'INST2' ), 'ev-ok2-' . $sub_id );
 	$ok( 'INST1' === $slp_state()[1], 'SLP：同一筆換卡再送一次 → 不重複處理' );
 
-	$ts  = (string) (int) round( microtime( true ) * 1000 );
-	$bad = wp_remote_post(
-		home_url( '/wc-api/moksafowo_shopline_payments' ),
-		[
-			'sslverify' => false,
-			'headers'   => [
-				'Content-Type' => 'application/json',
-				'sign'         => str_repeat( 'a', 64 ),
-				'timestamp'    => $ts,
-			],
-			'body'      => (string) wp_json_encode( [ 'id' => 'ev-x', 'type' => 'trade.succeeded', 'data' => $event( $sub_id . '-1005', 'CardBind', 'EVIL' ) ] ),
-		]
-	);
-	$ok( 401 === (int) wp_remote_retrieve_response_code( $bad ) && 'INST1' === $slp_state()[1], 'SLP：偽造簽章 → 401、不動訂閱' );
+	$ts   = (string) (int) round( microtime( true ) * 1000 );
+	$sent = [
+		'Content-Type' => 'application/json',
+		'sign'         => str_repeat( 'a', 64 ),
+		'timestamp'    => $ts,
+	];
+	$body = (string) wp_json_encode( [ 'id' => 'ev-x', 'type' => 'trade.succeeded', 'data' => $event( $sub_id . '-1005', 'CardBind', 'EVIL' ) ] );
+	$bad  = WpOrg\Requests\Requests::post( $hook, $site + $sent, $body, [ 'timeout' => 30 ] );
+	$ok( 401 === (int) $bad->status_code && 'INST1' === $slp_state()[1], 'SLP：偽造簽章 → 401、不動訂閱' );
 }
 
 // ---------- TapPay：預設關閉 ----------
@@ -317,4 +312,5 @@ $errs = wp_list_pluck( wc_get_notices( 'error' ), 'notice' );
 $ok( 'failure' === $rt['result'] && false !== strpos( implode( ' ', $errs ), __( 'Changing the card yourself is not available for this payment method. Please contact the store.', 'moksa-for-woocommerce' ) ), 'TapPay：沒開放時直接送出也擋下（' . wp_strip_all_tags( implode( ' ', $errs ) ) . '）' );
 
 wc_clear_notices();
+$product->delete( true );
 0 === $fail ? WP_CLI::success( '全部通過' ) : WP_CLI::error( "{$fail} 項未通過" );

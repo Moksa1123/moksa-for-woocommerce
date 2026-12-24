@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.39.7
+Stable tag: 1.39.8
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -192,6 +192,14 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 5. Issuing an e-invoice from the order screen, including carrier type and mobile barcode entry.
 
 == Changelog ==
+
+= 1.39.8 - 2026-12-24 =
+* Fixed: with WooCommerce Subscriptions, customers can now resubscribe using NewebPay recurring payments. Before, NewebPay recurring payments turned the resubscribe order away.
+* Fixed: when a customer resubscribes, the payment result and saved card are now written only to the new subscription, not to the old one as well. Before, ending the old subscription could remove a card the new one was using, so its renewals might have failed.
+* Changed: when a subscription is cancelled or expires, its saved card (PAYUNi, ECPay, LINE Pay, TapPay, Shopline Payments) is now removed from the payment provider about one day later instead of right away. If the customer has resubscribed and that order is still waiting for payment, or the payment method has been turned off since then, it waits another day, up to three times. The ended subscription is not charged during this time.
+* Improved: if a saved card cannot be removed because of an error, a note is added to the subscription asking you to remove it in the payment provider's dashboard.
+* Not covered: if, after the last extra day, the new order is still waiting for payment or the payment method is still turned off, the card is not removed automatically. The subscription gets a note, and you need to remove the card in the payment provider's dashboard. If the payment method was already turned off when the subscription was cancelled or expired, the card is not removed and no note is added, so please check the payment provider's dashboard yourself.
+* Tested with simulated payments, not with real transactions.
 
 = 1.39.7 - 2026-12-24 =
 * Fixed: you are now also told about an earlier payment when that payment was only listed for you to check, such as a SmilePay card payment you confirmed yourself, a payment that could not be recorded after several retries, or a NewebPay, PayNow or Shopline payment received after you changed the order to processing.
@@ -413,6 +421,9 @@ Other
 * Fixed: The MCP tool list no longer loads every ability on the site on each request.
 
 == Upgrade Notice ==
+
+= 1.39.8 =
+Customers can resubscribe with NewebPay recurring payments. Saved cards of ended subscriptions are now removed about one day later instead of right away.
 
 = 1.39.7 =
 Tells you about earlier payments in more cases and keeps unrecorded payments in the admin notice. If you have orders that were recently refunded and then paid again, please check their order notes.

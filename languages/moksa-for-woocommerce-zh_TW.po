@@ -41,6 +41,14 @@ msgstr "MoksaWeb"
 msgid "https://moksaweb.com/"
 msgstr "https://moksaweb.com/"
 
+#: src/Compatibility/CardRevocation.php:83
+msgid "The saved card of this ended subscription was not removed from the payment provider, because a new order for the same subscription is still waiting for payment or the payment method is turned off. If the card is no longer needed, remove it in the payment provider's dashboard."
+msgstr "這個訂閱已結束，但存在金流的卡沒有刪除，因為重新訂閱的新訂單還在等付款，或是這個付款方式已停用。如果不再需要這張卡，請到金流後台刪除。"
+
+#: src/Compatibility/CardRevocation.php:227
+msgid "A saved card that this subscription no longer uses could not be removed from the payment provider. Please remove it in the payment provider's dashboard. If the customer has just changed cards, make sure you remove the old one."
+msgstr "這個訂閱已經不用的一張卡沒有刪除成功，請到金流後台刪除；如果顧客剛換過卡，請確認刪的是舊卡。"
+
 #. translators: 1: required PHP, 2: current PHP.
 #: src/Compatibility/Requirements.php:19
 #, php-format
@@ -63,16 +71,16 @@ msgstr "Moksa 需要啟用 WooCommerce。"
 msgid "Moksa requires WooCommerce %1$s or higher. You are running %2$s."
 msgstr "Moksa 需要 WooCommerce %1$s 或更高版本，目前為 %2$s。"
 
-#: src/Compatibility/Subscriptions.php:107
+#: src/Compatibility/Subscriptions.php:108
 #: src/Modules/ShoplinePayments/Gateways/CardGateway.php:438
 msgid "Your new card was saved. Your subscription will renew with it."
 msgstr "新卡已儲存，之後訂閱會用這張卡續扣。"
 
-#: src/Compatibility/Subscriptions.php:109
+#: src/Compatibility/Subscriptions.php:110
 msgid "ECPay is still confirming the new card. Check this page again in a few minutes."
 msgstr "綠界還在確認新卡，請過幾分鐘再回到這個頁面查看。"
 
-#: src/Compatibility/Subscriptions.php:111
+#: src/Compatibility/Subscriptions.php:112
 #: src/Modules/ShoplinePayments/Gateways/CardGateway.php:440
 msgid "The new card was not saved, so your subscription keeps using the current payment method. Please try again or contact the store."
 msgstr "新卡沒有儲存成功，訂閱仍使用原本的付款方式。請再試一次或聯絡商店。"
@@ -5092,50 +5100,50 @@ msgstr "驗卡金額"
 msgid "For a free trial or when a customer changes the card on a subscription, the card is checked with this amount and the authorization is then cancelled. It must be at least the minimum transaction amount in your ECPay contract."
 msgstr "試用期首期 0 元或顧客自行換卡時，會先以這個金額授權驗卡，再取消授權。金額不能低於你綠界合約的最低交易金額。"
 
-#: src/Modules/Ecpay/SubscriptionRenewal.php:63
+#: src/Modules/Ecpay/SubscriptionRenewal.php:62
 msgid "ECPay renewal failed: no saved card is linked to this subscription."
 msgstr "綠界續扣失敗：這個訂閱沒有綁定的信用卡。"
 
-#: src/Modules/Ecpay/SubscriptionRenewal.php:75
+#: src/Modules/Ecpay/SubscriptionRenewal.php:74
 msgid "ECPay renewal skipped: this saved card was declined before, and ECPay does not allow charging it again. Ask the customer to pay this order and save a new card."
 msgstr "綠界續扣略過：這張綁定卡先前扣款被拒，綠界規定不可再對同一張卡授權。請顧客付這張訂單並綁定新卡。"
 
 #. translators: 1: ECPay merchant trade number, 2: message
-#: src/Modules/Ecpay/SubscriptionRenewal.php:110
+#: src/Modules/Ecpay/SubscriptionRenewal.php:109
 #, php-format
 msgid "The ECPay renewal charge (trade number %1$s) is not confirmed yet: %2$s. Check it in the ECPay dashboard before charging again."
 msgstr "綠界續扣（交易編號 %1$s）尚未確認：%2$s。請先到綠界廠商後台確認，再決定是否重新扣款。"
 
 #. translators: 1: ECPay message, 2: code
-#: src/Modules/Ecpay/SubscriptionRenewal.php:128
+#: src/Modules/Ecpay/SubscriptionRenewal.php:127
 #, php-format
 msgid "The ECPay renewal charge failed: %1$s (code %2$d)."
 msgstr "綠界續扣失敗：%1$s（代碼 %2$d）。"
 
 #. translators: 1: ECPay message, 2: code
-#: src/Modules/Ecpay/SubscriptionRenewal.php:147
+#: src/Modules/Ecpay/SubscriptionRenewal.php:146
 #, php-format
 msgid "The ECPay renewal charge was declined: %1$s (code %2$d). This card will not be charged again; ask the customer to pay this order and save a new card."
 msgstr "綠界續扣被拒：%1$s（代碼 %2$d）。之後不會再對這張卡扣款，請顧客付這張訂單並綁定新卡。"
 
-#: src/Modules/Ecpay/SubscriptionRenewal.php:176
+#: src/Modules/Ecpay/SubscriptionRenewal.php:182
 msgid "The saved card was deleted from ECPay because no subscription uses it any more."
 msgstr "已沒有訂閱使用這張綁定卡，已向綠界刪除。"
 
-#: src/Modules/Ecpay/SubscriptionRenewal.php:178
+#: src/Modules/Ecpay/SubscriptionRenewal.php:184
 #, php-format
 msgid "The saved card could not be deleted from ECPay: %s"
 msgstr "無法向綠界刪除這張綁定卡：%s"
 
-#: src/Modules/Ecpay/SubscriptionRenewal.php:187
+#: src/Modules/Ecpay/SubscriptionRenewal.php:193
 msgid "ECPay saved card ID (BindCardID)"
 msgstr "綠界綁卡代碼（BindCardID）"
 
-#: src/Modules/Ecpay/SubscriptionRenewal.php:191
+#: src/Modules/Ecpay/SubscriptionRenewal.php:197
 msgid "ECPay member ID (MerchantMemberID)"
 msgstr "綠界會員編號（MerchantMemberID）"
 
-#: src/Modules/Ecpay/SubscriptionRenewal.php:201
+#: src/Modules/Ecpay/SubscriptionRenewal.php:207
 msgid "Enter both the ECPay saved card ID and member ID."
 msgstr "請填寫綠界綁卡代碼與會員編號。"
 
@@ -8355,19 +8363,19 @@ msgstr "LINE Pay 續扣成功，交易編號 %s"
 msgid "The LINE Pay renewal charge (order ID %s) could not be confirmed. It will be checked again automatically; do not charge the customer again until then."
 msgstr "無法確認 LINE Pay 續扣結果（訂單編號 %s），稍後會自動再查詢；查到結果前請勿再向顧客扣款。"
 
-#: src/Modules/Linepay/SubscriptionRenewal.php:265
+#: src/Modules/Linepay/SubscriptionRenewal.php:277
 msgid "The LINE Pay automatic payment key was discarded because no subscription uses it any more."
 msgstr "已沒有訂閱使用這組 LINE Pay 自動付款金鑰，已向 LINE Pay 註銷。"
 
-#: src/Modules/Linepay/SubscriptionRenewal.php:266
+#: src/Modules/Linepay/SubscriptionRenewal.php:278
 msgid "The LINE Pay automatic payment key could not be discarded. It can be removed in the LINE Pay merchant center."
 msgstr "無法註銷這組 LINE Pay 自動付款金鑰，可到 LINE Pay 商家後台移除。"
 
-#: src/Modules/Linepay/SubscriptionRenewal.php:275
+#: src/Modules/Linepay/SubscriptionRenewal.php:287
 msgid "LINE Pay automatic payment key (regKey)"
 msgstr "LINE Pay 自動付款金鑰（regKey）"
 
-#: src/Modules/Linepay/SubscriptionRenewal.php:284
+#: src/Modules/Linepay/SubscriptionRenewal.php:296
 msgid "Enter the LINE Pay automatic payment key (regKey)."
 msgstr "請填寫 LINE Pay 自動付款金鑰（regKey）。"
 
@@ -11697,7 +11705,7 @@ msgid "PAYUNi has not confirmed this card payment yet (%s). It will be checked a
 msgstr "統一金流還沒確認這筆刷卡（%s）。系統會自動再查詢，在那之前請不要再向顧客收款。"
 
 #: src/Modules/Payuni/Embed/Trade.php:263
-#: src/Modules/Payuni/SubscriptionRenewal.php:122
+#: src/Modules/Payuni/SubscriptionRenewal.php:121
 msgid "Confirmed by transaction lookup"
 msgstr "由交易查詢確認"
 
@@ -12394,39 +12402,39 @@ msgstr "以約定的信用卡自動扣訂閱的續訂款項（WooCommerce Subscr
 msgid "Go to Payment Settings"
 msgstr "前往付款設定"
 
-#: src/Modules/Payuni/SubscriptionRenewal.php:64
+#: src/Modules/Payuni/SubscriptionRenewal.php:63
 msgid "PAYUNi renewal failed: no agreed card is linked to this subscription."
 msgstr "PAYUNi 續扣失敗：這個訂閱沒有約定的信用卡。"
 
 #. translators: 1: PAYUNi status code, 2: message
-#: src/Modules/Payuni/SubscriptionRenewal.php:83
+#: src/Modules/Payuni/SubscriptionRenewal.php:82
 #, php-format
 msgid "The PAYUNi renewal charge failed (%1$s): %2$s"
 msgstr "PAYUNi 續扣失敗（%1$s）：%2$s"
 
-#: src/Modules/Payuni/SubscriptionRenewal.php:94
+#: src/Modules/Payuni/SubscriptionRenewal.php:93
 msgid "PAYUNi has not confirmed the renewal charge yet. It will be checked again automatically; do not charge the customer again until then."
 msgstr "PAYUNi 尚未確認續扣結果，稍後會自動再查詢；查到結果前請勿再向顧客扣款。"
 
-#: src/Modules/Payuni/SubscriptionRenewal.php:136
+#: src/Modules/Payuni/SubscriptionRenewal.php:135
 msgid "PAYUNi still has not confirmed this renewal charge. Check it in the PAYUNi dashboard before charging the customer again."
 msgstr "PAYUNi 仍未確認這筆續扣，請先到 PAYUNi 後台確認，再決定是否重新扣款。"
 
-#: src/Modules/Payuni/SubscriptionRenewal.php:158
-#: src/Modules/Payuni/SubscriptionRenewal.php:185
+#: src/Modules/Payuni/SubscriptionRenewal.php:164
+#: src/Modules/Payuni/SubscriptionRenewal.php:191
 msgid "The agreed card was cancelled at PAYUNi because no subscription uses it any more."
 msgstr "已沒有訂閱使用這張約定卡，已向 PAYUNi 取消約定。"
 
-#: src/Modules/Payuni/SubscriptionRenewal.php:159
-#: src/Modules/Payuni/SubscriptionRenewal.php:186
+#: src/Modules/Payuni/SubscriptionRenewal.php:165
+#: src/Modules/Payuni/SubscriptionRenewal.php:192
 msgid "The agreed card could not be cancelled at PAYUNi. Cancel it in the PAYUNi dashboard."
 msgstr "無法向 PAYUNi 取消約定卡，請到 PAYUNi 後台取消。"
 
-#: src/Modules/Payuni/SubscriptionRenewal.php:195
+#: src/Modules/Payuni/SubscriptionRenewal.php:201
 msgid "PAYUNi CreditHash"
 msgstr "PAYUNi 信用卡 Token（CreditHash）"
 
-#: src/Modules/Payuni/SubscriptionRenewal.php:204
+#: src/Modules/Payuni/SubscriptionRenewal.php:210
 msgid "Enter the PAYUNi CreditHash."
 msgstr "請填寫 PAYUNi 信用卡 Token（CreditHash）。"
 
@@ -16661,50 +16669,50 @@ msgstr "允許的付款方式"
 msgid "Limits which methods are offered on the payment page. Leave blank for no limit. What actually appears depends on what Shopline Payments has activated for you."
 msgstr "轉跳到付款頁後限定可用的付款方式。留空 = 不限制。實際項目以 Shopline Payments 開通的為準。"
 
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:66
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:72
 msgid "The saved card was unbound from Shopline Payments because no subscription uses it any more."
 msgstr "已沒有訂閱使用這張綁定卡，已向 Shopline Payments 解綁。"
 
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:68
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:74
 #, php-format
 msgid "The saved card could not be unbound from Shopline Payments: %s"
 msgstr "無法向 Shopline Payments 解綁這張卡：%s"
 
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:86
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:92
 msgid "Shopline Payments renewal failed: the saved card is missing, expired or no longer usable. Ask the customer to pay with a new card."
 msgstr "Shopline Payments 續扣失敗：綁定的卡片不存在、已過期或無法使用。請顧客改用新卡付款。"
 
 #. translators: 1: merchant order number, 2: error message
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:159
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:165
 #, php-format
 msgid "The Shopline Payments renewal charge (order number %1$s) could not be confirmed: %2$s. Wait for the payment notice or check the Shopline Payments dashboard before charging again."
 msgstr "無法確認 Shopline Payments 續扣結果（訂單編號 %1$s）：%2$s。請等待付款通知，或先到 Shopline Payments 後台確認，再決定是否重新扣款。"
 
 #. translators: %s: error message
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:172
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:178
 #, php-format
 msgid "The Shopline Payments renewal charge failed: %s"
 msgstr "Shopline Payments 續扣失敗：%s"
 
 #. translators: %s: Shopline Payments transaction ID
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:185
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:191
 #, php-format
 msgid "Shopline Payments renewal charge completed — transaction ID %s"
 msgstr "Shopline Payments 續扣成功，交易編號 %s"
 
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:193
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:199
 msgid "Shopline Payments is still processing the renewal charge. The order will be updated when the result arrives."
 msgstr "Shopline Payments 還在處理續扣，收到結果後會自動更新訂單。"
 
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:233
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:239
 msgid "Shopline Payments customer ID"
 msgstr "Shopline Payments 會員 ID"
 
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:237
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:243
 msgid "Shopline Payments payment instrument ID"
 msgstr "Shopline Payments 付款工具 ID"
 
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:246
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:252
 msgid "Enter the Shopline Payments customer ID."
 msgstr "請填寫 Shopline Payments 會員 ID。"
 
@@ -18148,46 +18156,46 @@ msgstr "啟用 3D 驗證（3DS）"
 msgid "Worth turning on: it shifts liability and cuts down on chargeback disputes. Customers are sent to their bank's verification page and returned here once it is done."
 msgstr "建議開啟（責任轉移、降低盜刷爭議）。開啟後付款會跳轉至發卡行 3D 驗證頁，完成後自動導回。"
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:85
+#: src/Modules/Tappay/SubscriptionRenewal.php:91
 msgid "The saved TapPay card was removed from TapPay because no subscription uses it any more."
 msgstr "已沒有訂閱使用這張記住的卡，已向 TapPay 刪除。"
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:87
+#: src/Modules/Tappay/SubscriptionRenewal.php:93
 #, php-format
 msgid "The saved TapPay card could not be removed from TapPay: %s"
 msgstr "無法向 TapPay 刪除記住的卡：%s"
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:103
+#: src/Modules/Tappay/SubscriptionRenewal.php:109
 msgid "TapPay renewal failed: no saved card is linked to this subscription."
 msgstr "TapPay 續扣失敗：這個訂閱沒有記住的卡片。"
 
 #. translators: %s: TapPay order number
-#: src/Modules/Tappay/SubscriptionRenewal.php:155
+#: src/Modules/Tappay/SubscriptionRenewal.php:161
 #, php-format
 msgid "The TapPay renewal charge (order number %s) could not be confirmed. It will be checked again automatically; do not charge the customer again until then."
 msgstr "無法確認 TapPay 續扣結果（訂單編號 %s），稍後會自動再查詢；查到結果前請勿再向顧客扣款。"
 
 #. translators: 1: status code, 2: message
-#: src/Modules/Tappay/SubscriptionRenewal.php:169
+#: src/Modules/Tappay/SubscriptionRenewal.php:175
 #, php-format
 msgid "The TapPay renewal charge failed (status code %1$d): %2$s"
 msgstr "TapPay 續扣失敗（狀態碼 %1$d）：%2$s"
 
 #. translators: 1: amount, 2: rec_trade_id
-#: src/Modules/Tappay/SubscriptionRenewal.php:197
+#: src/Modules/Tappay/SubscriptionRenewal.php:203
 #, php-format
 msgid "TapPay renewal charge of NT$%1$s completed — transaction ID %2$s"
 msgstr "TapPay 續扣 NT$%1$s 成功，交易編號 %2$s"
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:209
+#: src/Modules/Tappay/SubscriptionRenewal.php:215
 msgid "TapPay card key"
 msgstr "TapPay 卡片金鑰"
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:213
+#: src/Modules/Tappay/SubscriptionRenewal.php:219
 msgid "TapPay card token"
 msgstr "TapPay 卡片代碼"
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:224
+#: src/Modules/Tappay/SubscriptionRenewal.php:230
 msgid "Enter both the TapPay card key and card token."
 msgstr "請填寫 TapPay 卡片金鑰與卡片代碼。"
 

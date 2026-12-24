@@ -331,6 +331,27 @@ foreach ( $late as $how => $arrive ) {
 	}
 }
 
+// 前一筆退完、訂單編號還是它，之後又收到兩筆都沒能入帳：兩筆都要列入核對、都記下，不寄重複付款信（看不出店家要留哪一筆）。
+foreach ( $late as $how => $arrive ) {
+	$id = $make( 'moksafowo_payuni_credit' );
+	PaidOrder::complete( $fresh( $id ), "AA{$id}" );
+	wc_create_refund( array( 'order_id' => $id, 'amount' => 100 ) );
+	$arrive( $id );
+	if ( str_contains( $how, '取消' ) ) {
+		PaidOrder::retry( $id, "CC{$id}", 'moksafowo_payuni_credit', 1 );
+	} else {
+		Lock::acquire( "moksafowo_paid_{$id}", 120 );
+		PaidOrder::retry( $id, "CC{$id}", 'moksafowo_payuni_credit', 6 );
+		Lock::release( "moksafowo_paid_{$id}" );
+	}
+	$list   = array_map( 'strval', array_keys( TradeLog::all( $fresh( $id ) ) ) );
+	$review = (string) wp_json_encode( get_option( PaymentReview::OPTION, array() )[ $id ] ?? array() );
+	$ok( array( "AA{$id}", "BB{$id}", "CC{$id}" ) === $list && "AA{$id}" === $fresh( $id )->get_transaction_id(), "{$how}、前一筆退完又來兩筆：三筆都記下，訂單編號不變", array( $list, $fresh( $id )->get_transaction_id() ) );
+	$ok( str_contains( $review, "BB{$id}" ) && str_contains( $review, "CC{$id}" ), "{$how}、前一筆退完又來兩筆：核對清單兩筆都在", $review );
+	$got = $told( $id, static fn() => $fresh( $id )->update_status( 'processing' ), "BB{$id}" );
+	$ok( ! $got[0] && ! $got[2], "{$how}、前一筆退完又來兩筆，店家改成處理中：不寄重複付款信", $got );
+}
+
 // 4. 只取過號，店家先改成處理中，之後才收到錢，前面沒有別筆。
 foreach ( $cases as $who => list( $gateway, $number, $failed, $paid ) ) {
 	$id  = $make( $gateway );

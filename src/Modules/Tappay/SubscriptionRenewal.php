@@ -25,8 +25,7 @@ final class SubscriptionRenewal {
 		add_filter( 'woocommerce_subscription_payment_meta', [ self::class, 'payment_meta' ], 10, 2 );
 		add_action( 'woocommerce_subscription_validate_payment_meta_' . Credit::GATEWAY_ID, [ self::class, 'validate_payment_meta' ], 10, 2 );
 		add_action( 'woocommerce_subscription_failing_payment_method_updated_' . Credit::GATEWAY_ID, [ self::class, 'update_failing_payment_method' ], 10, 2 );
-		add_action( 'woocommerce_subscription_status_cancelled', [ self::class, 'revoke_on_end' ] );
-		add_action( 'woocommerce_subscription_status_expired', [ self::class, 'revoke_on_end' ] );
+		add_filter( 'moksafowo_subscription_card_revokers', [ self::class, 'card_revoker' ] );
 		add_action( 'moksafowo_subscription_credentials_replaced', [ self::class, 'revoke_replaced' ], 10, 2 );
 		add_filter( 'moksafowo_subscription_delayed_change_gateways', [ self::class, 'delayed_change_gateway' ] );
 	}
@@ -53,6 +52,13 @@ final class SubscriptionRenewal {
 				Keys::TAPPAY_CARD_TOKEN => $token,
 			]
 		);
+	}
+
+	/** 訂閱結束後隔一天由 CardRevocation 呼叫 revoke_on_end。 */
+	public static function card_revoker( $revokers ): array {
+		$revokers                       = (array) $revokers;
+		$revokers[ Credit::GATEWAY_ID ] = [ Keys::TAPPAY_CARD_TOKEN, [ self::class, 'revoke_on_end' ] ];
+		return $revokers;
 	}
 
 	public static function revoke_on_end( $subscription ): void {

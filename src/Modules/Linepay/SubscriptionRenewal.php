@@ -3,6 +3,7 @@ declare( strict_types=1 );
 
 namespace Moksafowo\Modules\Linepay;
 
+use Moksafowo\Compatibility\CardRevocation;
 use Moksafowo\Compatibility\Subscriptions;
 use Moksafowo\Modules\Linepay\Api\Currency;
 use Moksafowo\Modules\Linepay\Api\PaymentRequest;
@@ -28,8 +29,7 @@ final class SubscriptionRenewal {
 		add_action( 'woocommerce_subscription_validate_payment_meta_' . Constants::ID, [ self::class, 'validate_payment_meta' ], 10, 2 );
 		add_action( 'woocommerce_subscription_failing_payment_method_updated_' . Constants::ID, [ self::class, 'update_failing_payment_method' ], 10, 2 );
 		add_action( self::CHECK_HOOK, [ self::class, 'check' ], 10, 2 );
-		add_action( 'woocommerce_subscription_status_cancelled', [ self::class, 'revoke_on_end' ] );
-		add_action( 'woocommerce_subscription_status_expired', [ self::class, 'revoke_on_end' ] );
+		add_filter( 'moksafowo_subscription_card_revokers', [ self::class, 'card_revoker' ] );
 		add_action( 'moksafowo_subscription_credentials_replaced', [ self::class, 'revoke_replaced' ], 10, 2 );
 	}
 
@@ -240,6 +240,13 @@ final class SubscriptionRenewal {
 		return WC()->payment_gateways()->payment_gateways()[ Constants::ID ] ?? null;
 	}
 
+	/** 訂閱結束後隔一天由 CardRevocation 呼叫 revoke_on_end。 */
+	public static function card_revoker( $revokers ): array {
+		$revokers                  = (array) $revokers;
+		$revokers[ Constants::ID ] = [ Keys::LINEPAY_REGKEY, [ self::class, 'revoke_on_end' ] ];
+		return $revokers;
+	}
+
 	/** 金鑰沒有其他訂閱在用就註銷。 */
 	public static function revoke_on_end( $subscription ): void {
 		if ( ! $subscription instanceof \WC_Order || Constants::ID !== $subscription->get_payment_method() ) {
@@ -258,6 +265,11 @@ final class SubscriptionRenewal {
 	private static function revoke( string $reg_key, \WC_Order $subscription, int $exclude ): void {
 		$gateway = self::gateway();
 		if ( '' === $reg_key || ! $gateway || Subscriptions::credential_in_use( Keys::LINEPAY_REGKEY, $reg_key, $exclude ) ) {
+			return;
+		}
+		$channel = LinePay::get_channel_info();
+		if ( empty( $channel['channel_id'] ) || empty( $channel['channel_secret'] ) ) {
+			CardRevocation::note_failed( $subscription );
 			return;
 		}
 		$subscription->add_order_note(

@@ -92,7 +92,7 @@ delete_metadata( 'user', 0, '_moksafowo_payment_member_id', '', true );
 
 /* Order data is kept as trading records; only card credentials that could charge again are removed. */
 if ( function_exists( 'wc_get_orders' ) && class_exists( '\Moksafowo\Order\Lookup' ) ) {
-	foreach ( \Moksafowo\Order\Meta\Keys::PAYMENT_CREDENTIALS as $moksafowo_credential ) {
+	foreach ( array_merge( \Moksafowo\Order\Meta\Keys::PAYMENT_CREDENTIALS, array( \Moksafowo\Order\Meta\Keys::CARD_REVOKE_DELAYS ) ) as $moksafowo_credential ) {
 		$moksafowo_seen = array();
 		do {
 			$moksafowo_ids = \Moksafowo\Order\Lookup::orders(
@@ -123,3 +123,4 @@ if ( function_exists( 'wc_get_orders' ) && class_exists( '\Moksafowo\Order\Looku
 if ( function_exists( 'as_unschedule_all_actions' ) ) {
 	as_unschedule_all_actions( '', array(), 'moksa-for-woocommerce' );
 }
+wp_clear_scheduled_hook( 'moksafowo_subscription_card_revoke_resume' );
