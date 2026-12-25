@@ -5,6 +5,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Modules\Address;
 
 use Moksafowo\Http\CheckoutInput;
+use Moksafowo\Modules\Shared\Frontend\CheckoutPage;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -150,11 +151,11 @@ final class BlockField {
 		if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
 			return \Moksafowo\Http\StoreApi::is_request();
 		}
+		// 鄉鎮欄位只在 is_checkout() 的頁面登記，其他頁面藏了 city 就沒有鄉鎮可選。
 		if ( ! function_exists( 'is_checkout' ) || ! is_checkout() ) {
 			return false;
 		}
-		$page_id = function_exists( 'wc_get_page_id' ) ? (int) wc_get_page_id( 'checkout' ) : 0;
-		return $page_id > 0 && function_exists( 'has_block' ) && has_block( 'woocommerce/checkout', $page_id );
+		return CheckoutPage::is_block();
 	}
 
 	public static function fill_city_from_district( \WC_Order $order, $request ): void {

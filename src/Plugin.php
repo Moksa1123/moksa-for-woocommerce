@@ -183,6 +183,7 @@ final class Plugin {
 		add_action( 'woocommerce_create_refund', [ Refund\Guard::class, 'before_create_refund' ], 1, 2 );
 		\Moksafowo\Support\RequestScope::order_screen_hook( 'admin_enqueue_scripts', [ Refund\Guard::class, 'enqueue' ] );
 		add_action( 'moksafowo_refund_invoice', [ Refund\InvoiceSync::class, 'run' ], 10, 1 );
+		add_action( 'moksafowo_refund_open_retry', [ Refund\PendingPage::class, 'retry' ], 10, 2 );
 		if ( is_admin() ) {
 			Refund\PendingPage::init();
 		}

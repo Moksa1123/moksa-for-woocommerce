@@ -33,7 +33,7 @@ final class Unified extends AbstractEcpayGateway {
 	/** StoreExpireDate 代碼是分鐘、條碼是天，ALL 模式無法同時正確，所以不帶。 */
 	protected function extra_aio_params( \WC_Order $order ): array {
 		return [
-			'ExpireDate' => max( 1, min( 60, (int) get_option( 'moksafowo_ecpay_atm_expire_days', 3 ) ) ),
+			'ExpireDate' => Atm::expire_days(),
 		];
 	}
 }

@@ -23,6 +23,7 @@ final class HookNameLiteralTest extends TestCase {
 			'cvs store editor providers' => [ 'Modules/Shipping/Admin/CvsStoreEditor.php', 'PROVIDERS_FILTER', 'moksafowo_cvs_store_editor_providers', [ 'Modules/EcpayShipping/Module.php', 'Modules/NewebpayShipping/Module.php' ] ],
 			'paid order retry'           => [ 'Modules/Shared/Gateways/PaidOrder.php', 'RETRY_HOOK', 'moksafowo_paid_order_retry', [ 'Plugin.php' ] ],
 			'refund invoice'             => [ 'Refund/InvoiceSync.php', 'HOOK', 'moksafowo_refund_invoice', [ 'Plugin.php' ] ],
+			'refund list retry'          => [ 'Refund/PendingPage.php', 'RETRY_HOOK', 'moksafowo_refund_open_retry', [ 'Plugin.php' ] ],
 			'refund token ajax'          => [ 'Refund/Guard.php', 'AJAX_TOKEN', 'moksafowo_refund_token', [ 'Plugin.php' ] ],
 			'payment query ajax'         => [ 'Modules/Shared/Admin/PaymentQuery.php', 'ACTION', 'moksafowo_payment_query', [ 'Plugin.php' ] ],
 			'ai hub page'                => [ 'Modules/AiAssistant/Admin/Hub.php', 'PAGE', 'moksafowo-ai', [ 'Plugin.php' ] ],

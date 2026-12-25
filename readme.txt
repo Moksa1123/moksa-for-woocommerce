@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.39.8
+Stable tag: 1.39.9
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -192,6 +192,23 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 5. Issuing an e-invoice from the order screen, including carrier type and mobile barcode entry.
 
 == Changelog ==
+
+= 1.39.9 - 2026-12-25 =
+Block checkout
+* Fixed: the county field no longer shows a red error as soon as a customer switches from convenience store pickup to home delivery. An empty county still stops the order.
+* Fixed: setup instructions written for the store are no longer shown to customers under a payment method that has no description of its own. If you want customers to see a text there, enter a description in the payment method settings.
+* Fixed: if you changed the number of days customers have to pay by ECPay ATM, store code or barcode, the default description no longer shows the wrong deadline.
+
+Checkout pages
+* Fixed: if your main checkout page uses blocks and you also have a classic checkout page, the district field is no longer missing on the classic page.
+* Fixed: if the checkout block is placed in the page template of your theme, customers who are not logged in can place orders again. Before, they were told to enter a valid city.
+
+Refunds
+* Fixed: when several refunds are made at almost the same time, the orders that need checking are now added to the list of refunds to check, sometimes a few minutes later. Before, some could be missing from the list, although the order notes were kept.
+
+Shipping
+* Fixed: PAYUNi shipping no longer writes a PHP warning when the cart needs no shipping or no shipping method is selected yet.
+* Tested with simulated payments, not with real transactions.
 
 = 1.39.8 - 2026-12-24 =
 * Fixed: with WooCommerce Subscriptions, customers can now resubscribe using NewebPay recurring payments. Before, NewebPay recurring payments turned the resubscribe order away.
@@ -421,6 +438,9 @@ Other
 * Fixed: The MCP tool list no longer loads every ability on the site on each request.
 
 == Upgrade Notice ==
+
+= 1.39.9 =
+Fixes for block checkout, classic checkout pages next to a block checkout, and the list of refunds to check. If a payment method has no description, block checkout no longer shows the setup instructions there.
 
 = 1.39.8 =
 Customers can resubscribe with NewebPay recurring payments. Saved cards of ended subscriptions are now removed about one day later instead of right away.

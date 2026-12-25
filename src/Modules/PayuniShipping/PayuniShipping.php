@@ -449,7 +449,11 @@ class PayuniShipping {
 	public static function shipping_choose_cvs_info( $fragments ) {
 
 		$chosen_shipping_methods = WC()->session->get( 'chosen_shipping_methods' );
-		$chosen_method_id        = strstr( $chosen_shipping_methods[0], ':', true );
+		// 購物車不用寄送，或顧客還沒選運送方式。
+		if ( ! is_array( $chosen_shipping_methods ) || empty( $chosen_shipping_methods[0] ) ) {
+			return $fragments;
+		}
+		$chosen_method_id = strstr( $chosen_shipping_methods[0], ':', true );
 
 		if ( ! self::is_moksafowo_payuni_shipping_cvs( $chosen_method_id ) ) {
 			return $fragments;

@@ -355,7 +355,8 @@ $html = (string) ob_get_clean();
 $ok( array( 'unrecorded' ) === $listed( $waiting ) && false !== strpos( $html, '>#' . $waiting . '<' ), '還沒入帳的留在清單' );
 $ok( array( 'unrecorded', 'duplicate' ) === $listed( $later ), '後來是別筆付清：沒能入帳的那筆和重複付款都留著' );
 $ok( array() === $listed( $deleted ), '訂單已刪除：移出清單' );
-$ok( in_array( PaymentReview::OPTION, OptionRegistry::names(), true ), '解除安裝會刪掉核對清單' );
+// 清單在這支測試裡改存到 $review，所以看 $review 有沒有登記，再看正式名稱是不是也會登記。
+$ok( in_array( $review, OptionRegistry::names(), true ) && OptionRegistry::ours( PaymentReview::OPTION ), '解除安裝會刪掉核對清單' );
 
 // 清單的鎖一直被別的請求拿著，清單也寫不進去：訂單備註和通知信照樣要有。
 $id    = $make( 'moksafowo-linepay', 'TRADE-A' );

@@ -276,8 +276,8 @@ final class Guard {
 		return isset( self::$locks[ 'moksafowo_lock_' . $kind . '_' . $order_id ] );
 	}
 
-	/** 有 Redis 時 notoptions 可能是舊的，直接讀資料庫。 */
-	private static function fresh_option( string $name ) {
+	/** 請求一開始記下的「不存在」可能已經過時，清掉再讀，才是資料庫現在的值。 */
+	public static function fresh_option( string $name ) {
 		wp_cache_delete( $name, 'options' );
 		$notoptions = wp_cache_get( 'notoptions', 'options' );
 		if ( is_array( $notoptions ) && isset( $notoptions[ $name ] ) ) {

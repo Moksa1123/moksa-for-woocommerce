@@ -112,7 +112,7 @@ final class PayuniBlocksMethod extends AbstractPaymentMethodType {
 					$title = (string) ( $gateway->title ?: $gateway->method_title );
 				}
 				if ( '' === $description ) {
-					$description = (string) ( $gateway->description ?: $gateway->method_description );
+					$description = (string) ( $gateway->description ?: \Moksafowo\Modules\Shared\Blocks\CustomerDescription::of( $gateway ) );
 				}
 			}
 		}

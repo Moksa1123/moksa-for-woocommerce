@@ -3,6 +3,7 @@ declare( strict_types=1 );
 
 namespace Moksafowo\Modules\Shipping\Frontend;
 
+use Moksafowo\Modules\Shared\Frontend\CheckoutPage;
 use Moksafowo\Modules\Shipping\Admin\CvsStoreEditor;
 use Moksafowo\Modules\Shipping\Methods\AbstractCvsShippingMethod;
 
@@ -273,17 +274,9 @@ final class CvsAddressFields {
 		if ( ! self::enabled() || ! function_exists( 'WC' ) || ! WC()->cart || ! WC()->cart->needs_shipping() ) {
 			return;
 		}
-		$post     = get_post();
-		$is_block = $post instanceof \WP_Post && has_block( 'woocommerce/checkout', $post );
+		$is_block = CheckoutPage::is_block();
 		if ( ! $is_block && ! is_checkout() ) {
 			return;
-		}
-		// 區塊放在網站範本時 has_block 看不到；頁面放傳統短代碼就是傳統結帳。
-		$is_classic_page = $post instanceof \WP_Post
-			&& ( has_shortcode( $post->post_content, 'woocommerce_checkout' ) || has_block( 'woocommerce/classic-shortcode', $post ) );
-		if ( ! $is_block && ! $is_classic_page && class_exists( '\Automattic\WooCommerce\Blocks\Utils\CartCheckoutUtils' )
-			&& method_exists( '\Automattic\WooCommerce\Blocks\Utils\CartCheckoutUtils', 'is_checkout_block_default' ) ) {
-			$is_block = (bool) \Automattic\WooCommerce\Blocks\Utils\CartCheckoutUtils::is_checkout_block_default();
 		}
 		$ids = self::cvs_method_ids();
 		if ( empty( $ids ) ) {

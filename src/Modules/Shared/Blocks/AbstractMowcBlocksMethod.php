@@ -93,7 +93,7 @@ abstract class AbstractMowcBlocksMethod extends AbstractPaymentMethodType {
 				$title = (string) ( $gateway->title ?: $gateway->method_title );
 			}
 			if ( '' === $description ) {
-				$description = (string) ( $gateway->description ?: $gateway->method_description );
+				$description = (string) ( $gateway->description ?: CustomerDescription::of( $gateway ) );
 			}
 		}
 

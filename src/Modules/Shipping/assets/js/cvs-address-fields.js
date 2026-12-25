@@ -51,6 +51,8 @@
 
 	// 清掉的錯誤先記著，切回宅配要還回去才擋得住空地址。
 	var clearedErrors = {};
+	// 切回宅配後，還在等 WooCommerce 自己加回來的縣市錯誤。
+	var pendingState = {};
 
 	function clearHiddenErrors() {
 		if ( ! blockActive ) {
@@ -85,20 +87,61 @@
 		}
 	}
 
+	function setErrors( errors ) {
+		if ( Object.keys( errors ).length ) {
+			try {
+				wp.data.dispatch( 'wc/store/validation' ).setValidationErrors( errors );
+			} catch ( e ) {} // 驗證 store 還沒註冊。
+		}
+	}
+
 	function restoreClearedErrors() {
 		var restore = {};
 		Object.keys( clearedErrors ).forEach( function ( k ) {
 			if ( '' === addressValue( k ) ) {
 				// 跟剛進頁面一樣先不顯示，按下單才秀出來。
-				restore[ k ] = Object.assign( {}, clearedErrors[ k ], { hidden: true } );
+				var error = Object.assign( {}, clearedErrors[ k ], { hidden: true } );
+				// WooCommerce 接著會檢查縣市：已經有錯誤就直接顯示，沒有才加一筆不顯示的，所以縣市讓它自己加。
+				if ( /_state$/.test( k ) ) {
+					pendingState[ k ] = error;
+				} else {
+					restore[ k ] = error;
+				}
 			}
 		} );
 		clearedErrors = {};
-		if ( Object.keys( restore ).length ) {
-			try {
-				wp.data.dispatch( 'wc/store/validation' ).setValidationErrors( restore );
-			} catch ( e ) {} // 驗證 store 還沒註冊。
+		setErrors( restore );
+	}
+
+	function isSubmitting() {
+		try {
+			return wp.data.select( 'wc/store/checkout' ).isBeforeProcessing();
+		} catch ( e ) {
+			return false; // 結帳 store 還沒註冊。
 		}
+	}
+
+	// 顧客按下單時 WooCommerce 還沒加回縣市錯誤，就由這裡補上，空白地址才擋得住。
+	function settlePendingState() {
+		var keys = Object.keys( pendingState );
+		if ( ! keys.length ) {
+			return;
+		}
+		var errors = {};
+		try {
+			errors = wp.data.select( 'wc/store/validation' ).getValidationErrors() || {};
+		} catch ( e ) {} // 驗證 store 還沒註冊。
+		var submitting = isSubmitting();
+		var restore = {};
+		keys.forEach( function ( k ) {
+			if ( errors[ k ] || '' !== addressValue( k ) ) {
+				delete pendingState[ k ];
+			} else if ( submitting ) {
+				restore[ k ] = pendingState[ k ];
+				delete pendingState[ k ];
+			}
+		} );
+		setErrors( restore );
 	}
 
 	function updateBlock() {
@@ -106,11 +149,13 @@
 		if ( on !== blockActive ) {
 			blockActive = on;
 			setActive( on );
+			pendingState = {};
 			if ( ! on ) {
 				restoreClearedErrors();
 			}
 		}
 		clearHiddenErrors();
+		settlePendingState();
 	}
 
 	function initBlock() {

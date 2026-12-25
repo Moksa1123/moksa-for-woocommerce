@@ -5,6 +5,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Refund;
 
 use Moksafowo\Modules\Shared\Caps;
+use Moksafowo\Modules\Shared\RetryQueue;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -35,18 +36,52 @@ final class PendingPage {
 
 	private const OPEN_OPTION = 'moksafowo_refund_open_orders';
 
-	/** 清單存在不自動載入的 option，不必用 meta 查詢掃訂單表。 */
+	public const RETRY_HOOK = 'moksafowo_refund_open_retry';
+
+	/** 清單鎖一直拿不到時，每次等幾分鐘再試。 */
+	private const RETRY_DELAYS = [ 1, 5, 15 ];
+
+	/**
+	 * 清單存在不自動載入的 option，不必用 meta 查詢掃訂單表。
+	 *
+	 * 訂單上的 Keys::REFUND_OPEN 才是準的，呼叫前要先存好；清單只是索引。
+	 */
 	public static function mark( int $order_id, bool $open ): void {
-		// 同時更新會互相蓋掉，先拿清單鎖。
-		$tries = 0;
-		$got   = Guard::lock( 0, 'openlist' );
-		while ( ! $got && $tries < 10 ) {
-			usleep( 100000 );
-			++$tries;
-			$got = Guard::lock( 0, 'openlist' );
+		if ( self::lock_list() ) {
+			self::write( $order_id, $open );
+			return;
 		}
-		wp_cache_delete( self::OPEN_OPTION, 'options' );
-		$ids = array_map( 'absint', (array) get_option( self::OPEN_OPTION, [] ) );
+		// 沒有鎖就寫會蓋掉別人剛加的，改由背景照訂單補上；不能排程時才直接寫。
+		if ( ! RetryQueue::next( self::RETRY_HOOK, [ $order_id ], 1, self::RETRY_DELAYS ) ) {
+			self::write( $order_id, $open );
+		}
+	}
+
+	/** 背景補清單：照訂單現在的標記，不用排程當時的。 */
+	public static function retry( $order_id, $attempt = 1 ): void {
+		$order_id = absint( $order_id );
+		if ( ! self::lock_list() && RetryQueue::next( self::RETRY_HOOK, [ $order_id ], max( 1, (int) $attempt ) + 1, self::RETRY_DELAYS ) ) {
+			return;
+		}
+		$order = wc_get_order( $order_id );
+		self::write( $order_id, $order instanceof \WC_Order && 'yes' === $order->get_meta( Keys::REFUND_OPEN ) );
+	}
+
+	private static function lock_list(): bool {
+		for ( $tries = 0; $tries <= 10; $tries++ ) {
+			if ( $tries > 0 ) {
+				usleep( 100000 );
+			}
+			if ( Guard::lock( 0, 'openlist' ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** 寫完就放鎖；沒拿到鎖時不會放到別人的。 */
+	private static function write( int $order_id, bool $open ): void {
+		$ids = array_map( 'absint', array_filter( (array) Guard::fresh_option( self::OPEN_OPTION ) ) );
 		if ( in_array( $order_id, $ids, true ) !== $open ) {
 			$ids = $open ? array_merge( $ids, [ $order_id ] ) : array_diff( $ids, [ $order_id ] );
 			update_option( self::OPEN_OPTION, array_values( array_unique( $ids ) ), false );

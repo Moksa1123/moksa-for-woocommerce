@@ -5,6 +5,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Modules\Address;
 
 use Moksafowo\Http\Input;
+use Moksafowo\Modules\Shared\Frontend\CheckoutPage;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -307,7 +308,7 @@ final class FieldManager {
 		if ( ! is_checkout() && ! is_wc_endpoint_url( 'edit-address' ) ) {
 			return;
 		}
-		if ( is_checkout() && function_exists( 'has_block' ) && has_block( 'woocommerce/checkout', (int) wc_get_page_id( 'checkout' ) ) ) {
+		if ( is_checkout() && CheckoutPage::is_block() ) {
 			return;
 		}
 		$path = MOKSAFOWO_PLUGIN_DIR . 'src/Modules/Address/assets/js/moksafowo-tw-field-pairing.js';
