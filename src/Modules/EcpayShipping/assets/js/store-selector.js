@@ -156,6 +156,10 @@
 			lastStore = null;
 		}
 		fetchStore( function ( store ) {
+			// 等回應時已經換成別的運送方式，那次會自己重畫。
+			if ( chosenShippingMethod() !== method ) {
+				return;
+			}
 			// 併發時慢的請求可能在 session 寫入前查詢，不能讓空結果蓋掉已有門市。
 			if ( ( ! store || ! store.id ) && lastStore ) {
 				return;
@@ -198,6 +202,7 @@
 				setTimeout( render, 300 );
 			}
 		} );
+		window.moksafowoCvsStore.onMethodChange( scheduleRender );
 		if ( window.jQuery ) {
 			window.jQuery( document.body ).on( 'updated_checkout updated_shipping_method', scheduleRender );
 		}

@@ -134,6 +134,40 @@ foreach ( $pages as $page ) {
 }
 $ok( $multi > 0 && array() === $multi_bad, "多選欄位存過的值清理後逐字相同、原樣送出不重寫（{$multi} 欄 × 4 種）" . ( $multi_bad ? '：' . implode( ', ', $multi_bad ) : '' ) );
 
+// B3. 存過的多選有已下架的選項、順序也不同：表單送回來的是照選項順序、沒有下架選項的樣子，要當沒改；真的改了要寫。
+$shown_bad = array();
+$shown_n   = 0;
+foreach ( $pages as $page ) {
+	foreach ( Screen::fields( $screen, $page ) as $id => $field ) {
+		$all = array_map( 'strval', array_keys( (array) ( $field['options'] ?? array() ) ) );
+		if ( 'multiselect' !== $field['type'] || count( $all ) < 2 ) {
+			continue;
+		}
+		++$shown_n;
+		$fake = static fn() => array_merge( array( 'gone_option' ), array_reverse( $all ) );
+		add_filter( 'pre_option_' . $id, $fake );
+		$same = KitScreen::drop_unchanged( $page, array( $id => $all ) );
+		$less = KitScreen::drop_unchanged( $page, array( $id => array_slice( $all, 1 ) ) );
+		$none = KitScreen::drop_unchanged( $page, array( $id => array() ) );
+		remove_filter( 'pre_option_' . $id, $fake );
+		if ( array() !== $same || array() === $less || array() === $none ) {
+			$shown_bad[] = $id;
+		}
+	}
+}
+$ok( $shown_n > 0 && array() === $shown_bad, "多選有下架選項、順序不同：沒改不寫，改了要寫（{$shown_n} 欄）" . ( $shown_bad ? '：' . implode( ', ', $shown_bad ) : '' ) );
+
+// B4. 欄位排版沒存過：表單送回來的是預設排版，要當沒改；改過寬度要寫。
+$layout_id = 'moksafowo_tw_address_field_layout';
+$fake      = static fn() => '';
+add_filter( 'pre_option_' . $layout_id, $fake );
+$layout = \Moksafowo\Modules\Address\FieldManager::get_layout();
+$same   = KitScreen::drop_unchanged( 'advanced', array( $layout_id => (string) wp_json_encode( $layout ) ) );
+$layout[0]['width'] = 50 === (int) $layout[0]['width'] ? 100 : 50;
+$edit   = KitScreen::drop_unchanged( 'advanced', array( $layout_id => (string) wp_json_encode( $layout ) ) );
+remove_filter( 'pre_option_' . $layout_id, $fake );
+$ok( array() === $same && 1 === count( $edit ), '欄位排版沒存過：送回預設排版不寫，改了寬度要寫' );
+
 WP_CLI::log( '型別統計：' . wp_json_encode( $types ) );
 if ( $invalid_old ) {
 	WP_CLI::log( '現存不合規的舊值（不擋存檔，只列出）：' . implode( ', ', $invalid_old ) );

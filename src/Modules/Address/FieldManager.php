@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class FieldManager {
 
-	private const OPTION_LAYOUT = 'moksafowo_tw_address_field_layout';
+	public const OPTION_LAYOUT = 'moksafowo_tw_address_field_layout';
 	/** 只留給遷移讀。 */
 	private const LEGACY_TOGGLE = 'moksafowo_tw_address_reorder_fields';
 

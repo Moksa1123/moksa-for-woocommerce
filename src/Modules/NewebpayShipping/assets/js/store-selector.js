@@ -137,6 +137,7 @@
 			setTimeout( refresh, 200 );
 		}
 	} );
+	M.onMethodChange( () => setTimeout( refresh, 0 ) );
 	// update_order_review 會換掉整個訂單摘要，卡片要在這個事件後重畫。
 	if ( window.jQuery ) {
 		window.jQuery( document.body ).on( 'updated_checkout updated_shipping_method', () => setTimeout( refresh, 0 ) );

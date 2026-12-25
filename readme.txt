@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.39.9
+Stable tag: 1.39.10
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -193,6 +193,24 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 
 == Changelog ==
 
+= 1.39.10 - 2026-12-25 =
+Block checkout, placing the order
+* Fixed: on iPhone and in Safari, customers who switched from store pickup to home delivery could not place the order when the district dropdown was enabled. The page only scrolled back up, without a message.
+* Fixed: the same could happen in any browser after switching from store pickup to local pickup, or after unticking and ticking "Use same address for billing" while store pickup was selected.
+* Fixed: with the district dropdown enabled, customers with an address outside Taiwan now see the city field again and can place the order.
+
+Block checkout, convenience store pickup
+* Fixed: with PAYUNi shipping, the button to choose a pickup store could stay missing after a customer changed the address or switched from home delivery back to store pickup. It now appears every time store pickup is selected.
+* Fixed: the same could happen with ECPay, NewebPay and SmilePay shipping, for example when a change of shipping method failed and the previous method was restored.
+* Fixed: with ECPay shipping, the store button no longer stays on the page after a customer switches quickly to home delivery.
+* Improved: with PAYUNi shipping, switching shipping methods now looks up the chosen store less often.
+
+Settings
+* Fixed: saving the settings page without changing anything no longer rewrites lists with several choices and the address field layout.
+* Updated: the shared settings screen components.
+
+* Tested on a test site in WebKit and Chromium with simulated store data, not on a real iPhone and not with real transactions.
+
 = 1.39.9 - 2026-12-25 =
 Block checkout
 * Fixed: the county field no longer shows a red error as soon as a customer switches from convenience store pickup to home delivery. An empty county still stops the order.
@@ -218,226 +236,13 @@ Shipping
 * Not covered: if, after the last extra day, the new order is still waiting for payment or the payment method is still turned off, the card is not removed automatically. The subscription gets a note, and you need to remove the card in the payment provider's dashboard. If the payment method was already turned off when the subscription was cancelled or expired, the card is not removed and no note is added, so please check the payment provider's dashboard yourself.
 * Tested with simulated payments, not with real transactions.
 
-= 1.39.7 - 2026-12-24 =
-* Fixed: you are now also told about an earlier payment when that payment was only listed for you to check, such as a SmilePay card payment you confirmed yourself, a payment that could not be recorded after several retries, or a NewebPay, PayNow or Shopline payment received after you changed the order to processing.
-* Fixed: when an ECPay saved card payment or renewal does not match the order total, the amount received is now recorded. If the order is then paid another way, you are told about the earlier payment.
-* Fixed: the count behind the summary email for rejected notices is saved again if the database was busy, so the email is not sent one notice late.
-* Fixed: when an order had already been paid once and a later payment could not be recorded on it, that payment disappeared from the admin notice of orders to check, and only the order note was left. An order with several such payments showed only the last one. Each payment now stays in the notice, with its transaction number, until it is recorded or you select "I have checked it". If you have orders that were recently refunded and then paid again, please check their order notes.
-* Improved: the orders list uses fewer database queries, mostly on stores where HPOS is off or where only some ECPay payment methods are enabled.
-* Tested with simulated notices, not with real transactions.
-
-= 1.39.6 - 2026-12-24 =
-Payments
-* New: when an order is paid and an earlier payment on it has not been refunded, you are told right away by email, order note and admin notice, whichever services were used. Before, you were told only if the earlier payment's notice arrived again. If it is not clear whether the earlier payment was refunded, there is a note and an admin notice but no email. Test-mode payments are left out.
-* New: the two SmilePay cases listed as not covered in 1.39.5 are now covered. A second payment after one that did not match the order total is reported by email, order note and admin notice. A second card authorized after the order is paid is only written in an order note, because SmilePay card results cannot be verified automatically.
-* Changed: when the amount paid through SmilePay differs from the order total, the order is put on hold for you to check.
-* Fixed: if the order total changed before a NewebPay first recurring payment, a LINE Pay payment confirmed later, or a payment recorded by a background retry, the order is now put on hold for you to check instead of being marked as paid.
-* If your store has used NewebPay recurring payments, please check the first payment amounts and invoices. Some orders may have been marked as paid with a different amount.
-* Fixed: the NewebPay mandate number is now saved when the first payment notice arrives before the mandate setup notice.
-* If you refund only in the provider's dashboard, also add a manual refund to the order, or mark the order as checked in the admin notice.
-* Not covered: orders paid before 1.39.5 usually have no record of the earlier payment, and a second payment without its own transaction number, such as cash on delivery or a bank transfer, looks like the same payment.
-* Tested with simulated notices, not with real transactions.
-
-E-invoices for subscription renewals
-* Fixed: with WPSubscription, renewal invoices now use the company, donation or carrier details chosen at checkout, for every invoice service. Please check earlier renewals: PAYUNi and ECPay may have issued the invoice to a member carrier instead, and ezPay, SmilePay, Amego and PayNow may not have issued one.
-* Changed: if the subscription only has invoice details saved by another plugin, PAYUNi is not asked to issue the renewal invoice, and an admin notice asks you to issue it on the order page. With WPSubscription, later renewals follow the type you choose there. With WooCommerce Subscriptions, issue each renewal's invoice on its order page.
-
-Shipping
-* Fixed: when NewebPay payments and NewebPay shipping are both enabled, a shipping notice for an order number not found on this site no longer causes a server error.
-
-= 1.39.5 - 2026-12-24 =
-Payments
-* New: you are notified by email and order note, and in most cases by an admin notice, when a customer pays the same order twice. The first payment stays on the order, so refunds still go to it. For earlier orders, check your payment provider's dashboard.
-* New: if a customer switches to another payment method but then pays on a page or with a payment code opened earlier, the order status is not changed and you are asked to check the payment.
-* Fixed: LINE Pay is no longer asked to charge an order that is already paid, or whose total changed after the LINE Pay page was opened. The customer is told why. If LINE Pay does not clearly answer whether a payment was charged, it is not sent again and you are asked to check it.
-* Fixed: after a refund, the customer's new payment is recorded as usual, and a repeated notice for the refunded payment no longer changes the order. If you refund only in the provider's dashboard, also create a refund in WooCommerce.
-* Fixed: when a payment does not match the order total, or an order is on hold for you to check a payment, later notices no longer complete or change the order without telling you.
-* Fixed: PChomePay refunds use the payment the customer completed, and NewebPay refunds, AFTEE capture and payment lookups use the payment that succeeded, not the last page opened.
-* Fixed: with the WooCommerce "HPOS Data Caching" feature on, an order changed by another request, such as two payment notices arriving at the same time, is now read again from the database. This also covers refunds, invoices and shipments.
-* Improved: a successful payment that could not be recorded on the order is retried automatically, and an admin notice tells you if it still fails.
-* New: when payment or shipping notices repeatedly fail verification, or a paid order receives a failed or expired notice, you get one summary email, at most once a day for each service.
-* Improved: TapPay refund notes show the transaction number, and SmilePay card installments show the number of installments.
-* Not covered yet for SmilePay: a second payment after one that did not match the order total, and a second card authorized after the order is paid. Check these in the SmilePay dashboard.
-* Second payments and payments after a refund were tested with simulated notices, not with real transactions.
-
-E-invoices
-* New: SmilePay e-invoices support allowances and voiding allowances. Refunds never send an allowance automatically; issue it under WooCommerce > Refunds to review. This was tested on the SmilePay test server, not on the live server, so please check your first allowance in the SmilePay dashboard.
-* Changed: SmilePay invoices with a mobile barcode or Citizen Digital Certificate also send CarrierID2, which the SmilePay documentation lists as required. The certificate has not been tested.
-* Fixed: ECPay, SmilePay, ezPay, Amego and PayNow invoices carry the full buyer address with the city in Chinese. PayNow can now deliver paper invoices that could not be delivered before; ask PayNow whether mailing costs extra.
-* Fixed: when ECPay, Amego, ezPay or SmilePay does not clearly answer an allowance request, it waits for you to confirm, so it is not issued twice.
-* Fixed: when PAYUNi issues the invoice together with the payment, other invoice services no longer issue a second one. If PAYUNi fails to issue it, or an order ends up with more than one valid invoice, an admin notice lists the order.
-* Improved: voiding the invoice of a cancelled order is retried up to 5 times, then an admin notice shows the reason.
-* Changed: when an order still has invoice details saved by RY Tools, woomp or the official ECPay plugin, its invoice is not issued automatically without them. An admin notice asks you to issue it.
-
-Shipping
-* Fixed: SmilePay T-Cat shipments send the full shipping address and the recipient's phone. Please check the address in the SmilePay dashboard for T-Cat parcels that have not shipped yet. A shipment is not created when the address is incomplete.
-* Fixed: addresses sent to carriers always have the city in Chinese and write 台 instead of 臺 in city and district names.
-* Fixed: orders with a deleted product no longer cause an error, and a deleted variation is no longer shipped at room temperature by mistake.
-* Changed: new orders keep each product's temperature zone from checkout. Earlier orders follow the product's current setting.
-* Improved: NewebPay shipping links an existing shipment to the order again, shows clear messages, and only applies updates to an order that uses NewebPay shipping.
-* Fixed: the "order shipped" email no longer says the tracking number is below when there is none. Text you changed yourself is kept.
-* Improved: when the browser blocks label tabs in bulk printing, a message says how many and how to allow them.
-
-Checkout
-* Fixed: on the block checkout, returning customers no longer have to choose their district again, changed addresses use the new district, and the postcode is also copied to the billing address.
-* Changed: SmilePay test mode uses your own test credentials instead of a built-in account. If test mode is on and they are empty, SmilePay payment and shipping methods are hidden. Live settings are unchanged.
-* Changed: SmilePay T-Cat cash on delivery is not offered when the order total is below NT$160.
-
-Other
-* Improved: how keys are stored, and fewer database queries, files and memory on pages that do not use this plugin.
-* Changed: the saved SmilePay Mid is no longer shown on the settings page, and "Run the invoice step" also checks the invoice void or allowance permission.
-* Changed: Tested with WooCommerce 11.4.
-
-= 1.38.0 - 2026-12-21 =
-* New: the "Shipped" email is sent once per order whenever the order becomes Shipped (carrier update, order screen, REST API or another system), and shipping emails can show the tracking number, carrier and tracking link for every carrier, including SF Express and Kerry TJ.
-* Fixed: SmilePay and PAYUNi payment notices are only accepted for the payment the order actually sent; ECPay invoice void and allowance dates; TapPay card payments no longer send an unsupported field; test-mode payment results arriving twice are handled once.
-
-= 1.37.2 - 2026-12-18 =
-* Fixed: TapPay payment notifications (Backend Notify) were rejected with HTTP 401 in live mode. Notifications are now confirmed by looking up the transaction at TapPay, and the unused "webhook signing key" settings were removed.
-
-= 1.37.1 - 2026-12-18 =
-* Fixed: NewebPay shipping store selection, shipment creation, label printing and status queries failed with "encryption error" (4104); pickup-without-payment shipments now use the NewebPay payment's order number, as NewebPay requires.
-
-= 1.37.0 - 2026-12-18 =
-* Changed: The MCP endpoint is now shared by Moksa plugins at `/wp-json/moksa/v1/mcp`; the old address keeps working.
-* New: Choose which order changes external AI may carry out over MCP, one by one and all off by default, with a one-time confirmation and an hourly limit per account counted in orders. The old preview-only option no longer applies, and "print shipping label" is now one of these choices.
-
-= 1.36.1 - 2026-12-17 =
-* Fixed: Stricter checks when confirming refunds, e-invoice voids and allowances, including from Moksa AI; allowances can no longer add up to more than the invoice.
-* Changed: Bundled Moksa AI launcher updated.
-
-= 1.36.0 - 2026-12-16 =
-* New: SF Express (順豐速運) home delivery within Taiwan, off by default. Create, print and cancel waybills from the order page; delivery updates from SF Express update the order automatically. Its keys are stored encrypted.
-
-= 1.35.3 - 2026-12-15 =
-* Changed: Declared compatibility with WooCommerce 11.3 in the plugin header, matching the readme.
-* Changed: Removed internal code that is no longer used.
-
-= 1.35.2 - 2026-12-15 =
-* Changed: Each page now loads only the parts of the plugin it needs, so pages that don't use payments, shipping or invoices load far less code and make one extra database query at most.
-* Changed: LINE Pay settings are read only when a LINE Pay payment needs them; settings saved by older versions keep working as before.
-
-= 1.35.1 - 2026-12-15 =
-* Changed: Fewer database queries on every page. Settings that are read on most requests are loaded together in one query, and settings read many times in one request are remembered.
-* New: Kerry TJ waybill numbers that timed out but were received by Kerry TJ can be registered to the order from the order page; numbers already issued are never issued again, even after the range is changed.
-
-= 1.35.0 - 2026-12-15 =
-* New: Kerry TJ (嘉里大榮) home delivery. Create, update and void waybills from the order page using your own waybill number range, print 10x10 or A4 labels and the shipment list (one order or many from the order list), and book ambient return pickups. A test-mode switch sends waybills to Kerry TJ's test system.
-* New: Kerry TJ delivery status is checked every hour and can move the order to Shipped and then Completed (you choose the statuses in the settings); exceptions and returns are added as order notes.
-* Changed: A completed cash-on-delivery order whose parcel is returned is no longer cancelled automatically; an order note is added instead. Applies to all shipping providers.
-
-= 1.34.7 - 2026-12-14 =
-* Fixed: PAYUNi T-Cat labels: printing no longer sends the label request a second time, the print and look-up buttons on the order page no longer save the whole order, and orders that already have a T-Cat number show "Download label" on both the order page and the order list.
-* Fixed: PAYUNi shipping notices sent to a notify URL with an extra `/wc-api/` (for example `/wc-api/wc-api/payuni_shipping_tcat_notify`) are now accepted. The correct URLs are shown in the PAYUNi shipping settings.
-* Fixed: A failed PAYUNi shipment look-up no longer clears the shipment number on the order, and T-Cat status notices without a number no longer clear the stored T-Cat number.
-
-= 1.34.6 - 2026-12-12 =
-* Changed: NewebPay notices are accepted only when their merchant ID matches the one in your settings (letter case does not matter). Make sure the merchant ID in the NewebPay settings is the same as in your NewebPay dashboard, or payment notices will be rejected and orders will stay pending.
-* Changed: When an already paid NewebPay order receives a notice for the same transaction with a different amount, the order is no longer put on hold and its recorded paid amount is not overwritten; the notice is noted on the order and emailed to the site admin to check.
-* Improved: A NewebPay order waiting for an ATM or convenience store payment is no longer marked failed by a failure notice for another transaction, a payment already recorded on a cancelled or refunded order is not processed again, and repeated notices that leave an order unchanged are noted only once.
-* New: The `moksafowo_newebpay_accept_notification` filter lets a site add its own checks before a NewebPay notice changes an order.
-
-= 1.34.5 - 2026-12-10 =
-* Fixed: When TapPay does not reply to a card or wallet payment in time, the order is put on hold and the transaction is looked up at TapPay instead of failing, so customers are not asked to pay twice. Payment notices for an earlier attempt of the same order are matched too.
-* Fixed: A payment is recorded only once when the payment notice and the customer's return arrive at the same time. ECPay, NewebPay and TapPay payments reported again for an already paid order are noted on the order and emailed to the site admin.
-* Fixed: Shipping cost formulas that cannot be calculated are rejected when saved, and existing ones are listed in an admin notice instead of silently charging 0. Formulas only expand the [moksafowo_addfee] shortcode; other shortcodes in a formula now count as an error.
-* Fixed: The "Pay for order" page offers payment methods based on that order's shipping method. ECPay and SmilePay e-invoices send the buyer's phone number as digits only.
-
-= 1.34.4 - 2026-12-10 =
-* Fixed: After moving to another host or changing the security keys in wp-config.php, saved PAYUNi and LINE Pay credentials that can no longer be decrypted are treated as empty. The payment and shipping methods that need them are hidden, and an admin notice lists them with a link to enter them again.
-* Fixed: SmilePay callback addresses keep working after the security keys in wp-config.php change.
-
-= 1.34.3 - 2026-12-05 =
-* Fixed: An order can no longer get a second valid e-invoice when two invoice requests run at the same time or another service (including a previous plugin or an external system) has already issued one.
-* Fixed: The order list, customer pages and emails now show the same invoice as the order page when an order has more than one valid invoice, and the order page warns about it.
-
-= 1.34.2 - 2026-12-04 =
-* Fixed: Taiwan address dropdowns no longer pick the first district when the customer changes the city or county on classic checkout and My Account. The customer has to choose a district, and the postcode follows it.
-* Fixed: Checkout and My Account now check that the district belongs to the chosen city or county and that the postcode matches it, and ask the customer to correct it if not.
-
-= 1.34.1 - 2026-12-02 =
-* New: "Check out subscriptions on their own" option for WPSubscription stores using NewebPay recurring card payments. The cart can hold one subscription and nothing else, checked when adding to the cart and again at checkout.
-* Fixed: When a subscription cart does not qualify for NewebPay recurring card payments and every other payment method is hidden by WPSubscription, checkout now explains why (mixed cart, shipping fee or discount) instead of only saying no payment methods are available.
-
-= 1.34.0 - 2026-12-02 =
-* New: NewebPay recurring card payments support a WPSubscription sign-up fee. The customer pays the fee and the first payment by card, then sets up the monthly charges on NewebPay, which start from the next billing date. Other cart fees still hide this payment method.
-
-= 1.33.2 - 2026-12-02 =
-* Fixed: Settings pages no longer flicker as they load. Every payment, shipping and e-invoice module with separate test and live credentials now shows which credentials are in use and only the set that is actually read, collapsed sections stay collapsed, and switched-off sections on the Advanced page are greyed out straight away.
-
-= 1.33.1 - 2026-12-01 =
-* Fixed: When a WordPress.org language pack is installed, checkout payment method labels use its wording first, and the bundled translation fills in only what the pack is missing.
-
-= 1.33.0 - 2026-12-01 =
-* New: The plugin ships its own Traditional Chinese (Taiwan) translation and uses it when your site has no language pack for this plugin from WordPress.org. When a WordPress.org language pack is installed, that one is used.
-* Changed: Updated the shared settings layer, so a settings page still saves if its save request cannot be reached.
-
-= 1.32.0 - 2026-12-01 =
-* New: The settings pages save only the settings you changed, without reloading the page. Unsaved changes are counted, a value that is not accepted is marked on its field and nothing is saved, and if someone else saved the same setting after you opened the page you can choose whose value to keep. Saving still works with JavaScript turned off.
-* Changed: A status color left empty is now reported instead of being skipped silently.
-* Fixed: The settings page no longer flashes the plain WooCommerce layout before showing the cards, and its scripts load only on the pages that use them. The block editor no longer loads the PAYUNi payment script. Checking which payment methods are available outside the cart no longer logs a PHP warning.
-
-= 1.31.0 - 2026-12-01 =
-* New: Rename order statuses (WooCommerce and Moksa shipping statuses) under Advanced settings; only the name shown changes. Orders left in a "shipped" status by an earlier plugin stay visible and can be switched to Moksa statuses in bulk.
-* New: A setting to turn off hiding the address fields for convenience store pickup.
-* Fixed: In block checkout, switching from store pickup back to home delivery checks the address again; picking a store right after choosing store pickup no longer switches the shipping method back. Also fixes the Taiwan field order in block checkout.
-
-= 1.30.0 - 2026-11-30 =
-* New: Convenience store pickup no longer asks for an address. With any Moksa store pickup method, the classic and block checkout hide the address fields; saved customer addresses are kept.
-* Fixed: Logged-in customers no longer lose their chosen shipping method and pickup store after picking a store on the ECPay, NewebPay or PAYUNi store map.
-
-= 1.29.0 - 2026-11-29 =
-* Changed: The plugin no longer reads or writes the tables used before 1.22. Customer-service messages and the order-number search index use WordPress data types only. See the FAQ on deleting the old tables.
-* Fixed: The hourly shipping status check no longer runs twice an hour on some stores.
-
-= 1.28.0 - 2026-11-26 =
-* New: PAYUNi credit card payments can take the card details on the checkout page (embedded PAYUNi form), including the first payment of subscriptions. Off by default; PAYUNi must enable the embedded card form for your store first.
-* Fixed: The AI assistant permission checks also work with WordPress 7.2.
-
-= 1.27.1 - 2026-11-26 =
-* Fixed: With PAYUNi returns turned on, the shipping details on the order page are shown again above the returns section.
-
-= 1.27.0 - 2026-11-25 =
-* New: PAYUNi returns. Create a 7-ELEVEN return code or book a T-Cat return pickup from the order page, check the return status, and optionally email the details to the customer. Return details are shown on the customer's order page. Off by default; PAYUNi must enable the back-end logistics API for your store first.
-* Fixed: The AI assistant reports invalid action details as an input error instead of a permission error.
-
-= 1.26.4 - 2026-11-25 =
-* Fixed: PAYUNi return shipments (T-Cat returns and 7-ELEVEN return codes) no longer update the order's delivery status. Their status updates are added as order notes instead.
-* Fixed: AI assistant actions that change data always ask for confirmation, and permissions are checked again before each action runs.
-
-= 1.26.3 - 2026-11-25 =
-* Fixed: Privacy: e-invoices (PayNow, ECPay, Amego, ezPay, SmilePay) only send the buyer's address when a paper or company invoice is issued. PayNow invoices also handle commas and line breaks in buyer details correctly.
-* Fixed: Rejected PAYUNi payment notices are always logged as warnings, even with the debug log off.
-
-= 1.26.2 - 2026-11-24 =
-* Fixed: Stores that used the order lookup index or customer messages before 1.22 now finish moving that data to the new storage in the background; the move never started before.
-* Fixed: The "add order note" ability is no longer exposed to MCP clients by default (for example through the MCP Adapter plugin), because it changes orders.
-
-= 1.26.1 - 2026-11-24 =
-* Fixed: Security: in test mode, ECPay and TapPay payments no longer mark orders as paid. They are put on hold with a note, and a warning shows in the admin while test mode is on.
-* Fixed: Security hardening for TapPay notices without an amount, SmilePay card callbacks and PAYUNi shipping logs (no customer details are logged).
-
-= 1.26.0 - 2026-11-20 =
-* New: Moving from woomp: ECPay invoices issued by woomp are recognised, so no second invoice is issued for those orders, and they can be voided or given an allowance from the order page. woomp's Shipped and Out for delivery order statuses stay visible and can be switched to Moksa statuses in bulk.
-* New: Orders whose invoice was issued by another system (for example an ERP) can be marked with the `_moksafowo_invoice_external` order field: no invoice is issued for them and refunds never void or credit that invoice.
-* New: A tool under WooCommerce > Status > Tools converts Taiwan county names saved in Chinese in customer addresses to the dropdown values; it shows how many customers will change before you run it. Orders are not changed.
-* New: Optional Phone column in the order list, and one-line Taiwan addresses on the order edit screen.
-
-= 1.25.0 - 2026-11-19 =
-* New: Customers can change the card on their ECPay or Shopline Payments subscriptions under My account. The new card is checked with a small authorisation that is cancelled right away, and the subscription switches only after the card is saved (at most 3 tries a day).
-* New: PAYUNi LINE Pay, AFTEE, icash Pay and JKOPAY payments can now be refunded from the order page.
-* Changed: TapPay card changes by customers are now off by default (they skip 3-D Secure); turn them on in the TapPay card settings.
-* Fixed: LINE Pay refunds of payments that were authorised but not yet captured now cancel the authorisation or capture only the remaining amount.
-* Fixed: Refunds whose result could not be confirmed are always listed under Refunds to review, including refunds made through the REST API.
-* Fixed: ECPay card saving failed when the customer's name contained digits, and Shopline Payments trial subscriptions could be put on hold after the card was saved.
-
-= 1.24.0 - 2026-11-19 =
-* New: Refunds are guarded: confirm with the last 4 characters of the order number, double clicks and parallel refunds on one order are blocked, and refunds whose result could not be confirmed are listed under WooCommerce > Refunds to review.
-* New: After a refund, the e-invoice is voided (full refund in the same filing period) or given an allowance (partial or later period); failures are retried, listed and emailed.
-* Fixed: PAYUNi, ECPay and NewebPay card refunds now work while the payment is still waiting to be captured.
-* Fixed: The MCP tool list no longer loads every ability on the site on each request.
+= Older versions =
+The changelog of earlier versions is in https://plugins.svn.wordpress.org/moksa-for-woocommerce/tags/1.39.9/readme.txt
 
 == Upgrade Notice ==
+
+= 1.39.10 =
+Fixes block checkout: iPhone and Safari customers could be unable to place a home delivery order, and the button to choose a pickup store could stay missing. Please update if you use store pickup.
 
 = 1.39.9 =
 Fixes for block checkout, classic checkout pages next to a block checkout, and the list of refunds to check. If a payment method has no description, block checkout no longer shows the setup instructions there.

@@ -1,4 +1,4 @@
-// window.moksafowoCvsStore：各物流商選店共用的 escapeHtml、stepContainer、ensureHost、cardHtml、submitForm、whenCartIdle。
+// window.moksafowoCvsStore：各物流商選店共用的 escapeHtml、stepContainer、ensureHost、cardHtml、submitForm、whenCartIdle、chosenMethod、onMethodChange。
 ( function () {
 	'use strict';
 
@@ -82,9 +82,49 @@
 		f.submit();
 	}
 
+	function select( store ) {
+		try {
+			return ( window.wp && window.wp.data && window.wp.data.select( store ) ) || null;
+		} catch ( e ) {
+			return null; // store 還沒註冊。
+		}
+	}
+
+	// 區塊結帳選的運送方式，多個包裹看第一個有選的；運費還沒載入或不是區塊結帳回 null，由畫面判斷。
+	function blockMethod() {
+		// 傳統結帳頁有迷你購物車時，購物車 store 也會存在。
+		if ( ! document.querySelector( '.wp-block-woocommerce-checkout, .wc-block-checkout' ) ) {
+			return null;
+		}
+		const cart = select( 'wc/store/cart' );
+		const packages = ( cart && cart.getShippingRates && cart.getShippingRates() ) || [];
+		if ( ! packages.length ) {
+			return null;
+		}
+		const checkout = select( 'wc/store/checkout' );
+		if ( checkout && checkout.prefersCollection && checkout.prefersCollection() ) {
+			return '';
+		}
+		for ( let p = 0; p < packages.length; p++ ) {
+			const rates = packages[ p ].shipping_rates || [];
+			for ( let r = 0; r < rates.length; r++ ) {
+				if ( rates[ r ].selected ) {
+					return String( rates[ r ].rate_id || '' );
+				}
+			}
+		}
+		return '';
+	}
+
 	// 只有一種運送方式時 WC 不印 radio：傳統結帳是 hidden input，區塊結帳要從 store 讀。
 	function chosenMethod() {
-		const radios = document.querySelectorAll( '.wc-block-components-shipping-rates-control input[type="radio"]:checked, input[type="radio"][name^="radio-control-"]:checked' );
+		// 更新地址時 WC 會把整組運送選項換成載入中，畫面上暫時沒有 radio，所以先看購物車資料。
+		const block = blockMethod();
+		if ( null !== block ) {
+			return block;
+		}
+		// 付款方式的 radio 名稱也是 radio-control- 開頭。
+		const radios = document.querySelectorAll( '.wc-block-components-shipping-rates-control input[type="radio"]:checked, input[type="radio"][name^="radio-control-"]:not([name*="payment-method"]):checked' );
 		for ( let i = 0; i < radios.length; i++ ) {
 			// 切到「取貨」分頁時運費選項被藏起來，但 radio 仍是 :checked，要排除看不見的。
 			if ( radios[ i ].offsetParent !== null ) {
@@ -99,18 +139,32 @@
 		if ( single ) {
 			return String( single.value || '' );
 		}
-		try {
-			const packages = window.wp && window.wp.data ? window.wp.data.select( 'wc/store/cart' ).getShippingRates() : [];
-			for ( let p = 0; p < packages.length; p++ ) {
-				const rates = packages[ p ].shipping_rates || [];
-				for ( let r = 0; r < rates.length; r++ ) {
-					if ( rates[ r ].selected ) {
-						return String( rates[ r ].rate_id || '' );
-					}
-				}
-			}
-		} catch ( e ) {}
 		return '';
+	}
+
+	// 運送方式一變就通知，包括地址更新後 WC 自己換掉的、換失敗改回來的。購物車其他變動不通知。
+	function onMethodChange( cb, tries ) {
+		if ( ! window.wp || ! window.wp.data || ! window.wp.data.subscribe ) {
+			// 有的最佳化外掛會把 wp.data 延後載入。
+			if ( ( tries || 0 ) < 16 ) {
+				setTimeout( function () {
+					onMethodChange( cb, ( tries || 0 ) + 1 );
+				}, 500 );
+			}
+			return;
+		}
+		let last = blockMethod();
+		window.wp.data.subscribe( function () {
+			const now = blockMethod();
+			if ( now === last ) {
+				return;
+			}
+			// 運費暫時讀不到時不通知，但要記下來：讀回來就算是同一種，也要重畫這段時間被拿掉的按鈕。
+			last = now;
+			if ( null !== now ) {
+				cb( now );
+			}
+		} );
 	}
 
 	// WC session 整筆讀寫，Store API 寫回前打開地圖會讀到舊運送方式，所以等購物車閒置（最多 5 秒）。
@@ -142,6 +196,7 @@
 	window.moksafowoCvsStore = {
 		whenCartIdle: whenCartIdle,
 		chosenMethod: chosenMethod,
+		onMethodChange: onMethodChange,
 		escapeHtml: escapeHtml,
 		stepContainer: stepContainer,
 		ensureHost: ensureHost,

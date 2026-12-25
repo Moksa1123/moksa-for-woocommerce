@@ -30,7 +30,22 @@
 		return countrySel ? countrySel.value : '';
 	}
 
+	/** 台灣以外沒有鄉鎮可選，要讓顧客自己填城市；欄位的顯示由樣式依這個標記切換。 */
+	function markForeign( prefix ) {
+		const country = document.getElementById( prefix + '-country' );
+		const form    = country && country.closest( '.wc-block-components-address-form' );
+		if ( ! form ) {
+			return;
+		}
+		if ( country.value && 'TW' !== country.value ) {
+			form.dataset.moksafowoForeign = '1';
+		} else {
+			delete form.dataset.moksafowoForeign;
+		}
+	}
+
 	function filterOptions( prefix ) {
+		markForeign( prefix );
 		const select = getSelect( prefix );
 		if ( ! select ) {
 			return;
@@ -49,8 +64,9 @@
 			opt.disabled = opt.hidden;
 		} );
 
-		if ( select.value && allowed && ! allowed.has( select.value ) ) {
-			// city 也要一起清，不然送出的是「新縣市＋舊鄉鎮」。
+		const foreign = country && 'TW' !== country;
+		if ( select.value && ( foreign || ( allowed && ! allowed.has( select.value ) ) ) ) {
+			// city 也要一起清，不然送出的是「新縣市（或國外）＋舊鄉鎮」。
 			const patch = { city: '' };
 			patch[ FIELD_ID ] = '';
 			if ( moksafowo_tw_district.autofill !== false ) {
@@ -137,6 +153,7 @@
 			const state   = document.getElementById( prefix + '-state' );
 			const select  = getSelect( prefix );
 
+			markForeign( prefix );
 			const districtWrapper = tagWrapper( select );
 			repositionAfterState( prefix, districtWrapper );
 
@@ -201,6 +218,22 @@
 		} );
 	}
 
+	/** 城市欄換成鄉鎮下拉後，清掉留下來的城市錯誤：畫面上沒有欄位可以改，按下單只會捲回上方。沒選鄉鎮由鄉鎮欄位自己的錯誤擋。 */
+	function clearHiddenCityErrors( errors ) {
+		const countries = window.wc && window.wc.wcSettings ? window.wc.wcSettings.getSetting( 'countryData', {} ) : {};
+		const customer  = wp.data.select( 'wc/store/cart' ).getCustomerData() || {};
+		const stale     = [ 'shipping', 'billing' ].filter( function ( prefix ) {
+			const country = ( customer[ prefix + 'Address' ] || {} ).country;
+			const locale  = ( countries[ country ] || {} ).locale || {};
+			return errors[ prefix + '_city' ] && locale.city && locale.city.hidden;
+		} ).map( function ( prefix ) {
+			return prefix + '_city';
+		} );
+		if ( stale.length ) {
+			wp.data.dispatch( 'wc/store/validation' ).clearValidationErrors( stale );
+		}
+	}
+
 	/** 勾「使用相同地址」後清掉殘留的帳單錯誤，否則按下單只會捲回上方；鄉鎮的錯誤不能這樣清，會變成按了沒反應。 */
 	const BILLING_ERROR = /^billing[_-]/;
 	function clearStaleErrors() {
@@ -213,6 +246,7 @@
 		if ( ! keys.length ) {
 			return;
 		}
+		clearHiddenCityErrors( errors );
 		const checkout  = wp.data.select( 'wc/store/checkout' );
 		const sameAddr  = checkout && typeof checkout.getUseShippingAsBilling === 'function' && checkout.getUseShippingAsBilling();
 		const noBilling = ! document.querySelector( '.wc-block-components-address-form [id^="billing-"]' );

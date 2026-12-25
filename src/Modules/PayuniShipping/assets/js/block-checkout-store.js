@@ -15,48 +15,6 @@
 		return typeof methodId === 'string' && methodId.indexOf( cfg.cvs_method_prefix ) !== -1;
 	}
 
-	function isOnPickupTab() {
-		const tabRadio = document.querySelector( 'input[name="shipping_method"]:checked' );
-		if ( tabRadio ) {
-			const v = String( tabRadio.value || '' ).toLowerCase();
-			if ( v.indexOf( 'pickup' ) !== -1 ) {
-				return true;
-			}
-		}
-		if ( document.querySelector( 'input[type="radio"][name="pickup_location"]:checked' ) ) {
-			return true;
-		}
-		const tabBtns = document.querySelectorAll(
-			'.wc-block-checkout__shipping-method button[aria-pressed]'
-		);
-		for ( let i = 0; i < tabBtns.length; i++ ) {
-			const btn = tabBtns[ i ];
-			if ( btn.getAttribute( 'aria-pressed' ) === 'true' ) {
-				const txt = ( btn.textContent || '' ).toLowerCase();
-				if ( txt.indexOf( 'pickup' ) !== -1 || txt.indexOf( '取貨' ) !== -1 ) {
-					return true;
-				}
-			}
-		}
-		return false;
-	}
-
-	function getCheckedRadio() {
-		if ( isOnPickupTab() ) {
-			return null;
-		}
-		// React 不卸載隱藏區塊，要排除 offsetParent 為 null 的。
-		const radios = document.querySelectorAll(
-			'.wc-block-components-shipping-rates-control input[type="radio"]:checked'
-		);
-		for ( let i = 0; i < radios.length; i++ ) {
-			if ( radios[ i ].offsetParent !== null ) {
-				return radios[ i ];
-			}
-		}
-		return null;
-	}
-
 	const M = window.moksafowoCvsStore;
 
 	function removeHost() {
@@ -99,13 +57,13 @@
 	}
 
 	function sendOpenMap() {
-		const checked = getCheckedRadio();
-		if ( ! checked ) {
+		const method = M.chosenMethod();
+		if ( ! isCvs( method ) ) {
 			return;
 		}
 		const fd = new FormData();
 		fd.append( 'action', 'moksafowo_payuni_open_store_map' );
-		fd.append( 'shipping_method', checked.value );
+		fd.append( 'shipping_method', method );
 		fd.append( 'nonce', cfg.search_nonce );
 
 		fetch( cfg.ajax_url, { method: 'POST', body: fd, credentials: 'same-origin' } )
@@ -194,13 +152,36 @@
 		document.body.classList.toggle( 'moksafowo-cvs-shipping-active', cvsActive );
 	}
 
+	// 按鈕只看第一個包裹；其他包裹改成宅配時，地址欄也要跟著回來。
+	function watchPackages( tries ) {
+		if ( ! window.wp || ! window.wp.data || ! window.wp.data.subscribe ) {
+			// 有的最佳化外掛會把 wp.data 延後載入。
+			if ( tries < 16 ) {
+				setTimeout( function () {
+					watchPackages( tries + 1 );
+				}, 500 );
+			}
+			return;
+		}
+		let last = allPackagesCvs();
+		window.wp.data.subscribe( function () {
+			const now = allPackagesCvs();
+			if ( now !== last ) {
+				last = now;
+				setBodyCvsFlag( isCvs( M.chosenMethod() ) );
+			}
+		} );
+	}
+
 	let renderRequestId = 0;
+	let lookingUp = ''; // 正在替哪個運送方式查門市。
 	function render() {
-		const checked = getCheckedRadio();
-		if ( ! checked || ! isCvs( checked.value ) ) {
+		const method = M.chosenMethod();
+		if ( ! isCvs( method ) ) {
 			removeHost();
 			setBodyCvsFlag( false );
 			renderRequestId++;
+			lookingUp = '';
 			return;
 		}
 		setBodyCvsFlag( true );
@@ -208,23 +189,26 @@
 		if ( cfg.pick_store === 'no' ) {
 			return;
 		}
+		// 重查會讓還沒回來的那次作廢，網路慢時按鈕會更晚出現。
+		if ( lookingUp === method ) {
+			return;
+		}
+		lookingUp = method;
 		const myId = ++renderRequestId;
 		fetchSelectedStore( function ( store ) {
+			// 等回應時換成別的運送方式，那次 render() 會讓這個編號作廢。
 			if ( myId !== renderRequestId ) {
 				return;
 			}
-			const c = getCheckedRadio();
-			if ( ! c || ! isCvs( c.value ) ) {
-				removeHost();
-				setBodyCvsFlag( false );
-				return;
+			lookingUp = '';
+			if ( isCvs( M.chosenMethod() ) ) {
+				paint( store );
 			}
-			paint( store );
 		} );
 	}
 
 	let renderQueued = false;
-	function scheduleRender( delay ) {
+	function scheduleRender() {
 		if ( renderQueued ) {
 			return;
 		}
@@ -232,44 +216,32 @@
 		setTimeout( function () {
 			renderQueued = false;
 			render();
-		}, delay || 30 );
+		}, 30 );
 	}
 
 	function init() {
 		let tries = 0;
 		const seekInterval = setInterval( function () {
 			tries++;
-			if ( getCheckedRadio() || tries >= 16 ) {
+			if ( M.chosenMethod() || tries >= 16 ) {
 				clearInterval( seekInterval );
 				render();
 			}
 		}, 500 );
-
-		document.addEventListener( 'change', function ( e ) {
-			const t = e.target;
-			if ( ! t || ! t.matches ) {
-				return;
-			}
-			if (
-				t.matches( '.wc-block-components-shipping-rates-control input[type="radio"]' ) ||
-				t.matches( 'input[name="shipping_method"]' ) ||
-				t.matches( 'input[name="pickup_location"]' )
-			) {
-				scheduleRender( 30 );
-			}
-		} );
+		M.onMethodChange( scheduleRender );
+		watchPackages( 0 );
 
 		document.addEventListener( 'click', function ( e ) {
-			if ( ! e.target || ! e.target.closest ) {
+			if ( ! e.target || ! e.target.closest || e.target.closest( '#' + HOST_ID ) ) {
 				return;
 			}
-			if ( e.target.closest( '#' + HOST_ID ) ) {
-				return;
-			}
-			// 只在點運送選項時重畫：每次重畫都會打 admin-ajax。
+			// 切換「運送／取貨」可能連卡片一起重建；每次重畫都會打 admin-ajax，所以對得上就不重畫。
 			if ( e.target.closest( '.wc-block-checkout__shipping-method-option, .wc-block-components-shipping-rates-control' ) ) {
-				scheduleRender( 30 );
-				setTimeout( render, 600 );
+				setTimeout( function () {
+					if ( cfg.pick_store !== 'no' && isCvs( M.chosenMethod() ) !== !! document.getElementById( HOST_ID ) ) {
+						render();
+					}
+				}, 600 );
 			}
 		} );
 	}

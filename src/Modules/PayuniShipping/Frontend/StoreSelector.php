@@ -199,11 +199,12 @@ class StoreSelector {
 		}
 		if ( $post instanceof \WP_Post && has_block( 'woocommerce/checkout', $post ) ) {
 			$path = MOKSAFOWO_PLUGIN_DIR . 'src/Modules/PayuniShipping/assets/js/block-checkout-store.js';
+			\Moksafowo\Modules\Shared\Frontend\CvsStoreAssets::enqueue();
 			wp_enqueue_style( 'moksafowo-payuni-store-selector', MOKSAFOWO_PLUGIN_URL . 'src/Modules/PayuniShipping/assets/css/store-selector.css', array(), MOKSAFOWO_VERSION );
 			wp_enqueue_script(
 				'moksafowo-payuni-block-checkout-store',
 				MOKSAFOWO_PLUGIN_URL . 'src/Modules/PayuniShipping/assets/js/block-checkout-store.js',
-				array(),
+				array( \Moksafowo\Modules\Shared\Frontend\CvsStoreAssets::SCRIPT ),
 				file_exists( $path ) ? (string) filemtime( $path ) : MOKSAFOWO_VERSION,
 				true
 			);

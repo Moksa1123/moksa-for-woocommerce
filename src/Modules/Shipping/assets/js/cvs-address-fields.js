@@ -73,17 +73,37 @@
 		} catch ( e ) {} // 驗證 store 還沒註冊。
 	}
 
-	function addressValue( key ) {
-		var m = /^(shipping|billing)[_-](.+)$/.exec( key );
-		if ( ! m ) {
-			return '';
-		}
+	function addressPart( group, field ) {
 		try {
 			var data = wp.data.select( 'wc/store/cart' ).getCustomerData() || {};
-			var addr = ( 'shipping' === m[ 1 ] ? data.shippingAddress : data.billingAddress ) || {};
-			return String( addr[ m[ 2 ] ] || '' ).trim();
+			var addr = ( 'shipping' === group ? data.shippingAddress : data.billingAddress ) || {};
+			return String( addr[ field ] || '' ).trim();
 		} catch ( e ) {
 			return '';
+		}
+	}
+
+	function addressValue( key ) {
+		var m = /^(shipping|billing)[_-](.+)$/.exec( key );
+		return m ? addressPart( m[ 1 ], m[ 2 ] ) : '';
+	}
+
+	// 顧客現在的表單沒有這一欄：整份地址表單沒顯示，或這個國家不用填（台灣用鄉鎮下拉時沒有城市欄）。
+	function notInForm( key ) {
+		var m = /^(shipping|billing)[_-](.+)$/.exec( key );
+		try {
+			var checkout = wp.data.select( 'wc/store/checkout' );
+			var pickup = checkout.prefersCollection();
+			// 自取只填帳單地址；其他情況勾「使用相同地址」就只填收件地址。
+			if ( 'shipping' === m[ 1 ] ? pickup : ! pickup && checkout.getUseShippingAsBilling() ) {
+				return true;
+			}
+		} catch ( e ) {} // 結帳 store 還沒註冊。
+		try {
+			var countries = window.wc.wcSettings.getSetting( 'countryData', {} );
+			return !! countries[ addressPart( m[ 1 ], 'country' ) ].locale[ m[ 2 ] ].hidden;
+		} catch ( e ) {
+			return false; // 國家沒有自己的欄位設定。
 		}
 	}
 
@@ -98,7 +118,8 @@
 	function restoreClearedErrors() {
 		var restore = {};
 		Object.keys( clearedErrors ).forEach( function ( k ) {
-			if ( '' === addressValue( k ) ) {
+			// 沒有欄位的錯誤還回去就清不掉，按下單只會捲回上方。欄位之後再出現時，WooCommerce 會自己加回錯誤。
+			if ( '' === addressValue( k ) && ! notInForm( k ) ) {
 				// 跟剛進頁面一樣先不顯示，按下單才秀出來。
 				var error = Object.assign( {}, clearedErrors[ k ], { hidden: true } );
 				// WooCommerce 接著會檢查縣市：已經有錯誤就直接顯示，沒有才加一筆不顯示的，所以縣市讓它自己加。

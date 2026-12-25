@@ -354,9 +354,21 @@ final class KitScreen {
 		update_option( $id, $value, (bool) $field['autoload'] );
 	}
 
+	/** 表單送回來的是畫面上的樣子：多選照選項的順序、沒有已下架的選項；欄位排版沒存過時是預設排版。 */
+	private static function as_shown( array $field, $stored ) {
+		if ( 'multiselect' === $field['type'] ) {
+			$picked = is_array( $stored ) ? array_map( 'strval', array_filter( $stored, 'is_scalar' ) ) : array();
+			return array_values( array_intersect( array_map( 'strval', array_keys( Validator::options( $field ) ) ), $picked ) );
+		}
+		return FieldManager::OPTION_LAYOUT === $field['id'] ? (string) wp_json_encode( FieldManager::get_layout() ) : $stored;
+	}
+
 	/** 表單讀 $_POST 時已先清理過，所以清理前後任一邊等於現值都算沒改。 */
 	public static function unchanged( array $field, $raw, array $screen ): bool {
 		$stored = Store::get( $field, $screen );
+		if ( Store::hash( $raw ) === Store::hash( self::as_shown( $field, $stored ) ) ) {
+			return true;
+		}
 		if ( Store::hash( $raw ) === Store::hash( $stored ) ) {
 			return true;
 		}

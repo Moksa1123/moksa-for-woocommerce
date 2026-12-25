@@ -75,6 +75,8 @@
 			injectButton();
 		}, 200 );
 	}
+	// 換失敗改回來時只有勾選狀態會變，MutationObserver 收不到。
+	M.onMethodChange( schedule );
 	if ( window.MutationObserver ) {
 		const root = document.querySelector( '.wc-block-checkout, form.checkout' ) || document.body;
 		new MutationObserver( schedule ).observe( root, { childList: true, subtree: true } );

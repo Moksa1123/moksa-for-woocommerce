@@ -11,8 +11,9 @@
 	display: none !important;
 }
 
-/* district 取代區塊結帳的 city，city 的值照常同步但不顯示。 */
-.moksafowo-tw-block-district-enabled .wc-block-components-address-form .wc-block-components-address-form__city {
+/* 台灣地址用 district 取代區塊結帳的 city，city 的值照常同步但不顯示；其他國家反過來。 */
+.moksafowo-tw-block-district-enabled .wc-block-components-address-form:not([data-moksafowo-foreign]) .wc-block-components-address-form__city,
+.moksafowo-tw-block-district-enabled .wc-block-components-address-form[data-moksafowo-foreign] :is(.moksafowo-tw-district-wrapper,.wc-block-components-select-input-moksafowo-district) {
 	display: none;
 }
 
