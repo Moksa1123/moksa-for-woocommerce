@@ -6,6 +6,7 @@ namespace Moksafowo\Modules\ShoplinePayments\Api;
 use Moksafowo\Http\Response;
 use Moksafowo\Compatibility\Subscriptions;
 use Moksafowo\Modules\Shared\Gateways\PaidOrder;
+use Moksafowo\Modules\Shared\Gateways\TradeLog;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -153,8 +154,13 @@ final class WebhookHandler {
 			// 已付款又收到另一筆成功：不覆寫原交易（退款要打原交易），通知店家。
 			PaidOrder::duplicate_payment( $order, 'Shopline Payments', $trade_id, Helper::is_sandbox() );
 		} else {
+			$late = $is_success && self::is_late_payment( $order, $trade_id, $data );
 			self::write_meta( $order, $data );
 			self::dispatch( $order, $type, $data );
+			$paid = $late ? self::paid_amount( $data ) : 0;
+			if ( $paid > 0 && $paid !== (int) round( (float) $order->get_total() * 100 ) ) {
+				PaidOrder::amount_mismatch( $order, 'Shopline Payments', $trade_id, (int) round( $paid / 100 ) );
+			}
 		}
 
 		if ( '' !== $event_id ) {
@@ -356,8 +362,24 @@ final class WebhookHandler {
 	/** 訂單已付清、已退款，或取消後才收到錢而保留，而且那筆錢不是這筆交易。 */
 	private static function is_other_trade( \WC_Order $order, string $trade_id ): bool {
 		$paid_with = (string) ( $order->get_transaction_id() ?: $order->get_meta( Keys::SLP_TRADE_ORDER_ID ) );
-		return '' !== $trade_id && '' !== $paid_with && $trade_id !== $paid_with
+		return '' !== $trade_id && '' !== $paid_with && $trade_id !== $paid_with && ! self::is_unpaid_trade( $order, $paid_with )
 			&& ( $order->is_paid() || $order->has_status( 'refunded' ) || PaidOrder::holds_other_payment( $order, $trade_id ) );
+	}
+
+	/** 店家手動改成已付款，但訂單上那筆交易其實沒付成：之後收到的另一筆不是重複付款。看不出來的當成付過。 */
+	private static function is_unpaid_trade( \WC_Order $order, string $trade_id ): bool {
+		return ! Helper::is_sandbox() && $order->is_paid() && $trade_id === (string) $order->get_meta( Keys::SLP_TRADE_ORDER_ID )
+			&& in_array( strtoupper( (string) $order->get_meta( Keys::SLP_STATUS ) ), [ 'CREATED', 'CUSTOMER_ACTION', 'PENDING', 'FAILED', 'CANCELLED', 'EXPIRED' ], true )
+			&& ! isset( TradeLog::all( $order )[ $trade_id ] );
+	}
+
+	/** 店家先改成已付款，這筆錢現在才收到，或收到時的通知沒附金額：要核對金額。0 元訂單綁卡是以 1 元驗卡，不算。 */
+	private static function is_late_payment( \WC_Order $order, string $trade_id, array $data ): bool {
+		if ( Helper::is_sandbox() || ! $order->is_paid() || '' === $trade_id || ( self::is_card_bind( $data ) && (float) $order->get_total() <= 0 ) ) {
+			return false;
+		}
+		$row = TradeLog::all( $order )[ $trade_id ] ?? null;
+		return null !== $row ? ! isset( $row['amount'] ) : self::is_unpaid_trade( $order, (string) ( $order->get_transaction_id() ?: $order->get_meta( Keys::SLP_TRADE_ORDER_ID ) ) );
 	}
 
 	private static function write_meta( \WC_Order $order, array $data ): void {
@@ -467,7 +489,7 @@ final class WebhookHandler {
 						Helper::log( 'success event without amount', [ 'order_id' => $order->get_id() ] );
 						if ( '' !== $txn && ! Helper::is_sandbox() ) {
 							// 只記有這筆，不算入帳：後面的通知有金額時還要照常付清。
-							\Moksafowo\Modules\Shared\Gateways\TradeLog::note( $order, $txn, [ 'via' => 'Shopline Payments' ] );
+							TradeLog::note( $order, $txn, [ 'via' => 'Shopline Payments' ] );
 						}
 						$order->update_status( 'on-hold', __( 'Shopline Payments reported a successful payment without an amount. Please check the payment in the Shopline Payments dashboard before fulfilling the order.', 'moksa-for-woocommerce' ) );
 						break;

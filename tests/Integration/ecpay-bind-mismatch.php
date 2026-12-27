@@ -4,7 +4,8 @@
  *
  * 1. 轉保留並記下實收金額；同一筆重送，訂單和備註都不變。
  * 2. 店家核對後改成處理中，重送不動；核對前又用別家付清，提醒一次。
- * 3. 金額相符照常付清一次。測試模式只轉保留，不記成收過；續扣用已綁的卡，測試模式也照記。
+ * 3. 金額不符、還在保留時又收到另一筆（金額相符、不符、處理中、失敗）：原本那筆的編號都不變，收到錢的才提醒，退款打原本那筆。
+ * 4. 金額相符照常付清一次。測試模式只轉保留，不記成收過；續扣用已綁的卡，測試模式也照記。
  *
  * 不連綠界，信只攔下來計數。
  *
@@ -14,8 +15,11 @@
 defined( 'ABSPATH' ) || exit;
 
 use Moksafowo\Modules\Ecpay\Api\BindHandler;
+use Moksafowo\Modules\Ecpay\Api\Helper as Ecpay;
+use Moksafowo\Modules\Ecpay\Gateways\CreditBind;
 use Moksafowo\Modules\Shared\Gateways\PaymentReview;
 use Moksafowo\Modules\Shared\Gateways\TradeLog;
+use Moksafowo\Order\Meta\Keys;
 
 if ( 'localhost' !== wp_parse_url( home_url(), PHP_URL_HOST ) ) {
 	WP_CLI::error( '只在本機測試站跑' );
@@ -39,7 +43,16 @@ add_filter(
 	},
 	PHP_INT_MAX
 );
-add_filter( 'pre_http_request', static fn() => new WP_Error( 'test', 'no network' ), PHP_INT_MAX );
+$sent = array();
+add_filter(
+	'pre_http_request',
+	static function ( $pre, $args, $url ) use ( &$sent ) {
+		$sent[ $url ] = $args['body'] ?? '';
+		return new WP_Error( 'test', 'no network' );
+	},
+	PHP_INT_MAX,
+	3
+);
 $alerts = array();
 add_filter(
 	'pre_wp_mail',
@@ -102,6 +115,49 @@ foreach ( array( '站內付、綁卡' => false, '續扣' => true ) as $name => $
 	$pay( $id, 100, $renewal );
 	$ok( $fresh( $id )->is_paid() && array( array( "EC{$id}" => 100.0 ), array( "EC{$id}" ) ) == $log( $id ) && 0 === $wrong( $id ), "{$name}：金額相符，付清一次", $state( $id ) );
 }
+
+// 金額不符、還在等店家核對，又收到另一筆。
+$first = static fn( int $id ): array => array( $fresh( $id )->get_transaction_id(), $fresh( $id )->get_meta( Keys::ECPAY_TRADE_NO ), $fresh( $id )->get_meta( Keys::ECPAY_MERCHANT_TRADE_NO ), $fresh( $id )->get_meta( Keys::ECPAY_CARD_LAST4 ), $fresh( $id )->get_status() );
+$trade = static function ( int $id, string $no, int $amount, int $code = 1 ) use ( $fresh ): void {
+	BindHandler::apply_result(
+		$fresh( $id ),
+		array(
+			'RtnCode'   => $code,
+			'RtnMsg'    => 'test',
+			'OrderInfo' => array( 'TradeStatus' => 1 === $code ? '1' : '0', 'TradeNo' => $no . $id, 'MerchantTradeNo' => 'M' . $no . $id, 'TradeAmt' => $amount ),
+			'CardInfo'  => array( 'Card4No' => 'T1' === $no ? '1111' : '2222' ),
+		)
+	);
+};
+foreach ( array( '金額相符' => array( 100, 1, 1 ), '金額也不符' => array( 80, 1, 1 ), '還在處理中' => array( 100, 10300066, 0 ), '付款失敗' => array( 100, 10100058, 0 ) ) as $how => list( $amount, $code, $told ) ) {
+	$id = $make();
+	$trade( $id, 'T1', 70 );
+	$want = array( "T1{$id}", "T1{$id}", "MT1{$id}", '1111', 'on-hold' );
+	$ok( $want === $first( $id ), "保留中：第一筆記好（{$how}）", $first( $id ) );
+	$alerts = array();
+	$trade( $id, 'T2', $amount, $code );
+	$ok( $want === $first( $id ), "保留中又收到第二筆、{$how}：第一筆的編號都不變", $first( $id ) );
+	$ok( $told === count( $alerts ), "保留中又收到第二筆、{$how}：提醒 {$told} 次", $alerts );
+	$trade( $id, 'T2', $amount, $code );
+	$ok( $want === $first( $id ) && $told === count( $alerts ), "保留中第二筆重送、{$how}：不變、不再提醒", array( $first( $id ), $alerts ) );
+	$sent = array();
+	( new CreditBind() )->process_refund( $id, 70 );
+	$asked = '';
+	foreach ( $sent as $body ) {
+		$asked .= urldecode( (string) openssl_decrypt( (string) ( json_decode( (string) $body, true )['Data'] ?? '' ), 'aes-128-cbc', Ecpay::hash_key(), 0, Ecpay::hash_iv() ) );
+	}
+	$ok( str_contains( $asked, "\"T1{$id}" ) && str_contains( $asked, "MT1{$id}" ) && ! str_contains( $asked, "T2{$id}" ), "保留中又收到第二筆、{$how}：退款送出的是第一筆", $asked );
+}
+
+// 付清後全額退款，又收到另一筆。
+$id = $make();
+$trade( $id, 'T1', 100 );
+wc_create_refund( array( 'order_id' => $id, 'amount' => 100 ) );
+$want   = array( "T1{$id}", "T1{$id}", "MT1{$id}", '1111', 'refunded' );
+$was    = $first( $id );
+$alerts = array();
+$trade( $id, 'T2', 100 );
+$ok( $want === $was && $want === $first( $id ) && 1 === count( $alerts ), '全額退款後又收到第二筆：第一筆的編號都不變，提醒一次', array( $was, $first( $id ), $alerts ) );
 
 $sandbox = 'yes';
 $id      = $make();

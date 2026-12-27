@@ -114,6 +114,7 @@ final class IpnHandler {
 			self::hold_for_review(
 				$order,
 				$known ? $smseid : '',
+				(float) $amount,
 				sprintf(
 				/* translators: 1: reported amount, 2: order total */
 					__( 'SmilePay reported %1$s, which does not match the order total of %2$s. The order was put on hold for you to check.', 'moksa-for-woocommerce' ),
@@ -135,6 +136,7 @@ final class IpnHandler {
 			self::hold_for_review(
 				$order,
 				$known ? $smseid : '',
+				(float) $amount,
 				sprintf(
 					/* translators: 1: tracking number in the notice, 2: tracking number issued with the payment code */
 					__( 'SmilePay sent a payment notice with tracking number %1$s, but the payment code for this order was issued with %2$s. The order was not marked as paid; please check it in the SmilePay back office.', 'moksa-for-woocommerce' ),
@@ -321,10 +323,10 @@ final class IpnHandler {
 		self::redirect_to_received( $order );
 	}
 
-	/** 轉保留請店家核對；有追蹤碼就記下這筆收過，核對前又收到另一筆才會提醒。 */
-	private static function hold_for_review( \WC_Order $order, string $smseid, string $note ): void {
+	/** 轉保留請店家核對；有追蹤碼就記下這筆收過和實收金額，核對前又收到另一筆才會提醒。 */
+	private static function hold_for_review( \WC_Order $order, string $smseid, float $amount, string $note ): void {
 		if ( '' !== $smseid ) {
-			\Moksafowo\Modules\Shared\Gateways\PaidOrder::hold_mismatch( $order, $smseid, $note );
+			\Moksafowo\Modules\Shared\Gateways\PaidOrder::hold_mismatch( $order, $smseid, $note, false, $amount );
 			return;
 		}
 		$order->add_order_note( $note );

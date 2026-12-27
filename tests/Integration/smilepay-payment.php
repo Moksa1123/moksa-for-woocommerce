@@ -10,6 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
+use Moksafowo\Modules\Shared\Gateways\TradeLog;
 use Moksafowo\Modules\Smilepay\Api\Helper;
 use Moksafowo\Order\Meta\Keys;
 
@@ -68,7 +69,7 @@ require $stub;
 
 $host   = getenv( 'MOKSAFOWO_TEST_HOST' );
 $host   = 'http://' . ( $host ? $host : 'wp' );
-$notice = static function ( WC_Order $order, string $txn, string $mid = '' ) use ( $host ): array {
+$notice = static function ( WC_Order $order, string $txn, string $mid = '', string $amount = '100' ) use ( $host ): array {
 	return array(
 		'url'     => Helper::keyed_roturl( $host . '/?wc-api=moksafowo_smilepay_roturl', $order ),
 		'type'    => 'POST',
@@ -79,9 +80,9 @@ $notice = static function ( WC_Order $order, string $txn, string $mid = '' ) use
 		'data'    => array(
 			'Classif'      => 'B',
 			'Data_id'      => $order->get_id(),
-			'Amount'       => '100',
+			'Amount'       => $amount,
 			'Smseid'       => $txn,
-			'Mid_smilepay' => '' === $mid ? Helper::calc_mid_smilepay( '1234', '100', $txn ) : $mid,
+			'Mid_smilepay' => '' === $mid ? Helper::calc_mid_smilepay( '1234', $amount, $txn ) : $mid,
 			'Process_date' => '2026/12/23',
 			'Process_time' => '10:00:00',
 		),
@@ -133,6 +134,15 @@ for ( $i = 0; $i < 5; $i++ ) {
 	$bad += $paid( $order ) && '' === $fresh( $order->get_id() )->get_meta( Keys::DUPLICATE_PAYMENT_ALERTED ) ? 0 : 1;
 }
 $ok( 0 === $bad && 0 === $count(), '同一筆同時到兩次 5 輪：入帳，不誤報' );
+
+$got = static fn( WC_Order $order ): array => array( $fresh( $order->get_id() )->get_status(), TradeLog::all( $fresh( $order->get_id() ) ) );
+foreach ( array( '金額不符' => array( '', '70' ), '追蹤碼不是取號那個' => array( 'X', '100' ) ) as $how => list( $more, $amount ) ) {
+	$order = $make();
+	$txn   = 'SP' . $order->get_id() . $more;
+	$send( $notice( $order, $txn, '', $amount ) );
+	$now = $got( $order );
+	$ok( 'on-hold' === $now[0] && (float) $amount === (float) ( $now[1][ $txn ]['amount'] ?? 0 ), "{$how}：轉保留，記下實收 {$amount} 元 " . wp_json_encode( $now ) );
+}
 
 WP_CLI::log( '測試單 #' . implode( '、#', $ids ) . '（帶 _moksafowo_test）' );
 if ( $fail > 0 ) {

@@ -52,6 +52,19 @@ final class IpnHandler {
 		return 'process';
 	}
 
+	/**
+	 * 店家手動改成已付款，但訂單上那筆只取過號或沒付成：之後收到的另一筆不是重複付款。
+	 * 超商取貨付款取貨時還會收錢、定期定額沒有付款時間，都不算；看不出來的當成付過。
+	 */
+	private static function is_unpaid_number( \WC_Order $order ): bool {
+		$number = (string) $order->get_transaction_id();
+		return ! Helper::is_sandbox() && $order->is_paid() && '' !== $number && $number === (string) $order->get_meta( Keys::NEWEBPAY_TRADE_NO )
+			&& '' === (string) $order->get_meta( Keys::NEWEBPAY_PAY_TIME )
+			&& 'CVSCOM' !== (string) $order->get_meta( Keys::NEWEBPAY_PAYMENT_TYPE )
+			&& '' === (string) $order->get_meta( Keys::NEWEBPAY_PERIOD_NO )
+			&& ! isset( \Moksafowo\Modules\Shared\Gateways\TradeLog::all( $order )[ $number ] );
+	}
+
 	private static function first_time_noted( \WC_Order $order, string $notice ): bool {
 		$key  = substr( md5( $notice ), 0, 12 );
 		$seen = array_filter( explode( ',', (string) $order->get_meta( Keys::NEWEBPAY_NOTICE_NOTED ) ) );
@@ -213,12 +226,13 @@ final class IpnHandler {
 			exit;
 		}
 
+		$unpaid = $is_received && self::is_unpaid_number( $order );
 		// 只有 process 會改訂單，其餘只留備註或 log。
 		$action = self::paid_order_action(
 			$order->is_paid(),
 			$status,
 			$pay_time,
-			(string) $order->get_transaction_id(),
+			$unpaid ? '' : (string) $order->get_transaction_id(),
 			$trade_no,
 			self::amount_matches( $order, $amt ),
 			(string) $order->get_meta( Keys::NEWEBPAY_PAY_TIME ),
@@ -241,6 +255,16 @@ final class IpnHandler {
 			exit;
 		}
 		if ( 'amount_mismatch' === $action ) {
+			if ( $unpaid ) {
+				// 換成真的收到錢的這筆，退款才找得到。
+				$order->set_transaction_id( $trade_no );
+				$order->update_meta_data( Keys::NEWEBPAY_TRADE_NO, $trade_no );
+				$order->update_meta_data( Keys::NEWEBPAY_PAYMENT_TYPE, $payment_type );
+				$order->update_meta_data( Keys::NEWEBPAY_PAY_TIME, $pay_time );
+				$order->update_meta_data( Keys::NEWEBPAY_PAID_AMT, $amt );
+				$order->update_meta_data( Keys::NEWEBPAY_PAID_MTN, $mtn );
+				$order->save();
+			}
 			if ( $is_received ) {
 				PaidOrder::received_after_paid( $order, $trade_no, (float) $amt );
 			}

@@ -239,6 +239,12 @@ final class BindHandler {
 		$card     = is_array( $data['CardInfo'] ?? null ) ? $data['CardInfo'] : [];
 		$trade_no = (string) ( $info['TradeNo'] ?? '' );
 
+		$received = 1 === $rtn_code && '1' === (string) ( $info['TradeStatus'] ?? '' );
+		// 已收到一筆錢的單，別筆不能換掉它的交易編號（退款要打原本那筆）；別筆也收到錢才通知店家。
+		if ( $received ? PaidOrder::second_payment( $order, 'ECPay', $trade_no, $sandbox ) : PaidOrder::holds_other_payment( $order, $trade_no ) ) {
+			return;
+		}
+
 		if ( self::RTN_PENDING === $rtn_code ) {
 			if ( '' !== $trade_no ) {
 				$order->update_meta_data( Keys::ECPAY_TRADE_NO, $trade_no );
@@ -246,7 +252,7 @@ final class BindHandler {
 			$order->update_status( 'on-hold', __( 'ECPay is still confirming this card payment. Check the payment in the ECPay dashboard before shipping.', 'moksa-for-woocommerce' ) );
 			return;
 		}
-		if ( 1 !== $rtn_code || '1' !== (string) ( $info['TradeStatus'] ?? '' ) ) {
+		if ( ! $received ) {
 			$order->add_order_note(
 				sprintf(
 					/* translators: 1: ECPay message, 2: code */
@@ -255,11 +261,6 @@ final class BindHandler {
 					$rtn_code
 				)
 			);
-			return;
-		}
-
-		// 收過、正在等店家核對的那筆再送來，不能改訂單。
-		if ( PaidOrder::is_closed( $order, $trade_no ) ) {
 			return;
 		}
 

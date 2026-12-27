@@ -2,7 +2,7 @@
 /**
  * 整合測試（wp eval-file）：TapPay 扣款、查單的回應還沒回來，訂單就被另一筆交易付清；以及藍新退款用哪個單號。
  *
- * 1. 信用卡直接扣款、需要 3-D 驗證、扣款失敗、行動支付、跳轉錢包：原本那筆的交易編號不變；真的又扣到款才列入核對。
+ * 1. 信用卡直接扣款、需要 3-D 驗證、扣款失敗、行動支付、跳轉錢包：原本那筆的交易編號、訂單編號不變；真的又扣到款才列入核對。
  * 2. 同一筆的通知比扣款回應先到：不當成重複付款。
  * 3. 查單回來時已由另一筆付清：不覆寫，列入核對。
  * 4. 藍新：退款、查詢用付款成功那筆的單號；從別張訂單複製來的單號不採用。
@@ -70,6 +70,7 @@ $extra  = static function ( int $id ): string {
 $settle = static function ( int $id, string $no ) use ( $fresh ): void {
 	$order = $fresh( $id );
 	$order->update_meta_data( Keys::TAPPAY_REC_TRADE_ID, $no );
+	$order->update_meta_data( Keys::TAPPAY_ORDER_NUMBER, 'NO-' . $no );
 	$order->payment_complete( $no );
 };
 // 下一次連 TapPay 時，先讓訂單被 $by 付清，再回 $reply。
@@ -110,7 +111,7 @@ $pay = static function ( string $class, int $id ): array {
 };
 $kept = static function ( int $id ) use ( $fresh ): bool {
 	$order = $fresh( $id );
-	return 'FIRST' === $order->get_transaction_id() && 'FIRST' === $order->get_meta( Keys::TAPPAY_REC_TRADE_ID ) && $order->is_paid();
+	return 'FIRST' === $order->get_transaction_id() && 'FIRST' === $order->get_meta( Keys::TAPPAY_REC_TRADE_ID ) && 'NO-FIRST' === $order->get_meta( Keys::TAPPAY_ORDER_NUMBER ) && $order->is_paid();
 };
 $paid = array(
 	'status'       => 0,

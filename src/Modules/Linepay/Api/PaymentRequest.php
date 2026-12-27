@@ -24,6 +24,9 @@ final class PaymentRequest {
 	public const RESULT_NOT_CHARGED  = 'not_charged';
 	public const RESULT_AMOUNT       = 'amount_changed';
 
+	/** 查詢回這幾種，確定沒有扣款。 */
+	private const NOT_CHARGED = [ StatusCode::UNAUTH, StatusCode::AUTHED, StatusCode::CANCELLED_EXPIRED, StatusCode::FAILED ];
+
 	protected $gateway;
 
 	public function __construct( $gateway ) {
@@ -245,7 +248,7 @@ final class PaymentRequest {
 		}
 		$code  = (string) $check->returnCode;
 		$order = PaidOrder::reload( $order );
-		if ( $order->is_paid() || ! in_array( $code, [ StatusCode::UNAUTH, StatusCode::AUTHED, StatusCode::CANCELLED_EXPIRED, StatusCode::FAILED ], true ) ) {
+		if ( $order->is_paid() || ! in_array( $code, self::NOT_CHARGED, true ) ) {
 			return false;
 		}
 		$order->update_meta_data( Keys::LINEPAY_RESERVED_TXN_ID, $newer );
@@ -263,6 +266,21 @@ final class PaymentRequest {
 			)
 		);
 		return true;
+	}
+
+	/** 店家按確認沒成功：查到確定沒扣款才清掉「結果不明」；查不到或看不懂就留著，下一筆付款前會再查。 */
+	private function clear_if_not_charged( \WC_Order $order, string $transaction_id ): void {
+		try {
+			$code = (string) $this->check( $order, $transaction_id )->returnCode;
+		} catch ( Exception $e ) {
+			LinePay::log( sprintf( '[confirm][order_id:%s] check failed: %s', $order->get_id(), $e->getMessage() ), 'error' );
+			return;
+		}
+		$order = PaidOrder::reload( $order );
+		if ( in_array( $code, self::NOT_CHARGED, true ) && $transaction_id === (string) $order->get_meta( Keys::LINEPAY_UNCLEAR_TXN ) ) {
+			$order->delete_meta_data( Keys::LINEPAY_UNCLEAR_TXN );
+			$order->save();
+		}
 	}
 
 	private static function uses_line_pay( \WC_Order $order ): bool {
@@ -356,7 +374,7 @@ final class PaymentRequest {
 			$this->record_completed( $order, $unclear, self::sent_transactions( $order )[ $unclear ] ?? '' );
 			return $this->leave_unconfirmed( $order, $transaction_id );
 		}
-		if ( in_array( $code, [ StatusCode::UNAUTH, StatusCode::AUTHED, StatusCode::CANCELLED_EXPIRED, StatusCode::FAILED ], true ) ) {
+		if ( in_array( $code, self::NOT_CHARGED, true ) ) {
 			$order->delete_meta_data( Keys::LINEPAY_UNCLEAR_TXN );
 			$order->save();
 			return '';
@@ -418,7 +436,7 @@ final class PaymentRequest {
 			PaidOrder::duplicate_payment( $order, 'LINE Pay', $transaction_id, LinePay::is_sandbox() );
 			return self::RESULT_CHECKING;
 		}
-		if ( ! in_array( $code, [ StatusCode::UNAUTH, StatusCode::AUTHED, StatusCode::CANCELLED_EXPIRED, StatusCode::FAILED ], true ) ) {
+		if ( ! in_array( $code, self::NOT_CHARGED, true ) ) {
 			$this->ask_store_to_check( $order, $transaction_id );
 			return self::RESULT_CHECKING;
 		}
@@ -652,6 +670,9 @@ final class PaymentRequest {
 			}
 
 			if ( ! $is_checkout ) {
+				if ( $sending ) {
+					$this->clear_if_not_charged( $order, $transaction_id );
+				}
 				throw $e;
 			}
 			// 還沒送出確認就沒有扣款，不用查狀態，訂單也不動。
@@ -690,7 +711,7 @@ final class PaymentRequest {
 			);
 
 			$checked = (string) $order->get_meta( Keys::LINEPAY_RESERVED_TXN_ID );
-			if ( $checked === (string) $order->get_meta( Keys::LINEPAY_UNCLEAR_TXN ) && in_array( $check_code, [ StatusCode::AUTHED, StatusCode::CANCELLED_EXPIRED, StatusCode::FAILED ], true ) ) {
+			if ( $checked === (string) $order->get_meta( Keys::LINEPAY_UNCLEAR_TXN ) && in_array( $check_code, self::NOT_CHARGED, true ) ) {
 				$order->delete_meta_data( Keys::LINEPAY_UNCLEAR_TXN );
 			}
 
@@ -713,6 +734,10 @@ final class PaymentRequest {
 				$order->save();
 				$order->update_status( LinePay::fail_order_status() );
 				$order->add_order_note( __( 'The LINE Pay transaction failed', 'moksa-for-woocommerce' ) );
+
+			} elseif ( StatusCode::UNAUTH === $check_code ) {
+				// 顧客還沒在 LINE Pay 同意付款，不會扣款：訂單不動，可以再付一次。
+				$order->save();
 
 			} else {
 				$order->update_status( 'on-hold' );

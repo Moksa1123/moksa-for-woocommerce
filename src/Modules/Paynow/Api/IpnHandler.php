@@ -131,12 +131,14 @@ final class IpnHandler {
 			self::reply( 200, 'OK' );
 		}
 
-		if ( $is_success && \Moksafowo\Modules\Shared\Gateways\PaidOrder::second_payment( $order, 'PayNow', $buysafe_no, Helper::is_sandbox() ) ) {
+		$unpaid = $is_success && self::is_unpaid_number( $order );
+		if ( $is_success && ! $unpaid && \Moksafowo\Modules\Shared\Gateways\PaidOrder::second_payment( $order, 'PayNow', $buysafe_no, Helper::is_sandbox() ) ) {
 			self::reply( 200, 'OK' );
 		}
 
 		// 取號後訂單金額可能被改過。
-		if ( $is_success && ! $order->is_paid() && (int) $total !== (int) ceil( (float) $order->get_total() ) ) {
+		$differs = $is_success && (int) $total !== (int) ceil( (float) $order->get_total() );
+		if ( $differs && ! $order->is_paid() ) {
 			// 退款用的是這個欄位，要指向真的收到錢的那筆。
 			$order->update_meta_data( Keys::PAYNOW_BUYSAFE_NO, $buysafe_no );
 			\Moksafowo\Modules\Shared\Gateways\PaidOrder::hold_mismatch(
@@ -158,6 +160,10 @@ final class IpnHandler {
 		self::write_paytype_meta( $order, $pay_type, $posted );
 		self::apply_status( $order, $pay_type, $is_success, $posted );
 		$order->save();
+		if ( $unpaid && $differs ) {
+			// 店家先改成已付款，錢現在才收到：金額不符要提醒。
+			\Moksafowo\Modules\Shared\Gateways\PaidOrder::amount_mismatch( $order, 'PayNow', $buysafe_no, (int) $total );
+		}
 
 		\Moksafowo\Modules\Shared\Email\PaymentInfoEmailDispatcher::maybe_dispatch( $order );
 
@@ -194,6 +200,14 @@ final class IpnHandler {
 		}
 		$four = Signature::make( ...$base );
 		return Signature::verify( $four, $actual );
+	}
+
+	/** 店家手動改成已付款，但訂單上那筆只取過號或沒付成：之後收到的另一筆不是重複付款。看不出來的當成付過。 */
+	private static function is_unpaid_number( \WC_Order $order ): bool {
+		$number = (string) $order->get_transaction_id();
+		return ! Helper::is_sandbox() && $order->is_paid() && '' !== $number && $number === (string) $order->get_meta( Keys::PAYNOW_BUYSAFE_NO )
+			&& 'S' !== (string) $order->get_meta( Keys::PAYNOW_TRAN_STATUS )
+			&& ! isset( \Moksafowo\Modules\Shared\Gateways\TradeLog::all( $order )[ $number ] );
 	}
 
 	private static function write_common_meta(

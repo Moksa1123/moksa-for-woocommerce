@@ -1,10 +1,10 @@
 <?php
 /**
- * 整合測試（只在本機測試站 wp eval-file <檔> [line|wait|lost|auth|payuni]）：LINE Pay、PAYUNi 同一張訂單的第二筆付款，真的打到通知和導回網址。
+ * 整合測試（只在本機測試站 wp eval-file <檔> [line|wait|lost|auth|redo|deny|payuni]）：LINE Pay、PAYUNi 同一張訂單的第二筆付款，真的打到通知和導回網址。
  *
  * LINE Pay 的回應、付款設定、信件都由暫時放進 mu-plugins 的檔案處理，不改網站設定，不連金流商，跑完刪除。
  * 模擬端記住每筆交易的狀態，沒經過顧客同意的不能確認，確認過的不能再確認。
- * 分五段，可以同時跑（各段用自己的模擬檔和狀態）；沒指定就依序全跑。
+ * 分七段，可以同時跑（各段用自己的模擬檔和狀態）；沒指定就依序全跑。
  * 容器裡用環境變數 MOKSAFOWO_TEST_HOST 指定網站的內部主機名稱（預設 wp）。
  *
  * @package Moksafowo
@@ -34,7 +34,7 @@ $ok   = static function ( bool $pass, string $label ) use ( &$fail ): void {
 };
 
 $part = sanitize_key( $args[0] ?? 'all' );
-if ( ! in_array( $part, array( 'all', 'line', 'wait', 'lost', 'auth', 'redo', 'payuni' ), true ) ) {
+if ( ! in_array( $part, array( 'all', 'line', 'wait', 'lost', 'auth', 'redo', 'deny', 'payuni' ), true ) ) {
 	WP_CLI::error( '沒有這一段：' . $part );
 }
 define( 'MOKSAFOWO_TEST_PART', $part );
@@ -296,6 +296,58 @@ $other  = static function ( int $id, string $gateway, string $txn ) use ( $fresh
 	$order->set_payment_method( $gateway );
 	$order->payment_complete( $txn );
 };
+
+if ( in_array( $part, array( 'all', 'deny' ), true ) ) {
+WP_CLI::log( '— LINE Pay 確認沒成功' );
+$unclear_txn = static fn( int $id ): string => (string) $fresh( $id )->get_meta( Keys::LINEPAY_UNCLEAR_TXN );
+$by_store    = static function ( int $id ) use ( $lp, $fresh ): bool {
+	$fresh( $id );
+	try {
+		$lp->confirm( $id, false );
+		return false;
+	} catch ( Exception $e ) {
+		return true;
+	} finally {
+		PaidOrder::let_go( $fresh( $id ) );
+	}
+};
+foreach ( array( '0000' => '顧客還沒同意', '0121' => '取消或過期', '0122' => '付款失敗', '0110' => '同意了但沒扣' ) as $code => $what ) {
+	$code = str_pad( (string) $code, 4, '0', STR_PAD_LEFT );
+	moksafowo_test_set( 'mode', 'decline' );
+	$id = $make( 'moksafowo-linepay' );
+	$a  = $ask( $id );
+	$agree( $a );
+	moksafowo_test_set( 'check_' . $a, $code );
+	$ok( $by_store( $id ) && '' === $unclear_txn( $id ), "店家按確認被拒絕、查到{$what}：不留「結果不明」 " . $unclear_txn( $id ) );
+	moksafowo_test_set( 'mode', '' );
+	moksafowo_test_set( 'check_' . $a, 'lost' );
+	$b = $ask( $id );
+	$agree( $b );
+	$send( $back( $id, $b ) );
+	$ok( $paid( $id, $b ) && 0 === $mails( $id ), "同上（{$what}），之後查不到舊的那筆：顧客照常付新的 " . $fresh( $id )->get_status() );
+}
+foreach ( array( 'lost' => '查不到', '9000' => '不認得的代碼', '0123' => '其實扣了' ) as $code => $what ) {
+	moksafowo_test_set( 'mode', 'decline' );
+	$id = $make( 'moksafowo-linepay' );
+	$a  = $ask( $id );
+	$agree( $a );
+	moksafowo_test_set( 'check_' . $a, (string) $code );
+	$ok( $by_store( $id ) && $a === $unclear_txn( $id ), "店家按確認沒成功、{$what}：保留「結果不明」，下次先查這筆 " . $unclear_txn( $id ) );
+}
+moksafowo_test_set( 'mode', 'decline' );
+$id = $make( 'moksafowo-linepay' );
+$a  = $ask( $id );
+$agree( $a );
+moksafowo_test_set( 'check_' . $a, '0000' );
+$r = $send( $back( $id, $a ) );
+$ok( '' === $unclear_txn( $id ) && 'pending' === $fresh( $id )->get_status() && 0 === $mails( $id ) && ! str_contains( $to( $r[0] ), 'moksafowo_linepay_result' ), '顧客導回、查到還沒同意：沒扣款，不轉保留、不寄信 ' . wp_json_encode( array( $unclear_txn( $id ), $fresh( $id )->get_status(), $mails( $id ), $to( $r[0] ) ) ) );
+moksafowo_test_set( 'mode', '' );
+moksafowo_test_set( 'check_' . $a, 'lost' );
+$b = $ask( $id );
+$agree( $b );
+$send( $back( $id, $b ) );
+$ok( $paid( $id, $b ), '同上，之後重新付款：照常付清 ' . $fresh( $id )->get_status() );
+}
 
 if ( in_array( $part, array( 'all', 'line' ), true ) ) {
 WP_CLI::log( '— LINE Pay' );

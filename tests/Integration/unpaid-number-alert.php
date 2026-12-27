@@ -8,6 +8,8 @@
  * 4. LINE Pay、TapPay 續扣有記進收款清單。
  * 5. 沒有收款清單的舊訂單切換狀態：不提醒，也不改清單；成功通知重送：不提醒，補記這一筆。
  * 6. 藍新定期定額金額不符、訂閱已取消還扣到款：記進收款清單，同一筆通知再來不變（要啟用 WPSubscription 或 WooCommerce Subscriptions，沒有就略過）。
+ * 7. 取號或失敗的是一筆，後來付成功的是另一筆：只收過一次就不提醒；兩筆都收到、或看不出前一筆有沒有付的，照舊提醒。
+ * 8. 同上，但改成處理中之後訂單金額改過：不說付了兩次，要提醒金額不符一次；沒附金額的通知不誤報，付清後才改金額的重送也不誤報。
  *
  * 金鑰是這支測試自己編的，跑完還原；不會連到金流商。通知真的 POST 到本站，站台內部主機名稱用 MOKSAFOWO_TEST_HOST 指定（預設 wp）。
  *
@@ -62,6 +64,7 @@ $set  = array(
 	'moksafowo_tappay_partner_key'                => 'LOCALTEST',
 	'moksafowo_tappay_merchant_id'                => 'LOCALTEST',
 	'moksafowo_linepay_sandboxmode_enabled'       => 'no',
+	'woocommerce_price_num_decimals'              => '2',
 );
 $keep = array( PaymentReview::OPTION => get_option( PaymentReview::OPTION, null ) );
 foreach ( $set as $name => $value ) {
@@ -135,7 +138,8 @@ $none   = array( false, 0, false );
 $once   = array( true, 1, true );
 $booked = static fn( int $id ): array => (array) TradeLog::booked( $fresh( $id ) );
 
-$neweb  = static function ( int $id, string $status, string $paid_at, int $amount = 100 ) use ( $post, $fresh ): int {
+$which = 'BB'; // 通知裡是哪一筆交易.
+$neweb  = static function ( int $id, string $status, string $paid_at, int $amount = 100 ) use ( $post, $fresh, &$which ): int {
 	$order = $fresh( $id );
 	$mtn   = (string) $order->get_meta( '_test_mtn' );
 	if ( '' === $mtn ) {
@@ -147,7 +151,7 @@ $neweb  = static function ( int $id, string $status, string $paid_at, int $amoun
 	$result = array(
 		'MerchantID'      => 'MS1234567',
 		'MerchantOrderNo' => $mtn,
-		'TradeNo'         => "BB{$id}",
+		'TradeNo'         => $which . $id,
 		'Amt'             => $amount,
 		'PaymentType'     => 'VACC',
 	);
@@ -157,21 +161,22 @@ $neweb  = static function ( int $id, string $status, string $paid_at, int $amoun
 	$info = Newebpay::encrypt_trade_info( array( 'Status' => $status, 'Message' => 'test', 'Result' => $result ) );
 	return $post( 'moksafowo_newebpay_payment', array( 'Status' => $status, 'MerchantID' => 'MS1234567', 'TradeInfo' => $info, 'TradeSha' => Newebpay::generate_trade_sha( $info ) ) );
 };
-$paynow = static function ( int $id, string $tran, array $more = array() ) use ( $post ): int {
+$paynow = static function ( int $id, string $tran, array $more = array(), int $amount = 100 ) use ( $post, &$which ): int {
 	$no   = $id . 'Rabcd';
-	$pass = 'LOCALTEST' . $no . '100LOCALTEST' . $tran;
-	return $post( 'moksafowo_paynow_payment', $more + array( 'OrderNo' => $no, 'TotalPrice' => '100', 'PayType' => '03', 'TranStatus' => $tran, 'BuysafeNo' => "BB{$id}", 'PassCode' => strtoupper( sha1( $pass ) ) ) );
+	$pass = 'LOCALTEST' . $no . $amount . 'LOCALTEST' . $tran;
+	return $post( 'moksafowo_paynow_payment', $more + array( 'OrderNo' => $no, 'TotalPrice' => (string) $amount, 'PayType' => '03', 'TranStatus' => $tran, 'BuysafeNo' => $which . $id, 'PassCode' => strtoupper( sha1( $pass ) ) ) );
 };
-$slp    = static function ( int $id, string $type, string $event, $amount = 10000 ) use ( $post, $key, $fresh ): int {
+$slp    = static function ( int $id, string $type, string $event, $amount = 10000, array $more = array() ) use ( $post, $key, $fresh, &$which ): int {
 	$order = $fresh( $id );
 	if ( '' === (string) $order->get_meta( Keys::SLP_REFERENCE_ID ) ) {
 		$order->update_meta_data( Keys::SLP_REFERENCE_ID, 'REFTEST' . $id );
 		$order->save();
 	}
-	$data = array( 'referenceOrderId' => 'REFTEST' . $id, 'tradeOrderId' => "BB{$id}", 'status' => 'trade.succeeded' === $type ? 'SUCCEEDED' : 'CREATED' );
+	$data = array( 'referenceOrderId' => 'REFTEST' . $id, 'tradeOrderId' => $which . $id, 'status' => 'trade.succeeded' === $type ? 'SUCCEEDED' : 'CREATED' );
 	if ( 'trade.succeeded' === $type && null !== $amount ) {
 		$data['paidAmount'] = array( 'value' => $amount );
 	}
+	$data = $more + $data;
 	$body = (string) wp_json_encode( array( 'id' => "evt-{$event}-{$id}", 'type' => $type, 'data' => $data ) );
 	$time = (string) (int) ( microtime( true ) * 1000 );
 	return $post( 'moksafowo_shopline_payments', $body, array( 'Content-Type' => 'application/json', 'timestamp' => $time, 'sign' => hash_hmac( 'sha256', $time . '.' . $body, $key ) ) );
@@ -233,6 +238,46 @@ foreach ( $cases as $who => list( $gateway, $number, $failed, $paid ) ) {
 		$ok( $none === $got && 0 === $count( $id ) && $fresh( $id )->is_paid(), "{$who}只付一次、{$how}：沒有重複付款的備註、信、核對", $got );
 	}
 
+	// 7. 取號或失敗的是一筆，後來付成功的是另一筆。
+	foreach ( array( '取號' => $number, '付款失敗' => $failed ) as $how => $notice ) {
+		$id = $make( $gateway );
+		$notice( $id );
+		$fresh( $id )->update_status( 'processing' );
+		$which = 'DD';
+		$got   = $told( $id, static fn() => array( $paid( $id, 'd1' ), $paid( $id, 'd2' ) ), "BB{$id}" );
+		$log   = $fresh( $id )->get_meta( Keys::PAID_TRADES );
+		$ok( $none === $got && 0 === $count( $id ), "{$who}{$how}、改成處理中，另一筆付款成功：只收過一次，不提醒", $got );
+		$ok( "DD{$id}" === $fresh( $id )->get_transaction_id() && array( "DD{$id}" ) === $booked( $id ) && 100.0 === (float) ( $log['detail'][ "DD{$id}" ]['amount'] ?? 0 ), "{$who}{$how}、改成處理中，另一筆付款成功：記的是收到錢的那筆", array( $fresh( $id )->get_transaction_id(), $log ) );
+		$which = 'BB';
+		$got   = $told( $id, static fn() => $paid( $id, 'late' ), "BB{$id}" );
+		$ok( $once === $got && "DD{$id}" === $fresh( $id )->get_transaction_id(), "{$who}{$how}：原本取號那筆之後也付成功，真的收兩次，提醒一次", array( $got, $fresh( $id )->get_transaction_id() ) );
+	}
+	$id = $again( $gateway );
+	$number( $id );
+	$fresh( $id )->update_status( 'processing' );
+	$which = 'DD';
+	$got   = $told( $id, static fn() => $paid( $id, 'd1' ) );
+	$ok( $once === $got && array( "AA{$id}", "DD{$id}" ) === $booked( $id ), "{$who}：更早有一筆沒退，取號後另一筆付款成功，提醒那一筆", array( $got, $booked( $id ) ) );
+	$which = 'BB';
+	// 沒有收款清單、確實付過的舊訂單，又收到另一筆：一定要提醒。
+	foreach ( array( '有付款紀錄' => true, '看不出有沒有付' => false ) as $how => $proof ) {
+		$id    = $make( $gateway );
+		$order = $fresh( $id );
+		$order->set_transaction_id( "BB{$id}" );
+		$order->set_date_paid( time() );
+		$order->set_status( 'processing' );
+		if ( $proof ) {
+			foreach ( array( Keys::NEWEBPAY_TRADE_NO => "BB{$id}", Keys::NEWEBPAY_PAY_TIME => '2026-01-01 09:00:00', Keys::PAYNOW_BUYSAFE_NO => "BB{$id}", Keys::PAYNOW_TRAN_STATUS => 'S', Keys::SLP_TRADE_ORDER_ID => "BB{$id}", Keys::SLP_STATUS => 'SUCCEEDED' ) as $name => $value ) {
+				$order->update_meta_data( $name, $value );
+			}
+		}
+		$order->save();
+		$which = 'DD';
+		$got   = $told( $id, static fn() => $paid( $id, 'd1' ), "BB{$id}" );
+		$which = 'BB';
+		$ok( $once === $got && "BB{$id}" === $fresh( $id )->get_transaction_id(), "{$who}：舊訂單（{$how}）又收到另一筆，照舊提醒", array( $got, $fresh( $id )->get_transaction_id() ) );
+	}
+
 	// 5. 沒有收款清單的舊訂單。
 	$id    = $make( $gateway );
 	$order = $fresh( $id );
@@ -257,6 +302,94 @@ foreach ( $cases as $who => list( $gateway, $number, $failed, $paid ) ) {
 	$got = $told( $id, static fn() => array( $paid( $id, '1' ), $paid( $id, '2' ) ), "BB{$id}" );
 	$ok( ! $got[0] && ! $got[2] && 0 === $count( $id ) && array( "BB{$id}" ) === $booked( $id ), "{$who}：沒有收款清單的舊訂單，成功通知重送，不提醒、只補記這一筆", array( $got, $booked( $id ) ) );
 }
+
+// 8. 改成處理中之後，訂單金額改過。
+$total  = static function ( int $id, string $amount ) use ( $fresh ): void {
+	$order = $fresh( $id );
+	$order->set_total( $amount );
+	$order->save();
+};
+$differ = static function ( int $id ) use ( $fresh ): array {
+	$notes = array_filter( wc_get_order_notes( array( 'order_id' => $id ) ), static fn( $n ) => (bool) preg_match( '/but an amount of|金額卻是/u', $n->content ) );
+	return array( count( $notes ), (string) $fresh( $id )->get_meta( Keys::AMOUNT_MISMATCH_ALERTED ) );
+};
+foreach ( $cases as $who => list( $gateway, $number, $failed, $paid ) ) {
+	foreach ( array( '取號' => $number, '付款失敗' => $failed ) as $how => $notice ) {
+		foreach ( array( '另一筆' => 'DD', '同一筆' => 'BB' ) as $trade => $prefix ) {
+			foreach ( array( '改高' => '120', '改低' => '80' ) as $way => $new ) {
+				$id = $make( $gateway );
+				$notice( $id );
+				$fresh( $id )->update_status( 'processing' );
+				$total( $id, $new );
+				$which = $prefix;
+				$got   = $told( $id, static fn() => array( $paid( $id, 'm1' ), $paid( $id, 'm2' ) ), 'DD' === $prefix ? "BB{$id}" : "AA{$id}" );
+				$which = 'BB';
+				$log   = $fresh( $id )->get_meta( Keys::PAID_TRADES );
+				$seen  = $differ( $id );
+				$ok( array( 1, "{$prefix}{$id}:100" ) === $seen, "{$who}{$how}、處理中、金額{$way}，{$trade}付成功：提醒金額不符一次", $seen );
+				$ok( ! $got[0] && 0 === $count( $id ) && "{$prefix}{$id}" === $fresh( $id )->get_transaction_id() && $fresh( $id )->has_status( 'processing' ) && 100.0 === (float) ( $log['detail'][ "{$prefix}{$id}" ]['amount'] ?? 0 ), "{$who}{$how}、處理中、金額{$way}，{$trade}付成功：不說付了兩次，記的是收到錢的那筆", array( $got, $fresh( $id )->get_transaction_id(), $log ) );
+			}
+		}
+	}
+}
+foreach ( array( 'PayNow', 'Shopline' ) as $who ) {
+	list( $gateway, $number, , $paid ) = $cases[ $who ];
+	$id = $make( $gateway );
+	$number( $id );
+	$fresh( $id )->update_status( 'processing' );
+	$which = 'DD';
+	$paid( $id, 'n1' );
+	$total( $id, '80' );
+	$paid( $id, 'n2' );
+	$which = 'BB';
+	$ok( array( 0, '' ) === $differ( $id ), "{$who}：金額相符付清之後才改訂單金額，通知重送不誤報", $differ( $id ) );
+}
+$id    = $make( 'moksafowo_paynow_atm' );
+$which = 'DD';
+$paynow( $id, '', array( 'ATMNo' => '123456' ), 101 );
+$total( $id, '100.4' );
+$fresh( $id )->update_status( 'processing' );
+$paynow( $id, 'S', array(), 101 );
+$ok( array( 0, '' ) === $differ( $id ) && 100.4 === (float) $fresh( $id )->get_total() && 'DD' . $id === $fresh( $id )->get_transaction_id(), 'PayNow：訂單有小數、收的是進位後的金額，不誤報', $differ( $id ) );
+$id    = $make( 'moksafowo_shopline_payments' );
+$which = 'BB';
+$slp( $id, 'session.created', 'new' );
+$fresh( $id )->update_status( 'processing' );
+$total( $id, '120' );
+$which = 'DD';
+$slp( $id, 'trade.succeeded', 'none', null );
+$ok( array( 0, '' ) === $differ( $id ), 'Shopline：成功通知沒附金額，不誤報金額不符', $differ( $id ) );
+$slp( $id, 'trade.succeeded', 'later' );
+$slp( $id, 'trade.succeeded', 'again' );
+$which = 'BB';
+$ok( array( 1, "DD{$id}:100" ) === $differ( $id ), 'Shopline：後面的通知附了金額又不符，提醒一次', $differ( $id ) );
+$id = $make( 'moksafowo_shopline_payments' );
+$slp( $id, 'session.created', 'new' );
+$total( $id, '0' );
+$fresh( $id )->update_status( 'processing' );
+$which = 'DD';
+$slp( $id, 'trade.succeeded', 'bind', 100, array( 'payment' => array( 'paymentBehavior' => 'CardBind' ) ) );
+$which = 'BB';
+$ok( array( 0, '' ) === $differ( $id ), 'Shopline：0 元訂單以 1 元驗卡，不誤報金額不符', $differ( $id ) );
+
+// 藍新：取號一筆，另一筆付款成功但金額不同；超商取貨付款的那筆取貨時還會收錢，另一筆付款成功要提醒。
+$id = $make( 'moksafowo_newebpay_atm' );
+$neweb( $id, 'SUCCESS', '' );
+$fresh( $id )->update_status( 'processing' );
+$which = 'DD';
+$got   = $told( $id, static fn() => $neweb( $id, 'SUCCESS', '2026-01-01 10:00:00', 70 ), "BB{$id}" );
+$log   = $fresh( $id )->get_meta( Keys::PAID_TRADES );
+$ok( $none === $got && "DD{$id}" === $fresh( $id )->get_transaction_id() && 70.0 === (float) ( $log['detail'][ "DD{$id}" ]['amount'] ?? 0 ), '藍新：取號後另一筆付款成功、金額不同，不說付了兩次，記實收金額', array( $got, $fresh( $id )->get_transaction_id(), $log ) );
+$id    = $make( 'moksafowo_newebpay_atm' );
+$order = $fresh( $id );
+$order->set_transaction_id( "BB{$id}" );
+$order->update_meta_data( Keys::NEWEBPAY_TRADE_NO, "BB{$id}" );
+$order->update_meta_data( Keys::NEWEBPAY_PAYMENT_TYPE, 'CVSCOM' );
+$order->set_status( 'processing' );
+$order->save();
+$got   = $told( $id, static fn() => $neweb( $id, 'SUCCESS', '2026-01-01 10:00:00' ), "BB{$id}" );
+$which = 'BB';
+$ok( $once === $got, '藍新：超商取貨付款的訂單又收到另一筆付款，照舊提醒', $got );
 
 // 藍新：改成處理中之後，付款成功但金額不同，前一筆也要提醒。
 $id = $again( 'moksafowo_newebpay_atm' );

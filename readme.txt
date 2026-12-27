@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.39.10
+Stable tag: 1.39.11
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -193,6 +193,23 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 
 == Changelog ==
 
+= 1.39.11 - 2026-12-27 =
+Payments
+* Fixed: ECPay on-site card payments and saved cards. If a payment did not match the order total, the order was put on hold, and the customer then paid again, a refund from the order page went to the second payment instead of the first. The order now keeps the first payment, and you are always told when a second one was received.
+* Please check: orders paid this way that have an order note about an ECPay amount not matching the order total, followed by a refund or another payment. Search the order in the ECPay dashboard, see which payment was refunded, and correct it there if needed. This update does not change existing orders.
+* Fixed: NewebPay, PayNow and Shopline Payments. If an order only had an unpaid payment code or a failed payment, you marked it as paid yourself and the customer paid afterwards, it is no longer reported as a possible double charge. The order records the payment actually received, and you are told if the amount differs from the order total.
+* Fixed: LINE Pay. If the customer has not approved the payment yet, the order is no longer put on hold and can be paid again. If confirming a payment in the admin fails and LINE Pay reports no charge, the next payment is no longer blocked.
+* Fixed: TapPay device wallets no longer replace the TapPay number of an order that another payment already paid.
+* Fixed: SmilePay orders held for checking now record the amount received.
+
+Changed in earlier versions, not mentioned then
+* LINE Pay: a payment found to be completed is recorded with the amount sent for confirmation. If you authorize first and capture later, the order is put on hold for you to check.
+* A failed order is marked as paid when its payment is found later and the amount matches.
+* E-invoices: Amego and PayNow get no address if the street is empty. For ezPay and SmilePay, an address without a country is treated as Taiwan.
+* The shipped email shows your contact address when there is no tracking number.
+
+* Tested with simulated payments, not with real transactions.
+
 = 1.39.10 - 2026-12-25 =
 Block checkout, placing the order
 * Fixed: on iPhone and in Safari, customers who switched from store pickup to home delivery could not place the order when the district dropdown was enabled. The page only scrolled back up, without a message.
@@ -211,35 +228,13 @@ Settings
 
 * Tested on a test site in WebKit and Chromium with simulated store data, not on a real iPhone and not with real transactions.
 
-= 1.39.9 - 2026-12-25 =
-Block checkout
-* Fixed: the county field no longer shows a red error as soon as a customer switches from convenience store pickup to home delivery. An empty county still stops the order.
-* Fixed: setup instructions written for the store are no longer shown to customers under a payment method that has no description of its own. If you want customers to see a text there, enter a description in the payment method settings.
-* Fixed: if you changed the number of days customers have to pay by ECPay ATM, store code or barcode, the default description no longer shows the wrong deadline.
-
-Checkout pages
-* Fixed: if your main checkout page uses blocks and you also have a classic checkout page, the district field is no longer missing on the classic page.
-* Fixed: if the checkout block is placed in the page template of your theme, customers who are not logged in can place orders again. Before, they were told to enter a valid city.
-
-Refunds
-* Fixed: when several refunds are made at almost the same time, the orders that need checking are now added to the list of refunds to check, sometimes a few minutes later. Before, some could be missing from the list, although the order notes were kept.
-
-Shipping
-* Fixed: PAYUNi shipping no longer writes a PHP warning when the cart needs no shipping or no shipping method is selected yet.
-* Tested with simulated payments, not with real transactions.
-
-= 1.39.8 - 2026-12-24 =
-* Fixed: with WooCommerce Subscriptions, customers can now resubscribe using NewebPay recurring payments. Before, NewebPay recurring payments turned the resubscribe order away.
-* Fixed: when a customer resubscribes, the payment result and saved card are now written only to the new subscription, not to the old one as well. Before, ending the old subscription could remove a card the new one was using, so its renewals might have failed.
-* Changed: when a subscription is cancelled or expires, its saved card (PAYUNi, ECPay, LINE Pay, TapPay, Shopline Payments) is now removed from the payment provider about one day later instead of right away. If the customer has resubscribed and that order is still waiting for payment, or the payment method has been turned off since then, it waits another day, up to three times. The ended subscription is not charged during this time.
-* Improved: if a saved card cannot be removed because of an error, a note is added to the subscription asking you to remove it in the payment provider's dashboard.
-* Not covered: if, after the last extra day, the new order is still waiting for payment or the payment method is still turned off, the card is not removed automatically. The subscription gets a note, and you need to remove the card in the payment provider's dashboard. If the payment method was already turned off when the subscription was cancelled or expired, the card is not removed and no note is added, so please check the payment provider's dashboard yourself.
-* Tested with simulated payments, not with real transactions.
-
 = Older versions =
-The changelog of earlier versions is in https://plugins.svn.wordpress.org/moksa-for-woocommerce/tags/1.39.9/readme.txt
+The changelog of earlier versions is in https://plugins.svn.wordpress.org/moksa-for-woocommerce/tags/1.39.10/readme.txt
 
 == Upgrade Notice ==
+
+= 1.39.11 =
+If you use ECPay on-site card payments or saved cards: a refund could go to the wrong payment when a customer paid again while the order was on hold. Please update, and see the changelog for which orders to check.
 
 = 1.39.10 =
 Fixes block checkout: iPhone and Safari customers could be unable to place a home delivery order, and the button to choose a pickup store could stay missing. Please update if you use store pickup.
