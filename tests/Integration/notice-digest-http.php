@@ -269,7 +269,8 @@ $run  = static function () use ( $build, $make, $send, &$ids ): array {
 $all  = array();
 $code = $run();
 $all  = array_merge( $all, $ids );
-$late = $rows()['late'] ?? array();
+// 名稱後面接著這次登記的代碼，這裡只看名稱。
+$late = array_map( static fn( string $value ): string => (string) strtok( $value, "\t" ), $rows()['late'] ?? array() );
 ksort( $late );
 $ok( array_combine( $ids, $names ) === $late, '已付款收到失敗通知：四家都列入，重送不重複', array( $code, $late ) );
 $now = array_map( static fn( int $id ): string => wc_get_order( $id )->get_status() . ' ' . wc_get_order( $id )->get_transaction_id(), $ids );

@@ -198,15 +198,7 @@ final class Module extends AbstractModule {
 			);
 			$order->save();
 			// 商家按查詢時，訂單狀態照貨態通知同一套規則更新。
-			$target = (string) $mapped['wc_status'];
-			if ( '' !== $target
-				&& \Moksafowo\Modules\Shipping\Statuses\Registrar::is_usable( $target )
-				&& \Moksafowo\Modules\Shipping\Statuses\StatusGuard::may_transition( $order->get_status(), $target ) ) {
-				$order->update_status( $target );
-				if ( str_starts_with( $target, 'moksa-' ) ) {
-					do_action( 'moksafowo_shipping_status_' . $target . '_notification', $order->get_id(), $order );
-				}
-			}
+			Operations\StatusMapper::apply( $order, $retld );
 		}
 		wp_send_json_success(
 			[

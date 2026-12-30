@@ -7,9 +7,6 @@ defined( 'ABSPATH' ) || exit;
 
 abstract class AbstractStatusMapper {
 
-	/** 退回賣家的備註只寫一次。 */
-	private const RETURNED_NOTED = '_moksafowo_returned_to_seller_noted';
-
 	abstract protected function provider_slug(): string;
 
 	abstract protected function code_map(): array;
@@ -34,44 +31,18 @@ abstract class AbstractStatusMapper {
 		return [];
 	}
 
-	/**
-	 * 包裹回到賣家：取貨付款未收款就取消訂單；已付款只留備註，不自動退款。
-	 *
-	 * @return bool true＝已取消，不再照對應表改狀態。
-	 */
+	/** @return bool true＝已取消，不再照對應表改狀態。 */
 	private function handle_returned_to_seller( \WC_Order $order, string $code ): bool {
-		if ( \Moksafowo\Modules\Shipping\Statuses\StatusGuard::is_terminal( $order->get_status() ) ) {
+		$returned = [];
+		foreach ( $this->package_codes( $order ) as $package_code ) {
+			$returned[] = in_array( $package_code, $this->returned_to_seller_codes(), true );
+		}
+		// 只有一包時以這次收到的代碼為準：補查只更新訂單欄位，包裹紀錄可能還是舊的。
+		if ( ! ReturnedToSeller::handle( $order, $code, count( $returned ) > 1 ? $returned : [] ) ) {
 			return false;
 		}
-		// 依溫層拆成多包時，要每一包都退回賣家才整張取消；有一包送達就只留備註。
-		$packages     = $this->package_codes( $order );
-		$all_returned = count( $packages ) <= 1 || ! array_diff( $packages, $this->returned_to_seller_codes() );
-		// 不看 date_paid：WC 的貨到付款一轉處理中就會填付款日期。
-		// 商家已改成完成的訂單不自動取消，改留備註。
-		if ( $all_returned && 'completed' !== $order->get_status() && \Moksafowo\Modules\Shared\Invoice\PayOnDelivery::is_pay_on_delivery( $order ) ) {
-			self::$noted[ $order->get_id() ] = true;
-			$order->update_status(
-				'cancelled',
-				sprintf(
-					/* translators: %s: shipping status code */
-					__( 'The parcel was not collected and is back with the seller (status code %s). This pay-on-pickup order was never paid, so it was cancelled and the stock was restored.', 'moksa-for-woocommerce' ),
-					$code
-				)
-			);
-			return true;
-		}
-		if ( 'yes' !== $order->get_meta( self::RETURNED_NOTED ) ) {
-			$order->update_meta_data( self::RETURNED_NOTED, 'yes' );
-			$order->save();
-			$order->add_order_note(
-				sprintf(
-					/* translators: %s: shipping status code */
-					__( 'The parcel is back with the seller (status code %s). This order was already paid: please contact the customer and either refund it (tick "Restock refunded items") or ship it again.', 'moksa-for-woocommerce' ),
-					$code
-				)
-			);
-		}
-		return false;
+		self::$noted[ $order->get_id() ] = true;
+		return true;
 	}
 
 	/** @return string[] 每一包的貨態代碼；空陣列表示單一包裹。 */

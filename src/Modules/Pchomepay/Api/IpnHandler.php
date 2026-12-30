@@ -127,7 +127,10 @@ final class IpnHandler {
 			if ( 'order_audit' !== $notify_type ) {
 				\Moksafowo\Modules\Shared\Gateways\NoticeDigest::late_failure( $order, 'PChomePay', Helper::is_sandbox() );
 			}
-			$order->add_order_note(
+			// 同一則通知會重送，備註只寫一次。
+			self::note_once(
+				$order,
+				'late:' . $notify_type . ':' . $pchome_order_id,
 				sprintf(
 					/* translators: 1: notice type, 2: raw notify type */
 					__( 'PChomePay sent a “%1$s” notice (%2$s) for this already paid order. The order was not changed.', 'moksa-for-woocommerce' ),
@@ -213,7 +216,9 @@ final class IpnHandler {
 				break;
 
 			case 'refund_success':
-				$order->add_order_note(
+				self::note_once(
+					$order,
+					'refunded:' . (string) ( $message['refund_id'] ?? '' ),
 					sprintf(
 					/* translators: 1: refund id, 2: amount */
 						__( 'PChomePay refunded NT$%2$s — refund number %1$s', 'moksa-for-woocommerce' ),
@@ -245,6 +250,17 @@ final class IpnHandler {
 					)
 				);
 		}
+	}
+
+	/** 支付連會重送同一則通知，同一個 $key 只寫一次備註。 */
+	private static function note_once( \WC_Order $order, string $key, string $note ): void {
+		$noted = array_filter( explode( ',', (string) $order->get_meta( Keys::PCHOMEPAY_NOTED ) ) );
+		if ( in_array( $key, $noted, true ) ) {
+			return;
+		}
+		$noted[] = $key;
+		$order->update_meta_data( Keys::PCHOMEPAY_NOTED, implode( ',', array_slice( $noted, -20 ) ) );
+		$order->add_order_note( $note );
 	}
 
 	private static function notify_label( string $notify_type ): string {

@@ -17,18 +17,12 @@
 		'#billing_company_field'
 	];
 
-	function selectedMethod() {
-		var $checked = $( 'input[name="shipping_method[0]"]:checked' );
-		if ( $checked.length ) {
-			return String( $checked.val() || '' );
-		}
-		// 只有一種運送方式時是 hidden input，沒有 :checked。
-		var $only = $( 'input[name="shipping_method[0]"]' ).first();
-		if ( $only.length ) {
-			return String( $only.val() || '' );
-		}
-		var $select = $( 'select[name="shipping_method[0]"]' );
-		return $select.length ? String( $select.val() || '' ) : '';
+	// 有一包是宅配就要留著地址欄。只有一種運送方式時是 hidden input，沒有 :checked。
+	function allCvs() {
+		var $picked = $( 'input[name^="shipping_method["]' ).filter( ':checked, [type="hidden"]' ).add( 'select[name^="shipping_method["]' );
+		return $picked.length > 0 && $picked.get().every( function ( field ) {
+			return String( field.value || '' ).indexOf( PREFIX ) === 0;
+		} );
 	}
 
 	function hide() {
@@ -70,7 +64,7 @@
 	}
 
 	function update() {
-		if ( selectedMethod().split( ':' )[ 0 ].indexOf( PREFIX ) === 0 ) {
+		if ( allCvs() ) {
 			hide();
 		} else {
 			show();
@@ -80,6 +74,6 @@
 	$( function () {
 		update();
 		$( document.body ).on( 'updated_checkout', update );
-		$( document ).on( 'change', 'input[name="shipping_method[0]"], select[name="shipping_method[0]"]', update );
+		$( document ).on( 'change', 'input[name^="shipping_method["], select[name^="shipping_method["]', update );
 	} );
 }( window.jQuery ) );

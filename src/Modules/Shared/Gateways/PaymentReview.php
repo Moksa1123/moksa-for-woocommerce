@@ -8,7 +8,9 @@ use Moksafowo\Modules\Payuni\Api\PaymentInvoice;
 use Moksafowo\Modules\Shared\Invoice\InvoiceNumber;
 use Moksafowo\Modules\Shared\Invoice\PendingAllowance;
 use Moksafowo\Modules\Shared\Lock;
+use Moksafowo\Modules\Shared\RetryQueue;
 use Moksafowo\Order\Meta\Keys;
+use Moksafowo\Refund\Guard;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,12 +22,15 @@ defined( 'ABSPATH' ) || exit;
  */
 final class PaymentReview {
 
-	public const OPTION = 'moksafowo_payment_review_orders';
+	public const OPTION     = 'moksafowo_payment_review_orders';
+	public const RETRY_HOOK = 'moksafowo_payment_review_retry';
 
 	private const ACTION = 'moksafowo_payment_reviewed';
 	private const CAP    = 'edit_shop_orders';
 	private const LOCK   = 'moksafowo_payment_review';
 	private const SHOWN  = 10;
+	/** 拿不到鎖時，每次隔幾分鐘再補。 */
+	private const RETRY_DELAYS = [ 1, 5, 15 ];
 
 	private const UNRECORDED = 'unrecorded';
 	private const DUPLICATE  = 'duplicate';
@@ -33,7 +38,10 @@ final class PaymentReview {
 	private const UNINVOICED = 'uninvoiced';
 	private const EXTRA      = 'extra_invoice';
 	private const LEGACY     = 'legacy_buyer';
-	private const REASONS    = [ self::UNRECORDED, self::DUPLICATE, self::UNVOIDED, self::UNINVOICED, self::EXTRA, self::LEGACY ];
+	private const RENEWAL    = 'renewal_invoice';
+	private const REASONS    = [ self::UNRECORDED, self::DUPLICATE, self::UNVOIDED, self::UNINVOICED, self::EXTRA, self::LEGACY, self::RENEWAL ];
+	/** 同一張單可以有多筆的原因，一行一筆；其他的只留最新的。 */
+	private const LISTED = [ self::UNRECORDED, self::DUPLICATE ];
 
 	public static function init(): void {
 		add_action( 'admin_notices', [ self::class, 'render' ] );
@@ -43,7 +51,7 @@ final class PaymentReview {
 	/** 付款成功但沒能記到訂單上：寫備註並列入核對。 */
 	public static function add( \WC_Order $order, string $transaction_id ): void {
 		$id = $order->get_id();
-		if ( ! self::mark( $id, self::UNRECORDED, $transaction_id . "\t" . ( $order->get_date_paid() ? '1' : '0' ), true ) ) {
+		if ( ! self::mark( $id, self::UNRECORDED, $transaction_id . "\t" . ( $order->get_date_paid() ? '1' : '0' ) ) ) {
 			return;
 		}
 		Logger::warning(
@@ -65,7 +73,7 @@ final class PaymentReview {
 
 	/** 可能重複付款：備註和信由呼叫端處理，這裡只列入核對。 */
 	public static function add_duplicate( \WC_Order $order, string $transaction_id ): void {
-		self::mark( $order->get_id(), self::DUPLICATE, $transaction_id, true );
+		self::mark( $order->get_id(), self::DUPLICATE, $transaction_id );
 	}
 
 	/**
@@ -100,6 +108,17 @@ final class PaymentReview {
 		return self::mark( $order->get_id(), self::LEGACY, 'skipped' );
 	}
 
+	/**
+	 * 續扣沒有請 PAYUNi 開發票，要店家自己開：備註由呼叫端寫，這裡只列入核對。
+	 *
+	 * @param \WC_Order $order 續扣單。
+	 * @param string    $first 首期的發票類別。
+	 * @return bool 是不是第一次列入。
+	 */
+	public static function add_renewal_invoice( \WC_Order $order, string $first ): bool {
+		return self::mark( $order->get_id(), self::RENEWAL, $first );
+	}
+
 	private static function needs_legacy_invoice( \WC_Order $order ): bool {
 		return ! $order->has_status( [ 'cancelled', 'refunded', 'failed' ] ) && [] === InvoiceNumber::valid( $order );
 	}
@@ -132,29 +151,87 @@ final class PaymentReview {
 	}
 
 	/**
-	 * 列入一筆。
+	 * 列入一筆；同一筆交易不重複列。拿不到鎖就改由背景補上。
 	 *
 	 * @param int    $id     訂單編號。
 	 * @param string $reason 原因。
 	 * @param string $value  要記的內容。
-	 * @param bool   $append 同一個原因可以有多筆：接在後面，已經有的交易不重複；否則只留最新的。
 	 * @return bool 這一筆是不是第一次列入。
 	 */
-	private static function mark( int $id, string $reason, string $value, bool $append = false ): bool {
-		$new = false;
-		self::change(
-			static function ( array $rows ) use ( $id, $reason, $value, $append, &$new ): array {
-				$old = $rows[ $id ][ $reason ] ?? null;
-				$new = $old !== $value;
-				if ( $append && null !== $old ) {
-					$new   = ! in_array( self::trade( $value ), array_map( [ self::class, 'trade' ], self::lines( $old ) ), true );
-					$value = $new ? $old . "\n" . $value : $old;
-				}
-				$rows[ $id ][ $reason ] = $value;
-				return $rows;
-			}
-		);
+	private static function mark( int $id, string $reason, string $value ): bool {
+		$new  = false;
+		$edit = static function ( array $rows ) use ( $id, $reason, $value, &$new ): array {
+			$added = self::with( $rows[ $id ] ?? [], $reason, $value );
+			$new   = ( $rows[ $id ] ?? [] ) !== $added;
+
+			$rows[ $id ] = $added;
+			return $rows;
+		};
+		if ( self::change( $edit ) ) {
+			return $new;
+		}
+		$edit( self::fresh_rows() );
+		// 已經排了背景要補的，不算第一次。
+		$new = $new && ! RetryQueue::waiting( self::RETRY_HOOK, self::retry_key( $id, $reason, $value ), self::RETRY_DELAYS );
+		if ( $new && ! self::later( $id, $reason, $value, 1 ) ) {
+			self::change( $edit, 1, true );
+		}
 		return $new;
+	}
+
+	private static function later( int $id, string $reason, string $value, int $attempt ): bool {
+		return RetryQueue::next( self::RETRY_HOOK, self::retry_key( $id, $reason, $value ), $attempt, self::RETRY_DELAYS );
+	}
+
+	/**
+	 * 內容只放補清單用得到的。發票服務回的原因長短不一、可能帶到買受人資料，所以不放，訂單備註已經有。
+	 *
+	 * @return array{int,string,string}
+	 */
+	private static function retry_key( int $id, string $reason, string $value ): array {
+		return [ $id, $reason, self::UNVOIDED === $reason ? self::first_line( $value ) . "\n" : $value ];
+	}
+
+	private static function first_line( string $value ): string {
+		return explode( "\n", $value, 2 )[0];
+	}
+
+	/** 背景補上當時沒列入的；最後一次還是拿不到鎖就直接寫，免得整筆不見。 */
+	public static function retry( $id, $reason = '', $value = '', $attempt = 1 ): void {
+		$id     = absint( $id );
+		$reason = (string) $reason;
+		$value  = (string) $value;
+		if ( 0 === $id || ! in_array( $reason, self::REASONS, true ) ) {
+			return;
+		}
+		$edit = static function ( array $rows ) use ( $id, $reason, $value ): array {
+			// 只留最新的那幾種，清單上已經有的就比較新。
+			if ( in_array( $reason, self::LISTED, true ) || ! isset( $rows[ $id ][ $reason ] ) ) {
+				$rows[ $id ] = self::with( $rows[ $id ] ?? [], $reason, $value );
+			}
+			return $rows;
+		};
+		if ( ! self::change( $edit ) && ! self::later( $id, $reason, $value, max( 1, (int) $attempt ) + 1 ) ) {
+			self::change( $edit, 1, true );
+		}
+	}
+
+	/**
+	 * 一張訂單加上一筆之後的內容。
+	 *
+	 * @param array<string,string> $reasons 原因 => 內容。
+	 * @return array<string,string>
+	 */
+	private static function with( array $reasons, string $reason, string $value ): array {
+		if ( isset( $reasons[ $reason ] ) && in_array( $reason, self::LISTED, true ) ) {
+			$lines = self::lines( $reasons[ $reason ] );
+			if ( in_array( self::trade( $value ), array_map( [ self::class, 'trade' ], $lines ), true ) ) {
+				return $reasons;
+			}
+			$value = implode( "\n", [ ...$lines, $value ] );
+		}
+		$reasons[ $reason ] = $value;
+		return $reasons;
 	}
 
 	/** @return string[] 清單裡同一個原因的每一筆。 */
@@ -212,7 +289,7 @@ final class PaymentReview {
 					$reasons[ self::UNRECORDED ] = implode( "\n", $left );
 				}
 			}
-			if ( isset( $reasons[ self::UNVOIDED ] ) && '' === self::unvoided_provider( $order, (string) strtok( $reasons[ self::UNVOIDED ], "\n" ) ) ) {
+			if ( isset( $reasons[ self::UNVOIDED ] ) && '' === self::unvoided_provider( $order, self::first_line( $reasons[ self::UNVOIDED ] ) ) ) {
 				$done[ $id ][ self::UNVOIDED ] = null;
 				unset( $reasons[ self::UNVOIDED ] );
 			}
@@ -227,6 +304,10 @@ final class PaymentReview {
 			if ( isset( $reasons[ self::LEGACY ] ) && ! self::needs_legacy_invoice( $order ) ) {
 				$done[ $id ][ self::LEGACY ] = null;
 				unset( $reasons[ self::LEGACY ] );
+			}
+			if ( isset( $reasons[ self::RENEWAL ] ) && ! PaymentInvoice::lacks_invoice( $order ) ) {
+				$done[ $id ][ self::RENEWAL ] = null;
+				unset( $reasons[ self::RENEWAL ] );
 			}
 			if ( ! $reasons ) {
 				continue;
@@ -289,6 +370,9 @@ final class PaymentReview {
 		if ( isset( $reasons[ self::LEGACY ] ) ) {
 			$text[] = __( 'The invoice was not issued automatically, because its details were saved by another plugin. See the order notes, then issue the invoice on the order page.', 'moksa-for-woocommerce' );
 		}
+		if ( isset( $reasons[ self::RENEWAL ] ) ) {
+			$text[] = PaymentInvoice::renewal_message( $order, $reasons[ self::RENEWAL ] );
+		}
 		$id = $order->get_id();
 		return sprintf(
 			'<li><a href="%s">#%s</a> %s <a href="%s">%s</a></li>',
@@ -312,7 +396,7 @@ final class PaymentReview {
 		}
 		$seen = isset( $_GET['seen'] ) ? sanitize_key( wp_unslash( $_GET['seen'] ) ) : '';
 		// 畫面打開後又有新的一筆，就先不移除，回去讓店家看到。
-		self::change(
+		$saved = self::change(
 			static function ( array $rows ) use ( $id, $seen ): array {
 				if ( isset( $rows[ $id ] ) && self::version( $rows[ $id ] ) === $seen ) {
 					unset( $rows[ $id ] );
@@ -320,12 +404,26 @@ final class PaymentReview {
 				return $rows;
 			}
 		);
+		if ( ! $saved ) {
+			wp_die(
+				esc_html__( 'This was not saved, because the list was being updated at the same time. Go back and click “I have checked it” again.', 'moksa-for-woocommerce' ),
+				'',
+				[
+					'response'  => 409,
+					'back_link' => true,
+				]
+			);
+		}
 		$back = wp_get_referer();
 		wp_safe_redirect( $back ? $back : admin_url( 'admin.php?page=wc-orders' ) );
 		exit;
 	}
 
-	/** @param array<int,array<string,string[]|null>> $done 訂單編號 => [ 原因 => 不用再核對的那幾筆，null 是整個原因 ]。 */
+	/**
+	 * 開後台時順便清掉；拿不到鎖就下次再清，不讓後台等。
+	 *
+	 * @param array<int,array<string,string[]|null>> $done 訂單編號 => [ 原因 => 不用再核對的那幾筆，null 是整個原因 ]。
+	 */
 	private static function forget( array $done ): void {
 		self::change(
 			static function ( array $rows ) use ( $done ): array {
@@ -336,7 +434,8 @@ final class PaymentReview {
 					}
 				}
 				return $rows;
-			}
+			},
+			1
 		);
 	}
 
@@ -366,19 +465,37 @@ final class PaymentReview {
 
 	/** @return array<int,array<string,string>> 訂單編號 => [ 原因 => 交易序號或發票號碼 ] */
 	private static function rows(): array {
-		$rows = get_option( self::OPTION, [] );
+		return self::valid( get_option( self::OPTION, [] ) );
+	}
+
+	/** @return array<int,array<string,string>> 資料庫現在的清單，不用這個請求先前讀到的。 */
+	private static function fresh_rows(): array {
+		wp_cache_delete( 'alloptions', 'options' );
+		return self::valid( Guard::fresh_option( self::OPTION ) );
+	}
+
+	/** @param mixed $rows 存的內容。 */
+	private static function valid( $rows ): array {
 		return is_array( $rows ) ? array_filter( $rows, 'is_array' ) : [];
 	}
 
-	/** 兩個請求同時改清單會互相蓋掉，先鎖再重讀。 */
-	private static function change( callable $edit ): void {
-		$locked = Lock::acquire_wait( self::LOCK, 10, 50, 100 );
-		wp_cache_delete( self::OPTION, 'options' );
-		wp_cache_delete( 'alloptions', 'options' );
-		update_option( self::OPTION, $edit( self::rows() ), true );
+	/**
+	 * 兩個請求同時改清單會互相蓋掉，先鎖再重讀。
+	 *
+	 * @param callable $edit  收到現在的清單，回改好的。
+	 * @param int      $tries 鎖最多試幾次，每次隔 0.1 秒。
+	 * @param bool     $force 拿不到鎖也寫。
+	 * @return bool 有沒有寫。
+	 */
+	private static function change( callable $edit, int $tries = 20, bool $force = false ): bool {
+		$locked = Lock::acquire_wait( self::LOCK, 10, $tries, 100 );
+		if ( $locked || $force ) {
+			update_option( self::OPTION, $edit( self::fresh_rows() ), true );
+		}
 		if ( $locked ) {
 			Lock::release( self::LOCK );
 		}
+		return $locked || $force;
 	}
 
 	private function __construct() {}

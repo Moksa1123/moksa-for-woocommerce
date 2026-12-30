@@ -20,7 +20,7 @@ final class StatusReconciler {
 	/** 一次最多查幾筆，避免打爆物流商 API 或逾時。 */
 	private const BATCH = 30;
 
-	private const STUCK_STATUSES = [ 'processing', 'moksa-shipped', 'moksa-cvs-arrived' ];
+	private const STUCK_STATUSES = [ 'processing', 'moksa-shipped', 'moksa-cvs-arrived', 'moksa-unclaimed' ];
 
 	public static function enabled(): bool {
 		return 'yes' === get_option( self::OPT_ON, 'yes' );
@@ -144,7 +144,7 @@ final class StatusReconciler {
 				continue;
 			}
 			$order = wc_get_order( $id );
-			if ( ! $order instanceof \WC_Order ) {
+			if ( ! $order instanceof \WC_Order || ReturnedToSeller::is_settled( $order ) ) {
 				continue;
 			}
 			$handled = false;

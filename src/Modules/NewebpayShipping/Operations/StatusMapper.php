@@ -3,11 +3,40 @@ declare( strict_types=1 );
 
 namespace Moksafowo\Modules\NewebpayShipping\Operations;
 
+use Moksafowo\Modules\Shipping\Statuses\Registrar;
+use Moksafowo\Modules\Shipping\Statuses\StatusGuard;
+use Moksafowo\Modules\Shipping\Webhook\ReturnedToSeller;
+
 defined( 'ABSPATH' ) || exit;
 
-/** 退貨中、異常、待處理的碼不轉訂單狀態（退款由商家決定）；包裹銷毀或判賠才轉失敗。 */
+/** 未取件退回途中轉未取件，異常、待處理的碼不轉訂單狀態；包裹銷毀或判賠才轉失敗。 */
 final class StatusMapper {
 
+	/** 商品已退回廠商。 */
+	private const RETURNED = '-1';
+
+	/** 退回途中的碼：客人取貨後再退貨也會收到，已完成的訂單不改。 */
+	private const RETURNING = [ '-1', '-2', '-3' ];
+
+	/** 照貨態更新訂單狀態；回傳 true 表示狀態已變更，備註寫在狀態變更裡。 */
+	public static function apply( \WC_Order $order, string $retld, string $note = '' ): bool {
+		if ( self::RETURNED === $retld && ReturnedToSeller::handle( $order, $retld ) ) {
+			return false;
+		}
+		$target  = '' !== $retld ? (string) self::map( $retld )['wc_status'] : '';
+		$current = $order->get_status();
+		if ( '' === $target
+			|| ( 'completed' === $current && in_array( $retld, self::RETURNING, true ) )
+			|| ! Registrar::is_usable( $target )
+			|| ! StatusGuard::may_transition( $current, $target ) ) {
+			return false;
+		}
+		$order->update_status( $target, $note );
+		if ( str_starts_with( $target, 'moksa-' ) ) {
+			do_action( 'moksafowo_shipping_status_' . $target . '_notification', $order->get_id(), $order );
+		}
+		return true;
+	}
 
 	public static function map( string $retld ): array {
 		$lookup = [
@@ -66,7 +95,7 @@ final class StatusMapper {
 			],
 			'-1'  => [
 				'label'     => __( 'Returned to the seller', 'moksa-for-woocommerce' ),
-				'wc_status' => '',
+				'wc_status' => 'moksa-unclaimed',
 				'type'      => 'returning',
 			],
 			'-6'  => [
@@ -82,12 +111,12 @@ final class StatusMapper {
 			// 退貨／賠償
 			'-2'  => [
 				'label'     => __( 'Return arrived at the original store', 'moksa-for-woocommerce' ),
-				'wc_status' => '',
+				'wc_status' => 'moksa-unclaimed',
 				'type'      => 'returning',
 			],
 			'-3'  => [
 				'label'     => __( 'Return checked in at the distribution center', 'moksa-for-woocommerce' ),
-				'wc_status' => '',
+				'wc_status' => 'moksa-unclaimed',
 				'type'      => 'returning',
 			],
 			'-4'  => [

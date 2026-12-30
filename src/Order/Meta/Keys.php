@@ -179,6 +179,7 @@ final class Keys {
 	public const SMILEPAY_SHIPPING_PAY_NO     = '_moksafowo_smilepay_shipping_pay_no';      // CVS 取貨付款編號 (B2C / 貨到付款用).
 	public const SMILEPAY_SHIPPING_RECORDS    = '_moksafowo_smilepay_shipping_records';
 	public const SMILEPAY_SHIPPING_SENT_ADDR  = '_moksafowo_smilepay_shipping_sent_addr';   // 單溫層黑貓取號時送出的收件地址.
+	public const SMILEPAY_SHIPPING_SENT_AMT   = '_moksafowo_smilepay_shipping_sent_amount'; // 取號時送出的金額（多溫層記在 RECORDS 各件的 amount）.
 	public const SMILEPAY_SHIPPING_KEYED      = '_moksafowo_smilepay_shipping_keyed';     // 物流回呼網址帶每單簽章 key（舊單沒有）.
 
 	public const ITEM_TEMP = '_moksafowo_item_temp'; // 訂單品項：結帳當下的商品溫層 1 常溫、2 冷藏、3 冷凍.
@@ -301,8 +302,9 @@ final class Keys {
 	public const PAYUNI_EINVOICE_INFO   = '_moksafowo_payuni_einvoice_info';
 	public const PAYUNI_EINVOICE_STATUS = '_moksafowo_payuni_einvoice_status'; // 1|2|5
 
-	public const PAYUNI_EINVOICE_REQUESTED = '_moksafowo_payuni_einvoice_requested'; // 付款已請 PAYUNi 開票、還沒收到結果 {at, noted, failed}.
+	public const PAYUNI_EINVOICE_REQUESTED = '_moksafowo_payuni_einvoice_requested'; // 付款已請 PAYUNi 開票、還沒收到結果 {at, noted, failed}；first 是首期的發票類別，要店家自己開，asked 是已經請店家開了.
 	public const PAYUNI_EINVOICE_NOTICES   = '_moksafowo_payuni_einvoice_notices'; // 處理過的發票通知 [ 付款單號|發票號碼|狀態 ].
+	public const PAYUNI_EINVOICE_TOLD      = '_moksafowo_payuni_einvoice_told'; // 首期訂單：續扣時已經在備註說過的發票類別.
 	public const PAYUNI_EINVOICE_EXTRA     = '_moksafowo_payuni_einvoice_extra'; // PAYUNi 多開的發票 { 號碼: 通知內容 }.
 
 	public const PAYNOW_ORDER_NO         = '_moksafowo_paynow_order_no';     // 商家送出的 OrderNo.
@@ -380,6 +382,7 @@ final class Keys {
 	public const PCHOMEPAY_EXPIRE_DATE     = '_moksafowo_pchomepay_expire_date';
 	public const PCHOMEPAY_LOGISTIC_ID     = '_moksafowo_pchomepay_logistic_id';
 	public const PCHOMEPAY_LOGISTIC_STATUS = '_moksafowo_pchomepay_logistic_status';
+	public const PCHOMEPAY_NOTED           = '_moksafowo_pchomepay_noted'; // 已寫過備註的通知，逗號分隔.
 	public const PCHOMEPAY_PRINT_NO        = '_moksafowo_pchomepay_print_no';
 	public const PCHOMEPAY_PRINT_URL       = '_moksafowo_pchomepay_print_url';
 

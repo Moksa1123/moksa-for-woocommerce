@@ -376,7 +376,8 @@ class PayuniShipping {
 			);
 		}
 
-		if ( is_checkout() && $is_payuni_cvs ) {
+		// 有一包是宅配就要留著地址欄。
+		if ( is_checkout() && $is_payuni_cvs && StoreSelector::all_packages_cvs( $chosen_shipping_methods ) ) {
 			$cvs_hide_fields = array(
 				'shipping_country',
 				'shipping_postcode',

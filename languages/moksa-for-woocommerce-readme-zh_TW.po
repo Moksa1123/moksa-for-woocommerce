@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Moksa for WooCommerce readme\n"
-"PO-Revision-Date: 2026-12-17 00:00+0800\n"
+"PO-Revision-Date: 2026-12-25 00:00+0800\n"
 "Last-Translator: Moksa <support@moksaweb.com>\n"
 "Language-Team: Traditional Chinese (Taiwan)\n"
 "Language: zh_TW\n"
@@ -19,6 +19,10 @@ msgstr "為 WooCommerce 打造的台灣電商工具包，整合台灣本地的�
 msgid "Description"
 msgstr "說明"
 
+#. block #3
+msgid "A Taiwan-focused WooCommerce extension. Toggleable modules cover ECPay (綠界), NewebPay (藍新), SmilePay (速買配), LINE Pay, PAYUNi (統一金流), PayNow (立吉富), PChomePay (支付連), TapPay and Shopline Payments for payments; ECPay, SmilePay and PAYUNi for convenience-store pickup and home delivery, NewebPay for convenience-store pickup only, and Kerry TJ (嘉里大榮) and SF Express (順豐) for home delivery only; ezPay, ECPay, SmilePay, PayNow and AMEGO for Taiwan e-invoicing."
+msgstr "專為台灣市場打造的 WooCommerce 擴充套件。可自由開關的模組涵蓋：金流有綠界 (ECPay)、藍新 (NewebPay)、速買配 (SmilePay)、LINE Pay、統一金流 (PAYUNi)、立吉富 (PayNow)、支付連 (PChomePay)、TapPay 與 Shopline Payments；物流有綠界、速買配、統一金流的超商取貨與宅配，藍新只有超商取貨，嘉里大榮 (Kerry TJ) 與順豐 (SF Express) 只有宅配；台灣電子發票有 ezPay、綠界、速買配、立吉富與光貿 (AMEGO)。"
+
 #. block #4
 msgid "Enable only the providers you need from a single settings page — payment, shipping and invoice modules are fully independent and can be mixed in any combination."
 msgstr "在同一個設定頁面只啟用你需要的服務商即可 —— 金流、物流與發票模組彼此完全獨立，可以任意搭配組合。"
@@ -26,6 +30,10 @@ msgstr "在同一個設定頁面只啟用你需要的服務商即可 —— 金�
 #. block #5
 msgid "HPOS-native, Block Checkout-native, PHP 8.2+ strict-typed, GPLv3, no premium gating."
 msgstr "原生支援 HPOS 與區塊結帳，PHP 8.2+ 嚴格型別，採用 GPLv3 授權，沒有付費版限制。"
+
+#. block #7
+msgid "Built on the WordPress 7.0 AI Client, Moksa AI is an optional in-admin chat assistant that lets you run common store tasks in natural language: find orders by invoice / shipping / payment number, look up order details and counts, change order status (single or batch), add order notes, issue / void / allowance e-invoices (where the provider supports it), create and print shipping labels, and enable or disable modules, individual payment methods and invoice issuing methods. For shipping methods it finds the right one and gives you the link to switch it on or off. Every action that changes data first shows a summary and waits for your explicit confirmation before it runs. The assistant uses whichever AI provider you connect under Settings → Connectors — the plugin never handles your AI keys, refunds, or credentials."
+msgstr "Moksa AI 建構在 WordPress 7.0 AI Client 之上，是一個選用的後台對話助手，讓你用自然語言完成常見的商店作業：用發票號碼／物流單號／金流交易序號找訂單、查詢訂單明細與各狀態筆數、變更訂單狀態（單筆或批次）、新增訂單備註、開立／作廢／折讓電子發票（視服務商支援）、建立與列印物流標籤，以及啟用或停用模組、個別付款方式與發票開立方式。運送方式則會找到對的那一個，給你開關它的連結。任何會變更資料的動作都會先顯示摘要，等你明確確認後才執行。助手使用你在「設定 → 連接器」連上的 AI 服務商 —— 這個外掛不會經手你的 AI 金鑰、退款或任何憑證。"
 
 #. sub #17
 msgid "Source"
@@ -96,8 +104,8 @@ msgid "**ECPay Logistics (綠界物流)** — 7-11 / FamilyMart / Hi-Life / OK /
 msgstr "**綠界物流 (ECPay Logistics)** —— 7-11／全家／萊爾富／OK／宅配。連線位址：logistics.ecpay.com.tw（測試模式：logistics-stage.ecpay.com.tw）。服務條款：https://support.ecpay.com.tw/10075/ —— 隱私權政策：https://www.ecpay.com.tw/CreditCard/Privacy"
 
 #. li #38
-msgid "**NewebPay Logistics (藍新物流)** — CVS / home delivery. Endpoints: core.newebpay.com (test mode: ccore.newebpay.com). Terms: https://www.newebpay.com/website/Page/content/new_service_policy — Privacy: https://www.newebpay.com/website/Page/content/privacy"
-msgstr "**藍新物流 (NewebPay Logistics)** —— 超商取貨／宅配。連線位址：core.newebpay.com（測試模式：ccore.newebpay.com）。服務條款：https://www.newebpay.com/website/Page/content/new_service_policy —— 隱私權政策：https://www.newebpay.com/website/Page/content/privacy"
+msgid "**NewebPay Logistics (藍新物流)** — CVS only. Endpoints: core.newebpay.com (test mode: ccore.newebpay.com). Terms: https://www.newebpay.com/website/Page/content/new_service_policy — Privacy: https://www.newebpay.com/website/Page/content/privacy"
+msgstr "**藍新物流 (NewebPay Logistics)** —— 只有超商取貨。連線位址：core.newebpay.com（測試模式：ccore.newebpay.com）。服務條款：https://www.newebpay.com/website/Page/content/new_service_policy —— 隱私權政策：https://www.newebpay.com/website/Page/content/privacy"
 
 #. li #39
 msgid "**PAYUNi Logistics (統一物流)** — 7-11 / home delivery (incl. cold chain). Endpoints: api.payuni.com.tw (test mode: sandbox-api.payuni.com.tw). Terms: https://www.payuni.com.tw/terms — Privacy: https://www.payuni.com.tw/privacy"
@@ -112,8 +120,8 @@ msgid "E-invoice (Taiwan electronic invoicing)"
 msgstr "電子發票（台灣電子發票）"
 
 #. block #45
-msgid "These run when an invoice is issued for an order (immediately on payment, on completion, or manually, per your setting) and when you void / issue an allowance / query an invoice. Data includes the order amount, item descriptions and the buyer's carrier number, donation code or company tax ID entered at checkout."
-msgstr "這些請求會在為訂單開立發票時（依你的設定，可能是付款當下、訂單完成時或手動開立），以及你作廢發票／開立折讓／查詢發票時發生。傳送的資料包含訂單金額、商品說明，以及買家在結帳時填寫的載具號碼、愛心碼或公司統一編號。"
+msgid "These run when an invoice is issued for an order (immediately on payment, on completion, or manually, per your setting) and when you void / issue an allowance / query an invoice, where the provider supports it. Data includes the order amount, item descriptions and the buyer's carrier number, donation code or company tax ID entered at checkout."
+msgstr "這些請求會在為訂單開立發票時（依你的設定，可能是付款當下、訂單完成時或手動開立），以及你作廢發票／開立折讓／查詢發票時（視服務商支援）發生。傳送的資料包含訂單金額、商品說明，以及買家在結帳時填寫的載具號碼、愛心碼或公司統一編號。"
 
 #. li #46
 msgid "**ECPay e-Invoice (綠界電子發票)** — Endpoints: einvoice.ecpay.com.tw (test mode: einvoice-stage.ecpay.com.tw). Terms: https://support.ecpay.com.tw/10075/ — Privacy: https://www.ecpay.com.tw/CreditCard/Privacy"
@@ -279,6 +287,6 @@ msgstr "從訂單頁面開立電子發票，包含載具類型與手機條碼的
 msgid "Changelog"
 msgstr "變更紀錄"
 
-#. section #298
+#. section #305
 msgid "Upgrade Notice"
 msgstr "升級說明"

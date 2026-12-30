@@ -74,6 +74,12 @@
             return selected;
         },
 
+        allPackagesCvs: function() {
+            const prefix = this.config.cvsMethodPrefix;
+            return $('input[name^="shipping_method["]').filter(':checked, [type="hidden"]').get()
+                .every((input) => String(input.value || '').indexOf(prefix) !== -1);
+        },
+
         bindEvents: function() {
             const ns = this.config.namespace;
 
@@ -370,7 +376,8 @@
         updateFieldVisibility: function() {
             const selected = this.getSelectedShippingMethod();
             const methodId = selected ? selected.split(':')[0] : '';
-            const isCVS = methodId && methodId.indexOf(this.config.cvsMethodPrefix) !== -1;
+            // 有一包是宅配就要填地址。
+            const isCVS = methodId && methodId.indexOf(this.config.cvsMethodPrefix) !== -1 && this.allPackagesCvs();
             const isShipToDifferent = $('#ship-to-different-address-checkbox').is(':checked');
 
             if (isCVS && isShipToDifferent) {

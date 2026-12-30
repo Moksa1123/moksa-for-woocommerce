@@ -151,12 +151,13 @@ final class LegacyOrderData {
 		return self::invoice( $order )['number'] ?? '';
 	}
 
-	/** 自動開票前呼叫：舊外掛開過票，或買受人資料只有舊外掛記得時，不自動開，並告訴店家。 */
+	/** 自動開票前呼叫：舊外掛開過票，或這裡沒有顧客選的買受人資料時，不自動開，並告訴店家。 */
 	public static function skip_auto_issue( \WC_Order $order ): bool {
 		\Moksafowo\Compatibility\WpSubscription::fill_invoice_buyer( $order );
+		\Moksafowo\Compatibility\Subscriptions::fill_invoice_buyer( $order );
 		$legacy = self::invoice( $order );
 		if ( null === $legacy ) {
-			return self::skip_if_buyer_unread( $order );
+			return self::skip_if_buyer_unread( $order ) || \Moksafowo\Modules\Payuni\Api\PaymentInvoice::left_to_merchant( $order );
 		}
 		$order->add_order_note(
 			sprintf(

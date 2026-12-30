@@ -9,6 +9,9 @@ final class Card extends AbstractPchomepayGateway {
 
 	public const GATEWAY_ID = 'moksafowo_pchomepay_card';
 
+	/** 支付連規定分期要 30 元以上；帶了分期參數的低額訂單會被拒絕。 */
+	private const INSTALLMENT_MIN = 30;
+
 	public function __construct() {
 		$this->id = self::GATEWAY_ID;
 		parent::__construct();
@@ -19,7 +22,7 @@ final class Card extends AbstractPchomepayGateway {
 	}
 
 	protected function min_amount(): int {
-		return 30;
+		return 1;
 	}
 
 	protected function max_amount(): int {
@@ -35,6 +38,9 @@ final class Card extends AbstractPchomepayGateway {
 	}
 
 	protected function extra_params( \WC_Order $order ): array {
+		if ( (float) $order->get_total() < self::INSTALLMENT_MIN ) {
+			return [];
+		}
 		$inst = trim( (string) get_option( 'moksafowo_pchomepay_card_installment', '' ) );
 		if ( '' === $inst ) {
 			return [];

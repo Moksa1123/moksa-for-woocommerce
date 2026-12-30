@@ -181,6 +181,9 @@ final class SmilepayReceiverTest extends TestCase {
 		$this->assertFalse( CreateOrder::run( $order )['ok'] );
 		$this->assertSame( '台中市西屯區文心路1號5樓', $order->get_meta( Keys::SMILEPAY_SHIPPING_SENT_ADDR ) );
 
+		// 取號時送出的金額也要留著，驗證碼用它計算。
+		$this->assertSame( (string) ShippingRequest::$sent['Amount'], $order->get_meta( Keys::SMILEPAY_SHIPPING_SENT_AMT ) );
+
 		// 地址沒改就直接重試。
 		ShippingRequest::$confirm_ok = true;
 		$this->assertTrue( CreateOrder::run( clone $order )['ok'] );

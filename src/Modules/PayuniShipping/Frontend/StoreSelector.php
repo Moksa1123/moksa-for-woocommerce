@@ -113,14 +113,12 @@ class StoreSelector {
 	}
 
 	private static function clear_cvs_order_addresses( \WC_Order $order ): void {
-		$is_cvs = false;
+		// 有一包是宅配就要留著地址，否則那一包寄不出去，區塊結帳也會被 WooCommerce 以地址必填擋下。
+		$methods = array();
 		foreach ( $order->get_shipping_methods() as $method ) {
-			if ( PayuniShipping::needs_cvs( $method->get_method_id() ) ) {
-				$is_cvs = true;
-				break;
-			}
+			$methods[] = (string) $method->get_method_id();
 		}
-		if ( ! $is_cvs ) {
+		if ( ! self::all_packages_cvs( $methods ) ) {
 			return;
 		}
 
@@ -141,6 +139,16 @@ class StoreSelector {
 		PayuniShipping::log( 'CVS order ' . $order->get_id() . ' addresses cleared.' );
 	}
 
+	/** 每個包裹都是統一超商取貨才不用地址。 */
+	public static function all_packages_cvs( array $methods ): bool {
+		foreach ( $methods as $method ) {
+			if ( ! PayuniShipping::needs_cvs( explode( ':', (string) $method )[0] ) ) {
+				return false;
+			}
+		}
+		return ! empty( $methods );
+	}
+
 	public static function strip_na_placeholder_for_home_delivery( $value, $input ) {
 		if ( ! WC()->session ) {
 			return $value;
@@ -155,11 +163,8 @@ class StoreSelector {
 			return $value;
 		}
 
-		$chosen          = (array) WC()->session->get( 'chosen_shipping_methods', array() );
-		$shipping_method = $chosen[0] ?? '';
-		$method_id       = strpos( $shipping_method, ':' ) !== false ? explode( ':', $shipping_method )[0] : $shipping_method;
-		$is_cvs          = $method_id !== '' && PayuniShipping::needs_cvs( $method_id );
-		$hide_billing    = self::hide_billing_enabled();
+		$is_cvs       = self::all_packages_cvs( (array) WC()->session->get( 'chosen_shipping_methods', array() ) );
+		$hide_billing = self::hide_billing_enabled();
 
 		// 擋自動帶入，避免會員舊地址灌進隱藏欄位。
 		if ( $is_cvs && $hide_billing ) {
@@ -613,9 +618,12 @@ JS
 		$shipping_methods   = $order->get_shipping_methods();
 		$shipping_method_id = '';
 
+		// 拆成多個包裹時，超商那包不一定排第一個。
 		foreach ( $shipping_methods as $shipping_method ) {
 			$shipping_method_id = $shipping_method->get_method_id();
-			break;
+			if ( PayuniShipping::needs_cvs( $shipping_method_id ) ) {
+				break;
+			}
 		}
 
 		PayuniShipping::log( 'Shipping method ID: ' . $shipping_method_id );
@@ -912,15 +920,8 @@ JS
 			return $locale;
 		}
 		$chosen = (array) WC()->session->get( 'chosen_shipping_methods', array() );
-		if ( empty( $chosen ) ) {
+		if ( ! self::all_packages_cvs( $chosen ) ) {
 			return $locale;
-		}
-		foreach ( $chosen as $method ) {
-			$method    = (string) $method;
-			$method_id = strpos( $method, ':' ) !== false ? explode( ':', $method )[0] : $method;
-			if ( '' === $method_id || ! PayuniShipping::needs_cvs( $method_id ) ) {
-				return $locale;
-			}
 		}
 		foreach ( array( 'state', 'city', 'postcode', 'address_1' ) as $key ) {
 			$locale['TW'][ $key ]['required'] = false;
@@ -938,15 +939,7 @@ JS
 			return $fields;
 		}
 
-		$chosen_methods = WC()->session->get( 'chosen_shipping_methods' );
-		if ( empty( $chosen_methods ) ) {
-			return $fields;
-		}
-
-		$shipping_method = $chosen_methods[0];
-		$method_id       = strpos( $shipping_method, ':' ) !== false ? explode( ':', $shipping_method )[0] : $shipping_method;
-
-		if ( ! PayuniShipping::needs_cvs( $method_id ) ) {
+		if ( ! self::all_packages_cvs( (array) WC()->session->get( 'chosen_shipping_methods', array() ) ) ) {
 			return $fields;
 		}
 
@@ -991,10 +984,7 @@ JS
 			return $data;
 		}
 
-		$shipping_method = is_array( $data['shipping_method'] ) ? $data['shipping_method'][0] : $data['shipping_method'];
-		$method_id       = strpos( $shipping_method, ':' ) !== false ? explode( ':', $shipping_method )[0] : $shipping_method;
-
-		if ( ! PayuniShipping::needs_cvs( $method_id ) ) {
+		if ( ! self::all_packages_cvs( (array) $data['shipping_method'] ) ) {
 			return $data;
 		}
 

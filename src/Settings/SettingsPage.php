@@ -515,6 +515,14 @@ final class SettingsPage extends \WC_Settings_Page {
 				'checkboxgroup' => 'end',
 			],
 			[
+				'title'    => __( 'Uncollected parcels', 'moksa-for-woocommerce' ),
+				'id'       => 'moksafowo_shipping_unclaimed_auto_cancel',
+				'type'     => 'checkbox',
+				'default'  => 'yes',
+				'desc'     => __( 'Cancel unpaid pay-on-pickup orders once the uncollected parcel is back with you', 'moksa-for-woocommerce' ),
+				'desc_tip' => __( 'While the parcel is on its way back, the order stays on “Not collected”. When you have collected it, the order is cancelled and the stock is restored. If this is off, the order stays on “Not collected” until you change it yourself, and the stock is not restored automatically. Orders that were already paid are never cancelled automatically; a note is added instead.', 'moksa-for-woocommerce' ),
+			],
+			[
 				'type' => 'sectionend',
 				'id'   => 'moksafowo_shipping_status_section',
 			],

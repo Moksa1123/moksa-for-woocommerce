@@ -34,6 +34,17 @@ final class RetryQueue {
 		return (int) as_schedule_single_action( time() + $delays[ $attempt - 1 ] * MINUTE_IN_SECONDS, $hook, array_merge( $key, [ $attempt ], $extra ), self::GROUP ) > 0;
 	}
 
+	/**
+	 * 同一件事是不是已經有一筆在等。
+	 *
+	 * @param string            $hook   回呼的 hook。
+	 * @param array<int,mixed>  $key    辨識同一件事的參數。
+	 * @param array<int,int>    $delays 和 next() 一樣的那組。
+	 */
+	public static function waiting( string $hook, array $key, array $delays ): bool {
+		return function_exists( 'as_get_scheduled_actions' ) && self::is_waiting( $hook, array_values( $key ), count( $delays ), [] );
+	}
+
 	/** 只看等待中的：正在執行的就是呼叫端自己，算進去會讓下一次排不進去。 */
 	private static function is_waiting( string $hook, array $key, int $max, array $extra ): bool {
 		$variants = [ $key ];

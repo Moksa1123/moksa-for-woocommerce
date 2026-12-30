@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.39.11
+Stable tag: 1.40.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -15,7 +15,7 @@ A Taiwan e-commerce toolkit for WooCommerce. Bundles Taiwanese payment, shipping
 
 == Description ==
 
-A Taiwan-focused WooCommerce extension. Toggleable modules cover ECPay (綠界), NewebPay (藍新), SmilePay (速買配), LINE Pay, PAYUNi (統一金流), PayNow (立吉富), PChomePay (支付連), TapPay and Shopline Payments for payments; ECPay, NewebPay, SmilePay, PAYUNi and PayNow for convenience-store + home-delivery shipping, plus Kerry TJ (嘉里大榮) and SF Express (順豐) home delivery; ezPay, ECPay, SmilePay, PayNow and AMEGO for Taiwan e-invoicing.
+A Taiwan-focused WooCommerce extension. Toggleable modules cover ECPay (綠界), NewebPay (藍新), SmilePay (速買配), LINE Pay, PAYUNi (統一金流), PayNow (立吉富), PChomePay (支付連), TapPay and Shopline Payments for payments; ECPay, SmilePay and PAYUNi for convenience-store pickup and home delivery, NewebPay for convenience-store pickup only, and Kerry TJ (嘉里大榮) and SF Express (順豐) for home delivery only; ezPay, ECPay, SmilePay, PayNow and AMEGO for Taiwan e-invoicing.
 
 Enable only the providers you need from a single settings page — payment, shipping and invoice modules are fully independent and can be mixed in any combination.
 
@@ -23,7 +23,7 @@ HPOS-native, Block Checkout-native, PHP 8.2+ strict-typed, GPLv3, no premium gat
 
 = Moksa AI assistant =
 
-Built on the WordPress 7.0 AI Client, Moksa AI is an optional in-admin chat assistant that lets you run common store tasks in natural language: find orders by invoice / shipping / payment number, look up order details and counts, change order status (single or batch), add order notes, issue / void / allowance e-invoices, create and print shipping labels, and enable or disable modules, individual payment methods and invoice issuing methods. For shipping methods it finds the right one and gives you the link to switch it on or off. Every action that changes data first shows a summary and waits for your explicit confirmation before it runs. The assistant uses whichever AI provider you connect under Settings → Connectors — the plugin never handles your AI keys, refunds, or credentials.
+Built on the WordPress 7.0 AI Client, Moksa AI is an optional in-admin chat assistant that lets you run common store tasks in natural language: find orders by invoice / shipping / payment number, look up order details and counts, change order status (single or batch), add order notes, issue / void / allowance e-invoices (where the provider supports it), create and print shipping labels, and enable or disable modules, individual payment methods and invoice issuing methods. For shipping methods it finds the right one and gives you the link to switch it on or off. Every action that changes data first shows a summary and waits for your explicit confirmation before it runs. The assistant uses whichever AI provider you connect under Settings → Connectors — the plugin never handles your AI keys, refunds, or credentials.
 
 = WooCommerce Subscriptions =
 
@@ -70,7 +70,7 @@ These run when a customer selects the gateway at checkout (to create the payment
 These run when a customer opens the convenience-store map at checkout (the store-selection map is hosted by the provider), when a shipment is created after an order is placed, and when you print a label or query shipment status.
 
 * **ECPay Logistics (綠界物流)** — 7-11 / FamilyMart / Hi-Life / OK / home delivery. Endpoints: logistics.ecpay.com.tw (test mode: logistics-stage.ecpay.com.tw). Terms: https://support.ecpay.com.tw/10075/ — Privacy: https://www.ecpay.com.tw/CreditCard/Privacy
-* **NewebPay Logistics (藍新物流)** — CVS / home delivery. Endpoints: core.newebpay.com (test mode: ccore.newebpay.com). Terms: https://www.newebpay.com/website/Page/content/new_service_policy — Privacy: https://www.newebpay.com/website/Page/content/privacy
+* **NewebPay Logistics (藍新物流)** — CVS only. Endpoints: core.newebpay.com (test mode: ccore.newebpay.com). Terms: https://www.newebpay.com/website/Page/content/new_service_policy — Privacy: https://www.newebpay.com/website/Page/content/privacy
 * **PAYUNi Logistics (統一物流)** — 7-11 / home delivery (incl. cold chain). Endpoints: api.payuni.com.tw (test mode: sandbox-api.payuni.com.tw). Terms: https://www.payuni.com.tw/terms — Privacy: https://www.payuni.com.tw/privacy
 * **PAYUNi Logistics returns (統一物流退貨)** — optional, off by default. Same endpoints and policies as above. When you create a 7-ELEVEN return code from the order page, the customer's name, the value of the goods, the return fee and (if linked) the original shipment number are sent to PAYUNi. When you book a T-Cat return pickup, the customer's name, mobile number and pickup address, the item description, temperature, parcel size, pickup date and time window, your note for the driver, the original shipment number (if any) and your store's name, phone and address are sent to PAYUNi. Nothing is sent until you click the button on the order page.
 * **Kerry TJ Logistics (嘉里大榮物流)** — home delivery, optional, off by default. When you create, update or print a waybill or a shipment list, or book a return pickup from the order page or the order list, the recipient's name, phone, postcode and address, the number of pieces, ship date, temperature, your note, the order number, the cash-on-delivery amount (pay on delivery only) and your store's customer number, name, phone and address are sent to Kerry TJ. To look up delivery status (once an hour, and when you click "Check delivery status now"), only the waybill numbers are sent. Nothing is sent until you click a button, except the hourly status look-up, which you can turn off. Endpoints: api.kerrytj.com (waybills, labels, return pickups; test mode uses the /EDIEntranceTest path on the same hostname) and KerryTracingEDI.kerrytj.com (delivery status). Terms: https://www.kerrytj.com/zh/leagal.html — Privacy: https://www.kerrytj.com/zh/privacy.html
@@ -79,7 +79,7 @@ These run when a customer opens the convenience-store map at checkout (the store
 
 = E-invoice (Taiwan electronic invoicing) =
 
-These run when an invoice is issued for an order (immediately on payment, on completion, or manually, per your setting) and when you void / issue an allowance / query an invoice. Data includes the order amount, item descriptions and the buyer's carrier number, donation code or company tax ID entered at checkout.
+These run when an invoice is issued for an order (immediately on payment, on completion, or manually, per your setting) and when you void / issue an allowance / query an invoice, where the provider supports it. Data includes the order amount, item descriptions and the buyer's carrier number, donation code or company tax ID entered at checkout.
 
 * **ECPay e-Invoice (綠界電子發票)** — Endpoints: einvoice.ecpay.com.tw (test mode: einvoice-stage.ecpay.com.tw). Terms: https://support.ecpay.com.tw/10075/ — Privacy: https://www.ecpay.com.tw/CreditCard/Privacy
 * **ezPay e-Invoice (ezPay 電子發票)** — Endpoints: inv.ezpay.com.tw (test mode: cinv.ezpay.com.tw). Terms: https://www.ezpay.com.tw/info/Site_description/service_page/member — Privacy: https://www.ezpay.com.tw/info/Site_description/service_page/member (ezPay publishes a single combined membership & data-protection terms page, so both links point at that page)
@@ -193,6 +193,29 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 
 == Changelog ==
 
+= 1.40.0 - 2026-12-31 =
+Shipping
+* New setting: Uncollected parcels (Advanced settings, Custom order statuses). When it is on, an unpaid pay-on-pickup order is cancelled and its stock restored once the uncollected parcel is back with you. When it is off, the order stays on "Not collected" until you change it. It is on by default, as before.
+* Fixed: PAYUNi, NewebPay and SmilePay. The order is now also cancelled when you collect the returned parcel at the store. Before, this only worked for some status codes.
+* Fixed: NewebPay. An order whose parcel is on its way back is now set to "Not collected".
+* Improved: the hourly status check (ECPay and PAYUNi) now also looks up orders that are on "Not collected".
+* Fixed: PAYUNi store pickup. An order split into one store pickup parcel and one home delivery parcel could not be placed in block checkout. If the home delivery parcel came first, the chosen store was not saved on the order.
+
+Payments
+* Fixed: LINE Pay no longer causes a fatal error when the channel secret is empty.
+* Improved: PChomePay credit card can be used from NT$1. Instalments are offered from NT$30.
+* Fixed: PChomePay notices that are sent again no longer add the same order note twice.
+
+E-invoices
+* Fixed: ECPay. An order with a total of 0 is no longer sent to be invoiced.
+* Fixed: PAYUNi subscription renewals. If the customer chose a company invoice or a donation for the first payment, the renewal is no longer invoiced to a member carrier. You are asked to issue that invoice yourself.
+* Fixed: lists of orders to check no longer lose an entry when two updates happen at the same moment.
+
+Other
+* SmilePay: the new verification code in its notices is compared and logged only. It does not affect orders.
+
+* Tested with simulated payments and shipping notices, not with real transactions.
+
 = 1.39.11 - 2026-12-27 =
 Payments
 * Fixed: ECPay on-site card payments and saved cards. If a payment did not match the order total, the order was put on hold, and the customer then paid again, a refund from the order page went to the second payment instead of the first. The order now keeps the first payment, and you are always told when a second one was received.
@@ -210,28 +233,13 @@ Changed in earlier versions, not mentioned then
 
 * Tested with simulated payments, not with real transactions.
 
-= 1.39.10 - 2026-12-25 =
-Block checkout, placing the order
-* Fixed: on iPhone and in Safari, customers who switched from store pickup to home delivery could not place the order when the district dropdown was enabled. The page only scrolled back up, without a message.
-* Fixed: the same could happen in any browser after switching from store pickup to local pickup, or after unticking and ticking "Use same address for billing" while store pickup was selected.
-* Fixed: with the district dropdown enabled, customers with an address outside Taiwan now see the city field again and can place the order.
-
-Block checkout, convenience store pickup
-* Fixed: with PAYUNi shipping, the button to choose a pickup store could stay missing after a customer changed the address or switched from home delivery back to store pickup. It now appears every time store pickup is selected.
-* Fixed: the same could happen with ECPay, NewebPay and SmilePay shipping, for example when a change of shipping method failed and the previous method was restored.
-* Fixed: with ECPay shipping, the store button no longer stays on the page after a customer switches quickly to home delivery.
-* Improved: with PAYUNi shipping, switching shipping methods now looks up the chosen store less often.
-
-Settings
-* Fixed: saving the settings page without changing anything no longer rewrites lists with several choices and the address field layout.
-* Updated: the shared settings screen components.
-
-* Tested on a test site in WebKit and Chromium with simulated store data, not on a real iPhone and not with real transactions.
-
 = Older versions =
-The changelog of earlier versions is in https://plugins.svn.wordpress.org/moksa-for-woocommerce/tags/1.39.10/readme.txt
+The changelog of earlier versions is in https://plugins.svn.wordpress.org/moksa-for-woocommerce/tags/1.39.11/readme.txt
 
 == Upgrade Notice ==
+
+= 1.40.0 =
+New setting for uncollected parcels, on by default: unpaid pay-on-pickup orders are cancelled once the parcel is back with you, now also for PAYUNi, NewebPay and SmilePay. Turn it off if you prefer to change these orders yourself.
 
 = 1.39.11 =
 If you use ECPay on-site card payments or saved cards: a refund could go to the wrong payment when a customer paid again while the order was on hold. Please update, and see the changelog for which orders to check.

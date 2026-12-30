@@ -24,6 +24,7 @@ final class StatusMapper extends AbstractStatusMapper {
 		'46'    => 'failed',
 		// 退貨：未取件不自動轉已退費，退款由商家決定。
 		'51'    => 'moksa-unclaimed',
+		'51RTN' => 'moksa-unclaimed', // 賣家已領回
 		'52'    => 'moksa-unclaimed',
 		'53'    => 'moksa-unclaimed',
 		'55'    => 'moksa-unclaimed',
@@ -37,13 +38,19 @@ final class StatusMapper extends AbstractStatusMapper {
 		if ( '92' === (string) $code && str_contains( (string) $desc, 'AOL' ) ) {
 			$code = '92AOL';
 		}
+		$code = self::returned_code( (string) $code, (string) $desc );
 		( new self() )->handle_status_received( $order, (string) $code, (string) $desc );
+	}
+
+	/** 51 從退件途中到賣家領回都用同一個碼，說明含 RESPBCOL 才是賣家已領回。 */
+	private static function returned_code( string $code, string $desc ): string {
+		return '51' === $code && str_contains( $desc, 'RESPBCOL' ) ? '51RTN' : $code;
 	}
 
 	protected function package_codes( \WC_Order $order ): array {
 		$codes = [];
 		foreach ( \Moksafowo\Modules\PayuniShipping\Operations\CreateOrderUnified::get_records( $order ) as $r ) {
-			$codes[] = (string) ( $r['ship_status'] ?? '' );
+			$codes[] = self::returned_code( (string) ( $r['ship_status'] ?? '' ), (string) ( $r['ship_status_desc'] ?? '' ) );
 		}
 		return $codes;
 	}
@@ -52,9 +59,9 @@ final class StatusMapper extends AbstractStatusMapper {
 		return 'payuni';
 	}
 
-	/** 56＝C2C 退貨已宅配送回賣家。 */
+	/** 56＝C2C 退貨已宅配送回賣家；51RTN＝賣家到門市領回。 */
 	protected function returned_to_seller_codes(): array {
-		return [ '56' ];
+		return [ '56', '51RTN' ];
 	}
 
 	/** 商家在 PAYUNi 設定裡為貨態指定了訂單狀態時以商家為準，否則這裡會改回去，還可能先寄出「訂單完成」信。 */

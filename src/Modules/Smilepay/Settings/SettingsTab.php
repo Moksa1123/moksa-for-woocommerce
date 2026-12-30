@@ -12,7 +12,7 @@ final class SettingsTab {
 			[
 				'title' => __( 'Merchant credentials', 'moksa-for-woocommerce' ),
 				'type'  => 'title',
-				'desc'  => __( 'Find Dcvc, Rvg2c, Verify_key and the merchant verification parameter (Mid) in the SmilePay dashboard under Member area → System identification data.', 'moksa-for-woocommerce' ),
+				'desc'  => __( 'Find Dcvc, Rvg2c, Verify_key and the merchant verification parameter (Mid) in the SmilePay dashboard under Member area → System identification data.', 'moksa-for-woocommerce' ) . ' ' . __( 'If you set "My IP" in the API security settings of the SmilePay dashboard, add the IP address of this site\'s server there; otherwise SmilePay blocks its requests.', 'moksa-for-woocommerce' ),
 				'id'    => 'moksafowo_smilepay_section',
 			],
 			[

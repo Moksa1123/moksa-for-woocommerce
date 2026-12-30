@@ -104,6 +104,9 @@ final class Plugin {
 		add_action( 'woocommerce_order_status_changed', [ Modules\Shared\Gateways\PaidOrder::class, 'leave_hold' ], 10, 4 );
 		add_action( 'woocommerce_order_status_changed', [ Modules\Shared\Gateways\PaidOrder::class, 'check_earlier' ], 20, 4 );
 		add_action( 'moksafowo_notice_digest_send', [ Modules\Shared\Gateways\NoticeDigest::class, 'send' ] );
+		add_action( 'moksafowo_notice_digest_retry', [ Modules\Shared\Gateways\NoticeDigest::class, 'retry' ], 10, 4 );
+		add_action( 'moksafowo_notice_digest_clear', [ Modules\Shared\Gateways\NoticeDigest::class, 'clear' ], 10, 2 );
+		add_action( 'moksafowo_payment_review_retry', [ Modules\Shared\Gateways\PaymentReview::class, 'retry' ], 10, 4 );
 		if ( is_admin() ) {
 			Modules\Shared\Gateways\PaymentReview::init();
 		}

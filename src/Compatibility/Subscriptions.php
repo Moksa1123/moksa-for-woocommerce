@@ -14,13 +14,18 @@ final class Subscriptions {
 
 	private const MEMBER_ID_USER_META = '_moksafowo_payment_member_id';
 
-	private const KEEP = [
+	/** 結帳選的發票買受人資料；發票號碼、開立結果、折讓不在內。 */
+	private const INVOICE_BUYER = [
 		Keys::INVOICE_TYPE,
 		Keys::INVOICE_BUYER_UBN,
 		Keys::INVOICE_BUYER_NAME,
 		Keys::INVOICE_CARRIER_TYPE,
 		Keys::INVOICE_CARRIER_NUM,
 		Keys::INVOICE_LOVE_CODE,
+	];
+
+	private const KEEP = [
+		...self::INVOICE_BUYER,
 		Keys::INVOICE_PROVIDER,
 		Keys::SHIPPING_CVS_STORE_ID,
 		Keys::SHIPPING_CVS_STORE_NAME,
@@ -127,6 +132,51 @@ final class Subscriptions {
 			}
 		}
 		return $data;
+	}
+
+	/** 發票買受人資料整組照抄，不和原本的混用。 */
+	public static function copy_invoice_buyer( \WC_Order $from, \WC_Order $to ): void {
+		foreach ( self::INVOICE_BUYER as $key ) {
+			$to->update_meta_data( $key, (string) $from->get_meta( $key ) );
+		}
+		$to->save_meta_data();
+	}
+
+	/** 續扣單是從訂閱複製的；訂閱上沒有發票類型時，用上一張已付款的續扣單，店家補過一次就會一直沿用。 */
+	public static function fill_invoice_buyer( \WC_Order $renewal ): void {
+		if ( ! self::active() || '' !== (string) $renewal->get_meta( Keys::INVOICE_TYPE ) ) {
+			return;
+		}
+		foreach ( wcs_get_subscriptions_for_renewal_order( $renewal ) as $subscription ) {
+			$ids = array_filter( array_map( 'intval', $subscription->get_related_orders( 'ids', 'renewal' ) ), static fn( int $id ): bool => $id < $renewal->get_id() );
+			rsort( $ids );
+			foreach ( $ids as $id ) {
+				$order = wc_get_order( $id );
+				if ( ! $order instanceof \WC_Order || ! $order->is_paid() ) {
+					continue;
+				}
+				if ( '' !== (string) $order->get_meta( Keys::INVOICE_TYPE ) ) {
+					self::copy_invoice_buyer( $order, $renewal );
+					return;
+				}
+				break;
+			}
+		}
+	}
+
+	/** @return \WC_Order[] 續扣單所屬訂閱的首期訂單；不是續扣單就是空陣列。 */
+	public static function first_orders( \WC_Order $renewal ): array {
+		$ids = [];
+		if ( self::active() ) {
+			foreach ( wcs_get_subscriptions_for_renewal_order( $renewal ) as $subscription ) {
+				$ids[] = (int) $subscription->get_parent_id();
+			}
+		}
+		$orders = array_map( 'wc_get_order', array_filter( $ids ) );
+		foreach ( WpSubscription::subscription_ids( $renewal->get_id(), [ 'renew', 'early-renew' ] ) as $id ) {
+			$orders[] = WpSubscription::parent_order( $id );
+		}
+		return array_values( array_filter( $orders, static fn( $order ): bool => $order instanceof \WC_Order ) );
 	}
 
 	public static function order_has_subscription( \WC_Order $order ): bool {

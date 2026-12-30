@@ -5,10 +5,15 @@ namespace Moksafowo\Modules\SmilepayShipping\Api;
 
 use Moksafowo\Order\Meta\Keys;
 use Moksafowo\Http\Input;
+use Moksafowo\Modules\Shipping\Webhook\ReturnedToSeller;
+use Moksafowo\Modules\Smilepay\Api\VerifyCode;
 
 defined( 'ABSPATH' ) || exit;
 
 final class IpnHandler {
+
+	/** 超商貨態 6：退貨已由賣家領回。 */
+	private const CVS_RETURNED = 6;
 
 	public static function handle(): void {
 		// 外部伺服器帶不了 nonce；改狀態前先驗來源。
@@ -77,11 +82,16 @@ final class IpnHandler {
 		$paymentno   = isset( $payload['Payment_no'] ) ? sanitize_text_field( (string) $payload['Payment_no'] ) : '';
 
 		$is_tcat = false;
+		$is_711  = false;
 		foreach ( $order->get_shipping_methods() as $m ) {
 			if ( str_contains( (string) $m->get_method_id(), 'smilepay_shipping_tcat' ) ) {
 				$is_tcat = true;
 				break;
 			}
+			$is_711 = $is_711 || str_contains( (string) $m->get_method_id(), 'smilepay_shipping_cvs_711' );
+		}
+		if ( 'yes' === $order->get_meta( Keys::SMILEPAY_SHIPPING_KEYED ) ) {
+			VerifyCode::note( $is_tcat ? 'tcat' : ( $is_711 ? '711' : 'cvs' ), $order, $payload, $smseid, true, self::sent_amount( $order, $smseid ) );
 		}
 		// 黑貓的貨態碼跟超商不同。
 		[ $label, $wc_status ] = $is_tcat ? self::map_tcat_status( $ship_status ) : self::map_status( $ship_status );
@@ -95,11 +105,15 @@ final class IpnHandler {
 		if ( '' !== $paymentno ) {
 			$order->update_meta_data( Keys::SMILEPAY_SHIPPING_PAY_NO, $paymentno );
 		}
+		$returned = $is_tcat ? [] : self::record_status( $order, $smseid, $ship_status );
 		$order->save();
 
 		// 沒有 key 的舊單只記貨態，不轉訂單狀態、不寄信。
-		if ( '' !== $wc_status
-			&& 'yes' === $order->get_meta( Keys::SMILEPAY_SHIPPING_KEYED )
+		$keyed     = 'yes' === $order->get_meta( Keys::SMILEPAY_SHIPPING_KEYED );
+		$cancelled = $keyed && ! $is_tcat && self::CVS_RETURNED === $ship_status && ReturnedToSeller::handle( $order, (string) $ship_status, $returned );
+		if ( ! $cancelled
+			&& '' !== $wc_status
+			&& $keyed
 			&& \Moksafowo\Modules\Shipping\Statuses\StatusGuard::may_transition( $order->get_status(), $wc_status )
 			&& \Moksafowo\Modules\Shipping\Statuses\Registrar::is_usable( $wc_status ) ) {
 			$order->update_status(
@@ -169,6 +183,37 @@ final class IpnHandler {
 		return $map[ $code ] ?? $code;
 	}
 
+	/**
+	 * 把貨態記到那一包上。
+	 *
+	 * @return bool[] 每一包是否已由賣家領回；只有一包時回空陣列。
+	 */
+	private static function record_status( \WC_Order $order, string $smseid, int $status ): array {
+		$records = array_filter( (array) $order->get_meta( Keys::SMILEPAY_SHIPPING_RECORDS ), 'is_array' );
+		if ( count( $records ) < 2 ) {
+			return [];
+		}
+		$returned = [];
+		foreach ( $records as $i => $record ) {
+			if ( (string) ( $record['smseid'] ?? '' ) === $smseid ) {
+				$records[ $i ]['ship_status'] = $status;
+			}
+			$returned[] = self::CVS_RETURNED === (int) ( $records[ $i ]['ship_status'] ?? 0 );
+		}
+		$order->update_meta_data( Keys::SMILEPAY_SHIPPING_RECORDS, $records );
+		return $returned;
+	}
+
+	/** 這一件取號時送給速買配的金額；沒有記錄的回空字串。 */
+	private static function sent_amount( \WC_Order $order, string $smseid ): string {
+		foreach ( (array) $order->get_meta( Keys::SMILEPAY_SHIPPING_RECORDS ) as $record ) {
+			if ( is_array( $record ) && isset( $record['amount'] ) && (string) ( $record['smseid'] ?? '' ) === $smseid ) {
+				return (string) max( 1, (int) $record['amount'] );
+			}
+		}
+		return (string) $order->get_meta( Keys::SMILEPAY_SHIPPING_NO ) === $smseid ? (string) $order->get_meta( Keys::SMILEPAY_SHIPPING_SENT_AMT ) : '';
+	}
+
 	private static function map_status( int $code ): array {
 		switch ( $code ) {
 			case 1:
@@ -182,7 +227,7 @@ final class IpnHandler {
 				return [ __( 'Returned by the customer', 'moksa-for-woocommerce' ), 'moksa-unclaimed' ];
 			case 5:
 				return [ __( 'Arrived at the return store', 'moksa-for-woocommerce' ), 'moksa-unclaimed' ];
-			case 6:
+			case self::CVS_RETURNED:
 				return [ __( 'Return collected', 'moksa-for-woocommerce' ), 'moksa-unclaimed' ];
 			case 7:
 				return [ __( 'Return arrived at the distribution center', 'moksa-for-woocommerce' ), 'moksa-unclaimed' ];

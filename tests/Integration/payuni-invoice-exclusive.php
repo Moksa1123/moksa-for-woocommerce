@@ -301,6 +301,37 @@ $in = $listed( $id );
 $fresh( $id )->update_status( 'refunded' );
 $ok( $in && ! $listed( $id ), '訂單退款：移出提醒' );
 
+// 取號後訂單是「保留」（ATM、超商代碼），之後才付款。
+$hold = static fn( int $id ) => $fresh( $id )->update_status( 'on-hold' );
+$id   = $make();
+$open( $id );
+$hold( $id );
+$pay( $id );
+$issue( $id );
+$ok( $due( $id ) > time(), '保留 → 已付款，付款後才擋下自動開票：排檢查' );
+$id = $make();
+$open( $id );
+$hold( $id );
+$issue( $id );
+$ok( false === $due( $id ), '保留中擋過：還沒付款，不排檢查' );
+$pay( $id );
+$issue( $id );
+$ok( $due( $id ) > time(), '保留中擋過 → 已付款：排檢查' );
+$age( $id, PaymentInvoice::WAIT + 60 );
+do_action( PaymentInvoice::CHECK_HOOK, $id );
+$ok( $listed( $id ), '保留中擋過 → 已付款，滿一天沒通知：列入提醒' );
+$id = $make();
+$open( $id );
+$hold( $id );
+$issue( $id );
+$notice( $id, '2', '' );
+$ok( ! $listed( $id ), '保留中擋過，還沒付款就回失敗：不提醒' );
+$pay( $id );
+$ok( $listed( $id ), '保留中擋過、開立失敗 → 已付款：列入提醒' );
+update_option( $review, array() );
+$fresh( $id )->update_status( 'completed' );
+$ok( ! $listed( $id ), '核對過之後改成已完成：不再列' );
+
 // 沒擋過自動開票的不提醒。
 $id = $make();
 $open( $id );

@@ -111,7 +111,7 @@ final class IpnHandler {
 		}
 
 		// 狀態有變就寫在狀態變更裡，沒變才單獨加備註。
-		$note    = \Moksafowo\Order\Note::build(
+		$note = \Moksafowo\Order\Note::build(
 			__( 'NewebPay shipping status update', 'moksa-for-woocommerce' ),
 			[
 				__( 'Shipping status', 'moksa-for-woocommerce' ) => '' !== $status_label ? $status_label : $retld,
@@ -120,16 +120,7 @@ final class IpnHandler {
 				__( 'Status code', 'moksa-for-woocommerce' )     => $retld,
 			]
 		);
-		$target  = null !== $mapped ? (string) $mapped['wc_status'] : '';
-		$current = $order->get_status();
-		if ( '' !== $target
-			&& \Moksafowo\Modules\Shipping\Statuses\Registrar::is_usable( $target )
-			&& \Moksafowo\Modules\Shipping\Statuses\StatusGuard::may_transition( $current, $target ) ) {
-			$order->update_status( $target, $note );
-			if ( str_starts_with( $target, 'moksa-' ) ) {
-				do_action( 'moksafowo_shipping_status_' . $target . '_notification', $order->get_id(), $order );
-			}
-		} else {
+		if ( ! \Moksafowo\Modules\NewebpayShipping\Operations\StatusMapper::apply( $order, $retld, $note ) ) {
 			$order->add_order_note( $note );
 		}
 		$order->save();

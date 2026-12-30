@@ -15,6 +15,11 @@ final class Issue {
 		return \Moksafowo\Modules\Shared\Invoice\IssueGuard::run( $order, 'ecpay', static fn( \WC_Order $o ): array => self::issue( $o ) );
 	}
 
+	/** 扣掉已退款後要開的金額；0 元不開發票。 */
+	public static function amount( \WC_Order $order ): int {
+		return (int) round( (float) $order->get_total() - (float) $order->get_total_refunded() );
+	}
+
 	private static function issue( \WC_Order $order ): array {
 		$existing = (string) $order->get_meta( Keys::ECPAY_INVOICE_NUMBER );
 		$voided   = (string) $order->get_meta( Keys::ECPAY_INVOICE_INVALID_AT );
@@ -32,6 +37,15 @@ final class Issue {
 				'ok'      => false,
 				/* translators: 1: invoice number or marker, 2: plugin or system name */
 				'message' => sprintf( __( 'This order already has invoice %1$s, issued by the %2$s, so it cannot be issued here.', 'moksa-for-woocommerce' ), $legacy['number'], $legacy['source'] ),
+			];
+		}
+
+		// 已退的部分不再開進發票。
+		$amount = self::amount( $order );
+		if ( $amount <= 0 ) {
+			return [
+				'ok'      => false,
+				'message' => __( 'The order total is 0, so nothing was issued.', 'moksa-for-woocommerce' ),
 			];
 		}
 
@@ -87,9 +101,7 @@ final class Issue {
 			}
 		}
 
-		// 已退的部分不再開進發票。
-		$amount = (int) round( (float) $order->get_total() - (float) $order->get_total_refunded() );
-		$items  = self::build_items( $order, $amount );
+		$items = self::build_items( $order, $amount );
 
 		$data = [
 			'MerchantID'         => Helper::merchant_id(),

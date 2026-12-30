@@ -62,12 +62,12 @@ final class LinePay {
 
 		self::$channel_info = array(
 			Constants::ENV_REAL    => array(
-				'channel_id'     => get_option( 'moksafowo_linepay_channel_id' ),
-				'channel_secret' => get_option( 'moksafowo_linepay_channel_secret' ),
+				'channel_id'     => (string) get_option( 'moksafowo_linepay_channel_id', '' ),
+				'channel_secret' => (string) get_option( 'moksafowo_linepay_channel_secret', '' ),
 			),
 			Constants::ENV_SANDBOX => array(
-				'channel_id'     => get_option( 'moksafowo_linepay_sandbox_channel_id' ),
-				'channel_secret' => get_option( 'moksafowo_linepay_sandbox_channel_secret' ),
+				'channel_id'     => (string) get_option( 'moksafowo_linepay_sandbox_channel_id', '' ),
+				'channel_secret' => (string) get_option( 'moksafowo_linepay_sandbox_channel_secret', '' ),
 			),
 		);
 	}

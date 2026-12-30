@@ -76,6 +76,9 @@ final class IpnHandler {
 		if ( '' === $smseid ) {
 			self::reject_without_smseid( $order );
 		}
+		if ( 'yes' === $order->get_meta( Keys::SMILEPAY_CALLBACK_KEYED ) && hash_equals( (string) $order->get_meta( Keys::SMILEPAY_PAY_SMILEPAY_NO ), $smseid ) ) {
+			VerifyCode::note( 'payment', $order, $req, $smseid );
+		}
 
 		// 同一張單的通知可能同時到，排隊並重讀訂單。
 		$order = \Moksafowo\Modules\Shared\Gateways\PaidOrder::take_turn( $order );
@@ -205,6 +208,9 @@ final class IpnHandler {
 		}
 		if ( self::smseid_used_elsewhere( $order, $smseid ) ) {
 			self::die_status( __( 'This SmilePay transaction belongs to another order', 'moksa-for-woocommerce' ) );
+		}
+		if ( '' !== $smseid && 'yes' === $order->get_meta( Keys::SMILEPAY_CALLBACK_KEYED ) ) {
+			VerifyCode::note( 'A' === $classif && '1' === $response_id ? 'card' : 'card-failed', $order, $req, $smseid );
 		}
 		// 兩張卡的結果可能同時到，排隊並重讀訂單。
 		$order = \Moksafowo\Modules\Shared\Gateways\PaidOrder::take_turn( $order );

@@ -16,16 +16,6 @@ final class WpSubscription {
 
 	private static array $created = [];
 
-	/** 結帳選的發票買受人資料；發票號碼、開立結果、折讓不在內。 */
-	private const INVOICE_BUYER = [
-		Keys::INVOICE_TYPE,
-		Keys::INVOICE_BUYER_UBN,
-		Keys::INVOICE_BUYER_NAME,
-		Keys::INVOICE_CARRIER_TYPE,
-		Keys::INVOICE_CARRIER_NUM,
-		Keys::INVOICE_LOVE_CODE,
-	];
-
 	public static function active(): bool {
 		return class_exists( Helper::class ) && class_exists( Action::class );
 	}
@@ -220,10 +210,7 @@ final class WpSubscription {
 		$sources = array_filter( [ $source ?? self::paid_before( $renewal, $subscription_id ), self::parent_order( $subscription_id ) ] );
 		foreach ( $sources as $order ) {
 			if ( '' !== (string) $order->get_meta( Keys::INVOICE_TYPE ) ) {
-				foreach ( self::INVOICE_BUYER as $key ) {
-					$renewal->update_meta_data( $key, (string) $order->get_meta( $key ) );
-				}
-				$renewal->save_meta_data();
+				Subscriptions::copy_invoice_buyer( $order, $renewal );
 				return;
 			}
 		}

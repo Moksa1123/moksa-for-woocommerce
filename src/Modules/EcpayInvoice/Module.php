@@ -91,6 +91,9 @@ final class Module extends AbstractModule {
 		if ( ! $order instanceof \WC_Order ) {
 			return;
 		}
+		if ( Operations\Issue::amount( $order ) <= 0 ) {
+			return;
+		}
 		$when = (string) get_option( 'moksafowo_ecpay_invoice_issue_when', 'paid' );
 		if ( PayOnDelivery::should_wait( $order, $when ) ) {
 			return;
@@ -153,7 +156,7 @@ final class Module extends AbstractModule {
 			$order->save();
 			return;
 		}
-		if ( \Moksafowo\Modules\Shared\Compat\LegacyOrderData::skip_auto_issue( $order ) ) {
+		if ( Operations\Issue::amount( $order ) <= 0 || \Moksafowo\Modules\Shared\Compat\LegacyOrderData::skip_auto_issue( $order ) ) {
 			return;
 		}
 		\Moksafowo\Modules\Shared\Admin\LastError::record( $order, Keys::INVOICE_LAST_ERROR, 'ecpay', Issue::run( $order ) );

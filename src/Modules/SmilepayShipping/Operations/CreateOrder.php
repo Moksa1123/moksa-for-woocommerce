@@ -98,6 +98,7 @@ final class CreateOrder {
 			}
 			$smseid = $step1['smseid'] ?? '';
 			$order->update_meta_data( Keys::SMILEPAY_SHIPPING_NO, $smseid );
+			$order->update_meta_data( Keys::SMILEPAY_SHIPPING_SENT_AMT, (string) $step1['amount'] );
 			if ( $is_tcat ) {
 				$order->update_meta_data( Keys::SMILEPAY_SHIPPING_SENT_ADDR, Receiver::address( $order ) );
 			}
@@ -433,7 +434,7 @@ final class CreateOrder {
 			'Remark'           => $order->get_customer_note(),
 		];
 
-		return ShippingRequest::request_smseid( $args );
+		return ShippingRequest::request_smseid( $args ) + [ 'amount' => $amount ];
 	}
 
 

@@ -3,7 +3,7 @@
  * 整合測試（只在本機測試站 wp eval-file）：幾個請求同時改同一份清單，不能漏掉訂單。
  *
  * 另開幾個 wp 行程在同一時刻寫入；最後一輪先放一把沒人會放開的鎖，模擬上一個請求中途死掉。
- * 退款待處理清單漏了算失敗；另外兩份清單只量數字，寫在輸出裡。
+ * 三份清單都不能漏：退款待處理、請核對這些訂單、通知彙整。
  *
  * @package Moksafowo
  */
@@ -40,9 +40,6 @@ file_put_contents(
 	<<<'PHP'
 <?php
 [ $kind, $list, $start ] = $args;
-$run = static function ( string $class, string $method, array $with ): void {
-	( new ReflectionMethod( $class, $method ) )->invokeArgs( null, $with );
-};
 while ( microtime( true ) < (float) $start ) {
 	usleep( 500 );
 }
@@ -50,18 +47,9 @@ foreach ( array_map( 'intval', explode( ',', $list ) ) as $id ) {
 	if ( 'refund' === $kind ) {
 		\Moksafowo\Refund\PendingPage::mark( $id, true );
 	} elseif ( 'review' === $kind ) {
-		$run( \Moksafowo\Modules\Shared\Gateways\PaymentReview::class, 'mark', [ $id, 'duplicate', 'T' . $id, true ] );
+		\Moksafowo\Modules\Shared\Gateways\PaymentReview::add_duplicate( wc_get_order( $id ), 'T' . $id );
 	} else {
-		$run(
-			\Moksafowo\Modules\Shared\Gateways\NoticeDigest::class,
-			'change',
-			[
-				static function ( array $rows ) use ( $id ): array {
-					$rows[ 'test' . $id ] = [ 'x' => 'y' ];
-					return $rows;
-				},
-			]
-		);
+		\Moksafowo\Modules\Shared\Gateways\NoticeDigest::late_failure( wc_get_order( $id ), 'Test' );
 	}
 }
 PHP
@@ -90,14 +78,19 @@ for ( $i = 0; $i < MOKSAFOWO_TEST_PROCS * MOKSAFOWO_TEST_EACH; $i++ ) {
 	$order->save();
 	$orders[] = $order->get_id();
 }
-$waiting = static fn(): array => as_get_scheduled_actions(
+$waiting = static fn( string $hook = PendingPage::RETRY_HOOK ): array => as_get_scheduled_actions(
 	[
-		'hook'     => PendingPage::RETRY_HOOK,
+		'hook'     => $hook,
 		'status'   => ActionScheduler_Store::STATUS_PENDING,
 		'per_page' => 200,
 	],
 	'ids'
 );
+$retry_hooks = [
+	'refund' => PendingPage::RETRY_HOOK,
+	'review' => 'moksafowo_payment_review_retry',
+	'digest' => 'moksafowo_notice_digest_retry',
+];
 
 foreach ( $lists as $kind => [ $name, $option, $lock ] ) {
 	foreach ( [ '清單還不存在', '清單已經有', '鎖一直被佔住' ] as $round => $label ) {
@@ -109,6 +102,8 @@ foreach ( $lists as $kind => [ $name, $option, $lock ] ) {
 		}
 		if ( 2 === $round ) {
 			WP_Upgrader::create_lock( $lock, 600 );
+			// 時間寫在未來，跑再久都不會被當成過期接手。
+			update_option( $lock . '.lock', time() + HOUR_IN_SECONDS, false );
 		}
 		$start = microtime( true ) + 6;
 		$procs = [];
@@ -123,18 +118,20 @@ foreach ( $lists as $kind => [ $name, $option, $lock ] ) {
 		WP_Upgrader::release_lock( $lock );
 
 		// 拿不到鎖的會改由背景補上，這裡直接跑完。
-		if ( 'refund' === $kind ) {
-			foreach ( $waiting() as $action ) {
-				ActionScheduler_QueueRunner::instance()->process_action( $action );
-			}
+		foreach ( $waiting( $retry_hooks[ $kind ] ) as $action ) {
+			ActionScheduler_QueueRunner::instance()->process_action( $action );
 		}
 
 		$want = MOKSAFOWO_TEST_PROCS * MOKSAFOWO_TEST_EACH;
-		$got  = count( $fresh( $option ) );
+		$rows = $fresh( $option );
+		$got  = count( 'digest' === $kind ? $rows['late'] ?? [] : $rows );
 		WP_CLI::log( "量測 {$name}（{$label}）：應有 {$want}，實際 {$got}" );
 		$ok( [] === array_filter( $codes ), "{$name}（{$label}）：每個行程都正常結束", [ $codes, substr( (string) file_get_contents( $child . '.log' ), -600 ) ] );
-		if ( 'refund' === $kind ) {
-			$ok( $want === $got, "{$name}（{$label}）：一張都沒漏", [ $want, $got ] );
+		$ok( $want === $got, "{$name}（{$label}）：一張都沒漏", [ $want, $got ] );
+		if ( 'digest' === $kind ) {
+			// 每張單一天只登記一次，下一輪要重新登記。
+			array_map( static fn( int $id ): bool => delete_transient( 'moksafowo_notice_late_' . $id ), $orders );
+			as_unschedule_all_actions( NoticeDigest::HOOK );
 		}
 		$before ? update_option( $option, $before, false ) : delete_option( $option );
 	}

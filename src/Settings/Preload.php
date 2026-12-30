@@ -108,6 +108,7 @@ final class Preload {
 		'moksafowo_shipping_status_moksa_shipped_enabled',
 		'moksafowo_shipping_status_moksa_store_closed_enabled',
 		'moksafowo_shipping_status_moksa_unclaimed_enabled',
+		'moksafowo_shipping_unclaimed_auto_cancel',
 		'moksafowo_shopline_payments_enabled',
 		'moksafowo_single_country_default',
 		'moksafowo_smilepay_enabled',
