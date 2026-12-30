@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.40.0
+Stable tag: 1.40.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -193,6 +193,11 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 
 == Changelog ==
 
+= 1.40.1 - 2026-12-31 =
+* Fixed: pay-on-pickup orders that were already on "Not collected" before this update are no longer cancelled automatically. If you had added the stock back to the product yourself, the stock would have been counted twice. The order now gets one note when the parcel is back with you, and you change its status yourself. This also applies to orders that reached "Not collected" while you were using 1.40.0.
+* If you already added the stock back yourself, check the stock after you change such an order to Cancelled, because WooCommerce adds it back again.
+* Orders that reach "Not collected" after this update work as before and follow the "Uncollected parcels" setting.
+
 = 1.40.0 - 2026-12-31 =
 Shipping
 * New setting: Uncollected parcels (Advanced settings, Custom order statuses). When it is on, an unpaid pay-on-pickup order is cancelled and its stock restored once the uncollected parcel is back with you. When it is off, the order stays on "Not collected" until you change it. It is on by default, as before.
@@ -237,6 +242,9 @@ Changed in earlier versions, not mentioned then
 The changelog of earlier versions is in https://plugins.svn.wordpress.org/moksa-for-woocommerce/tags/1.39.11/readme.txt
 
 == Upgrade Notice ==
+
+= 1.40.1 =
+Pay-on-pickup orders already on "Not collected" before this update are no longer cancelled automatically, so stock you added back yourself is not counted twice. Please change those orders yourself and check the stock.
 
 = 1.40.0 =
 New setting for uncollected parcels, on by default: unpaid pay-on-pickup orders are cancelled once the parcel is back with you, now also for PAYUNi, NewebPay and SmilePay. Turn it off if you prefer to change these orders yourself.

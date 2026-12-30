@@ -17,6 +17,21 @@ final class ReturnedToSeller {
 	/** 備註只寫一次。 */
 	private const NOTED = '_moksafowo_returned_to_seller_noted';
 
+	/** 訂單進入未取件時記下；沒有這個記號的未取件訂單，店家可能已自己加回庫存。 */
+	private const ENTERED = '_moksafowo_unclaimed_entered';
+
+	/** 掛在 woocommerce_before_order_object_save：跟著狀態變更同一次存檔寫入。 */
+	public static function mark_entered( $order ): void {
+		if ( $order instanceof \WC_Order && 'moksa-unclaimed' === ( $order->get_changes()['status'] ?? '' ) ) {
+			$order->update_meta_data( self::ENTERED, 'yes' );
+		}
+	}
+
+	/** 停在未取件、但不知道何時進入的訂單，不自動取消。 */
+	private static function is_untracked( \WC_Order $order ): bool {
+		return 'moksa-unclaimed' === $order->get_status() && 'yes' !== $order->get_meta( self::ENTERED );
+	}
+
 	public static function auto_cancel(): bool {
 		return 'yes' === \Moksafowo\Settings\Memo::get( self::OPTION, 'yes' );
 	}
@@ -27,7 +42,7 @@ final class ReturnedToSeller {
 	}
 
 	/**
-	 * 取貨付款未收款就取消訂單；沒開自動取消、還有別的包裹或已付款的只留備註，不自動退款。
+	 * 取貨付款未收款就取消訂單；沒開自動取消、還有別的包裹、已付款或沒有未取件記號的只留備註，不自動退款。
 	 *
 	 * @param \WC_Order $order    訂單。
 	 * @param string    $code     物流商的貨態代碼。
@@ -44,7 +59,7 @@ final class ReturnedToSeller {
 		$all_returned = ! in_array( false, $returned, true )
 			&& count( $order->get_shipping_methods() ) <= max( 1, count( $returned ) );
 		// 商家已改成完成的訂單不自動取消。
-		if ( $unpaid && $all_returned && 'completed' !== $order->get_status() && self::auto_cancel() ) {
+		if ( $unpaid && $all_returned && 'completed' !== $order->get_status() && ! self::is_untracked( $order ) && self::auto_cancel() ) {
 			$order->update_status(
 				'cancelled',
 				sprintf(

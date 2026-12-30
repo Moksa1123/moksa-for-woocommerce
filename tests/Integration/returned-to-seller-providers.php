@@ -107,6 +107,50 @@ foreach ( $cases as $name => [ $returning, $returned ] ) {
 	$returned( $again( $o ) );
 	$ok( 'moksa-unclaimed' === $again( $o )->get_status(), "{$name} 另有宅配包裹：不取消", $again( $o )->get_status() );
 }
+// 沒有未取件記號的舊單：店家可能已自己加過庫存，只提醒、不取消，之後不再補查。
+foreach ( $cases as $name => [ $returning, $returned ] ) {
+	$o = $make( 'cod' );
+	$returning( $o );
+	$o = $again( $o );
+	$ok( 'yes' === $o->get_meta( '_moksafowo_unclaimed_entered' ), "{$name} 進入未取件時有記號" );
+	$o->delete_meta_data( '_moksafowo_unclaimed_entered' );
+	$o->save();
+	wc_update_product_stock( $product->get_id(), 1, 'increase' );
+	$before = $stock();
+	$returned( $again( $o ) );
+	$returned( $again( $o ) );
+	$o = $again( $o );
+	$ok( 'moksa-unclaimed' === $o->get_status() && $stock() === $before, "{$name} 舊單賣家領回（通知兩次）：不取消、庫存不動", array( $o->get_status(), $before, $stock() ) );
+	$ok( 1 === $notes( $o, 'not cancelled automatically', '沒有自動取消' ) && ReturnedToSeller::is_settled( $o ), "{$name} 舊單：提醒一次、之後不再補查" );
+}
+$o = $make( 'cod' );
+$o->add_order_note( 'x' );
+$o->save();
+$ok( '' === (string) $again( $o )->get_meta( '_moksafowo_unclaimed_entered' ), '沒進未取件的訂單沒有記號' );
+
+// 店家在後台改成未取件：有記號，領回時照常取消。
+$before = $stock();
+$o      = $make( 'cod' );
+$o->set_status( 'moksa-unclaimed' );
+$o->save();
+Newebpay::apply( $again( $o ), '-1' );
+$ok( 'cancelled' === $again( $o )->get_status() && $stock() === $before, '店家手動改未取件後賣家領回：取消、庫存加回', array( $again( $o )->get_status(), $before, $stock() ) );
+
+// 停用自訂狀態：訂單留在原狀態、沒有記號，領回時照常取消。
+$statuses = array( \Moksafowo\Modules\Shipping\Statuses\Registrar::class, 'add_to_wc_order_statuses' );
+remove_filter( 'wc_order_statuses', $statuses );
+foreach ( array_slice( $cases, 0, 3 ) as $name => [ $returning, $returned ] ) {
+	$before = $stock();
+	$o      = $make( 'cod' );
+	$returning( $o );
+	$o = $again( $o );
+	$ok( 'processing' === $o->get_status() && '' === (string) $o->get_meta( '_moksafowo_unclaimed_entered' ), "{$name} 停用未取件狀態、退回途中：狀態不變、沒有記號", $o->get_status() );
+	$returned( $o );
+	$returned( $again( $o ) );
+	$ok( 'cancelled' === $again( $o )->get_status() && $stock() === $before, "{$name} 停用未取件狀態、賣家領回（通知兩次）：取消、庫存加回一次", array( $again( $o )->get_status(), $before, $stock() ) );
+}
+add_filter( 'wc_order_statuses', $statuses );
+
 $o = $make( 'cod', 1, 'completed' );
 Newebpay::apply( $o, '-3' );
 $ok( 'completed' === $again( $o )->get_status(), '藍新 已完成後才退貨：不改狀態', $again( $o )->get_status() );

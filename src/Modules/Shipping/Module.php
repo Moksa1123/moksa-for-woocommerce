@@ -21,6 +21,7 @@ final class Module {
 		Statuses\LegacyStatuses::init();
 		Statuses\StatusNames::init();
 		add_filter( 'woocommerce_order_get_formatted_shipping_address', [ \Moksafowo\Modules\Shared\Compat\LegacyStoreAddress::class, 'filter' ], 20, 3 );
+		add_action( 'woocommerce_before_order_object_save', [ Webhook\ReturnedToSeller::class, 'mark_entered' ] );
 		add_action( 'moksafowo_shipping_reconcile_statuses', [ Webhook\StatusReconciler::class, 'run' ] );
 		// 排程在跑排程的請求、WC 設定頁（開關在這裡改）與訂單畫面對一次就好，不必每個請求都查排程表。
 		if ( wp_doing_cron() ) {
