@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.40.1
+Stable tag: 1.40.2
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -193,6 +193,11 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 
 == Changelog ==
 
+= 1.40.2 - 2027-01-01 =
+* Fixed: when an order was split into two parcels and store pickup was not the first one, the checkout did not show the button to choose a pickup store, so the order could not be placed. This affected ECPay, NewebPay, PAYUNi and SmilePay, in both the block and the classic checkout.
+* Fixed: the SmilePay shipment for such an order can now be created when another shipping method comes first.
+* Fixed: NewebPay store pickup in the block checkout on iPhone. The store button and the chosen store disappeared after the page was reloaded or after choosing a store.
+
 = 1.40.1 - 2026-12-31 =
 * Fixed: pay-on-pickup orders that were already on "Not collected" before this update are no longer cancelled automatically. If you had added the stock back to the product yourself, the stock would have been counted twice. The order now gets one note when the parcel is back with you, and you change its status yourself. This also applies to orders that reached "Not collected" while you were using 1.40.0.
 * If you already added the stock back yourself, check the stock after you change such an order to Cancelled, because WooCommerce adds it back again.
@@ -242,6 +247,9 @@ Changed in earlier versions, not mentioned then
 The changelog of earlier versions is in https://plugins.svn.wordpress.org/moksa-for-woocommerce/tags/1.39.11/readme.txt
 
 == Upgrade Notice ==
+
+= 1.40.2 =
+Fixes the missing "choose a pickup store" button at checkout when an order is split into two parcels and store pickup is not the first one.
 
 = 1.40.1 =
 Pay-on-pickup orders already on "Not collected" before this update are no longer cancelled automatically, so stock you added back yourself is not counted twice. Please change those orders yourself and check the stock.

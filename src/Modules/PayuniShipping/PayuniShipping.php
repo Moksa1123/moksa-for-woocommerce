@@ -354,9 +354,8 @@ class PayuniShipping {
 		$is_payuni_cvs           = false;
 		$is_payuni_hd            = false;
 
-		if ( ! empty( $chosen_shipping_methods ) ) {
-			$chosen_method = $chosen_shipping_methods[0];
-			$method_id     = strpos( $chosen_method, ':' ) !== false ? explode( ':', $chosen_method )[0] : $chosen_method;
+		foreach ( array_filter( (array) $chosen_shipping_methods ) as $chosen_method ) {
+			$method_id = explode( ':', (string) $chosen_method )[0];
 
 			if ( self::is_moksafowo_payuni_shipping_cvs( $method_id ) ) {
 				$is_payuni_cvs = true;

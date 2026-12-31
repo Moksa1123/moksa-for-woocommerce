@@ -63,13 +63,10 @@
         },
 
         getSelectedShippingMethod: function() {
-            let selected = $('input[name="shipping_method[0]"]:checked').val();
-            
-            if (!selected) {
-                selected = $('input[name="shipping_method[0]"]').val();
-                this.log('Single shipping method detected:', selected);
-            }
-            
+            // 只有一種運送方式時是 hidden input；多個包裹時超商不一定排第一包。
+            const all = $('input[name^="shipping_method["]').filter(':checked, [type="hidden"]').get().map((input) => String(input.value || ''));
+            const selected = all.find((id) => id.indexOf(this.config.cvsMethodPrefix) !== -1) || all[0];
+
             this.log('Selected shipping method:', selected);
             return selected;
         },
@@ -83,7 +80,7 @@
         bindEvents: function() {
             const ns = this.config.namespace;
 
-            $(document).on(`change.${ns}`, 'input[name="shipping_method[0]"]', () => {
+            $(document).on(`change.${ns}`, 'input[name^="shipping_method["]', () => {
                 this.handleShippingMethodChange();
             });
 
@@ -181,7 +178,8 @@
                     $labelSpan.data('original-text', $labelSpan.text());
                 }
                 
-                if (shippingMethod && shippingMethod.indexOf(this.config.cvsMethodPrefix) !== -1) {
+                // 有一包是宅配就要填地址，標題照原本的。
+                if (shippingMethod && shippingMethod.indexOf(this.config.cvsMethodPrefix) !== -1 && this.allPackagesCvs()) {
                     $labelSpan.text(( moksafowo_payuni_store_selector.labels.recipient_toggle || 'Different recipient?' ));
                 } else {
                     const originalText = $labelSpan.data('original-text') || ( moksafowo_payuni_store_selector.labels.ship_to_different || 'Ship to a different address?' );

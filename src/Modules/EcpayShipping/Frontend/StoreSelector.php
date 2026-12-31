@@ -340,9 +340,17 @@ final class StoreSelector {
 		return '' === $picked || self::bare_method_id( $method_id ) === $picked;
 	}
 
+	/** 多個包裹時超商不一定排第一包。 */
 	private static function chosen_method_id(): string {
-		$chosen = WC()->session ? (array) WC()->session->get( 'chosen_shipping_methods', [] ) : [];
-		return (string) ( $chosen[0] ?? '' );
+		$chosen = WC()->session ? array_map( 'strval', (array) WC()->session->get( 'chosen_shipping_methods', [] ) ) : [];
+		$map    = Module::method_map();
+		foreach ( $chosen as $method ) {
+			$class = $map[ self::bare_method_id( $method ) ] ?? '';
+			if ( '' !== $class && is_subclass_of( $class, \Moksafowo\Modules\Shipping\Methods\AbstractCvsShippingMethod::class ) ) {
+				return $method;
+			}
+		}
+		return (string) reset( $chosen );
 	}
 
 	public static function session_store_id(): string {

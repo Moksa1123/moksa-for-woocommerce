@@ -202,9 +202,15 @@ final class StoreSelector {
 		return str_contains( $method_id, ':' ) ? (string) strstr( $method_id, ':', true ) : $method_id;
 	}
 
+	/** 多個包裹時超商不一定排第一包。 */
 	private static function chosen_method_id(): string {
-		$chosen = WC()->session ? (array) WC()->session->get( 'chosen_shipping_methods', [] ) : [];
-		return self::bare_method_id( (string) ( $chosen[0] ?? '' ) );
+		$chosen = WC()->session ? array_map( 'strval', (array) WC()->session->get( 'chosen_shipping_methods', [] ) ) : [];
+		foreach ( $chosen as $method ) {
+			if ( str_starts_with( $method, 'moksafowo_smilepay_shipping_cvs_' ) ) {
+				return self::bare_method_id( $method );
+			}
+		}
+		return self::bare_method_id( (string) reset( $chosen ) );
 	}
 
 	private static function store_matches( string $method_id ): bool {

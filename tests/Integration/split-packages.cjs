@@ -19,7 +19,7 @@ function client() {
 		return res;
 	};
 }
-const address = { first_name: '測', last_name: '試', country: 'TW', state: 'TPE', city: '中正區', postcode: '100', address_1: '一路 1 號', address_2: '', company: '', phone: '0912345678' };
+const address = { first_name: '測', last_name: '試', country: 'TW', state: 'TAIPEI CITY', city: '中正區', postcode: '100', address_1: '一路 1 號', address_2: '', company: '', phone: '0912345678' };
 
 async function block( req, methods ) {
 	const api = base + '/wp-json/wc/store/v1/';

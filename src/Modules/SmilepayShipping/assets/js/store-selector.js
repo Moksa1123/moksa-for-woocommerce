@@ -15,8 +15,12 @@
 		}
 	}
 
+	function isCvsMethod( id ) {
+		return cfg.cvs_methods.indexOf( String( id ).split( ':' )[ 0 ] ) !== -1;
+	}
+
 	function injectButton() {
-		const chosen   = window.moksafowoCvsStore.chosenMethod();
+		const chosen   = M.chosenMethod( isCvsMethod );
 		const methodId = /^moksafowo_smilepay_shipping_/.test( chosen ) ? chosen.split( ':' )[ 0 ] : '';
 		const emapUrl  = cfg.cvs_methods.indexOf( methodId ) !== -1 ? cfg.emap_urls[ methodId ] : '';
 		if ( ! emapUrl ) {
@@ -27,7 +31,7 @@
 		const picked    = cfg.selected_store || {};
 		// 7-11 選的門市不能顯示在全家底下（反之亦然）。
 		const store     = picked.id && ( ! picked.method || picked.method === methodId ) ? picked : null;
-		const host      = M.ensureHost( HOST_ID );
+		const host      = M.ensureHost( HOST_ID, isCvsMethod );
 		host.classList.add( 'moksafowo-smilepay-shipping-store' );
 		// 內容沒變就不重畫，否則會跟 MutationObserver 形成迴圈。
 		const sig = methodId + '|' + ( store ? store.id : '' );

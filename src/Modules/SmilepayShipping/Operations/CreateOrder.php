@@ -32,11 +32,7 @@ final class CreateOrder {
 			$order->update_meta_data( Keys::SMILEPAY_SHIPPING_KEYED, 'yes' );
 			$order->save();
 		}
-		$method_id = '';
-		foreach ( $order->get_shipping_methods() as $m ) {
-			$method_id = (string) $m->get_method_id();
-			break;
-		}
+		$method_id = self::method_id( $order );
 		if ( '' === $method_id ) {
 			return [
 				'ok'      => false,
@@ -117,6 +113,17 @@ final class CreateOrder {
 		return self::do_step2_tcat( $order, $smseid, $method_id );
 	}
 
+
+	/** 多個包裹時速買配那包不一定排第一個。 */
+	public static function method_id( \WC_Order $order ): string {
+		foreach ( $order->get_shipping_methods() as $line ) {
+			$method_id = (string) $line->get_method_id();
+			if ( str_starts_with( $method_id, 'moksafowo_smilepay_shipping_' ) ) {
+				return $method_id;
+			}
+		}
+		return '';
+	}
 
 	private static function reject_low_cod( \WC_Order $order, int $amount ): array {
 		return self::reject( $order, TcatCod::too_low_message( $amount ) );

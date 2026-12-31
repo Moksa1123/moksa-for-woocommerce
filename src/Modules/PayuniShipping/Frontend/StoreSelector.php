@@ -838,6 +838,17 @@ JS
 		WC()->session->set( 'chosen_shipping_methods', $clean );
 	}
 
+	/** 多個包裹時超商不一定排第一包；沒有統一超商回空字串。 */
+	public static function cvs_method_id( array $chosen ): string {
+		foreach ( $chosen as $method ) {
+			$method_id = explode( ':', (string) $method )[0];
+			if ( PayuniShipping::needs_cvs( $method_id ) ) {
+				return $method_id;
+			}
+		}
+		return '';
+	}
+
 	public static function display_store_selector_after_shipping() {
 		$chosen_methods = WC()->session->get( 'chosen_shipping_methods' );
 		PayuniShipping::log( 'display_store_selector_after_shipping fired; chosen=' . wc_print_r( $chosen_methods, true ) );
@@ -847,11 +858,10 @@ JS
 			return;
 		}
 
-		$shipping_method = $chosen_methods[0];
-		$method_id       = strpos( $shipping_method, ':' ) !== false ? explode( ':', $shipping_method )[0] : $shipping_method;
+		$method_id = self::cvs_method_id( (array) $chosen_methods );
 
-		if ( ! PayuniShipping::needs_cvs( $method_id ) ) {
-			PayuniShipping::log( 'display_store_selector: bail — needs_cvs(' . $method_id . ') false' );
+		if ( '' === $method_id ) {
+			PayuniShipping::log( 'display_store_selector: bail — no PAYUNi CVS method chosen' );
 			return;
 		}
 		PayuniShipping::log( 'display_store_selector: rendering for method=' . $method_id );

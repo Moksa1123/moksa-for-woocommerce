@@ -15,7 +15,7 @@
 	}
 
 	function chosenShippingMethod() {
-		return window.moksafowoCvsStore.chosenMethod();
+		return window.moksafowoCvsStore.chosenMethod( isCvsMethod );
 	}
 
 	function findHost() {

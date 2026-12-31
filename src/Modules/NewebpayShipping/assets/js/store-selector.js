@@ -6,7 +6,7 @@
 	const HOST_ID = 'moksafowo-newebpay-shipping-store-host';
 
 	function chosenShippingMethod() {
-		const v = window.moksafowoCvsStore.chosenMethod();
+		const v = window.moksafowoCvsStore.chosenMethod( ( id ) => isNewebPayCvs( id.split( ':' )[0] ) );
 		return /^moksafowo_newebpay_shipping_/.test( v ) ? v.split( ':' )[0] : '';
 	}
 
@@ -34,7 +34,7 @@
 	}
 
 	function renderHost( store ) {
-		const host = M.ensureHost( HOST_ID );
+		const host = M.ensureHost( HOST_ID, ( id ) => isNewebPayCvs( id.split( ':' )[0] ) );
 		host.innerHTML = M.cardHtml( {
 			store: store,
 			storeIdLabel: cfg.i18n.store_id,
@@ -141,6 +141,24 @@
 	// update_order_review 會換掉整個訂單摘要，卡片要在這個事件後重畫。
 	if ( window.jQuery ) {
 		window.jQuery( document.body ).on( 'updated_checkout updated_shipping_method', () => setTimeout( refresh, 0 ) );
+	}
+
+	// 區塊結帳載入時會重畫運送區塊，把已放上的卡片一起移除；卡片該在卻不在時補回來。
+	let checking = false;
+	function restoreHost() {
+		if ( checking ) {
+			return;
+		}
+		checking = true;
+		setTimeout( () => {
+			checking = false;
+			if ( isNewebPayCvs( chosenShippingMethod() ) && ! document.getElementById( HOST_ID ) ) {
+				refresh();
+			}
+		}, 200 );
+	}
+	if ( window.MutationObserver ) {
+		new MutationObserver( restoreHost ).observe( document.querySelector( '.wc-block-checkout, .wp-block-woocommerce-checkout, form.checkout' ) || document.body, { childList: true, subtree: true } );
 	}
 
 	if ( document.readyState === 'loading' ) {

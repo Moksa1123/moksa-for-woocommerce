@@ -57,7 +57,7 @@
 	}
 
 	function sendOpenMap() {
-		const method = M.chosenMethod();
+		const method = M.chosenMethod( isCvs );
 		if ( ! isCvs( method ) ) {
 			return;
 		}
@@ -152,7 +152,7 @@
 		document.body.classList.toggle( 'moksafowo-cvs-shipping-active', cvsActive );
 	}
 
-	// 按鈕只看第一個包裹；其他包裹改成宅配時，地址欄也要跟著回來。
+	// 有一包改成宅配時，按鈕還在，地址欄要跟著回來。
 	function watchPackages( tries ) {
 		if ( ! window.wp || ! window.wp.data || ! window.wp.data.subscribe ) {
 			// 有的最佳化外掛會把 wp.data 延後載入。
@@ -168,7 +168,7 @@
 			const now = allPackagesCvs();
 			if ( now !== last ) {
 				last = now;
-				setBodyCvsFlag( isCvs( M.chosenMethod() ) );
+				setBodyCvsFlag( isCvs( M.chosenMethod( isCvs ) ) );
 			}
 		} );
 	}
@@ -176,7 +176,7 @@
 	let renderRequestId = 0;
 	let lookingUp = ''; // 正在替哪個運送方式查門市。
 	function render() {
-		const method = M.chosenMethod();
+		const method = M.chosenMethod( isCvs );
 		if ( ! isCvs( method ) ) {
 			removeHost();
 			setBodyCvsFlag( false );
@@ -201,7 +201,7 @@
 				return;
 			}
 			lookingUp = '';
-			if ( isCvs( M.chosenMethod() ) ) {
+			if ( isCvs( M.chosenMethod( isCvs ) ) ) {
 				paint( store );
 			}
 		} );
@@ -223,7 +223,7 @@
 		let tries = 0;
 		const seekInterval = setInterval( function () {
 			tries++;
-			if ( M.chosenMethod() || tries >= 16 ) {
+			if ( M.chosenMethod( isCvs ) || tries >= 16 ) {
 				clearInterval( seekInterval );
 				render();
 			}
@@ -238,7 +238,7 @@
 			// 切換「運送／取貨」可能連卡片一起重建；每次重畫都會打 admin-ajax，所以對得上就不重畫。
 			if ( e.target.closest( '.wc-block-checkout__shipping-method-option, .wc-block-components-shipping-rates-control' ) ) {
 				setTimeout( function () {
-					if ( cfg.pick_store !== 'no' && isCvs( M.chosenMethod() ) !== !! document.getElementById( HOST_ID ) ) {
+					if ( cfg.pick_store !== 'no' && isCvs( M.chosenMethod( isCvs ) ) !== !! document.getElementById( HOST_ID ) ) {
 						render();
 					}
 				}, 600 );

@@ -117,12 +117,8 @@ final class BatchPrint {
 	}
 
 	private static function resolve_cvs_pay_subzg( \WC_Order $order ): string {
-		$method_id = '';
-		foreach ( $order->get_shipping_methods() as $m ) {
-			$method_id = (string) $m->get_method_id();
-			break;
-		}
-		$is_b2c = 'B2C' === Helper::cvs_service_type();
+		$method_id = CreateOrder::method_id( $order );
+		$is_b2c    = 'B2C' === Helper::cvs_service_type();
 		switch ( $method_id ) {
 			case 'moksafowo_smilepay_shipping_cvs_711':
 				return '7NET';
