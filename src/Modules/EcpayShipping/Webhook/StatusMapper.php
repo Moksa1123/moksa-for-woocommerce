@@ -73,17 +73,19 @@ final class StatusMapper extends AbstractStatusMapper {
 		'3031' => 'moksa-unclaimed', // 包裹已退至指定寄件門市
 		'3023' => 'moksa-unclaimed', // 賣家已取退回包裹（B2C）
 		'3310' => 'moksa-unclaimed', // 已退回寄件人（宅配 / 郵局）
+	];
 
-		// 配送失敗 / 貨件異常
-		'2033' => 'failed',             // 包裹超材，退回賣家
-		'2034' => 'failed',             // 違禁品
-		'2042' => 'failed',             // 包裹遺失，進入賠償程序
-		'3303' => 'failed',             // 投遞不成功
-		'3305' => 'failed',             // 拒收
-		'3306' => 'failed',             // 退回投遞不成功
-		'4004' => 'failed',             // 包裹遺失，進入賠償程序
-		'5001' => 'failed',             // 損壞，站所將協助退貨
-		'5002' => 'failed',             // 遺失
+	/** 配送異常：可能再投遞或退回途中，遺失則不會回來；真的退回賣家時另有代碼。 */
+	private const EXCEPTIONS = [
+		'2033', // 包裹超材，退回賣家
+		'2034', // 違禁品（退貨及罰款處理）
+		'2042', // 包裹遺失，進入賠償程序
+		'3303', // 投遞不成功
+		'3305', // 拒收
+		'3306', // 退回投遞不成功
+		'4004', // 包裹遺失，進入賠償程序
+		'5001', // 損壞，站所將協助退貨
+		'5002', // 遺失
 	];
 
 
@@ -103,6 +105,10 @@ final class StatusMapper extends AbstractStatusMapper {
 
 	protected function provider_slug(): string {
 		return 'ecpay';
+	}
+
+	protected function exception_codes(): array {
+		return self::EXCEPTIONS;
 	}
 
 	protected function returned_to_seller_codes(): array {

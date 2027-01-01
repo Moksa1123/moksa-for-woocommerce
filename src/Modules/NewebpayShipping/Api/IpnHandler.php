@@ -118,7 +118,7 @@ final class IpnHandler {
 				__( 'Tracking number', 'moksa-for-woocommerce' ) => $lgs_no,
 				__( 'Pickup store', 'moksa-for-woocommerce' )    => $store_name,
 				__( 'Status code', 'moksa-for-woocommerce' )     => $retld,
-			]
+			] + ( \Moksafowo\Modules\NewebpayShipping\Operations\StatusMapper::is_exception( $retld ) ? \Moksafowo\Modules\Shipping\Webhook\DeliveryException::note_row() : [] )
 		);
 		if ( ! \Moksafowo\Modules\NewebpayShipping\Operations\StatusMapper::apply( $order, $retld, $note ) ) {
 			$order->add_order_note( $note );

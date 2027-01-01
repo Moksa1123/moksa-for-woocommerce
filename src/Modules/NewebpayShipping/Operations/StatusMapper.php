@@ -9,7 +9,7 @@ use Moksafowo\Modules\Shipping\Webhook\ReturnedToSeller;
 
 defined( 'ABSPATH' ) || exit;
 
-/** 未取件退回途中轉未取件，異常、待處理的碼不轉訂單狀態；包裹銷毀或判賠才轉失敗。 */
+/** 未取件退回途中轉未取件，異常、待處理、判賠、銷毀的碼不轉訂單狀態。 */
 final class StatusMapper {
 
 	/** 商品已退回廠商。 */
@@ -17,6 +17,13 @@ final class StatusMapper {
 
 	/** 退回途中的碼：客人取貨後再退貨也會收到，已完成的訂單不改。 */
 	private const RETURNING = [ '-1', '-2', '-3' ];
+
+	/** 判賠、銷毀或拋棄：貨不會回到賣家手上，備註請商家處理。 */
+	private const EXCEPTIONS = [ '-7', '-10', '-11', '15' ];
+
+	public static function is_exception( string $retld ): bool {
+		return in_array( $retld, self::EXCEPTIONS, true );
+	}
 
 	/** 照貨態更新訂單狀態；回傳 true 表示狀態已變更，備註寫在狀態變更裡。 */
 	public static function apply( \WC_Order $order, string $retld, string $note = '' ): bool {
@@ -131,17 +138,17 @@ final class StatusMapper {
 			],
 			'-7'  => [
 				'label'     => __( 'Compensation claim filed or approved', 'moksa-for-woocommerce' ),
-				'wc_status' => 'failed',
+				'wc_status' => '',
 				'type'      => 'error',
 			],
 			'-10' => [
 				'label'     => __( 'Parcel destroyed or discarded', 'moksa-for-woocommerce' ),
-				'wc_status' => 'failed',
+				'wc_status' => '',
 				'type'      => 'error',
 			],
 			'-11' => [
 				'label'     => __( 'Parcel destroyed or discarded', 'moksa-for-woocommerce' ),
-				'wc_status' => 'failed',
+				'wc_status' => '',
 				'type'      => 'error',
 			],
 			'10'  => [
@@ -166,7 +173,7 @@ final class StatusMapper {
 			],
 			'15'  => [
 				'label'     => __( 'Parcel destroyed or discarded', 'moksa-for-woocommerce' ),
-				'wc_status' => 'failed',
+				'wc_status' => '',
 				'type'      => 'error',
 			],
 			'16'  => [

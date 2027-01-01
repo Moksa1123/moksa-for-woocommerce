@@ -31,6 +31,11 @@ abstract class AbstractStatusMapper {
 		return [];
 	}
 
+	/** @return string[] 配送異常的貨態代碼：不改訂單狀態，只留備註請商家處理。 */
+	protected function exception_codes(): array {
+		return [];
+	}
+
 	/** @return bool true＝已取消，不再照對應表改狀態。 */
 	private function handle_returned_to_seller( \WC_Order $order, string $code ): bool {
 		$returned = [];
@@ -93,7 +98,8 @@ abstract class AbstractStatusMapper {
 
 		$slug = $this->aggregate_slug( $order, $slug );
 
-		if ( null === $slug || $order->get_status() === $slug ) {
+		$is_exception = null === $slug && in_array( $code, $this->exception_codes(), true );
+		if ( ! $is_exception && ( null === $slug || $order->get_status() === $slug ) ) {
 			return;
 		}
 
@@ -104,16 +110,20 @@ abstract class AbstractStatusMapper {
 			'sf'     => __( 'SF Express', 'moksa-for-woocommerce' ),
 		];
 		$provider_label     = $provider_label_map[ $provider ] ?? strtoupper( $provider );
-		// 補查與手動查詢拿不到說明文字時，用目標狀態的名稱，不要印出空白。
+		// 補查與手動查詢拿不到說明文字時，用目標狀態的名稱，不要印出空白；異常沒有目標狀態，只印代碼。
 		$note = \Moksafowo\Order\Note::build(
 			/* translators: %s: provider label */
 			sprintf( __( '%s shipping status update', 'moksa-for-woocommerce' ), $provider_label ),
 			[
-				__( 'Shipping status', 'moksa-for-woocommerce' ) => '' !== $desc ? $desc : wc_get_order_status_name( $slug ),
+				__( 'Shipping status', 'moksa-for-woocommerce' ) => '' !== $desc || $is_exception ? $desc : wc_get_order_status_name( $slug ),
 				__( 'Status code', 'moksa-for-woocommerce' )     => $code,
-			]
+			] + ( $is_exception ? DeliveryException::note_row() : [] )
 		);
 		self::$noted[ $order->get_id() ] = true;
+		if ( $is_exception ) {
+			$order->add_order_note( $note );
+			return;
+		}
 		// 目標狀態被關掉時硬改，WC 會把訂單改成等待付款；已退款／取消／失敗的也只記備註。
 		if ( ! \Moksafowo\Modules\Shipping\Statuses\Registrar::is_usable( $slug )
 			|| \Moksafowo\Modules\Shipping\Statuses\StatusGuard::is_terminal( $order->get_status() ) ) {

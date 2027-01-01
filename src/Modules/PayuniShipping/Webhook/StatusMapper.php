@@ -18,10 +18,6 @@ final class StatusMapper extends AbstractStatusMapper {
 		'31'    => 'moksa-shipped',
 		'32'    => 'moksa-cvs-arrived', // 到店
 		'11'    => 'completed',         // 取貨完成
-		'33'    => 'failed',            // 配送異常
-		'43'    => 'failed',
-		'44'    => 'failed',
-		'46'    => 'failed',
 		// 退貨：未取件不自動轉已退費，退款由商家決定。
 		'51'    => 'moksa-unclaimed',
 		'51RTN' => 'moksa-unclaimed', // 賣家已領回
@@ -33,6 +29,8 @@ final class StatusMapper extends AbstractStatusMapper {
 		'81'    => 'moksa-store-closed', // 門市暫歇
 	];
 
+	/** 33 配送過程異常（可能之後照常到店）、43 賠償、44 遺失、46 逾期未領回而拋棄。 */
+	private const EXCEPTIONS = [ '33', '43', '44', '46' ];
 
 	public static function handle_legacy_action( \WC_Order $order, string $code, string $desc ): void {
 		if ( '92' === (string) $code && str_contains( (string) $desc, 'AOL' ) ) {
@@ -57,6 +55,10 @@ final class StatusMapper extends AbstractStatusMapper {
 
 	protected function provider_slug(): string {
 		return 'payuni';
+	}
+
+	protected function exception_codes(): array {
+		return self::EXCEPTIONS;
 	}
 
 	/** 56＝C2C 退貨已宅配送回賣家；51RTN＝賣家到門市領回。 */

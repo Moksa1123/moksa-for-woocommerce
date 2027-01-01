@@ -1,4 +1,4 @@
-# Copyright (C) 2026 MoksaWeb
+# Copyright (C) 2027 MoksaWeb
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-30T17:48:15+00:00\n"
-"Project-Id-Version: Moksa for WooCommerce 1.40.2\n"
+"POT-Creation-Date: 2027-01-01T03:46:21+00:00\n"
+"Project-Id-Version: Moksa for WooCommerce 1.40.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
 "X-Domain: moksa-for-woocommerce\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -4521,7 +4521,7 @@ msgstr ""
 #: src/Modules/OrderLookup/InvoiceOps.php:37
 #: src/Modules/Shared/Invoice/InvoiceNumber.php:67
 #: src/Modules/Shipping/Admin/ShipmentCreator.php:20
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:101
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:107
 #: assets/blocks/build/methods/ecpay/index.js:1
 msgid "ECPay"
 msgstr ""
@@ -6255,7 +6255,7 @@ msgstr ""
 #: src/Modules/NewebpayShipping/Frontend/StoreSelector.php:77
 #: src/Modules/PayuniShipping/Frontend/StoreSelector.php:285
 #: src/Modules/PayuniShipping/Frontend/StoreSelector.php:321
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:902
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:915
 #: src/Modules/SmilepayShipping/Frontend/StoreSelector.php:95
 msgid "Change store"
 msgstr ""
@@ -6492,7 +6492,7 @@ msgstr ""
 
 #: src/Modules/EcpayShipping/Operations/CreateOrder.php:61
 #: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:89
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:147
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:154
 msgid "The order has no items to create a shipment from."
 msgstr ""
 
@@ -6535,7 +6535,7 @@ msgstr ""
 
 #: src/Modules/EcpayShipping/Operations/CreateOrder.php:224
 #: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:161
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:234
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:241
 msgid "Could not create the shipment"
 msgstr ""
 
@@ -6560,7 +6560,7 @@ msgstr ""
 #. translators: %s: error messages
 #: src/Modules/EcpayShipping/Operations/CreateOrder.php:286
 #: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:215
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:293
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:300
 #, php-format
 msgid "Some temperature zones could not be created: %s"
 msgstr ""
@@ -6747,10 +6747,10 @@ msgid "ECPay shipping status update"
 msgstr ""
 
 #: src/Modules/EcpayShipping/Webhook/IpnHandler.php:101
-#: src/Modules/EcpayShipping/Webhook/StatusMapper.php:95
+#: src/Modules/EcpayShipping/Webhook/StatusMapper.php:97
 #: src/Modules/NewebpayShipping/Api/IpnHandler.php:117
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:132
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:112
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:118
 msgid "Shipping status"
 msgstr ""
 
@@ -6771,7 +6771,7 @@ msgstr ""
 #: src/Modules/PayuniShipping/Api/ShippingResponse.php:366
 #: src/Modules/PayuniShipping/Api/ShippingResponse.php:378
 #: src/Modules/PayuniShipping/Returns/Notice.php:84
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:113
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:119
 msgid "Status code"
 msgstr ""
 
@@ -6787,7 +6787,7 @@ msgstr ""
 msgid "ECPay shipping status found by follow-up check: status code %s"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Webhook/StatusMapper.php:94
+#: src/Modules/EcpayShipping/Webhook/StatusMapper.php:96
 msgid "ECPay could not create this shipment (status code 4444). Please create the shipment again."
 msgstr ""
 
@@ -9264,7 +9264,7 @@ msgstr ""
 
 #: src/Modules/NewebpayShipping/Frontend/StoreSelector.php:79
 #: src/Modules/PayuniShipping/Frontend/StoreSelector.php:286
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:906
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:919
 #: src/Modules/SmilepayShipping/Frontend/StoreSelector.php:96
 msgid "No pickup store chosen yet"
 msgstr ""
@@ -9454,108 +9454,108 @@ msgstr ""
 msgid "Order #%s: NewebPay has no shipment for this order. It may have been created with another merchant ID or in test mode."
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:45
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:52
 msgid "Order not yet processed"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:50
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:57
 msgid "Shipping number expired, request a new one"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:55
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:62
 msgid "Shipment cancelled"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:61
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:68
 msgid "Order being processed"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:66
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:73
 msgid "Received by the store"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:71
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:78
 msgid "Store reselected, waiting to be shipped again"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:76
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:83
 msgid "Checked in at the distribution center"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:81
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:88
 msgid "Pickup store closed, choose another store"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:87
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:94
 #: src/Modules/Shipping/Statuses/Registrar.php:70
 msgid "Arrived at the store, waiting for pickup"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:92
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:99
 #: src/Modules/SmilepayShipping/Api/IpnHandler.php:224
 msgid "Collected by the customer"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:97
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:104
 msgid "Returned to the seller"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:102
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:109
 msgid "Home delivery return requested"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:107
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:114
 msgid "Problem found at the distribution center, waiting for a reply"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:113
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:120
 msgid "Return arrived at the original store"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:118
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:125
 msgid "Return checked in at the distribution center"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:123
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:130
 msgid "Not collected, returning to the distribution center"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:128
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:135
 msgid "Not collected, about to be returned"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:133
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:140
 msgid "Compensation claim filed or approved"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:138
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:143
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:168
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:145
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:150
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:175
 msgid "Parcel destroyed or discarded"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:148
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:155
 msgid "About to be returned"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:153
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:160
 msgid "Return store closed, choose another store"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:158
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:165
 msgid "Not collected by the seller, returning to the distribution center"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:163
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:170
 msgid "Request a home delivery return"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:173
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:180
 msgid "Confirm the remittance account"
 msgstr ""
 
 #. translators: %s: NewebPay Retld status code
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:180
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:187
 #, php-format
 msgid "Unknown status (Retld %s)"
 msgstr ""
@@ -10238,7 +10238,7 @@ msgstr ""
 #: src/Modules/PayuniShipping/Settings/SettingsTab.php:14
 #: src/Modules/Shared/Invoice/InvoiceNumber.php:72
 #: src/Modules/Shipping/Admin/ShipmentCreator.php:21
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:102
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:108
 #: src/Settings/SettingsPage.php:203
 #: assets/blocks/build/methods/payuni/index.js:1
 msgid "PAYUNi"
@@ -12016,8 +12016,8 @@ msgid "Pay with the code at any 7-ELEVEN, FamilyMart, Hi-Life or OK Mart store."
 msgstr ""
 
 #: src/Modules/Payuni/Gateways/Cvs.php:55
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:862
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:871
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:875
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:884
 msgid "Convenience store"
 msgstr ""
 
@@ -12605,7 +12605,7 @@ msgstr ""
 
 #: src/Modules/PayuniShipping/Admin/OrderEdit.php:59
 #: src/Modules/PayuniShipping/Admin/OrderEdit.php:65
-#: src/Modules/PayuniShipping/PayuniShipping.php:370
+#: src/Modules/PayuniShipping/PayuniShipping.php:369
 msgid "Shipping Phone"
 msgstr ""
 
@@ -12974,7 +12974,7 @@ msgstr ""
 #: src/Modules/PayuniShipping/Frontend/StoreSelector.php:284
 #: src/Modules/PayuniShipping/Frontend/StoreSelector.php:320
 #: src/Modules/PayuniShipping/Frontend/StoreSelector.php:323
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:907
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:920
 msgid "Choose a store"
 msgstr ""
 
@@ -13071,12 +13071,12 @@ msgid "The store selection was cleared."
 msgstr ""
 
 #. translators: %s: convenience store ID
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:896
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:909
 #, php-format
 msgid "Store number: %s"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:898
+#: src/Modules/PayuniShipping/Frontend/StoreSelector.php:911
 msgid "Outlying islands"
 msgstr ""
 
@@ -13266,11 +13266,11 @@ msgstr ""
 msgid "PAYUNi home delivery labels"
 msgstr ""
 
-#: src/Modules/PayuniShipping/PayuniShipping.php:630
+#: src/Modules/PayuniShipping/PayuniShipping.php:629
 msgid "General Settings"
 msgstr ""
 
-#: src/Modules/PayuniShipping/PayuniShipping.php:631
+#: src/Modules/PayuniShipping/PayuniShipping.php:630
 msgid "Shipping Settings"
 msgstr ""
 
@@ -14322,7 +14322,7 @@ msgstr ""
 
 #: src/Modules/Sf/Admin/OrderCard.php:191
 #: src/Modules/Sf/Module.php:49
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:104
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:110
 #: src/Settings/SettingsPage.php:232
 msgid "SF Express"
 msgstr ""
@@ -16188,8 +16188,8 @@ msgstr ""
 msgid "Attributes: <code>temp_1</code> = ambient base, <code>temp_2</code> = chilled base, <code>temp_3</code> = frozen base, <code>cool</code> = added when anything needs refrigeration, <code>cool_2</code> = extra for chilled, <code>cool_3</code> = extra for frozen, <code>qty</code> = per item, <code>weight</code> = per kilogram."
 msgstr ""
 
-#: src/Modules/Shipping/Module.php:142
-#: src/Modules/Shipping/Module.php:153
+#: src/Modules/Shipping/Module.php:143
+#: src/Modules/Shipping/Module.php:154
 #: src/Modules/Shipping/Tracking/TrackingLink.php:231
 msgid "Copied"
 msgstr ""
@@ -16450,28 +16450,36 @@ msgstr ""
 msgid "Open %s tracking"
 msgstr ""
 
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:103
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:109
 msgid "Kerry TJ"
 msgstr ""
 
 #. translators: %s: provider label
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:110
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:116
 #, php-format
 msgid "%s shipping status update"
 msgstr ""
 
+#: src/Modules/Shipping/Webhook/DeliveryException.php:14
+msgid "Action needed"
+msgstr ""
+
+#: src/Modules/Shipping/Webhook/DeliveryException.php:14
+msgid "There is a problem with the delivery, and the parcel is not confirmed to be back with you. The order status and stock were not changed. Please check with the carrier, then contact the customer."
+msgstr ""
+
 #. translators: %s: shipping status code
-#: src/Modules/Shipping/Webhook/ReturnedToSeller.php:52
+#: src/Modules/Shipping/Webhook/ReturnedToSeller.php:67
 #, php-format
 msgid "The parcel was not collected and is back with the seller (status code %s). This pay-on-pickup order was never paid, so it was cancelled and the stock was restored."
 msgstr ""
 
-#: src/Modules/Shipping/Webhook/ReturnedToSeller.php:65
+#: src/Modules/Shipping/Webhook/ReturnedToSeller.php:80
 #, php-format
 msgid "The parcel is back with the seller (status code %s). This pay-on-pickup order was not cancelled automatically: please check it and change the order status yourself. The stock is only restored once the order is cancelled."
 msgstr ""
 
-#: src/Modules/Shipping/Webhook/ReturnedToSeller.php:67
+#: src/Modules/Shipping/Webhook/ReturnedToSeller.php:82
 #, php-format
 msgid "The parcel is back with the seller (status code %s). This order was already paid: please contact the customer and either refund it (tick \"Restock refunded items\") or ship it again."
 msgstr ""
@@ -17534,94 +17542,94 @@ msgstr ""
 msgid "Test mode is on but the SmilePay test credentials are empty. SmilePay no longer offers a public test account: ask your account manager for test credentials, or turn off test mode."
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:43
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:39
 msgid "This order has no SmilePay shipping method."
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:51
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:47
 msgid "First fill in a name and mobile number under WooCommerce → Moksa → SmilePay shipping → Sender details."
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:64
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:60
 msgid "That SmilePay shipping method is not recognized."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:95
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:127
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:235
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:91
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:134
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:242
 #, php-format
 msgid "The SmilePay shipment could not be created: %s"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:110
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:106
 msgid "The SmilePay shipment could not be created: no shipping serial number was returned."
 msgstr ""
 
 #. translators: 1: temp label, 2: msg
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:194
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:201
 #, php-format
 msgid "No serial number was returned for the %1$s zone: %2$s"
 msgstr ""
 
 #. translators: %s: temperature layer label
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:203
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:210
 #, php-format
 msgid "The %s shipment could not be created: no shipping serial number was returned."
 msgstr ""
 
 #. translators: 1: temp label, 2: msg
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:212
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:219
 #, php-format
 msgid "The waybill for the %1$s zone could not be fetched: %2$s"
 msgstr ""
 
 #. translators: 1: count, 2: list
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:270
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:277
 #, php-format
 msgid "SmilePay created the T-Cat shipments, split into %1$d parcels by temperature zone: %2$s"
 msgstr ""
 
 #. translators: 1: temp label, 2: smilepay order no, 3: tracking no
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:280
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:287
 #, php-format
 msgid "SmilePay created the T-Cat home delivery shipment — %1$s (serial number %2$s, waybill number %3$s)"
 msgstr ""
 
 #. translators: %s: SmilePay shipment number
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:348
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:355
 #, php-format
 msgid "Shipment record #%s was deleted from this site only. SmilePay is not notified."
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:400
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:407
 msgid "This store pickup order has no store yet. Ask the customer to choose one at checkout, or set it yourself."
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:408
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:415
 msgid "SmilePay does not offer FamilyMart bulk (B2C) shipping. Switch the store pickup type to store-to-store (C2C)."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:449
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:456
 #, php-format
 msgid "The SmilePay store pickup shipment could not be created: %s"
 msgstr ""
 
 #. translators: 1: smilepay order no, 2: pickup code
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:461
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:468
 #, php-format
 msgid "SmilePay store pickup shipment created (serial number %1$s, pickup code %2$s)"
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:487
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:494
 #, php-format
 msgid "The SmilePay T-Cat home delivery shipment could not be created: %s"
 msgstr ""
 
 #. translators: 1: smilepay order no, 2: tracking no
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:496
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:503
 #, php-format
 msgid "SmilePay T-Cat home delivery shipment created (serial number %1$s, waybill number %2$s)"
 msgstr ""
