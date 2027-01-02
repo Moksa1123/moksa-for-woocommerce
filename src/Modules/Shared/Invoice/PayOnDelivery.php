@@ -28,6 +28,12 @@ final class PayOnDelivery {
 		return (bool) apply_filters( 'moksafowo_invoice_order_is_pay_on_delivery', $is, $order );
 	}
 
+	/** 整張訂單的錢由金流商在超商收（支付連、統一金流付款頁選的取貨付款），其他物流不能再代收。 */
+	public static function is_collected_by_payment_service( \WC_Order $order ): bool {
+		return str_starts_with( (string) $order->get_payment_method(), 'moksafowo_pchomepay_cvs' )
+			|| 'yes' === $order->get_meta( \Moksafowo\Modules\PayuniShipping\Frontstage::PAY_ON_DELIVERY_FLAG );
+	}
+
 	public static function should_wait( \WC_Order $order, string $when ): bool {
 		return 'paid' === $when && self::is_pay_on_delivery( $order ) && ! $order->has_status( 'completed' );
 	}

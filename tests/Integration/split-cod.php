@@ -43,6 +43,11 @@ foreach ( array(
 	'moksafowo_newebpay_shipping_hash_iv'           => str_repeat( 'i', 16 ),
 	'moksafowo_newebpay_shipping_sender_name'       => '寄件人',
 	'moksafowo_newebpay_shipping_sender_cellphone'  => '0912345678',
+	'moksafowo_ktj_customer_no'                     => '12345678',
+	'moksafowo_ktj_sender_name'                     => '寄件人',
+	'moksafowo_ktj_sender_phone'                    => '0912345678',
+	'moksafowo_ktj_sender_postcode'                 => '100',
+	'moksafowo_ktj_sender_address'                  => '台北市中正區一路 1 號',
 	'moksafowo_smilepay_shipping_sender_name'       => '寄件人',
 	'moksafowo_smilepay_shipping_sender_phone'      => '0912345678',
 	'moksafowo_smilepay_shipping_sender_cellphone'  => '0912345678',
@@ -380,6 +385,17 @@ foreach ( $order->get_shipping_methods() as $line ) {
 }
 $built = Waybill::build( wc_get_order( $order->get_id() ), '12345678901', array( 'temperature' => '1', 'pieces' => 1, 'remark' => '', 'ship_date' => '20270105' ) );
 $ok( ! $built['ok'] && str_contains( (string) $built['error'], '1,290' ), '嘉里大榮沒有分包紀錄：不開單', $built );
+
+// 金流商在超商收整張訂單的錢：大榮那包不代收；先在網站選貨到付款的照舊。
+foreach ( array( 'moksafowo_pchomepay_cvs711', 'moksafowo_pchomepay_cvsfamily', 'moksafowo_pchomepay_cvshilife' ) as $gateway ) {
+	$order = $checkout( array( array( 'flat_rate', 60 ), array( 'moksafowo_ktj_home', 130 ) ), $items, $gateway );
+	$built = Waybill::build( $order, '12345678901', array( 'temperature' => '1', 'pieces' => 1, 'remark' => '', 'ship_date' => '20270105' ) );
+	$ok( 0 === Waybill::cod_amount( $order ) && '' === Waybill::cod_error( $order ) && $built['ok'] && '' === $built['row']['AC'], "{$gateway}：大榮不代收、可以開單", array( Waybill::cod_amount( $order ), $built ) );
+}
+$order = $checkout( array( array( 'moksafowo_ktj_home', 130 ) ), $items );
+$ok( 0 < Waybill::cod_amount( $order ), '貨到付款只有大榮一包：照收', Waybill::cod_amount( $order ) );
+$order->update_meta_data( '_moksafowo_payuni_shipping_pay_on_delivery', 'yes' );
+$ok( 0 === Waybill::cod_amount( $order ), '統一金流付款頁選了取貨付款：大榮不代收', Waybill::cod_amount( $order ) );
 
 // 結帳時用每一包的金額判斷能不能貨到付款。
 $gateways = static fn(): array => CodAmountLimit::filter( array( 'cod' => 1 ) );

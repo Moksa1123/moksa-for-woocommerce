@@ -4,6 +4,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Modules\EcpayInvoice\Operations;
 
 use Moksafowo\Modules\EcpayInvoice\Api\Helper;
+use Moksafowo\Modules\Shared\Invoice\AllowanceItem;
 use Moksafowo\Modules\Shared\Invoice\PendingAllowance;
 use Moksafowo\Order\Meta\Keys;
 
@@ -27,11 +28,7 @@ final class Allowance {
 			];
 		}
 
-		$item_name = '其他';
-		foreach ( $order->get_items() as $i ) {
-			$item_name = $i->get_name();
-			break;
-		}
+		$item_name = AllowanceItem::name( $order, $refund_id );
 
 		$data = [
 			'MerchantID'      => Helper::merchant_id(),

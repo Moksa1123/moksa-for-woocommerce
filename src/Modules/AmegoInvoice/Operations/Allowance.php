@@ -5,6 +5,7 @@ namespace Moksafowo\Modules\AmegoInvoice\Operations;
 
 use Moksafowo\Modules\AmegoInvoice\Api\Helper;
 use Moksafowo\Modules\AmegoInvoice\Api\Request;
+use Moksafowo\Modules\Shared\Invoice\AllowanceItem;
 use Moksafowo\Modules\Shared\Invoice\PendingAllowance;
 use Moksafowo\Order\Meta\Keys;
 
@@ -29,11 +30,7 @@ final class Allowance {
 			];
 		}
 
-		$item_name = '其他';
-		foreach ( $order->get_items() as $i ) {
-			$item_name = (string) $i->get_name();
-			break;
-		}
+		$item_name = AllowanceItem::name( $order, $refund_id );
 
 		// 開立時存的是 UTC，換成台灣日期。
 		$issued_at = (string) $order->get_meta( Keys::AMEGO_INVOICE_ISSUED_AT );

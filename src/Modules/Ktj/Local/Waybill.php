@@ -246,9 +246,9 @@ final class Waybill {
 		return PackageShare::for_provider( $order, Home::ID )['error'] ?? '';
 	}
 
-	/** 取貨付款（貨到付款）時，嘉里大榮代收的金額，有多種運送方式時只算這一包；其他付款方式 0。 */
+	/** 取貨付款（貨到付款）時，嘉里大榮代收的金額，有多種運送方式時只算這一包；其他付款方式、金流商已在超商收款的 0。 */
 	public static function cod_amount( \WC_Order $order ): int {
-		if ( ! PayOnDelivery::is_pay_on_delivery( $order ) ) {
+		if ( ! PayOnDelivery::is_pay_on_delivery( $order ) || PayOnDelivery::is_collected_by_payment_service( $order ) ) {
 			return 0;
 		}
 		$share = PackageShare::for_provider( $order, Home::ID );

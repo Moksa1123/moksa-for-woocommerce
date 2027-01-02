@@ -3,6 +3,7 @@ declare( strict_types=1 );
 
 namespace Moksafowo\Modules\SmilepayInvoice\Operations;
 
+use Moksafowo\Modules\Shared\Invoice\AllowanceItem;
 use Moksafowo\Modules\Shared\Invoice\PendingAllowance;
 use Moksafowo\Modules\SmilepayInvoice\Api\Helper;
 use Moksafowo\Order\Meta\Keys;
@@ -40,11 +41,7 @@ final class Allowance {
 			];
 		}
 
-		$item_name = '';
-		foreach ( $order->get_items() as $item ) {
-			$item_name = (string) $item->get_name();
-			break;
-		}
+		$item_name = AllowanceItem::name( $order, $refund_id, '' );
 
 		$now  = new \DateTimeImmutable( 'now', new \DateTimeZone( 'Asia/Taipei' ) );
 		$args = array_merge(

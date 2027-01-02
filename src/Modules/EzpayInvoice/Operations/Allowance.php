@@ -4,6 +4,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Modules\EzpayInvoice\Operations;
 
 use Moksafowo\Modules\EzpayInvoice\Api\Helper;
+use Moksafowo\Modules\Shared\Invoice\AllowanceItem;
 use Moksafowo\Modules\Shared\Invoice\PendingAllowance;
 use Moksafowo\Order\Meta\Keys;
 
@@ -36,11 +37,7 @@ final class Allowance {
 			];
 		}
 
-		$item_name = '其他';
-		foreach ( $order->get_items() as $i ) {
-			$item_name = (string) $i->get_name();
-			break;
-		}
+		$item_name = AllowanceItem::name( $order, $refund_id );
 
 		$args = [
 			'RespondType'     => 'JSON',

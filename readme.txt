@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.40.4
+Stable tag: 1.40.5
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -193,6 +193,11 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 
 == Changelog ==
 
+= 1.40.5 - 2027-01-02 =
+* Fixed: when the customer pays at the convenience store through PChomePay or the PAYUNi payment page, the whole order amount is collected there. If another parcel of the same order went by Kerry TJ, Kerry TJ was also asked to collect the full amount. It now collects nothing for these orders.
+* Please check: for such orders with a Kerry TJ parcel you have not handed over yet, check the amount on the existing waybill.
+* Fixed: when a refund issues an e-invoice allowance, the allowance now names the refunded items instead of always the first item of the order. This affects ECPay, ezPay, Amego and SmilePay invoices.
+
 = 1.40.4 - 2027-01-02 =
 * Fixed: when a cash on delivery order used two shipping methods, such as store pickup for one parcel and home delivery for the other, each carrier was asked to collect the full order total, so the customer could be charged twice. Each parcel now collects only its own items and shipping cost, and the parcels together collect the order total. This affects ECPay, NewebPay, PAYUNi, SmilePay, Kerry TJ and SF Express.
 * Changed: if the amount for each parcel cannot be worked out, for example for orders placed before this update, orders with items added in the admin, or two different methods from the same carrier, the shipment is not created and a message shows the total to collect, so you can create it in the carrier dashboard.
@@ -259,6 +264,9 @@ Changed in earlier versions, not mentioned then
 The changelog of earlier versions is in https://plugins.svn.wordpress.org/moksa-for-woocommerce/tags/1.39.11/readme.txt
 
 == Upgrade Notice ==
+
+= 1.40.5 =
+Kerry TJ no longer collects the order amount again when the customer already pays at the convenience store through PChomePay or PAYUNi. Check existing waybills of such orders that you have not handed over yet.
 
 = 1.40.4 =
 Cash on delivery orders with two shipping methods no longer ask each carrier to collect the full order total. Check the amounts on existing shipments of such orders that you have not handed over yet.

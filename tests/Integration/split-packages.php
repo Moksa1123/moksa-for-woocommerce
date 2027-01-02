@@ -36,8 +36,22 @@ file_put_contents(
 	$file,
 	<<<'PHP'
 <?php
+// 買兩件、一包一件；單價要高過黑貓的代收下限。
+add_filter( 'woocommerce_add_to_cart_quantity', static fn() => 2 );
+add_filter( 'woocommerce_product_get_price', static fn() => '500' );
 add_filter( 'woocommerce_cart_shipping_packages', static function ( $packages ) {
-	return 1 === count( $packages ) ? array( $packages[0], array( 'split_no' => 2 ) + $packages[0] ) : $packages;
+	if ( 1 !== count( $packages ) ) {
+		return $packages;
+	}
+	$one = $packages[0];
+	foreach ( $one['contents'] as $key => $row ) {
+		foreach ( array( 'quantity', 'line_total', 'line_tax', 'line_subtotal', 'line_subtotal_tax' ) as $field ) {
+			$row[ $field ] = ( $row[ $field ] ?? 0 ) / 2;
+		}
+		$one['contents'][ $key ] = $row;
+	}
+	$one['contents_cost'] = ( $one['contents_cost'] ?? 0 ) / 2;
+	return array( $one, array( 'split_no' => 2 ) + $one );
 } );
 // 藍新、統一的地圖回傳是加密的，用網址代替「顧客選好門市回來」。
 add_action( 'template_redirect', static function () {
