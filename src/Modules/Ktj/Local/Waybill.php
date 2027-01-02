@@ -3,8 +3,10 @@ declare( strict_types=1 );
 
 namespace Moksafowo\Modules\Ktj\Local;
 
+use Moksafowo\Modules\Ktj\Methods\Home;
 use Moksafowo\Modules\Ktj\Support\Bln;
 use Moksafowo\Modules\Shared\Invoice\PayOnDelivery;
+use Moksafowo\Modules\Shipping\Order\PackageShare;
 use Moksafowo\Modules\Shipping\Temp\ProductTemp;
 use Moksafowo\Order\Meta\Keys;
 
@@ -52,6 +54,10 @@ final class Waybill {
 	 * @return array{ok:bool,row?:array<string,string>,warnings?:array<int,string>,error?:string}
 	 */
 	public static function build( \WC_Order $order, string $bln, array $input ): array {
+		$error = self::cod_error( $order );
+		if ( '' !== $error ) {
+			return self::fail( $error );
+		}
 		$sender = self::sender();
 		$voided = $order->get_meta( Keys::KTJ_HISTORY );
 		return self::compose( self::receiver( $order ), $sender, $bln, $input, self::cod_amount( $order ), (string) $order->get_order_number(), is_array( $voided ) ? count( $voided ) : 0 );
@@ -235,10 +241,19 @@ final class Waybill {
 		return $out;
 	}
 
-	/** 取貨付款（貨到付款）時，嘉里大榮代收的金額；其他付款方式 0。 */
+	/** 有多種運送方式、算不出嘉里大榮這一包該收多少時的說明；可以開單時空字串。 */
+	public static function cod_error( \WC_Order $order ): string {
+		return PackageShare::for_provider( $order, Home::ID )['error'] ?? '';
+	}
+
+	/** 取貨付款（貨到付款）時，嘉里大榮代收的金額，有多種運送方式時只算這一包；其他付款方式 0。 */
 	public static function cod_amount( \WC_Order $order ): int {
 		if ( ! PayOnDelivery::is_pay_on_delivery( $order ) ) {
 			return 0;
+		}
+		$share = PackageShare::for_provider( $order, Home::ID );
+		if ( null !== $share ) {
+			return $share['amount'];
 		}
 		return max( 0, (int) round( (float) $order->get_total() - (float) $order->get_total_refunded() ) );
 	}

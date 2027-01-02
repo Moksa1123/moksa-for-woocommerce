@@ -184,6 +184,9 @@ final class Keys {
 
 	public const ITEM_TEMP = '_moksafowo_item_temp'; // 訂單品項：結帳當下的商品溫層 1 常溫、2 冷藏、3 冷凍.
 
+	public const ITEM_CART_KEY       = '_moksafowo_item_cart_key'; // 訂單品項：結帳時的購物車品項鍵，對照下面那一筆.
+	public const SHIPPING_LINE_ITEMS = '_moksafowo_shipping_line_items'; // 運送項目：拆成多包時，這一包的 [ 購物車品項鍵 => 件數 ].
+
 	public const KTJ_BLN         = '_moksafowo_ktj_bln';          // 嘉里大榮託運單號：常溫 11 碼、低溫 10 碼.
 	public const KTJ_TEMPERATURE = '_moksafowo_ktj_temperature';  // 1 常溫、2 冷藏、3 冷凍（同 KTJ Temperature）.
 	public const KTJ_STATUS      = '_moksafowo_ktj_status';       // created／voided.

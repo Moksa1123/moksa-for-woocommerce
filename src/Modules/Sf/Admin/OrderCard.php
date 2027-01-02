@@ -11,6 +11,7 @@ use Moksafowo\Modules\Sf\Shipment;
 use Moksafowo\Modules\Sf\Tracking\Routes;
 use Moksafowo\Modules\Shared\Admin\OrderInfoLayout;
 use Moksafowo\Modules\Shared\Lock;
+use Moksafowo\Modules\Shipping\Order\PackageShare;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -167,6 +168,10 @@ final class OrderCard {
 					<label><?php esc_html_e( 'Note', 'moksa-for-woocommerce' ); ?></label>
 					<input type="text" name="remark" maxlength="100">
 				</div>
+				<?php $cod_error = PackageShare::for_provider( $order, Home::ID )['error'] ?? ''; ?>
+				<?php if ( '' !== $cod_error ) : ?>
+					<p style="margin:6px 0 0;color:#b32d2e;font-size:12px;"><?php echo esc_html( $cod_error ); ?></p>
+				<?php endif; ?>
 				<p style="margin:8px 0 0;"><button type="button" class="button button-primary moksafowo-sf-create"><?php esc_html_e( 'Create waybill', 'moksa-for-woocommerce' ); ?></button></p>
 				<p style="margin:4px 0 0;color:#64748b;font-size:12px;"><?php esc_html_e( 'One waybill carries one parcel. Leave cash on delivery at 0 when the order is already paid.', 'moksa-for-woocommerce' ); ?></p>
 			<?php endif; ?>

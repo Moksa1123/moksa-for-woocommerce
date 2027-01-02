@@ -126,27 +126,12 @@ final class Module extends AbstractModule {
 		if ( function_exists( 'is_add_payment_method_page' ) && is_add_payment_method_page() ) {
 			return $gateways;
 		}
-		$method = '';
-		$total  = 0.0;
-		// 訂單付款頁看訂單本身的運送方式和金額，工作階段裡可能是舊的選擇。
-		if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-pay' ) ) {
-			$order = wc_get_order( absint( get_query_var( 'order-pay' ) ) );
-			if ( $order instanceof \WC_Order ) {
-				foreach ( $order->get_shipping_methods() as $item ) {
-					$method = (string) $item->get_method_id();
-					break;
-				}
-				$total = (float) $order->get_total();
+		foreach ( \Moksafowo\Modules\Shipping\Frontend\CodPackages::amounts() as $method => $amount ) {
+			if ( str_starts_with( $method, 'moksafowo_smilepay_shipping_tcat' )
+				&& Support\TcatCod::too_low( (int) ceil( $amount ) )
+				&& apply_filters( 'moksafowo_smilepay_tcat_hide_low_cod', true ) ) {
+				unset( $gateways['cod'] );
 			}
-		} else {
-			$chosen = (array) WC()->session->get( 'chosen_shipping_methods', [] );
-			$method = (string) ( $chosen[0] ?? '' );
-			$total  = WC()->cart ? (float) WC()->cart->get_total( 'edit' ) : 0.0;
-		}
-		if ( str_starts_with( $method, 'moksafowo_smilepay_shipping_tcat' )
-			&& Support\TcatCod::too_low( (int) ceil( $total ) )
-			&& apply_filters( 'moksafowo_smilepay_tcat_hide_low_cod', true ) ) {
-			unset( $gateways['cod'] );
 		}
 		return $gateways;
 	}

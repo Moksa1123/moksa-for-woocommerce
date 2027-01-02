@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2027-01-01T03:46:21+00:00\n"
-"Project-Id-Version: Moksa for WooCommerce 1.40.3\n"
+"POT-Creation-Date: 2027-01-02T05:30:39+00:00\n"
+"Project-Id-Version: Moksa for WooCommerce 1.40.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
 "X-Domain: moksa-for-woocommerce\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -272,7 +272,7 @@ msgstr ""
 #: src/Modules/Payuni/Embed/Embed.php:395
 #: src/Modules/Payuni/PayuniPayment.php:220
 #: src/Modules/PayuniShipping/Operations/PrintProxy.php:89
-#: src/Modules/Sf/Admin/OrderCard.php:241
+#: src/Modules/Sf/Admin/OrderCard.php:246
 #: src/Modules/Shared/Admin/PaymentQuery.php:51
 #: src/Modules/Shared/Gateways/PaymentReview.php:395
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:344
@@ -2758,8 +2758,8 @@ msgstr ""
 
 #: src/Modules/AiAssistant/Module.php:81
 #: src/Modules/CustomerService/Module.php:118
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:406
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:461
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:415
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:470
 msgid "Send"
 msgstr ""
 
@@ -4017,7 +4017,7 @@ msgstr ""
 #: src/Modules/OrderLookup/ShipmentRecordOps.php:144
 #: src/Modules/OrderLookup/TrackingLookup.php:56
 #: src/Modules/OrderLookup/UpdateOrderStatus.php:57
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:188
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:197
 #: src/Modules/PayuniShipping/Operations/PrintProxy.php:96
 #: src/Modules/PayuniShipping/Returns/Admin.php:316
 #: src/Modules/Shared/Admin/PaymentQuery.php:56
@@ -4521,7 +4521,7 @@ msgstr ""
 #: src/Modules/OrderLookup/InvoiceOps.php:37
 #: src/Modules/Shared/Invoice/InvoiceNumber.php:67
 #: src/Modules/Shipping/Admin/ShipmentCreator.php:20
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:107
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:117
 #: assets/blocks/build/methods/ecpay/index.js:1
 msgid "ECPay"
 msgstr ""
@@ -6482,97 +6482,97 @@ msgstr ""
 msgid "ECPay home delivery labels"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:26
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:27
 msgid "This order does not use ECPay shipping."
 msgstr ""
 
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:38
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:39
 msgid "Unsupported shipping type."
 msgstr ""
 
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:61
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:89
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:154
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:70
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:100
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:167
 msgid "The order has no items to create a shipment from."
 msgstr ""
 
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:70
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:68
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:79
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:69
 #: src/Modules/SmilepayShipping/Frontend/StoreSelector.php:154
 msgid "No pickup store has been chosen yet."
 msgstr ""
 
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:80
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:89
 msgid "Chunghwa Post cannot collect cash on delivery. Change the payment method or the shipping method before creating the shipment."
 msgstr ""
 
 #. translators: 1: temp label, 2: c2c|b2c
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:110
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:119
 #, php-format
 msgid "The %1$s zone (%2$s merchant account) has no credentials set."
 msgstr ""
 
 #. translators: 1: temp label, 2: error message
 #. translators: 1: temp label, 2: msg
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:150
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:134
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:159
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:145
 #, php-format
 msgid "The %1$s shipment could not be created: %2$s"
 msgstr ""
 
 #. translators: 1: temp label, 2: msg, 3: code
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:170
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:188
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:179
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:197
 #, php-format
 msgid "The %1$s shipment could not be created: %2$s (status code %3$s)"
 msgstr ""
 
 #. translators: %s: 溫層列表
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:217
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:226
 #, php-format
 msgid "The shipments for this order already exist (%s), so nothing was booked again. To rebuild them all, delete the existing records first."
 msgstr ""
 
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:224
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:161
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:241
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:233
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:172
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:254
 msgid "Could not create the shipment"
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:225
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:234
 #, php-format
 msgid "None of the ECPay shipments could be created: %s"
 msgstr ""
 
 #. translators: 1: count, 2: list of records
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:268
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:277
 #, php-format
 msgid "ECPay shipments created, split into %1$d parcels by temperature zone: %2$s"
 msgstr ""
 
 #. translators: 1: logistics id, 2: rtn_msg
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:278
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:287
 #, php-format
 msgid "ECPay shipment created — shipping ID %1$s (%2$s)"
 msgstr ""
 
 #. translators: %s: error messages
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:286
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:215
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:300
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:297
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:230
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:314
 #, php-format
 msgid "Some temperature zones could not be created: %s"
 msgstr ""
 
 #. translators: %s: 溫層列表
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:293
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:304
 #, php-format
 msgid "Zones that already had shipments were skipped to avoid booking twice: %s"
 msgstr ""
 
 #. translators: %s: AllPayLogisticsID
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:484
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:495
 #, php-format
 msgid "Shipment record #%s was deleted from this site only. ECPay is not notified."
 msgstr ""
@@ -6750,7 +6750,7 @@ msgstr ""
 #: src/Modules/EcpayShipping/Webhook/StatusMapper.php:97
 #: src/Modules/NewebpayShipping/Api/IpnHandler.php:117
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:132
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:118
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:128
 msgid "Shipping status"
 msgstr ""
 
@@ -6771,7 +6771,7 @@ msgstr ""
 #: src/Modules/PayuniShipping/Api/ShippingResponse.php:366
 #: src/Modules/PayuniShipping/Api/ShippingResponse.php:378
 #: src/Modules/PayuniShipping/Returns/Notice.php:84
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:119
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:129
 msgid "Status code"
 msgstr ""
 
@@ -7014,16 +7014,16 @@ msgid "Select the orders to print first."
 msgstr ""
 
 #: src/Modules/Ktj/Admin/BulkPrint.php:68
-#: src/Modules/Ktj/Admin/OrderCard.php:274
-#: src/Modules/Sf/Admin/OrderCard.php:282
+#: src/Modules/Ktj/Admin/OrderCard.php:278
+#: src/Modules/Sf/Admin/OrderCard.php:287
 msgid "Allow pop-ups for this site to open the label."
 msgstr ""
 
 #: src/Modules/Ktj/Admin/BulkPrint.php:69
-#: src/Modules/Ktj/Admin/OrderCard.php:271
+#: src/Modules/Ktj/Admin/OrderCard.php:275
 #: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:61
 #: src/Modules/PayuniShipping/Returns/Admin.php:62
-#: src/Modules/Sf/Admin/OrderCard.php:280
+#: src/Modules/Sf/Admin/OrderCard.php:285
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:62
 #: src/Modules/Shared/Invoice/OrderListColumn.php:75
 #: src/Modules/Shipping/Admin/ListCreateButton.php:118
@@ -7056,12 +7056,12 @@ msgid "Kerry TJ could not be reached, or the API account is wrong. Please check 
 msgstr ""
 
 #: src/Modules/Ktj/Admin/OrderCard.php:51
-#: src/Modules/Sf/Admin/OrderCard.php:95
+#: src/Modules/Sf/Admin/OrderCard.php:96
 msgid "The delivery status has been updated."
 msgstr ""
 
 #: src/Modules/Ktj/Admin/OrderCard.php:52
-#: src/Modules/Sf/Admin/OrderCard.php:96
+#: src/Modules/Sf/Admin/OrderCard.php:97
 msgid "No new delivery status yet."
 msgstr ""
 
@@ -7070,12 +7070,12 @@ msgid "Created by an external system"
 msgstr ""
 
 #: src/Modules/Ktj/Admin/OrderCard.php:83
-#: src/Modules/Sf/Admin/OrderCard.php:123
+#: src/Modules/Sf/Admin/OrderCard.php:124
 msgid "Created"
 msgstr ""
 
 #: src/Modules/Ktj/Admin/OrderCard.php:84
-#: src/Modules/Ktj/Admin/OrderCard.php:242
+#: src/Modules/Ktj/Admin/OrderCard.php:243
 msgid "Ship date"
 msgstr ""
 
@@ -7085,17 +7085,17 @@ msgstr ""
 
 #: src/Modules/Ktj/Admin/OrderCard.php:86
 #: src/Modules/Ktj/Admin/OrderCard.php:124
-#: src/Modules/Ktj/Admin/OrderCard.php:240
+#: src/Modules/Ktj/Admin/OrderCard.php:241
 msgid "Pieces"
 msgstr ""
 
 #: src/Modules/Ktj/Admin/OrderCard.php:97
-#: src/Modules/Sf/Admin/OrderCard.php:136
+#: src/Modules/Sf/Admin/OrderCard.php:137
 msgid "Delivery status:"
 msgstr ""
 
 #: src/Modules/Ktj/Admin/OrderCard.php:101
-#: src/Modules/Sf/Admin/OrderCard.php:141
+#: src/Modules/Sf/Admin/OrderCard.php:142
 msgid "Check delivery status now"
 msgstr ""
 
@@ -7129,7 +7129,7 @@ msgstr ""
 
 #: src/Modules/Ktj/Admin/OrderCard.php:126
 #: src/Modules/Payuni/Api/PaymentRequest.php:351
-#: src/Modules/Sf/Admin/OrderCard.php:167
+#: src/Modules/Sf/Admin/OrderCard.php:168
 msgid "Note"
 msgstr ""
 
@@ -7147,12 +7147,12 @@ msgid "The Kerry TJ waybill of this order has been voided."
 msgstr ""
 
 #: src/Modules/Ktj/Admin/OrderCard.php:139
-#: src/Modules/Sf/Admin/OrderCard.php:170
+#: src/Modules/Sf/Admin/OrderCard.php:175
 msgid "Create waybill"
 msgstr ""
 
 #: src/Modules/Ktj/Admin/OrderCard.php:150
-#: src/Modules/Sf/Admin/OrderCard.php:146
+#: src/Modules/Sf/Admin/OrderCard.php:147
 msgid "Waiting for confirmation"
 msgstr ""
 
@@ -7186,39 +7186,39 @@ msgstr ""
 msgid "Kerry TJ Logistics"
 msgstr ""
 
-#: src/Modules/Ktj/Admin/OrderCard.php:231
+#: src/Modules/Ktj/Admin/OrderCard.php:232
 #: src/Modules/PayuniShipping/Returns/Admin.php:218
 msgid "Temperature"
 msgstr ""
 
-#: src/Modules/Ktj/Admin/OrderCard.php:234
+#: src/Modules/Ktj/Admin/OrderCard.php:235
 msgid "Choose a temperature"
 msgstr ""
 
-#: src/Modules/Ktj/Admin/OrderCard.php:244
+#: src/Modules/Ktj/Admin/OrderCard.php:245
 msgid "Note on the label"
 msgstr ""
 
 #. translators: %s: amount
-#: src/Modules/Ktj/Admin/OrderCard.php:253
+#: src/Modules/Ktj/Admin/OrderCard.php:257
 #, php-format
 msgid "Kerry TJ collects %s on delivery (pay on delivery)."
 msgstr ""
 
-#: src/Modules/Ktj/Admin/OrderCard.php:272
+#: src/Modules/Ktj/Admin/OrderCard.php:276
 msgid "Void this waybill? Kerry TJ has no void API: do not hand the parcel to the driver, and throw away its label. The number will not be used again."
 msgstr ""
 
-#: src/Modules/Ktj/Admin/OrderCard.php:273
-#: src/Modules/Ktj/Local/Waybill.php:103
+#: src/Modules/Ktj/Admin/OrderCard.php:277
+#: src/Modules/Ktj/Local/Waybill.php:109
 msgid "The label can only print about 20 characters of the note. Please shorten it."
 msgstr ""
 
-#: src/Modules/Ktj/Admin/OrderCard.php:275
+#: src/Modules/Ktj/Admin/OrderCard.php:279
 msgid "Ask Kerry TJ to pick this parcel up from the customer and bring it back? This uses one number from your ambient range."
 msgstr ""
 
-#: src/Modules/Ktj/Admin/OrderCard.php:276
+#: src/Modules/Ktj/Admin/OrderCard.php:280
 msgid "Register this number to the order? Only do this after you have found it in the Kerry TJ system."
 msgstr ""
 
@@ -7260,7 +7260,7 @@ msgid "Delivery status"
 msgstr ""
 
 #: src/Modules/Ktj/Local/Actions.php:64
-#: src/Modules/Ktj/Local/Waybill.php:177
+#: src/Modules/Ktj/Local/Waybill.php:183
 msgid "Kerry TJ only picks up ambient parcels for returns."
 msgstr ""
 
@@ -7373,7 +7373,7 @@ msgid "Kerry TJ could not produce the label: %s"
 msgstr ""
 
 #: src/Modules/Ktj/Local/Actions.php:415
-#: src/Modules/Sf/Admin/OrderCard.php:250
+#: src/Modules/Sf/Admin/OrderCard.php:255
 msgid "This order is being processed in another window. Please wait a moment and reload the page."
 msgstr ""
 
@@ -7390,8 +7390,8 @@ msgstr ""
 
 #: src/Modules/Ktj/Local/Actions.php:510
 #: src/Modules/Ktj/Local/Actions.php:627
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:268
-#: src/Modules/Sf/Admin/OrderCard.php:246
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:277
+#: src/Modules/Sf/Admin/OrderCard.php:251
 #: src/Modules/Shipping/Admin/CvsStoreEditor.php:262
 #: src/Modules/Shipping/Admin/CvsStoreEditor.php:291
 msgid "Order not found."
@@ -7428,59 +7428,59 @@ msgstr ""
 msgid "Kerry TJ waybill %1$s (%2$s) was created on this site."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Waybill.php:85
-#: src/Modules/Ktj/Local/Waybill.php:170
+#: src/Modules/Ktj/Local/Waybill.php:91
+#: src/Modules/Ktj/Local/Waybill.php:176
 msgid "Fill in the customer number and the sender name, phone, postcode and address in the Kerry TJ settings first."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Waybill.php:88
+#: src/Modules/Ktj/Local/Waybill.php:94
 msgid "The order is missing the recipient name, address or phone."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Waybill.php:91
+#: src/Modules/Ktj/Local/Waybill.php:97
 msgid "The order needs a 3-digit (or longer) Taiwan postcode for the shipping address."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Waybill.php:94
+#: src/Modules/Ktj/Local/Waybill.php:100
 msgid "The waybill number does not match the temperature."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Waybill.php:97
-#: src/Modules/Ktj/Local/Waybill.php:180
+#: src/Modules/Ktj/Local/Waybill.php:103
+#: src/Modules/Ktj/Local/Waybill.php:186
 #: src/Modules/Ktj/Shipment.php:152
 msgid "pieces must be a whole number from 1 to 999."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Waybill.php:100
+#: src/Modules/Ktj/Local/Waybill.php:106
 #: src/Modules/Ktj/Shipment.php:128
 msgid "ship_date must be a date in yyyyMMdd format."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Waybill.php:106
+#: src/Modules/Ktj/Local/Waybill.php:112
 msgid "The recipient name is longer than 30 characters, which Kerry TJ does not accept. Please shorten it on the order."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Waybill.php:109
+#: src/Modules/Ktj/Local/Waybill.php:115
 msgid "The shipping address is longer than 100 characters, which Kerry TJ does not accept. Please shorten it on the order."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Waybill.php:112
+#: src/Modules/Ktj/Local/Waybill.php:118
 msgid "Kerry TJ collects at most NT$50,000 on delivery; this order is over that amount."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Waybill.php:117
+#: src/Modules/Ktj/Local/Waybill.php:123
 msgid "The label only prints the first 16 characters of the recipient name."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Waybill.php:120
+#: src/Modules/Ktj/Local/Waybill.php:126
 msgid "The label only prints the first 60 characters of the address."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Waybill.php:174
+#: src/Modules/Ktj/Local/Waybill.php:180
 msgid "The order is missing the recipient name, address, phone or postcode."
 msgstr ""
 
-#: src/Modules/Ktj/Local/Waybill.php:184
+#: src/Modules/Ktj/Local/Waybill.php:190
 msgid "The pickup note can be at most 100 characters."
 msgstr ""
 
@@ -7635,7 +7635,7 @@ msgid "Password"
 msgstr ""
 
 #: src/Modules/Ktj/Settings/SettingsTab.php:164
-#: src/Modules/Sf/Admin/OrderCard.php:117
+#: src/Modules/Sf/Admin/OrderCard.php:118
 msgid "Test environment"
 msgstr ""
 
@@ -9363,56 +9363,56 @@ msgstr ""
 msgid "For convenience store pickup, please enter a mobile number starting with 09 (10 digits) so the store can text you when the parcel arrives."
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:23
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:24
 msgid "This order has no pickup store. Ask the customer to choose one, or set it yourself."
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:49
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:61
 msgid "First fill in a name and phone number under WooCommerce → Moksa → NewebPay shipping → Sender details."
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:63
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:75
 msgid "NewebPay only creates pickup-without-payment shipments for orders paid through NewebPay. This order was paid another way, so use cash on pickup or another shipping service."
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:64
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:76
 msgid "The customer chose to pay at store pickup on the NewebPay payment page, so this order cannot be sent as a pickup-without-payment shipment. Manage its shipment in the NewebPay merchant dashboard."
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:65
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:77
 msgid "This order has been fully refunded, so there is nothing to collect at pickup and NewebPay cannot create a shipment for it."
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:66
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:78
 msgid "This order has nothing to pay. NewebPay only ships orders paid through NewebPay or paid at pickup, so use another shipping service."
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:67
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:79
 msgid "The NewebPay payment for this order has not been completed, so a pickup-without-payment shipment cannot be created yet."
 msgstr ""
 
 #. translators: %s: error
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:122
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:134
 #, php-format
 msgid "The NewebPay shipment could not be created: %s"
 msgstr ""
 
 #. translators: 1: shipping tracking number, 2: logistics service type
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:146
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:158
 #, php-format
 msgid "NewebPay shipment created — tracking number %1$s (service type %2$s)"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:183
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:196
 msgid "It has been linked to this order again. Reload the page to print or track it."
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:188
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:201
 msgid "NewebPay already has a shipment for this payment and accepts only one per payment. Check it, or change its store, in the NewebPay merchant dashboard."
 msgstr ""
 
 #. translators: %s: shipping tracking number
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:192
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:205
 #, php-format
 msgid "NewebPay already has shipment %s for this payment and accepts only one per payment. To change its store or cancel it, use the NewebPay merchant dashboard."
 msgstr ""
@@ -10238,7 +10238,7 @@ msgstr ""
 #: src/Modules/PayuniShipping/Settings/SettingsTab.php:14
 #: src/Modules/Shared/Invoice/InvoiceNumber.php:72
 #: src/Modules/Shipping/Admin/ShipmentCreator.php:21
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:108
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:118
 #: src/Settings/SettingsPage.php:203
 #: assets/blocks/build/methods/payuni/index.js:1
 msgid "PAYUNi"
@@ -12679,121 +12679,130 @@ msgid "Download label"
 msgstr ""
 
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:193
-#: src/Modules/Sf/Admin/OrderCard.php:140
+#: src/Modules/Sf/Admin/OrderCard.php:141
 msgid "Print label"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:105
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:106
 msgid "The PAYUNi shipping type is not set"
 msgstr ""
 
+#. translators: %s: error message
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:120
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:79
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:89
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:173
+#, php-format
+msgid "None of the PAYUNi shipments could be created: %s"
+msgstr ""
+
 #. translators: 1: PAYUNi status code, 2: error message
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:131
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:139
 #, php-format
 msgid "PAYUNi could not create the shipment: %1$s (%2$s)"
 msgstr ""
 
 #. translators: %s: PAYUNi ship trade number
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:158
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:166
 #, php-format
 msgid "PAYUNi shipment created, tracking number %s"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:161
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:170
 msgid "PAYUNi could not create the shipment:"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:168
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:246
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:309
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:476
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:177
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:255
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:318
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:485
 #: src/Modules/PayuniShipping/Returns/Admin.php:248
 #: src/Modules/PayuniShipping/Returns/Admin.php:293
 msgid "Permission denied."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:174
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:252
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:183
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:261
 #: src/Modules/PayuniShipping/Returns/Admin.php:251
 #: src/Modules/PayuniShipping/Returns/Admin.php:296
 msgid "Invalid security token sent."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:181
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:259
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:315
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:483
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:190
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:268
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:324
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:492
 msgid "Missing Ajax Parameter."
 msgstr ""
 
 #. translators: 1: status, 2: lgs status code, 3: description
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:204
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:213
 #, php-format
 msgid "PAYUNi tracking result: %1$s — %2$s %3$s"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:281
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:290
 msgid "Invalid package spec for this goods type."
 msgstr ""
 
 #. translators: %s: package spec label (e.g. 60cm / 90cm)
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:298
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:307
 #, php-format
 msgid "The parcel size is now %s"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:302
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:311
 msgid "Package spec updated successfully."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:312
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:479
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:321
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:488
 msgid "Invalid security token."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:328
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:337
 msgid "Unsupported shipping service."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:338
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:347
 msgid "No such Orders"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:398
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:453
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:407
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:462
 msgid "Sending the print request…"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:491
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:500
 msgid "Unsupported Ship Type"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:500
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:509
 msgid "Cant find Order."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:551
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:560
 msgid "Download shipping label"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:552
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:561
 msgid "Downloading the PAYUNi shipping label…"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:577
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:581
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:586
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:590
 #: src/Modules/PayuniShipping/Returns/Api.php:125
 msgid "PAYUNi returned an unexpected response."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:630
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:639
 #, php-format
 msgid "PAYUNi could not create the shipment: %s"
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:665
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:674
 #, php-format
 msgid "The PAYUNi shipment lookup failed: %s"
 msgstr ""
@@ -13158,43 +13167,36 @@ msgstr ""
 msgid "T-Cat frozen"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:58
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:59
 msgid "This is not a PAYUNi unified method order."
 msgstr ""
 
-#. translators: %s: error message
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:78
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:162
-#, php-format
-msgid "None of the PAYUNi shipments could be created: %s"
-msgstr ""
-
 #. translators: %s: package amount
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:102
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:113
 #, php-format
 msgid "Cash on pickup only works for parcels between NT$30 and NT$20,000, but one parcel of this order is NT$%s. Change the payment or shipping method, or create the shipment manually."
 msgstr ""
 
 #. translators: 1: temperature zone, 2: PAYUNi shipping ID, 3: sender code
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:187
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:198
 #, php-format
 msgid "%1$s — shipping ID %2$s, sender code %3$s"
 msgstr ""
 
 #. translators: 1: count, 2: list
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:196
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:207
 #, php-format
 msgid "PAYUNi created the T-Cat shipments, split into %1$d parcels by temperature zone: %2$s"
 msgstr ""
 
 #. translators: 1: temp label, 2: PAYUNi ship trade no, 3: pickup no
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:206
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:217
 #, php-format
 msgid "PAYUNi created the T-Cat home delivery shipment — %1$s (shipping ID %2$s, pickup number %3$s)"
 msgstr ""
 
 #. translators: %s: PAYUNi shipment trade number
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:308
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:323
 #, php-format
 msgid "Shipment record #%s was deleted from this site only. PAYUNi is not notified."
 msgstr ""
@@ -13734,7 +13736,7 @@ msgid "7-ELEVEN personal shipping: dropped off at the store by the seller"
 msgstr ""
 
 #: src/Modules/PayuniShipping/Settings/SettingsTab.php:154
-#: src/Modules/Sf/Admin/OrderCard.php:206
+#: src/Modules/Sf/Admin/OrderCard.php:211
 msgid "In transit"
 msgstr ""
 
@@ -14263,96 +14265,96 @@ msgstr ""
 msgid "Credit card, including instalments"
 msgstr ""
 
-#: src/Modules/Sf/Admin/OrderCard.php:59
-#: src/Modules/Sf/Shipment.php:242
+#: src/Modules/Sf/Admin/OrderCard.php:60
+#: src/Modules/Sf/Shipment.php:243
 msgid "This order has no active SF Express waybill."
 msgstr ""
 
-#: src/Modules/Sf/Admin/OrderCard.php:63
+#: src/Modules/Sf/Admin/OrderCard.php:64
 msgid "The recipient phone is needed to look up the route."
 msgstr ""
 
-#: src/Modules/Sf/Admin/OrderCard.php:75
+#: src/Modules/Sf/Admin/OrderCard.php:76
 msgid "SF Express did not return the route. Route look-up must be enabled for your application on the Open Platform; until then the status arrives through pushes."
 msgstr ""
 
-#: src/Modules/Sf/Admin/OrderCard.php:124
+#: src/Modules/Sf/Admin/OrderCard.php:125
 msgid "Reference"
 msgstr ""
 
-#: src/Modules/Sf/Admin/OrderCard.php:125
-#: src/Modules/Sf/Admin/OrderCard.php:163
+#: src/Modules/Sf/Admin/OrderCard.php:126
+#: src/Modules/Sf/Admin/OrderCard.php:164
 msgid "Cash on delivery"
 msgstr ""
 
-#: src/Modules/Sf/Admin/OrderCard.php:126
-#: src/Modules/Sf/Admin/OrderCard.php:165
+#: src/Modules/Sf/Admin/OrderCard.php:127
+#: src/Modules/Sf/Admin/OrderCard.php:166
 msgid "Insured value"
 msgstr ""
 
-#: src/Modules/Sf/Admin/OrderCard.php:142
+#: src/Modules/Sf/Admin/OrderCard.php:143
 msgid "Cancel waybill"
 msgstr ""
 
 #. translators: %s: reference sent to SF Express
-#: src/Modules/Sf/Admin/OrderCard.php:150
+#: src/Modules/Sf/Admin/OrderCard.php:151
 #, php-format
 msgid "SF Express did not confirm reference %s. Send it again: if SF Express already has it, the existing waybill is linked instead of creating a second one."
 msgstr ""
 
-#: src/Modules/Sf/Admin/OrderCard.php:155
+#: src/Modules/Sf/Admin/OrderCard.php:156
 msgid "Send again"
 msgstr ""
 
-#: src/Modules/Sf/Admin/OrderCard.php:156
+#: src/Modules/Sf/Admin/OrderCard.php:157
 msgid "Cancel request"
 msgstr ""
 
-#: src/Modules/Sf/Admin/OrderCard.php:160
+#: src/Modules/Sf/Admin/OrderCard.php:161
 msgid "The SF Express waybill of this order has been cancelled."
 msgstr ""
 
-#: src/Modules/Sf/Admin/OrderCard.php:171
+#: src/Modules/Sf/Admin/OrderCard.php:176
 msgid "One waybill carries one parcel. Leave cash on delivery at 0 when the order is already paid."
 msgstr ""
 
-#: src/Modules/Sf/Admin/OrderCard.php:176
+#: src/Modules/Sf/Admin/OrderCard.php:181
 msgid "Cancelled waybills"
 msgstr ""
 
-#: src/Modules/Sf/Admin/OrderCard.php:191
+#: src/Modules/Sf/Admin/OrderCard.php:196
 #: src/Modules/Sf/Module.php:49
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:110
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:120
 #: src/Settings/SettingsPage.php:232
 msgid "SF Express"
 msgstr ""
 
-#: src/Modules/Sf/Admin/OrderCard.php:202
+#: src/Modules/Sf/Admin/OrderCard.php:207
 msgid "No update yet"
 msgstr ""
 
-#: src/Modules/Sf/Admin/OrderCard.php:205
+#: src/Modules/Sf/Admin/OrderCard.php:210
 msgid "Picked up"
 msgstr ""
 
-#: src/Modules/Sf/Admin/OrderCard.php:207
+#: src/Modules/Sf/Admin/OrderCard.php:212
 msgid "Out for delivery"
 msgstr ""
 
-#: src/Modules/Sf/Admin/OrderCard.php:208
+#: src/Modules/Sf/Admin/OrderCard.php:213
 #: src/Modules/SmilepayShipping/Api/IpnHandler.php:160
 msgid "Delivered"
 msgstr ""
 
-#: src/Modules/Sf/Admin/OrderCard.php:209
+#: src/Modules/Sf/Admin/OrderCard.php:214
 msgid "Delivery exception"
 msgstr ""
 
-#: src/Modules/Sf/Admin/OrderCard.php:210
+#: src/Modules/Sf/Admin/OrderCard.php:215
 msgid "Returning to sender"
 msgstr ""
 
-#: src/Modules/Sf/Admin/OrderCard.php:281
+#: src/Modules/Sf/Admin/OrderCard.php:286
 msgid "Cancel this SF Express waybill? Do not hand the parcel to the courier afterwards."
 msgstr ""
 
@@ -14539,94 +14541,94 @@ msgstr ""
 msgid "Delivery exceptions and parcels on their way back only add an order note. When the parcel is back with you, an unpaid cash-on-delivery order is cancelled and its stock restored; a paid order gets a note for you to refund or reship. The status never moves backwards."
 msgstr ""
 
-#: src/Modules/Sf/Shipment.php:76
+#: src/Modules/Sf/Shipment.php:77
 msgid "This order already has an active SF Express waybill. Cancel it first to create a new one."
 msgstr ""
 
 #. translators: %s: list of missing settings
-#: src/Modules/Sf/Shipment.php:81
-#: src/Modules/Sf/Shipment.php:179
+#: src/Modules/Sf/Shipment.php:82
+#: src/Modules/Sf/Shipment.php:180
 #, php-format
 msgid "Fill in these SF Express settings first: %s"
 msgstr ""
 
 #. translators: %s: waybill number
-#: src/Modules/Sf/Shipment.php:143
+#: src/Modules/Sf/Shipment.php:144
 #, php-format
 msgid "SF Express waybill %s has been created."
 msgstr ""
 
 #. translators: %s: customer order number sent to SF Express
-#: src/Modules/Sf/Shipment.php:154
+#: src/Modules/Sf/Shipment.php:155
 #, php-format
 msgid "SF Express did not confirm the waybill for reference %s (no answer or system busy). Use \"Send again\" on the order page: if SF Express already received it, the existing waybill is linked instead of creating a new one."
 msgstr ""
 
-#: src/Modules/Sf/Shipment.php:156
+#: src/Modules/Sf/Shipment.php:157
 msgid "SF Express did not confirm the waybill. It has been noted on the order; press \"Send again\" in a moment."
 msgstr ""
 
-#: src/Modules/Sf/Shipment.php:174
+#: src/Modules/Sf/Shipment.php:175
 msgid "This order has no SF Express waybill to cancel."
 msgstr ""
 
-#: src/Modules/Sf/Shipment.php:204
+#: src/Modules/Sf/Shipment.php:205
 #, php-format
 msgid "SF Express did not cancel the waybill (it may already have been picked up): %s"
 msgstr ""
 
-#: src/Modules/Sf/Shipment.php:205
+#: src/Modules/Sf/Shipment.php:206
 msgid "SF Express could not be reached to confirm the cancellation. Please try again later."
 msgstr ""
 
-#: src/Modules/Sf/Shipment.php:225
+#: src/Modules/Sf/Shipment.php:226
 #, php-format
 msgid "SF Express waybill %s was cancelled."
 msgstr ""
 
-#: src/Modules/Sf/Shipment.php:227
+#: src/Modules/Sf/Shipment.php:228
 #, php-format
 msgid "The unconfirmed SF Express request %s was cancelled."
 msgstr ""
 
-#: src/Modules/Sf/Shipment.php:231
+#: src/Modules/Sf/Shipment.php:232
 msgid "The SF Express waybill has been cancelled."
 msgstr ""
 
-#: src/Modules/Sf/Shipment.php:263
-#: src/Modules/Sf/Shipment.php:292
-#: src/Modules/Sf/Shipment.php:327
+#: src/Modules/Sf/Shipment.php:264
+#: src/Modules/Sf/Shipment.php:293
+#: src/Modules/Sf/Shipment.php:328
 msgid "SF Express is still preparing the label. Please try again in a minute."
 msgstr ""
 
-#: src/Modules/Sf/Shipment.php:280
+#: src/Modules/Sf/Shipment.php:281
 msgid "The SF Express label could not be downloaded."
 msgstr ""
 
 #. translators: %s: waybill number
-#: src/Modules/Sf/Shipment.php:377
+#: src/Modules/Sf/Shipment.php:378
 #, php-format
 msgid "SF Express waybill %s was created."
 msgstr ""
 
 #. translators: %s: order number
-#: src/Modules/Sf/Shipment.php:410
+#: src/Modules/Sf/Shipment.php:411
 #: src/Modules/Tappay/Gateways/AbstractDeviceWalletGateway.php:336
 #: src/Modules/Tappay/Gateways/AbstractWalletGateway.php:273
 #, php-format
 msgid "Order %s"
 msgstr ""
 
-#: src/Modules/Sf/Shipment.php:421
+#: src/Modules/Sf/Shipment.php:426
 msgid "SF Express could not be reached or did not answer. Please try again later."
 msgstr ""
 
-#: src/Modules/Sf/Shipment.php:424
+#: src/Modules/Sf/Shipment.php:429
 msgid "The SF Express API credentials are incomplete or not valid. Please check the settings."
 msgstr ""
 
 #. translators: %s: message or code from SF Express
-#: src/Modules/Sf/Shipment.php:428
+#: src/Modules/Sf/Shipment.php:433
 #, php-format
 msgid "SF Express did not accept the request: %s"
 msgstr ""
@@ -16188,10 +16190,28 @@ msgstr ""
 msgid "Attributes: <code>temp_1</code> = ambient base, <code>temp_2</code> = chilled base, <code>temp_3</code> = frozen base, <code>cool</code> = added when anything needs refrigeration, <code>cool_2</code> = extra for chilled, <code>cool_3</code> = extra for frozen, <code>qty</code> = per item, <code>weight</code> = per kilogram."
 msgstr ""
 
-#: src/Modules/Shipping/Module.php:143
-#: src/Modules/Shipping/Module.php:154
+#: src/Modules/Shipping/Module.php:145
+#: src/Modules/Shipping/Module.php:156
 #: src/Modules/Shipping/Tracking/TrackingLink.php:231
 msgid "Copied"
+msgstr ""
+
+#. translators: %s: amount
+#: src/Modules/Shipping/Order/PackageShare.php:63
+#, php-format
+msgid "This cash on delivery order uses more than one shipping method from the same carrier, so the shipments cannot be created here. Create them in the carrier dashboard, and make sure all parcels together collect NT$%s."
+msgstr ""
+
+#. translators: %s: amount
+#: src/Modules/Shipping/Order/PackageShare.php:74
+#, php-format
+msgid "This cash on delivery order has more than one shipping method, and the amount each parcel should collect cannot be worked out. Create the shipments in the carrier dashboard, and make sure all parcels together collect NT$%s."
+msgstr ""
+
+#. translators: 1: amount this carrier collects, 2: amount to collect for the whole order
+#: src/Modules/Shipping/Order/PackageShare.php:181
+#, php-format
+msgid "This order has more than one shipping method. This carrier collects NT$%1$s of the NT$%2$s due; the other parcels collect the rest."
 msgstr ""
 
 #. translators: %s: product names
@@ -16450,12 +16470,12 @@ msgstr ""
 msgid "Open %s tracking"
 msgstr ""
 
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:109
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:119
 msgid "Kerry TJ"
 msgstr ""
 
 #. translators: %s: provider label
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:116
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:126
 #, php-format
 msgid "%s shipping status update"
 msgstr ""
@@ -16482,6 +16502,16 @@ msgstr ""
 #: src/Modules/Shipping/Webhook/ReturnedToSeller.php:82
 #, php-format
 msgid "The parcel is back with the seller (status code %s). This order was already paid: please contact the customer and either refund it (tick \"Restock refunded items\") or ship it again."
+msgstr ""
+
+#: src/Modules/Shipping/Webhook/ReturnedToSeller.php:101
+#, php-format
+msgid "The uncollected parcel is on its way back to you by home delivery (status code %s). It has not arrived yet, so the order was not cancelled and the stock was not changed. Once you have the parcel, cancel the order to restore the stock."
+msgstr ""
+
+#: src/Modules/Shipping/Webhook/ReturnedToSeller.php:103
+#, php-format
+msgid "The uncollected parcel is on its way back to you by home delivery (status code %s). This order was already paid: once you have the parcel, contact the customer and either refund it (tick \"Restock refunded items\") or ship it again."
 msgstr ""
 
 #: src/Modules/ShoplinePayments/Api/Client.php:58
@@ -17506,130 +17536,134 @@ msgstr ""
 msgid "SmilePay convenience store pickup"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Module.php:169
+#: src/Modules/SmilepayShipping/Module.php:154
 msgid "SmilePay 7-ELEVEN pickup"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Module.php:170
+#: src/Modules/SmilepayShipping/Module.php:155
 msgid "SmilePay FamilyMart pickup"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Module.php:188
+#: src/Modules/SmilepayShipping/Module.php:173
 msgid "SmilePay convenience store labels"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Module.php:199
+#: src/Modules/SmilepayShipping/Module.php:184
 msgid "SmilePay T-Cat home delivery"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Module.php:200
+#: src/Modules/SmilepayShipping/Module.php:185
 msgid "SmilePay T-Cat ambient"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Module.php:201
+#: src/Modules/SmilepayShipping/Module.php:186
 msgid "SmilePay T-Cat chilled"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Module.php:202
+#: src/Modules/SmilepayShipping/Module.php:187
 msgid "SmilePay T-Cat frozen"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Module.php:215
+#: src/Modules/SmilepayShipping/Module.php:200
 msgid "SmilePay T-Cat labels"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:27
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:28
 msgid "Test mode is on but the SmilePay test credentials are empty. SmilePay no longer offers a public test account: ask your account manager for test credentials, or turn off test mode."
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:39
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:40
 msgid "This order has no SmilePay shipping method."
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:47
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:48
 msgid "First fill in a name and mobile number under WooCommerce → Moksa → SmilePay shipping → Sender details."
 msgstr ""
 
 #: src/Modules/SmilepayShipping/Operations/CreateOrder.php:60
+msgid "There is nothing to collect for this parcel, so it cannot be sent as cash on delivery. Create this shipment in the SmilePay dashboard."
+msgstr ""
+
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:72
 msgid "That SmilePay shipping method is not recognized."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:91
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:134
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:242
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:103
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:147
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:255
 #, php-format
 msgid "The SmilePay shipment could not be created: %s"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:106
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:119
 msgid "The SmilePay shipment could not be created: no shipping serial number was returned."
 msgstr ""
 
 #. translators: 1: temp label, 2: msg
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:201
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:214
 #, php-format
 msgid "No serial number was returned for the %1$s zone: %2$s"
 msgstr ""
 
 #. translators: %s: temperature layer label
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:210
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:223
 #, php-format
 msgid "The %s shipment could not be created: no shipping serial number was returned."
 msgstr ""
 
 #. translators: 1: temp label, 2: msg
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:219
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:232
 #, php-format
 msgid "The waybill for the %1$s zone could not be fetched: %2$s"
 msgstr ""
 
 #. translators: 1: count, 2: list
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:277
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:290
 #, php-format
 msgid "SmilePay created the T-Cat shipments, split into %1$d parcels by temperature zone: %2$s"
 msgstr ""
 
 #. translators: 1: temp label, 2: smilepay order no, 3: tracking no
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:287
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:300
 #, php-format
 msgid "SmilePay created the T-Cat home delivery shipment — %1$s (serial number %2$s, waybill number %3$s)"
 msgstr ""
 
 #. translators: %s: SmilePay shipment number
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:355
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:369
 #, php-format
 msgid "Shipment record #%s was deleted from this site only. SmilePay is not notified."
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:407
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:421
 msgid "This store pickup order has no store yet. Ask the customer to choose one at checkout, or set it yourself."
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:415
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:429
 msgid "SmilePay does not offer FamilyMart bulk (B2C) shipping. Switch the store pickup type to store-to-store (C2C)."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:456
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:469
 #, php-format
 msgid "The SmilePay store pickup shipment could not be created: %s"
 msgstr ""
 
 #. translators: 1: smilepay order no, 2: pickup code
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:468
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:481
 #, php-format
 msgid "SmilePay store pickup shipment created (serial number %1$s, pickup code %2$s)"
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:494
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:507
 #, php-format
 msgid "The SmilePay T-Cat home delivery shipment could not be created: %s"
 msgstr ""
 
 #. translators: 1: smilepay order no, 2: tracking no
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:503
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:516
 #, php-format
 msgid "SmilePay T-Cat home delivery shipment created (serial number %1$s, waybill number %2$s)"
 msgstr ""

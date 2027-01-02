@@ -6,6 +6,7 @@ namespace Moksafowo\Modules\Sf;
 use Moksafowo\Modules\Sf\Api\Client;
 use Moksafowo\Modules\Sf\Api\Payloads;
 use Moksafowo\Modules\Sf\Api\Result;
+use Moksafowo\Modules\Shipping\Order\PackageShare;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -411,8 +412,12 @@ final class Shipment {
 		];
 	}
 
-	/** 代收金額預設：貨到付款的訂單收訂單總額（整數）。 */
+	/** 代收金額預設：貨到付款的訂單收訂單總額（整數）；有多種運送方式時只收順豐這一包，算不出來就留 0 由店家填。 */
 	public static function default_cod( \WC_Order $order ): int {
+		$share = PackageShare::for_provider( $order, Methods\Home::ID );
+		if ( null !== $share ) {
+			return $share['amount'];
+		}
 		return 'cod' === $order->get_payment_method() ? (int) round( (float) $order->get_total() ) : 0;
 	}
 

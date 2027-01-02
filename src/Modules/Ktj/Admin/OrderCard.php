@@ -226,6 +226,7 @@ final class OrderCard {
 		$date    = $active && '' !== (string) $s['ship_date'] ? (string) $s['ship_date'] : wp_date( 'Ymd' );
 		$date    = substr( $date, 0, 4 ) . '-' . substr( $date, 4, 2 ) . '-' . substr( $date, 6, 2 );
 		$cod     = Waybill::cod_amount( $order );
+		$error   = Waybill::cod_error( $order );
 		?>
 		<div class="moksafowo-ktj-form" style="display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center;margin-top:6px;font-size:12px;">
 			<label><?php esc_html_e( 'Temperature', 'moksa-for-woocommerce' ); ?></label>
@@ -244,6 +245,9 @@ final class OrderCard {
 			<label><?php esc_html_e( 'Note on the label', 'moksa-for-woocommerce' ); ?></label>
 			<input type="text" name="remark" value="<?php echo esc_attr( $remark ); ?>" data-max="<?php echo esc_attr( (string) Waybill::REMARK_MAX ); ?>">
 		</div>
+		<?php if ( '' !== $error ) : ?>
+			<p style="margin:6px 0 0;color:#b32d2e;font-size:12px;"><?php echo esc_html( $error ); ?></p>
+		<?php endif; ?>
 		<?php if ( $cod > 0 ) : ?>
 			<p style="margin:6px 0 0;font-size:12px;">
 				<?php

@@ -40,6 +40,8 @@ final class Module {
 		add_shortcode( 'moksafowo_addfee', [ AddFee::class, 'render' ] );
 		// 傳統結帳和區塊結帳都會觸發。
 		add_action( 'woocommerce_checkout_create_order_line_item', [ ProductTemp::class, 'remember' ], 10, 4 );
+		add_action( 'woocommerce_checkout_create_order_line_item', [ Order\PackageShare::class, 'remember_item' ], 10, 2 );
+		add_action( 'woocommerce_checkout_create_order_shipping_item', [ Order\PackageShare::class, 'remember_package' ], 10, 3 );
 		add_filter( 'wcs_renewal_order_created', [ ProductTemp::class, 'forget' ] );
 		add_filter( 'subscrpt_before_saving_renewal_order', [ ProductTemp::class, 'forget' ] );
 		if ( ! \Moksafowo\Support\RequestScope::is_admin_page() ) {

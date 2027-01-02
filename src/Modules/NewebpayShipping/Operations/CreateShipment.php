@@ -5,6 +5,7 @@ namespace Moksafowo\Modules\NewebpayShipping\Operations;
 
 use Moksafowo\Modules\NewebpayShipping\Api\Helper;
 use Moksafowo\Modules\NewebpayShipping\Api\ShippingRequest;
+use Moksafowo\Modules\Shipping\Order\PackageShare;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -29,6 +30,17 @@ final class CreateShipment {
 		$is_cod    = 'cod' === $order->get_payment_method();
 		// 扣掉已退款；沒錢要收時不能用取貨付款，否則顧客會被多收。
 		$due = (int) ceil( (float) $order->get_total() - (float) $order->get_total_refunded() );
+		// 有多種運送方式時，只代收藍新這一包的金額。
+		$share = PackageShare::for_provider( $order, 'moksafowo_newebpay_shipping_' );
+		if ( null !== $share ) {
+			if ( '' !== $share['error'] ) {
+				return [
+					'ok'      => false,
+					'message' => $share['error'],
+				];
+			}
+			$due = $share['amount'];
+		}
 		if ( $is_cod && $due <= 0 ) {
 			$is_cod = false;
 		}
@@ -90,7 +102,7 @@ final class CreateShipment {
 			// 不付款時 Amt 只是報值，上限 20,000；取貨付款是實收金額。
 			'Amt'             => $is_cod ? $due : min( 20000, max( 1, $due ) ),
 			'NotifyURL'       => home_url( '/wc-api/moksafowo_newebpay_shipping_status' ),
-			'ItemDesc'        => mb_substr( self::build_item_desc( $order ), 0, 50 ),
+			'ItemDesc'        => mb_substr( self::build_item_desc( $order, $share ), 0, 50 ),
 			'LgsType'         => $lgs_type,
 			'ShipType'        => $ship_type,
 			'SenderName'      => mb_substr( $sender_name, 0, 10 ),
@@ -148,6 +160,7 @@ final class CreateShipment {
 				$lgs_type
 			)
 		);
+		PackageShare::add_note( $order, $share );
 		$order->save();
 
 		return [
@@ -227,10 +240,12 @@ final class CreateShipment {
 		return '' !== $mtn ? [ $mtn, '' ] : [ '', 'unpaid' ];
 	}
 
-	private static function build_item_desc( \WC_Order $order ): string {
+	private static function build_item_desc( \WC_Order $order, ?array $share ): string {
 		$items = [];
-		foreach ( $order->get_items() as $item ) {
-			$items[] = $item->get_name();
+		foreach ( $order->get_items() as $item_id => $item ) {
+			if ( null === $share || isset( $share['items'][ $item_id ] ) ) {
+				$items[] = $item->get_name();
+			}
 		}
 		$desc = implode( ',', $items );
 		return '' !== $desc ? $desc : '訂單 #' . $order->get_id();

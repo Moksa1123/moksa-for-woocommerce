@@ -32,7 +32,7 @@ final class SmilepayTcatCodMinTest extends TestCase {
 
 		// 單一溫層：擋在取號之前。
 		$gate = strpos( $src, 'TcatCod::too_low( $due )' );
-		$step = strpos( $src, 'self::do_step1_request_smseid( $order, $is_cvs, $method_id )' );
+		$step = strpos( $src, 'self::do_step1_request_smseid( $order, $is_cvs, $method_id, $share )' );
 		$this->assertNotFalse( $gate );
 		$this->assertLessThan( $step, $gate );
 

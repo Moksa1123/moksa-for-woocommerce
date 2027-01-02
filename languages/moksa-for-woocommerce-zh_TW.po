@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Moksa for WooCommerce\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
-"PO-Revision-Date: 2027-01-01 00:00+0800\n"
+"PO-Revision-Date: 2027-01-02 00:00+0800\n"
 "Last-Translator: Moksa <support@moksaweb.com>\n"
 "Language-Team: Traditional Chinese (Taiwan)\n"
 "Language: zh_TW\n"
@@ -273,7 +273,7 @@ msgstr "不存在的提示樣板：%s"
 #: src/Modules/Payuni/Embed/Embed.php:395
 #: src/Modules/Payuni/PayuniPayment.php:220
 #: src/Modules/PayuniShipping/Operations/PrintProxy.php:89
-#: src/Modules/Sf/Admin/OrderCard.php:241
+#: src/Modules/Sf/Admin/OrderCard.php:246
 #: src/Modules/Shared/Admin/PaymentQuery.php:51
 #: src/Modules/Shared/Gateways/PaymentReview.php:395
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:344
@@ -2759,8 +2759,8 @@ msgstr "例如：待出貨有幾筆?"
 
 #: src/Modules/AiAssistant/Module.php:81
 #: src/Modules/CustomerService/Module.php:118
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:406
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:461
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:415
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:470
 msgid "Send"
 msgstr "送出"
 
@@ -4018,7 +4018,7 @@ msgstr "%s 訂單"
 #: src/Modules/OrderLookup/ShipmentRecordOps.php:144
 #: src/Modules/OrderLookup/TrackingLookup.php:56
 #: src/Modules/OrderLookup/UpdateOrderStatus.php:57
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:188
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:197
 #: src/Modules/PayuniShipping/Operations/PrintProxy.php:96
 #: src/Modules/PayuniShipping/Returns/Admin.php:316
 #: src/Modules/Shared/Admin/PaymentQuery.php:56
@@ -4522,7 +4522,7 @@ msgstr "使用台灣 Pay / 玉山 Wallet 等 TWQR 聯盟錢包掃碼付款。"
 #: src/Modules/OrderLookup/InvoiceOps.php:37
 #: src/Modules/Shared/Invoice/InvoiceNumber.php:67
 #: src/Modules/Shipping/Admin/ShipmentCreator.php:20
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:107
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:117
 #: assets/blocks/build/methods/ecpay/index.js:1
 msgid "ECPay"
 msgstr "綠界"
@@ -6483,97 +6483,97 @@ msgstr "綠界 超商標籤"
 msgid "ECPay home delivery labels"
 msgstr "綠界 宅配標籤"
 
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:26
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:27
 msgid "This order does not use ECPay shipping."
 msgstr "此訂單不是綠界物流。"
 
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:38
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:39
 msgid "Unsupported shipping type."
 msgstr "不支援的物流型別。"
 
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:61
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:89
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:154
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:70
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:100
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:167
 msgid "The order has no items to create a shipment from."
 msgstr "訂單沒有商品可建立物流單。"
 
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:70
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:68
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:79
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:69
 #: src/Modules/SmilepayShipping/Frontend/StoreSelector.php:154
 msgid "No pickup store has been chosen yet."
 msgstr "尚未選擇取貨門市。"
 
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:80
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:89
 msgid "Chunghwa Post cannot collect cash on delivery. Change the payment method or the shipping method before creating the shipment."
 msgstr "中華郵政不能代收貨款，請先更改付款方式或運送方式再建立物流單。"
 
 #. translators: 1: temp label, 2: c2c|b2c
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:110
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:119
 #, php-format
 msgid "The %1$s zone (%2$s merchant account) has no credentials set."
 msgstr "溫層 %1$s（%2$s 商號）尚未設定憑證。"
 
 #. translators: 1: temp label, 2: error message
 #. translators: 1: temp label, 2: msg
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:150
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:134
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:159
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:145
 #, php-format
 msgid "The %1$s shipment could not be created: %2$s"
 msgstr "溫層 %1$s 建立失敗：%2$s"
 
 #. translators: 1: temp label, 2: msg, 3: code
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:170
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:188
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:179
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:197
 #, php-format
 msgid "The %1$s shipment could not be created: %2$s (status code %3$s)"
 msgstr "溫層 %1$s 建立失敗：%2$s（狀態碼 %3$s）"
 
 #. translators: %s: 溫層列表
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:217
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:226
 #, php-format
 msgid "The shipments for this order already exist (%s), so nothing was booked again. To rebuild them all, delete the existing records first."
 msgstr "此訂單物流單已建立（%s），未重複下單。如需整批重建，請先刪除既有記錄後再建立。"
 
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:224
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:161
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:241
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:233
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:172
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:254
 msgid "Could not create the shipment"
 msgstr "建單失敗"
 
 #. translators: %s: error message
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:225
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:234
 #, php-format
 msgid "None of the ECPay shipments could be created: %s"
 msgstr "綠界物流單全數建立失敗：%s"
 
 #. translators: 1: count, 2: list of records
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:268
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:277
 #, php-format
 msgid "ECPay shipments created, split into %1$d parcels by temperature zone: %2$s"
 msgstr "綠界物流單建立成功（多溫層拆 %1$d 包）：%2$s"
 
 #. translators: 1: logistics id, 2: rtn_msg
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:278
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:287
 #, php-format
 msgid "ECPay shipment created — shipping ID %1$s (%2$s)"
 msgstr "綠界物流單建立成功 — 物流編號 %1$s（%2$s）"
 
 #. translators: %s: error messages
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:286
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:215
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:300
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:297
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:230
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:314
 #, php-format
 msgid "Some temperature zones could not be created: %s"
 msgstr "部分溫層建單失敗：%s"
 
 #. translators: %s: 溫層列表
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:293
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:304
 #, php-format
 msgid "Zones that already had shipments were skipped to avoid booking twice: %s"
 msgstr "已略過既有溫層避免重複下單：%s"
 
 #. translators: %s: AllPayLogisticsID
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:484
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:495
 #, php-format
 msgid "Shipment record #%s was deleted from this site only. ECPay is not notified."
 msgstr "已從網站刪除物流單記錄 #%s（綠界端不會收到通知，僅刪除本地紀錄）"
@@ -6751,7 +6751,7 @@ msgstr "綠界物流貨態回傳"
 #: src/Modules/EcpayShipping/Webhook/StatusMapper.php:97
 #: src/Modules/NewebpayShipping/Api/IpnHandler.php:117
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:132
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:118
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:128
 msgid "Shipping status"
 msgstr "物流狀態"
 
@@ -6772,7 +6772,7 @@ msgstr "綠界物流編號"
 #: src/Modules/PayuniShipping/Api/ShippingResponse.php:366
 #: src/Modules/PayuniShipping/Api/ShippingResponse.php:378
 #: src/Modules/PayuniShipping/Returns/Notice.php:84
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:119
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:129
 msgid "Status code"
 msgstr "狀態碼"
 
@@ -7015,16 +7015,16 @@ msgid "Select the orders to print first."
 msgstr "請先勾選要列印的訂單。"
 
 #: src/Modules/Ktj/Admin/BulkPrint.php:68
-#: src/Modules/Ktj/Admin/OrderCard.php:274
-#: src/Modules/Sf/Admin/OrderCard.php:282
+#: src/Modules/Ktj/Admin/OrderCard.php:278
+#: src/Modules/Sf/Admin/OrderCard.php:287
 msgid "Allow pop-ups for this site to open the label."
 msgstr "請允許這個網站開啟彈出視窗，才能開啟標籤。"
 
 #: src/Modules/Ktj/Admin/BulkPrint.php:69
-#: src/Modules/Ktj/Admin/OrderCard.php:271
+#: src/Modules/Ktj/Admin/OrderCard.php:275
 #: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:61
 #: src/Modules/PayuniShipping/Returns/Admin.php:62
-#: src/Modules/Sf/Admin/OrderCard.php:280
+#: src/Modules/Sf/Admin/OrderCard.php:285
 #: src/Modules/Shared/Compat/LegacyOrderCards.php:62
 #: src/Modules/Shared/Invoice/OrderListColumn.php:75
 #: src/Modules/Shipping/Admin/ListCreateButton.php:118
@@ -7057,12 +7057,12 @@ msgid "Kerry TJ could not be reached, or the API account is wrong. Please check 
 msgstr "連不上嘉里大榮，或 API 帳號密碼不對。請檢查設定，稍後再試。"
 
 #: src/Modules/Ktj/Admin/OrderCard.php:51
-#: src/Modules/Sf/Admin/OrderCard.php:95
+#: src/Modules/Sf/Admin/OrderCard.php:96
 msgid "The delivery status has been updated."
 msgstr "貨況已更新。"
 
 #: src/Modules/Ktj/Admin/OrderCard.php:52
-#: src/Modules/Sf/Admin/OrderCard.php:96
+#: src/Modules/Sf/Admin/OrderCard.php:97
 msgid "No new delivery status yet."
 msgstr "目前還沒有新的貨況。"
 
@@ -7071,12 +7071,12 @@ msgid "Created by an external system"
 msgstr "由外部系統開單"
 
 #: src/Modules/Ktj/Admin/OrderCard.php:83
-#: src/Modules/Sf/Admin/OrderCard.php:123
+#: src/Modules/Sf/Admin/OrderCard.php:124
 msgid "Created"
 msgstr "開單時間"
 
 #: src/Modules/Ktj/Admin/OrderCard.php:84
-#: src/Modules/Ktj/Admin/OrderCard.php:242
+#: src/Modules/Ktj/Admin/OrderCard.php:243
 msgid "Ship date"
 msgstr "出貨日"
 
@@ -7086,17 +7086,17 @@ msgstr "出貨單號"
 
 #: src/Modules/Ktj/Admin/OrderCard.php:86
 #: src/Modules/Ktj/Admin/OrderCard.php:124
-#: src/Modules/Ktj/Admin/OrderCard.php:240
+#: src/Modules/Ktj/Admin/OrderCard.php:241
 msgid "Pieces"
 msgstr "件數"
 
 #: src/Modules/Ktj/Admin/OrderCard.php:97
-#: src/Modules/Sf/Admin/OrderCard.php:136
+#: src/Modules/Sf/Admin/OrderCard.php:137
 msgid "Delivery status:"
 msgstr "貨況："
 
 #: src/Modules/Ktj/Admin/OrderCard.php:101
-#: src/Modules/Sf/Admin/OrderCard.php:141
+#: src/Modules/Sf/Admin/OrderCard.php:142
 msgid "Check delivery status now"
 msgstr "立即查詢貨況"
 
@@ -7130,7 +7130,7 @@ msgstr "申請退貨取件"
 
 #: src/Modules/Ktj/Admin/OrderCard.php:126
 #: src/Modules/Payuni/Api/PaymentRequest.php:351
-#: src/Modules/Sf/Admin/OrderCard.php:167
+#: src/Modules/Sf/Admin/OrderCard.php:168
 msgid "Note"
 msgstr "說明"
 
@@ -7148,12 +7148,12 @@ msgid "The Kerry TJ waybill of this order has been voided."
 msgstr "這張訂單的嘉里大榮託運單已作廢。"
 
 #: src/Modules/Ktj/Admin/OrderCard.php:139
-#: src/Modules/Sf/Admin/OrderCard.php:170
+#: src/Modules/Sf/Admin/OrderCard.php:175
 msgid "Create waybill"
 msgstr "建立託運單"
 
 #: src/Modules/Ktj/Admin/OrderCard.php:150
-#: src/Modules/Sf/Admin/OrderCard.php:146
+#: src/Modules/Sf/Admin/OrderCard.php:147
 msgid "Waiting for confirmation"
 msgstr "等待確認"
 
@@ -7187,39 +7187,39 @@ msgstr "已作廢的託運單"
 msgid "Kerry TJ Logistics"
 msgstr "嘉里大榮物流"
 
-#: src/Modules/Ktj/Admin/OrderCard.php:231
+#: src/Modules/Ktj/Admin/OrderCard.php:232
 #: src/Modules/PayuniShipping/Returns/Admin.php:218
 msgid "Temperature"
 msgstr "溫層"
 
-#: src/Modules/Ktj/Admin/OrderCard.php:234
+#: src/Modules/Ktj/Admin/OrderCard.php:235
 msgid "Choose a temperature"
 msgstr "請選擇溫層"
 
-#: src/Modules/Ktj/Admin/OrderCard.php:244
+#: src/Modules/Ktj/Admin/OrderCard.php:245
 msgid "Note on the label"
 msgstr "標籤備註"
 
 #. translators: %s: amount
-#: src/Modules/Ktj/Admin/OrderCard.php:253
+#: src/Modules/Ktj/Admin/OrderCard.php:257
 #, php-format
 msgid "Kerry TJ collects %s on delivery (pay on delivery)."
 msgstr "貨到付款：嘉里大榮會代收 %s。"
 
-#: src/Modules/Ktj/Admin/OrderCard.php:272
+#: src/Modules/Ktj/Admin/OrderCard.php:276
 msgid "Void this waybill? Kerry TJ has no void API: do not hand the parcel to the driver, and throw away its label. The number will not be used again."
 msgstr "要作廢這張託運單嗎？嘉里大榮沒有作廢的 API：這件貨請不要交給司機，標籤也請丟掉。這個號碼之後不會再用。"
 
-#: src/Modules/Ktj/Admin/OrderCard.php:273
-#: src/Modules/Ktj/Local/Waybill.php:103
+#: src/Modules/Ktj/Admin/OrderCard.php:277
+#: src/Modules/Ktj/Local/Waybill.php:109
 msgid "The label can only print about 20 characters of the note. Please shorten it."
 msgstr "標籤的備註欄只印得出約 20 字，請縮短。"
 
-#: src/Modules/Ktj/Admin/OrderCard.php:275
+#: src/Modules/Ktj/Admin/OrderCard.php:279
 msgid "Ask Kerry TJ to pick this parcel up from the customer and bring it back? This uses one number from your ambient range."
 msgstr "要請嘉里大榮到顧客那裡取回這件貨嗎？會用掉常溫區間的一個號碼。"
 
-#: src/Modules/Ktj/Admin/OrderCard.php:276
+#: src/Modules/Ktj/Admin/OrderCard.php:280
 msgid "Register this number to the order? Only do this after you have found it in the Kerry TJ system."
 msgstr "要把這個單號登記到這張訂單嗎？請先在嘉里大榮系統確認查得到這個單號。"
 
@@ -7261,7 +7261,7 @@ msgid "Delivery status"
 msgstr "貨況"
 
 #: src/Modules/Ktj/Local/Actions.php:64
-#: src/Modules/Ktj/Local/Waybill.php:177
+#: src/Modules/Ktj/Local/Waybill.php:183
 msgid "Kerry TJ only picks up ambient parcels for returns."
 msgstr "嘉里大榮退貨取件只收常溫貨件。"
 
@@ -7374,7 +7374,7 @@ msgid "Kerry TJ could not produce the label: %s"
 msgstr "嘉里大榮產生不出標籤：%s"
 
 #: src/Modules/Ktj/Local/Actions.php:415
-#: src/Modules/Sf/Admin/OrderCard.php:250
+#: src/Modules/Sf/Admin/OrderCard.php:255
 msgid "This order is being processed in another window. Please wait a moment and reload the page."
 msgstr "這張訂單正在另一個視窗處理中，請稍候再重新整理頁面。"
 
@@ -7391,8 +7391,8 @@ msgstr "這個商店的託運單由外部系統開立。"
 
 #: src/Modules/Ktj/Local/Actions.php:510
 #: src/Modules/Ktj/Local/Actions.php:627
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:268
-#: src/Modules/Sf/Admin/OrderCard.php:246
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:277
+#: src/Modules/Sf/Admin/OrderCard.php:251
 #: src/Modules/Shipping/Admin/CvsStoreEditor.php:262
 #: src/Modules/Shipping/Admin/CvsStoreEditor.php:291
 msgid "Order not found."
@@ -7429,59 +7429,59 @@ msgstr "嘉里大榮沒有回應，不確定託運單 %s 有沒有收到。已�
 msgid "Kerry TJ waybill %1$s (%2$s) was created on this site."
 msgstr "已在本站建立嘉里大榮託運單 %1$s（%2$s）。"
 
-#: src/Modules/Ktj/Local/Waybill.php:85
-#: src/Modules/Ktj/Local/Waybill.php:170
+#: src/Modules/Ktj/Local/Waybill.php:91
+#: src/Modules/Ktj/Local/Waybill.php:176
 msgid "Fill in the customer number and the sender name, phone, postcode and address in the Kerry TJ settings first."
 msgstr "請先在嘉里大榮設定裡填客戶編號，以及寄件人姓名、電話、郵遞區號和地址。"
 
-#: src/Modules/Ktj/Local/Waybill.php:88
+#: src/Modules/Ktj/Local/Waybill.php:94
 msgid "The order is missing the recipient name, address or phone."
 msgstr "訂單少了收件人姓名、地址或電話。"
 
-#: src/Modules/Ktj/Local/Waybill.php:91
+#: src/Modules/Ktj/Local/Waybill.php:97
 msgid "The order needs a 3-digit (or longer) Taiwan postcode for the shipping address."
 msgstr "訂單的收件地址要有台灣郵遞區號（至少 3 碼）。"
 
-#: src/Modules/Ktj/Local/Waybill.php:94
+#: src/Modules/Ktj/Local/Waybill.php:100
 msgid "The waybill number does not match the temperature."
 msgstr "託運單號和溫層對不起來。"
 
-#: src/Modules/Ktj/Local/Waybill.php:97
-#: src/Modules/Ktj/Local/Waybill.php:180
+#: src/Modules/Ktj/Local/Waybill.php:103
+#: src/Modules/Ktj/Local/Waybill.php:186
 #: src/Modules/Ktj/Shipment.php:152
 msgid "pieces must be a whole number from 1 to 999."
 msgstr "pieces 必須是 1 到 999 的整數。"
 
-#: src/Modules/Ktj/Local/Waybill.php:100
+#: src/Modules/Ktj/Local/Waybill.php:106
 #: src/Modules/Ktj/Shipment.php:128
 msgid "ship_date must be a date in yyyyMMdd format."
 msgstr "ship_date 必須是 yyyyMMdd 格式的日期。"
 
-#: src/Modules/Ktj/Local/Waybill.php:106
+#: src/Modules/Ktj/Local/Waybill.php:112
 msgid "The recipient name is longer than 30 characters, which Kerry TJ does not accept. Please shorten it on the order."
 msgstr "收件人姓名超過 30 字，嘉里大榮不收，請在訂單上縮短。"
 
-#: src/Modules/Ktj/Local/Waybill.php:109
+#: src/Modules/Ktj/Local/Waybill.php:115
 msgid "The shipping address is longer than 100 characters, which Kerry TJ does not accept. Please shorten it on the order."
 msgstr "收件地址超過 100 字，嘉里大榮不收，請在訂單上縮短。"
 
-#: src/Modules/Ktj/Local/Waybill.php:112
+#: src/Modules/Ktj/Local/Waybill.php:118
 msgid "Kerry TJ collects at most NT$50,000 on delivery; this order is over that amount."
 msgstr "嘉里大榮代收貨款最多 NT$50,000，這張訂單超過了。"
 
-#: src/Modules/Ktj/Local/Waybill.php:117
+#: src/Modules/Ktj/Local/Waybill.php:123
 msgid "The label only prints the first 16 characters of the recipient name."
 msgstr "標籤上只印得出收件人姓名的前 16 字。"
 
-#: src/Modules/Ktj/Local/Waybill.php:120
+#: src/Modules/Ktj/Local/Waybill.php:126
 msgid "The label only prints the first 60 characters of the address."
 msgstr "標籤上只印得出地址的前 60 字。"
 
-#: src/Modules/Ktj/Local/Waybill.php:174
+#: src/Modules/Ktj/Local/Waybill.php:180
 msgid "The order is missing the recipient name, address, phone or postcode."
 msgstr "訂單缺少收件人姓名、地址、電話或郵遞區號。"
 
-#: src/Modules/Ktj/Local/Waybill.php:184
+#: src/Modules/Ktj/Local/Waybill.php:190
 msgid "The pickup note can be at most 100 characters."
 msgstr "取件備註最多 100 字。"
 
@@ -7636,7 +7636,7 @@ msgid "Password"
 msgstr "密碼"
 
 #: src/Modules/Ktj/Settings/SettingsTab.php:164
-#: src/Modules/Sf/Admin/OrderCard.php:117
+#: src/Modules/Sf/Admin/OrderCard.php:118
 msgid "Test environment"
 msgstr "測試環境"
 
@@ -9364,56 +9364,56 @@ msgstr "追蹤失敗：%s"
 msgid "For convenience store pickup, please enter a mobile number starting with 09 (10 digits) so the store can text you when the parcel arrives."
 msgstr "超商取貨請填寫 09 開頭的 10 碼手機號碼，包裹到店時門市才能傳簡訊通知您。"
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:23
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:24
 msgid "This order has no pickup store. Ask the customer to choose one, or set it yourself."
 msgstr "訂單缺少取貨門市資訊，請顧客先選店或商家手動指定。"
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:49
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:61
 msgid "First fill in a name and phone number under WooCommerce → Moksa → NewebPay shipping → Sender details."
 msgstr "請先到「WooCommerce → Moksa → 藍新物流 → 寄件人資料」填入姓名與電話。"
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:63
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:75
 msgid "NewebPay only creates pickup-without-payment shipments for orders paid through NewebPay. This order was paid another way, so use cash on pickup or another shipping service."
 msgstr "藍新規定「取貨不付款」只能用在藍新金流付款的訂單。這張訂單是用其他方式付款，請改用取貨付款或其他物流。"
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:64
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:76
 msgid "The customer chose to pay at store pickup on the NewebPay payment page, so this order cannot be sent as a pickup-without-payment shipment. Manage its shipment in the NewebPay merchant dashboard."
 msgstr "顧客在藍新付款頁選了超商取貨付款，這張訂單不能用「取貨不付款」寄送，請到藍新商店後台處理出貨。"
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:65
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:77
 msgid "This order has been fully refunded, so there is nothing to collect at pickup and NewebPay cannot create a shipment for it."
 msgstr "這張訂單已全額退款，取貨時沒有錢要收，藍新無法建立物流單。"
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:66
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:78
 msgid "This order has nothing to pay. NewebPay only ships orders paid through NewebPay or paid at pickup, so use another shipping service."
 msgstr "這張訂單不用付款。藍新物流只能寄用藍新付款或取貨付款的訂單，請改用其他物流。"
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:67
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:79
 msgid "The NewebPay payment for this order has not been completed, so a pickup-without-payment shipment cannot be created yet."
 msgstr "這張訂單的藍新付款還沒完成，暫時不能建立「取貨不付款」物流單。"
 
 #. translators: %s: error
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:122
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:134
 #, php-format
 msgid "The NewebPay shipment could not be created: %s"
 msgstr "藍新物流建單失敗：%s"
 
 #. translators: 1: shipping tracking number, 2: logistics service type
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:146
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:158
 #, php-format
 msgid "NewebPay shipment created — tracking number %1$s (service type %2$s)"
 msgstr "藍新物流建單成功 — 物流單號 %1$s（服務類型 %2$s）"
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:183
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:196
 msgid "It has been linked to this order again. Reload the page to print or track it."
 msgstr "已重新接回這張訂單，重新整理頁面後就能列印或查貨態。"
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:188
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:201
 msgid "NewebPay already has a shipment for this payment and accepts only one per payment. Check it, or change its store, in the NewebPay merchant dashboard."
 msgstr "這筆付款在藍新已經有物流單，一筆付款只能建立一張。請到藍新後台查看或更改門市。"
 
 #. translators: %s: shipping tracking number
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:192
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:205
 #, php-format
 msgid "NewebPay already has shipment %s for this payment and accepts only one per payment. To change its store or cancel it, use the NewebPay merchant dashboard."
 msgstr "這筆付款在藍新已經有物流單 %s，一筆付款只能建立一張。要改門市或取消，請到藍新後台操作。"
@@ -10237,7 +10237,7 @@ msgstr "速買配金流"
 #: src/Modules/PayuniShipping/Settings/SettingsTab.php:14
 #: src/Modules/Shared/Invoice/InvoiceNumber.php:72
 #: src/Modules/Shipping/Admin/ShipmentCreator.php:21
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:108
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:118
 #: src/Settings/SettingsPage.php:203
 #: assets/blocks/build/methods/payuni/index.js:1
 msgid "PAYUNi"
@@ -12678,121 +12678,130 @@ msgid "Download label"
 msgstr "下載標籤"
 
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:193
-#: src/Modules/Sf/Admin/OrderCard.php:140
+#: src/Modules/Sf/Admin/OrderCard.php:141
 msgid "Print label"
 msgstr "列印標籤"
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:105
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:106
 msgid "The PAYUNi shipping type is not set"
 msgstr "PAYUNi 物流類型未設定"
 
+#. translators: %s: error message
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:120
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:79
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:89
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:173
+#, php-format
+msgid "None of the PAYUNi shipments could be created: %s"
+msgstr "PAYUNi 物流單全數建立失敗：%s"
+
 #. translators: 1: PAYUNi status code, 2: error message
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:131
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:139
 #, php-format
 msgid "PAYUNi could not create the shipment: %1$s (%2$s)"
 msgstr "PAYUNi 建立物流單失敗：%1$s（%2$s）"
 
 #. translators: %s: PAYUNi ship trade number
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:158
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:166
 #, php-format
 msgid "PAYUNi shipment created, tracking number %s"
 msgstr "PAYUNi 物流單建立成功（物流單號 %s）"
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:161
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:170
 msgid "PAYUNi could not create the shipment:"
 msgstr "PAYUNi 建立物流單失敗："
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:168
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:246
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:309
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:476
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:177
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:255
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:318
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:485
 #: src/Modules/PayuniShipping/Returns/Admin.php:248
 #: src/Modules/PayuniShipping/Returns/Admin.php:293
 msgid "Permission denied."
 msgstr "權限不足。"
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:174
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:252
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:183
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:261
 #: src/Modules/PayuniShipping/Returns/Admin.php:251
 #: src/Modules/PayuniShipping/Returns/Admin.php:296
 msgid "Invalid security token sent."
 msgstr "送出的安全權杖無效。"
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:181
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:259
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:315
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:483
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:190
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:268
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:324
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:492
 msgid "Missing Ajax Parameter."
 msgstr "缺少 AJAX 參數。"
 
 #. translators: 1: status, 2: lgs status code, 3: description
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:204
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:213
 #, php-format
 msgid "PAYUNi tracking result: %1$s — %2$s %3$s"
 msgstr "PAYUNi 物流貨態查詢結果：%1$s — %2$s %3$s"
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:281
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:290
 msgid "Invalid package spec for this goods type."
 msgstr "此商品類型不支援此包裝規格。"
 
 #. translators: %s: package spec label (e.g. 60cm / 90cm)
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:298
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:307
 #, php-format
 msgid "The parcel size is now %s"
 msgstr "包裹規格已更新為：%s"
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:302
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:311
 msgid "Package spec updated successfully."
 msgstr "包裝規格更新成功。"
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:312
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:479
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:321
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:488
 msgid "Invalid security token."
 msgstr "安全權杖無效。"
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:328
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:337
 msgid "Unsupported shipping service."
 msgstr "不支援的物流服務。"
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:338
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:347
 msgid "No such Orders"
 msgstr "找不到該訂單"
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:398
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:453
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:407
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:462
 msgid "Sending the print request…"
 msgstr "正在送出列印請求…"
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:491
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:500
 msgid "Unsupported Ship Type"
 msgstr "不支援的物流類型"
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:500
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:509
 msgid "Cant find Order."
 msgstr "找不到訂單。"
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:551
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:560
 msgid "Download shipping label"
 msgstr "下載物流標籤"
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:552
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:561
 msgid "Downloading the PAYUNi shipping label…"
 msgstr "正在下載 PAYUNi 物流標籤…"
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:577
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:581
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:586
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:590
 #: src/Modules/PayuniShipping/Returns/Api.php:125
 msgid "PAYUNi returned an unexpected response."
 msgstr "統一金流回傳的內容無法辨識。"
 
 #. translators: %s: error message
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:630
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:639
 #, php-format
 msgid "PAYUNi could not create the shipment: %s"
 msgstr "PAYUNi 建立物流單失敗：%s"
 
 #. translators: %s: error message
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:665
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:674
 #, php-format
 msgid "The PAYUNi shipment lookup failed: %s"
 msgstr "PAYUNi 物流單查詢失敗：%s"
@@ -13157,43 +13166,36 @@ msgstr "黑貓冷藏"
 msgid "T-Cat frozen"
 msgstr "黑貓冷凍"
 
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:58
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:59
 msgid "This is not a PAYUNi unified method order."
 msgstr "不是 PAYUNi unified method 訂單。"
 
-#. translators: %s: error message
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:78
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:162
-#, php-format
-msgid "None of the PAYUNi shipments could be created: %s"
-msgstr "PAYUNi 物流單全數建立失敗：%s"
-
 #. translators: %s: package amount
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:102
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:113
 #, php-format
 msgid "Cash on pickup only works for parcels between NT$30 and NT$20,000, but one parcel of this order is NT$%s. Change the payment or shipping method, or create the shipment manually."
 msgstr "取貨付款每一包的金額須介於 NT$30 至 NT$20,000，這張訂單有一包為 NT$%s。請更改付款或運送方式，或改用手動建單。"
 
 #. translators: 1: temperature zone, 2: PAYUNi shipping ID, 3: sender code
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:187
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:198
 #, php-format
 msgid "%1$s — shipping ID %2$s, sender code %3$s"
 msgstr "%1$s — 物流交易編號 %2$s，寄件代碼 %3$s"
 
 #. translators: 1: count, 2: list
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:196
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:207
 #, php-format
 msgid "PAYUNi created the T-Cat shipments, split into %1$d parcels by temperature zone: %2$s"
 msgstr "PAYUNi 黑貓建單成功（多溫層拆 %1$d 包）：%2$s"
 
 #. translators: 1: temp label, 2: PAYUNi ship trade no, 3: pickup no
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:206
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:217
 #, php-format
 msgid "PAYUNi created the T-Cat home delivery shipment — %1$s (shipping ID %2$s, pickup number %3$s)"
 msgstr "PAYUNi 黑貓宅配建單成功 — %1$s（物流序號 %2$s 取件編號 %3$s）"
 
 #. translators: %s: PAYUNi shipment trade number
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:308
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:323
 #, php-format
 msgid "Shipment record #%s was deleted from this site only. PAYUNi is not notified."
 msgstr "已刪除本站的物流單紀錄 #%s，不會通知 PAYUNi。"
@@ -13733,7 +13735,7 @@ msgid "7-ELEVEN personal shipping: dropped off at the store by the seller"
 msgstr "7-11 個人寄件：賣家門市寄件"
 
 #: src/Modules/PayuniShipping/Settings/SettingsTab.php:154
-#: src/Modules/Sf/Admin/OrderCard.php:206
+#: src/Modules/Sf/Admin/OrderCard.php:211
 msgid "In transit"
 msgstr "配送中"
 
@@ -14262,96 +14264,96 @@ msgstr "勾選要在結帳頁顯示的支付連付款方式。"
 msgid "Credit card, including instalments"
 msgstr "信用卡（含分期）"
 
-#: src/Modules/Sf/Admin/OrderCard.php:59
-#: src/Modules/Sf/Shipment.php:242
+#: src/Modules/Sf/Admin/OrderCard.php:60
+#: src/Modules/Sf/Shipment.php:243
 msgid "This order has no active SF Express waybill."
 msgstr "這筆訂單沒有有效的順豐運單。"
 
-#: src/Modules/Sf/Admin/OrderCard.php:63
+#: src/Modules/Sf/Admin/OrderCard.php:64
 msgid "The recipient phone is needed to look up the route."
 msgstr "查詢路由需要收件人電話。"
 
-#: src/Modules/Sf/Admin/OrderCard.php:75
+#: src/Modules/Sf/Admin/OrderCard.php:76
 msgid "SF Express did not return the route. Route look-up must be enabled for your application on the Open Platform; until then the status arrives through pushes."
 msgstr "順豐沒有回傳路由。路由查詢要先在開放平台為你的應用開通；開通前，貨態會透過推送更新。"
 
-#: src/Modules/Sf/Admin/OrderCard.php:124
+#: src/Modules/Sf/Admin/OrderCard.php:125
 msgid "Reference"
 msgstr "參考編號"
 
-#: src/Modules/Sf/Admin/OrderCard.php:125
-#: src/Modules/Sf/Admin/OrderCard.php:163
+#: src/Modules/Sf/Admin/OrderCard.php:126
+#: src/Modules/Sf/Admin/OrderCard.php:164
 msgid "Cash on delivery"
 msgstr "代收貨款"
 
-#: src/Modules/Sf/Admin/OrderCard.php:126
-#: src/Modules/Sf/Admin/OrderCard.php:165
+#: src/Modules/Sf/Admin/OrderCard.php:127
+#: src/Modules/Sf/Admin/OrderCard.php:166
 msgid "Insured value"
 msgstr "保價金額"
 
-#: src/Modules/Sf/Admin/OrderCard.php:142
+#: src/Modules/Sf/Admin/OrderCard.php:143
 msgid "Cancel waybill"
 msgstr "取消運單"
 
 #. translators: %s: reference sent to SF Express
-#: src/Modules/Sf/Admin/OrderCard.php:150
+#: src/Modules/Sf/Admin/OrderCard.php:151
 #, php-format
 msgid "SF Express did not confirm reference %s. Send it again: if SF Express already has it, the existing waybill is linked instead of creating a second one."
 msgstr "順豐沒有確認參考編號 %s。請重新送出：如果順豐已經收到，會直接連結既有運單，不會重複建單。"
 
-#: src/Modules/Sf/Admin/OrderCard.php:155
+#: src/Modules/Sf/Admin/OrderCard.php:156
 msgid "Send again"
 msgstr "重新送出"
 
-#: src/Modules/Sf/Admin/OrderCard.php:156
+#: src/Modules/Sf/Admin/OrderCard.php:157
 msgid "Cancel request"
 msgstr "取消這次送單"
 
-#: src/Modules/Sf/Admin/OrderCard.php:160
+#: src/Modules/Sf/Admin/OrderCard.php:161
 msgid "The SF Express waybill of this order has been cancelled."
 msgstr "這筆訂單的順豐運單已取消。"
 
-#: src/Modules/Sf/Admin/OrderCard.php:171
+#: src/Modules/Sf/Admin/OrderCard.php:176
 msgid "One waybill carries one parcel. Leave cash on delivery at 0 when the order is already paid."
 msgstr "一張運單寄一件包裹。訂單已付款時，代收貨款請填 0。"
 
-#: src/Modules/Sf/Admin/OrderCard.php:176
+#: src/Modules/Sf/Admin/OrderCard.php:181
 msgid "Cancelled waybills"
 msgstr "已取消的運單"
 
-#: src/Modules/Sf/Admin/OrderCard.php:191
+#: src/Modules/Sf/Admin/OrderCard.php:196
 #: src/Modules/Sf/Module.php:49
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:110
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:120
 #: src/Settings/SettingsPage.php:232
 msgid "SF Express"
 msgstr "順豐速運"
 
-#: src/Modules/Sf/Admin/OrderCard.php:202
+#: src/Modules/Sf/Admin/OrderCard.php:207
 msgid "No update yet"
 msgstr "尚無更新"
 
-#: src/Modules/Sf/Admin/OrderCard.php:205
+#: src/Modules/Sf/Admin/OrderCard.php:210
 msgid "Picked up"
 msgstr "已收件"
 
-#: src/Modules/Sf/Admin/OrderCard.php:207
+#: src/Modules/Sf/Admin/OrderCard.php:212
 msgid "Out for delivery"
 msgstr "派送中"
 
-#: src/Modules/Sf/Admin/OrderCard.php:208
+#: src/Modules/Sf/Admin/OrderCard.php:213
 #: src/Modules/SmilepayShipping/Api/IpnHandler.php:160
 msgid "Delivered"
 msgstr "已配達"
 
-#: src/Modules/Sf/Admin/OrderCard.php:209
+#: src/Modules/Sf/Admin/OrderCard.php:214
 msgid "Delivery exception"
 msgstr "配送異常"
 
-#: src/Modules/Sf/Admin/OrderCard.php:210
+#: src/Modules/Sf/Admin/OrderCard.php:215
 msgid "Returning to sender"
 msgstr "退回寄件人中"
 
-#: src/Modules/Sf/Admin/OrderCard.php:281
+#: src/Modules/Sf/Admin/OrderCard.php:286
 msgid "Cancel this SF Express waybill? Do not hand the parcel to the courier afterwards."
 msgstr "確定要取消這張順豐運單嗎？取消後請不要再把包裹交給收派員。"
 
@@ -14538,94 +14540,94 @@ msgstr "順豐已收件、運送中或派送中時使用。"
 msgid "Delivery exceptions and parcels on their way back only add an order note. When the parcel is back with you, an unpaid cash-on-delivery order is cancelled and its stock restored; a paid order gets a note for you to refund or reship. The status never moves backwards."
 msgstr "配送異常和退回途中只會新增訂單備註。包裹退回到你手上時，未付款的貨到付款訂單會取消並回補庫存；已付款的訂單會加上備註，提醒你退款或重寄。訂單狀態不會倒退。"
 
-#: src/Modules/Sf/Shipment.php:76
+#: src/Modules/Sf/Shipment.php:77
 msgid "This order already has an active SF Express waybill. Cancel it first to create a new one."
 msgstr "這筆訂單已有有效的順豐運單。要建立新運單，請先取消它。"
 
 #. translators: %s: list of missing settings
-#: src/Modules/Sf/Shipment.php:81
-#: src/Modules/Sf/Shipment.php:179
+#: src/Modules/Sf/Shipment.php:82
+#: src/Modules/Sf/Shipment.php:180
 #, php-format
 msgid "Fill in these SF Express settings first: %s"
 msgstr "請先填寫這些順豐設定：%s"
 
 #. translators: %s: waybill number
-#: src/Modules/Sf/Shipment.php:143
+#: src/Modules/Sf/Shipment.php:144
 #, php-format
 msgid "SF Express waybill %s has been created."
 msgstr "順豐運單 %s 已建立。"
 
 #. translators: %s: customer order number sent to SF Express
-#: src/Modules/Sf/Shipment.php:154
+#: src/Modules/Sf/Shipment.php:155
 #, php-format
 msgid "SF Express did not confirm the waybill for reference %s (no answer or system busy). Use \"Send again\" on the order page: if SF Express already received it, the existing waybill is linked instead of creating a new one."
 msgstr "順豐沒有確認參考編號 %s 的運單（沒有回應或系統忙碌）。請在訂單頁按「重新送出」：如果順豐已經收到，會直接連結既有運單，不會重複建單。"
 
-#: src/Modules/Sf/Shipment.php:156
+#: src/Modules/Sf/Shipment.php:157
 msgid "SF Express did not confirm the waybill. It has been noted on the order; press \"Send again\" in a moment."
 msgstr "順豐沒有確認運單，已記在訂單備註；請稍後按「重新送出」。"
 
-#: src/Modules/Sf/Shipment.php:174
+#: src/Modules/Sf/Shipment.php:175
 msgid "This order has no SF Express waybill to cancel."
 msgstr "這筆訂單沒有可以取消的順豐運單。"
 
-#: src/Modules/Sf/Shipment.php:204
+#: src/Modules/Sf/Shipment.php:205
 #, php-format
 msgid "SF Express did not cancel the waybill (it may already have been picked up): %s"
 msgstr "順豐沒有取消這張運單（可能已經收件）：%s"
 
-#: src/Modules/Sf/Shipment.php:205
+#: src/Modules/Sf/Shipment.php:206
 msgid "SF Express could not be reached to confirm the cancellation. Please try again later."
 msgstr "連不上順豐，無法確認是否已取消。請稍後再試。"
 
-#: src/Modules/Sf/Shipment.php:225
+#: src/Modules/Sf/Shipment.php:226
 #, php-format
 msgid "SF Express waybill %s was cancelled."
 msgstr "順豐運單 %s 已取消。"
 
-#: src/Modules/Sf/Shipment.php:227
+#: src/Modules/Sf/Shipment.php:228
 #, php-format
 msgid "The unconfirmed SF Express request %s was cancelled."
 msgstr "未確認的順豐送單 %s 已取消。"
 
-#: src/Modules/Sf/Shipment.php:231
+#: src/Modules/Sf/Shipment.php:232
 msgid "The SF Express waybill has been cancelled."
 msgstr "順豐運單已取消。"
 
-#: src/Modules/Sf/Shipment.php:263
-#: src/Modules/Sf/Shipment.php:292
-#: src/Modules/Sf/Shipment.php:327
+#: src/Modules/Sf/Shipment.php:264
+#: src/Modules/Sf/Shipment.php:293
+#: src/Modules/Sf/Shipment.php:328
 msgid "SF Express is still preparing the label. Please try again in a minute."
 msgstr "順豐還在產生面單，請一分鐘後再試。"
 
-#: src/Modules/Sf/Shipment.php:280
+#: src/Modules/Sf/Shipment.php:281
 msgid "The SF Express label could not be downloaded."
 msgstr "無法下載順豐面單。"
 
 #. translators: %s: waybill number
-#: src/Modules/Sf/Shipment.php:377
+#: src/Modules/Sf/Shipment.php:378
 #, php-format
 msgid "SF Express waybill %s was created."
 msgstr "順豐運單 %s 已建立。"
 
 #. translators: %s: order number
-#: src/Modules/Sf/Shipment.php:410
+#: src/Modules/Sf/Shipment.php:411
 #: src/Modules/Tappay/Gateways/AbstractDeviceWalletGateway.php:336
 #: src/Modules/Tappay/Gateways/AbstractWalletGateway.php:273
 #, php-format
 msgid "Order %s"
 msgstr "訂單 %s"
 
-#: src/Modules/Sf/Shipment.php:421
+#: src/Modules/Sf/Shipment.php:426
 msgid "SF Express could not be reached or did not answer. Please try again later."
 msgstr "連不上順豐或沒有回應，請稍後再試。"
 
-#: src/Modules/Sf/Shipment.php:424
+#: src/Modules/Sf/Shipment.php:429
 msgid "The SF Express API credentials are incomplete or not valid. Please check the settings."
 msgstr "順豐 API 憑證不完整或無效，請檢查設定。"
 
 #. translators: %s: message or code from SF Express
-#: src/Modules/Sf/Shipment.php:428
+#: src/Modules/Sf/Shipment.php:433
 #, php-format
 msgid "SF Express did not accept the request: %s"
 msgstr "順豐沒有接受這次請求：%s"
@@ -16182,11 +16184,29 @@ msgstr "<code>[moksafowo_addfee weight=\"20\"]</code> — 每公斤 20 元"
 msgid "Attributes: <code>temp_1</code> = ambient base, <code>temp_2</code> = chilled base, <code>temp_3</code> = frozen base, <code>cool</code> = added when anything needs refrigeration, <code>cool_2</code> = extra for chilled, <code>cool_3</code> = extra for frozen, <code>qty</code> = per item, <code>weight</code> = per kilogram."
 msgstr "屬性：<code>temp_1</code>=常溫 base、<code>temp_2</code>=冷藏 base、<code>temp_3</code>=冷凍 base、<code>cool</code>=任一冷的就加、<code>cool_2</code>=冷藏額外加、<code>cool_3</code>=冷凍額外加、<code>qty</code>=每件加、<code>weight</code>=每公斤加。"
 
-#: src/Modules/Shipping/Module.php:143
-#: src/Modules/Shipping/Module.php:154
+#: src/Modules/Shipping/Module.php:145
+#: src/Modules/Shipping/Module.php:156
 #: src/Modules/Shipping/Tracking/TrackingLink.php:231
 msgid "Copied"
 msgstr "已複製"
+
+#. translators: %s: amount
+#: src/Modules/Shipping/Order/PackageShare.php:63
+#, php-format
+msgid "This cash on delivery order uses more than one shipping method from the same carrier, so the shipments cannot be created here. Create them in the carrier dashboard, and make sure all parcels together collect NT$%s."
+msgstr "這張貨到付款訂單用了同一家物流的兩種以上運送方式，無法在這裡建立物流單。請到物流商後台建立，並確認所有包裹合計代收 NT$%s。"
+
+#. translators: %s: amount
+#: src/Modules/Shipping/Order/PackageShare.php:74
+#, php-format
+msgid "This cash on delivery order has more than one shipping method, and the amount each parcel should collect cannot be worked out. Create the shipments in the carrier dashboard, and make sure all parcels together collect NT$%s."
+msgstr "這張貨到付款訂單有兩種以上運送方式，算不出每一包該代收多少。請到物流商後台建立物流單，並確認所有包裹合計代收 NT$%s。"
+
+#. translators: 1: amount this carrier collects, 2: amount to collect for the whole order
+#: src/Modules/Shipping/Order/PackageShare.php:181
+#, php-format
+msgid "This order has more than one shipping method. This carrier collects NT$%1$s of the NT$%2$s due; the other parcels collect the rest."
+msgstr "這張訂單有兩種以上運送方式。應收 NT$%2$s，這家物流只代收 NT$%1$s，其餘由其他包裹代收。"
 
 #. translators: %s: product names
 #: src/Modules/Shipping/Order/SplitByTemp.php:21
@@ -16433,12 +16453,12 @@ msgstr "查詢 %s 貨態"
 msgid "Open %s tracking"
 msgstr "前往 %s 查詢"
 
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:109
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:119
 msgid "Kerry TJ"
 msgstr "嘉里大榮"
 
 #. translators: %s: provider label
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:116
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:126
 #, php-format
 msgid "%s shipping status update"
 msgstr "%s物流貨態回傳"
@@ -16466,6 +16486,16 @@ msgstr "包裹已回到賣家手上（狀態碼 %s）。這張取貨付款訂單
 #, php-format
 msgid "The parcel is back with the seller (status code %s). This order was already paid: please contact the customer and either refund it (tick \"Restock refunded items\") or ship it again."
 msgstr "包裹已回到賣家手上（狀態碼 %s）。這張訂單已付款，請聯絡顧客，決定退款（勾選「回補已退款項目的庫存」）或重新寄出。"
+
+#: src/Modules/Shipping/Webhook/ReturnedToSeller.php:101
+#, php-format
+msgid "The uncollected parcel is on its way back to you by home delivery (status code %s). It has not arrived yet, so the order was not cancelled and the stock was not changed. Once you have the parcel, cancel the order to restore the stock."
+msgstr "未取件的包裹正由宅配寄回給你（狀態碼 %s），還沒送到，所以沒有取消訂單，也沒有動庫存。收到包裹後，請把訂單改成取消，庫存就會加回。"
+
+#: src/Modules/Shipping/Webhook/ReturnedToSeller.php:103
+#, php-format
+msgid "The uncollected parcel is on its way back to you by home delivery (status code %s). This order was already paid: once you have the parcel, contact the customer and either refund it (tick \"Restock refunded items\") or ship it again."
+msgstr "未取件的包裹正由宅配寄回給你（狀態碼 %s）。這張訂單已付款：收到包裹後，請聯絡顧客，看要退款（勾選「回補已退款項目的庫存」）或重新寄出。"
 
 #: src/Modules/ShoplinePayments/Api/Client.php:58
 msgid "The Shopline Payments merchant credentials are not set."
@@ -17489,130 +17519,134 @@ msgstr "7-11 / 全家 取貨 + 黑貓 常溫/冷藏/冷凍"
 msgid "SmilePay convenience store pickup"
 msgstr "速買配超商取貨"
 
-#: src/Modules/SmilepayShipping/Module.php:169
+#: src/Modules/SmilepayShipping/Module.php:154
 msgid "SmilePay 7-ELEVEN pickup"
 msgstr "速買配 7-11 取貨"
 
-#: src/Modules/SmilepayShipping/Module.php:170
+#: src/Modules/SmilepayShipping/Module.php:155
 msgid "SmilePay FamilyMart pickup"
 msgstr "速買配 全家取貨"
 
-#: src/Modules/SmilepayShipping/Module.php:188
+#: src/Modules/SmilepayShipping/Module.php:173
 msgid "SmilePay convenience store labels"
 msgstr "速買配 超商標籤"
 
-#: src/Modules/SmilepayShipping/Module.php:199
+#: src/Modules/SmilepayShipping/Module.php:184
 msgid "SmilePay T-Cat home delivery"
 msgstr "速買配 黑貓宅配"
 
-#: src/Modules/SmilepayShipping/Module.php:200
+#: src/Modules/SmilepayShipping/Module.php:185
 msgid "SmilePay T-Cat ambient"
 msgstr "速買配 黑貓常溫"
 
-#: src/Modules/SmilepayShipping/Module.php:201
+#: src/Modules/SmilepayShipping/Module.php:186
 msgid "SmilePay T-Cat chilled"
 msgstr "速買配 黑貓冷藏"
 
-#: src/Modules/SmilepayShipping/Module.php:202
+#: src/Modules/SmilepayShipping/Module.php:187
 msgid "SmilePay T-Cat frozen"
 msgstr "速買配 黑貓冷凍"
 
-#: src/Modules/SmilepayShipping/Module.php:215
+#: src/Modules/SmilepayShipping/Module.php:200
 msgid "SmilePay T-Cat labels"
 msgstr "速買配 黑貓標籤"
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:27
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:28
 msgid "Test mode is on but the SmilePay test credentials are empty. SmilePay no longer offers a public test account: ask your account manager for test credentials, or turn off test mode."
 msgstr "測試模式開著，但速買配測試帳號沒填。速買配已不再提供公開測試帳號：請向業務申請測試帳號，或關閉測試模式。"
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:39
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:40
 msgid "This order has no SmilePay shipping method."
 msgstr "訂單無速買配運送方式。"
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:47
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:48
 msgid "First fill in a name and mobile number under WooCommerce → Moksa → SmilePay shipping → Sender details."
 msgstr "請先到「WooCommerce → Moksa → 速買配 物流 → 寄件人資料」填入姓名與手機。"
 
 #: src/Modules/SmilepayShipping/Operations/CreateOrder.php:60
+msgid "There is nothing to collect for this parcel, so it cannot be sent as cash on delivery. Create this shipment in the SmilePay dashboard."
+msgstr "這一包沒有要代收的金額，不能用貨到付款寄送。請到速買配後台建立這張物流單。"
+
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:72
 msgid "That SmilePay shipping method is not recognized."
 msgstr "不認得此速買配運送方式。"
 
 #. translators: %s: error message
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:91
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:134
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:242
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:103
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:147
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:255
 #, php-format
 msgid "The SmilePay shipment could not be created: %s"
 msgstr "速買配建單失敗：%s"
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:106
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:119
 msgid "The SmilePay shipment could not be created: no shipping serial number was returned."
 msgstr "速買配建單失敗：未取得物流序號。"
 
 #. translators: 1: temp label, 2: msg
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:201
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:214
 #, php-format
 msgid "No serial number was returned for the %1$s zone: %2$s"
 msgstr "溫層 %1$s 取序號失敗：%2$s"
 
 #. translators: %s: temperature layer label
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:210
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:223
 #, php-format
 msgid "The %s shipment could not be created: no shipping serial number was returned."
 msgstr "溫層 %s 建單失敗：未取得物流序號。"
 
 #. translators: 1: temp label, 2: msg
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:219
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:232
 #, php-format
 msgid "The waybill for the %1$s zone could not be fetched: %2$s"
 msgstr "溫層 %1$s 取託運單失敗：%2$s"
 
 #. translators: 1: count, 2: list
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:277
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:290
 #, php-format
 msgid "SmilePay created the T-Cat shipments, split into %1$d parcels by temperature zone: %2$s"
 msgstr "速買配 黑貓建單成功（多溫層拆 %1$d 包）：%2$s"
 
 #. translators: 1: temp label, 2: smilepay order no, 3: tracking no
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:287
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:300
 #, php-format
 msgid "SmilePay created the T-Cat home delivery shipment — %1$s (serial number %2$s, waybill number %3$s)"
 msgstr "速買配黑貓宅配建單成功 — %1$s（物流序號 %2$s 託運單號 %3$s）"
 
 #. translators: %s: SmilePay shipment number
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:355
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:369
 #, php-format
 msgid "Shipment record #%s was deleted from this site only. SmilePay is not notified."
 msgstr "已刪除本站的物流單紀錄 #%s，不會通知速買配。"
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:407
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:421
 msgid "This store pickup order has no store yet. Ask the customer to choose one at checkout, or set it yourself."
 msgstr "此 CVS 訂單尚未選店。請顧客在結帳頁選店或商家手動指定。"
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:415
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:429
 msgid "SmilePay does not offer FamilyMart bulk (B2C) shipping. Switch the store pickup type to store-to-store (C2C)."
 msgstr "速買配沒有提供全家大宗寄倉（B2C），請把超商取貨類型改成店到店（C2C）。"
 
 #. translators: %s: error message
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:456
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:469
 #, php-format
 msgid "The SmilePay store pickup shipment could not be created: %s"
 msgstr "速買配超商建單失敗：%s"
 
 #. translators: 1: smilepay order no, 2: pickup code
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:468
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:481
 #, php-format
 msgid "SmilePay store pickup shipment created (serial number %1$s, pickup code %2$s)"
 msgstr "速買配超商建單成功（物流序號 %1$s 取貨碼 %2$s）"
 
 #. translators: %s: error message
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:494
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:507
 #, php-format
 msgid "The SmilePay T-Cat home delivery shipment could not be created: %s"
 msgstr "速買配黑貓宅配建單失敗：%s"
 
 #. translators: 1: smilepay order no, 2: tracking no
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:503
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:516
 #, php-format
 msgid "SmilePay T-Cat home delivery shipment created (serial number %1$s, waybill number %2$s)"
 msgstr "速買配黑貓宅配建單成功（物流序號 %1$s 託運單號 %2$s）"

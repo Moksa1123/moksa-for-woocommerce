@@ -48,7 +48,11 @@ final class Helper extends AbstractCredentialHelper {
 	}
 
 	private static function cred( string $subtype, string $field ): string {
-		$group   = self::group_for_subtype( $subtype );
+		return self::group_cred( self::group_for_subtype( $subtype ), $field );
+	}
+
+	/** 店家沒填測試金鑰時，測試模式用綠界公開的測試代號。 */
+	private static function group_cred( string $group, string $field ): string {
 		$is_test = self::is_sandbox();
 		$prefix  = 'moksafowo_ecpay_shipping_' . $group . '_' . ( $is_test ? 'sandbox_' : '' );
 		$opt_key = $prefix . $field;
@@ -164,14 +168,7 @@ final class Helper extends AbstractCredentialHelper {
 	}
 
 	public static function has_credentials_for( string $group ): bool {
-		$is_test = self::is_sandbox();
-		$prefix  = 'moksafowo_ecpay_shipping_' . $group . '_' . ( $is_test ? 'sandbox_' : '' );
-		$mid     = (string) get_option( $prefix . 'merchant_id', '' );
-		if ( '' === $mid ) {
-			$legacy = 'moksafowo_ecpay_shipping_' . ( $is_test ? 'sandbox_' : '' ) . 'merchant_id';
-			$mid    = (string) get_option( $legacy, '' );
-		}
-		return '' !== $mid;
+		return '' !== self::group_cred( $group, 'merchant_id' );
 	}
 
 	public static function generate_merchant_trade_no( int $order_id ): string {

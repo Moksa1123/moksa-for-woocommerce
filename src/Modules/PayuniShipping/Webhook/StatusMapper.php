@@ -61,9 +61,14 @@ final class StatusMapper extends AbstractStatusMapper {
 		return self::EXCEPTIONS;
 	}
 
-	/** 56＝C2C 退貨已宅配送回賣家；51RTN＝賣家到門市領回。 */
+	/** 51RTN＝賣家到門市領回。 */
 	protected function returned_to_seller_codes(): array {
-		return [ '56', '51RTN' ];
+		return [ '51RTN' ];
+	}
+
+	/** 56＝賣家沒到門市領，物流中心已交給黑貓寄回，還沒送到賣家；之後沒有送達的貨態。 */
+	protected function on_the_way_back_codes(): array {
+		return [ '56' ];
 	}
 
 	/** 商家在 PAYUNi 設定裡為貨態指定了訂單狀態時以商家為準，否則這裡會改回去，還可能先寄出「訂單完成」信。 */

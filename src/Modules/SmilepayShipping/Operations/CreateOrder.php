@@ -3,6 +3,7 @@ declare( strict_types=1 );
 
 namespace Moksafowo\Modules\SmilepayShipping\Operations;
 
+use Moksafowo\Modules\Shipping\Order\PackageShare;
 use Moksafowo\Modules\Shipping\Order\SplitByTemp;
 use Moksafowo\Modules\Shipping\Temp\ProductTemp;
 use Moksafowo\Modules\SmilepayShipping\Api\Helper;
@@ -48,8 +49,19 @@ final class CreateOrder {
 			];
 		}
 
+		// 已取號、還沒拿到託運單號時，金額已經送出，不再重算。
+		$share = '' === (string) $order->get_meta( Keys::SMILEPAY_SHIPPING_NO ) || self::UNIFIED_TCAT_ID === $method_id
+			? PackageShare::for_provider( $order, 'moksafowo_smilepay_shipping_' )
+			: null;
+		if ( null !== $share && '' !== $share['error'] ) {
+			return self::reject( $order, $share['error'] );
+		}
+		if ( null !== $share && $share['amount'] <= 0 ) {
+			return self::reject( $order, __( 'There is nothing to collect for this parcel, so it cannot be sent as cash on delivery. Create this shipment in the SmilePay dashboard.', 'moksa-for-woocommerce' ) );
+		}
+
 		if ( self::UNIFIED_TCAT_ID === $method_id ) {
-			return self::run_unified_tcat( $order );
+			return self::run_unified_tcat( $order, $share );
 		}
 
 		$is_cvs  = str_contains( $method_id, '_cvs_' );
@@ -63,7 +75,7 @@ final class CreateOrder {
 
 		$smseid = (string) $order->get_meta( Keys::SMILEPAY_SHIPPING_NO );
 		if ( '' === $smseid && $is_tcat && 'cod' === (string) $order->get_payment_method() ) {
-			$due = max( 1, (int) ceil( (float) $order->get_total() - (float) $order->get_total_refunded() ) );
+			$due = self::due( $order, $share );
 			if ( TcatCod::too_low( $due ) ) {
 				return self::reject_low_cod( $order, $due );
 			}
@@ -85,7 +97,7 @@ final class CreateOrder {
 			}
 		}
 		if ( '' === $smseid ) {
-			$step1 = self::do_step1_request_smseid( $order, $is_cvs, $method_id );
+			$step1 = self::do_step1_request_smseid( $order, $is_cvs, $method_id, $share );
 			if ( ! $step1['ok'] ) {
 				/* translators: %s: error message */
 				$order->add_order_note( sprintf( __( 'The SmilePay shipment could not be created: %s', 'moksa-for-woocommerce' ), $step1['message'] ) );
@@ -98,6 +110,7 @@ final class CreateOrder {
 			if ( $is_tcat ) {
 				$order->update_meta_data( Keys::SMILEPAY_SHIPPING_SENT_ADDR, Receiver::address( $order ) );
 			}
+			PackageShare::add_note( $order, $share );
 			$order->save();
 		}
 		if ( '' === $smseid ) {
@@ -139,7 +152,7 @@ final class CreateOrder {
 		];
 	}
 
-	private static function run_unified_tcat( \WC_Order $order ): array {
+	private static function run_unified_tcat( \WC_Order $order, ?array $share ): array {
 		$temps   = [ ProductTemp::NORMAL, ProductTemp::REFRIGERATED, ProductTemp::FROZEN ];
 		$unknown = SplitByTemp::unknown_message( $order, $temps );
 		if ( '' !== $unknown ) {
@@ -147,7 +160,7 @@ final class CreateOrder {
 		}
 
 		$method   = self::resolve_order_shipping_method( $order, self::UNIFIED_TCAT_ID );
-		$packages = SplitByTemp::for_order( $order, $temps, $method instanceof \Moksafowo\Modules\Shipping\Methods\AbstractShippingMethod ? $method : null );
+		$packages = SplitByTemp::for_order( $order, $temps, $method instanceof \Moksafowo\Modules\Shipping\Methods\AbstractShippingMethod ? $method : null, $share );
 		if ( empty( $packages ) ) {
 			return [
 				'ok'      => false,
@@ -294,6 +307,7 @@ final class CreateOrder {
 
 		if ( ! empty( $created ) ) {
 			Receiver::add_note( $order, Receiver::address( $order ) );
+			PackageShare::add_note( $order, $share );
 		}
 
 		if ( ! empty( $errors ) ) {
@@ -396,7 +410,7 @@ final class CreateOrder {
 	}
 
 
-	private static function do_step1_request_smseid( \WC_Order $order, bool $is_cvs, string $method_id ): array {
+	private static function do_step1_request_smseid( \WC_Order $order, bool $is_cvs, string $method_id, ?array $share = null ): array {
 		$store_id   = (string) $order->get_meta( Keys::SMILEPAY_SHIPPING_STORE_ID );
 		$store_name = (string) $order->get_meta( Keys::SMILEPAY_SHIPPING_STORE_NAME );
 		$store_addr = (string) $order->get_meta( Keys::SMILEPAY_SHIPPING_STORE_ADDR );
@@ -416,9 +430,8 @@ final class CreateOrder {
 			];
 		}
 
-		$products = self::build_product_list( $order );
-		// 扣掉已退款。
-		$amount = max( 1, (int) ceil( (float) $order->get_total() - (float) $order->get_total_refunded() ) );
+		$products = self::build_product_list( $order, $share );
+		$amount   = self::due( $order, $share );
 		// 超商取貨通知照舊用帳單電話。
 		$phone = $is_cvs ? $order->get_billing_phone() : Receiver::phone( $order );
 		$name  = $is_cvs ? trim( $order->get_shipping_last_name() . $order->get_shipping_first_name() ) : Receiver::name( $order );
@@ -556,10 +569,17 @@ final class CreateOrder {
 		return [ '', '' ];
 	}
 
-	private static function build_product_list( \WC_Order $order ): string {
+	/** 扣掉已退款；有多種運送方式時只算速買配這一包。 */
+	private static function due( \WC_Order $order, ?array $share ): int {
+		return max( 1, null !== $share ? $share['amount'] : (int) ceil( (float) $order->get_total() - (float) $order->get_total_refunded() ) );
+	}
+
+	private static function build_product_list( \WC_Order $order, ?array $share ): string {
 		$names = [];
-		foreach ( $order->get_items() as $item ) {
-			$names[] = $item->get_name() . '*' . (int) $item->get_quantity();
+		foreach ( $order->get_items() as $item_id => $item ) {
+			if ( null === $share || isset( $share['items'][ $item_id ] ) ) {
+				$names[] = $item->get_name() . '*' . (int) ( $share['items'][ $item_id ]['qty'] ?? $item->get_quantity() );
+			}
 		}
 		return mb_substr( implode( ',', $names ), 0, 60 );
 	}

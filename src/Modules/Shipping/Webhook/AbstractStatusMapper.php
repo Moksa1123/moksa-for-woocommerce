@@ -31,6 +31,11 @@ abstract class AbstractStatusMapper {
 		return [];
 	}
 
+	/** @return string[] 包裹正寄回給賣家、之後不會再通知送達的貨態代碼：不取消訂單，留備註請店家收到後處理。 */
+	protected function on_the_way_back_codes(): array {
+		return [];
+	}
+
 	/** @return string[] 配送異常的貨態代碼：不改訂單狀態，只留備註請商家處理。 */
 	protected function exception_codes(): array {
 		return [];
@@ -91,6 +96,11 @@ abstract class AbstractStatusMapper {
 
 		if ( in_array( $code, $this->returned_to_seller_codes(), true ) && $this->handle_returned_to_seller( $order, $code ) ) {
 			return;
+		}
+
+		if ( in_array( $code, $this->on_the_way_back_codes(), true ) ) {
+			ReturnedToSeller::note_on_the_way_back( $order, $code );
+			self::$noted[ $order->get_id() ] = true;
 		}
 
 		$slug = $this->code_map()[ $code ] ?? null;

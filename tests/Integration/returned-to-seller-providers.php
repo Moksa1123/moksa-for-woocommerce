@@ -154,8 +154,26 @@ add_filter( 'wc_order_statuses', $statuses );
 $o = $make( 'cod', 1, 'completed' );
 Newebpay::apply( $o, '-3' );
 $ok( 'completed' === $again( $o )->get_status(), '藍新 已完成後才退貨：不改狀態', $again( $o )->get_status() );
-Payuni::handle_legacy_action( $o, '56', '' );
+Payuni::handle_legacy_action( $o, '51', '退件商品已完成取件(RESPBCOL-BCOL)' );
 $ok( 'cancelled' !== $again( $o )->get_status(), '已完成的訂單不自動取消', $again( $o )->get_status() );
+
+// 統一金流 56：已交給黑貓寄回、還沒送到賣家。
+foreach ( array( 'cod' => array( 'It has not arrived yet', '還沒送到' ), 'moksafowo_ecpay_credit' => array( 'on its way back to you', '正由宅配寄回給你' ) ) as $gateway => $text ) {
+	foreach ( array( '', '55' ) as $first ) {
+		$before = $stock();
+		$o      = $make( $gateway );
+		if ( '' !== $first ) {
+			Payuni::handle_legacy_action( $o, $first, '賣家未取' );
+		}
+		Payuni::handle_legacy_action( $again( $o ), '56', '已轉宅配退回' );
+		Payuni::handle_legacy_action( $again( $o ), '56', '已轉宅配退回' );
+		$o = $again( $o );
+		$n = $notes( $o, $text[0], $text[1] );
+		$ok( 'moksa-unclaimed' === $o->get_status() && $stock() === $before - 1 && 1 === $n && ReturnedToSeller::is_settled( $o ), "統一金流 56（{$gateway}，先收到「{$first}」，通知兩次）：未取件、庫存不動、提醒一次、不再補查", array( $o->get_status(), $n ) );
+		$o->update_status( 'cancelled' );
+		$ok( $stock() === $before, "統一金流 56（{$gateway}）店家收到後改取消：庫存加回", $stock() );
+	}
+}
 
 false === $old ? delete_option( ReturnedToSeller::OPTION ) : update_option( ReturnedToSeller::OPTION, $old );
 foreach ( $made as $id ) {

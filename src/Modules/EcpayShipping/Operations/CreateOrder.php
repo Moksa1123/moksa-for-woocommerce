@@ -9,6 +9,7 @@ use Moksafowo\Modules\EcpayShipping\Module;
 use Moksafowo\Modules\Shared\FreshOrder;
 use Moksafowo\Modules\Shipping\Methods\AbstractCvsShippingMethod;
 use Moksafowo\Modules\Shipping\Methods\AbstractHomeShippingMethod;
+use Moksafowo\Modules\Shipping\Order\PackageShare;
 use Moksafowo\Modules\Shipping\Order\SplitByTemp;
 use Moksafowo\Modules\Shipping\Temp\ProductTemp;
 use Moksafowo\Order\Meta\Keys;
@@ -45,6 +46,14 @@ final class CreateOrder {
 			$supported_temps = [ ProductTemp::NORMAL ];
 		}
 
+		$share = PackageShare::for_provider( $order, 'moksafowo_ecpay_shipping_' );
+		if ( null !== $share && '' !== $share['error'] ) {
+			return [
+				'ok'      => false,
+				'message' => $share['error'],
+			];
+		}
+
 		$unknown = SplitByTemp::unknown_message( $order, $supported_temps );
 		if ( '' !== $unknown ) {
 			return [
@@ -54,7 +63,7 @@ final class CreateOrder {
 		}
 
 		$method_in_order = self::resolve_order_shipping_method( $order, $method_id );
-		$packages        = SplitByTemp::for_order( $order, $supported_temps, $method_in_order instanceof \Moksafowo\Modules\Shipping\Methods\AbstractShippingMethod ? $method_in_order : null );
+		$packages        = SplitByTemp::for_order( $order, $supported_temps, $method_in_order instanceof \Moksafowo\Modules\Shipping\Methods\AbstractShippingMethod ? $method_in_order : null, $share );
 		if ( empty( $packages ) ) {
 			return [
 				'ok'      => false,
@@ -281,6 +290,8 @@ final class CreateOrder {
 				)
 			);
 		}
+
+		PackageShare::add_note( $order, $share );
 
 		if ( ! empty( $errors ) ) {
 			$order->add_order_note( sprintf( /* translators: %s: error messages */ __( 'Some temperature zones could not be created: %s', 'moksa-for-woocommerce' ), implode( ' / ', $errors ) ) );

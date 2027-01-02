@@ -53,12 +53,12 @@ final class ProductTemp {
 	}
 
 	/**
-	 * 後台訂單品項不列出這個欄位。
+	 * 後台訂單品項不列出內部欄位。
 	 *
 	 * @param mixed $keys 不顯示的欄位。
 	 */
 	public static function hide_item_meta( $keys ): array {
-		return array_merge( (array) $keys, [ OrderKeys::ITEM_TEMP ] );
+		return array_merge( (array) $keys, [ OrderKeys::ITEM_TEMP, OrderKeys::ITEM_CART_KEY, OrderKeys::SHIPPING_LINE_ITEMS ] );
 	}
 
 	/**

@@ -10,6 +10,7 @@ use Moksafowo\Modules\PayuniShipping\Providers\TCat\HDUnified;
 use Moksafowo\Modules\PayuniShipping\Utils\LgsType;
 use Moksafowo\Modules\PayuniShipping\Utils\OrderMeta;
 use Moksafowo\Modules\PayuniShipping\Utils\ShipType;
+use Moksafowo\Modules\Shipping\Order\PackageShare;
 use Moksafowo\Modules\Shipping\Order\SplitByTemp;
 use Moksafowo\Modules\Shipping\Temp\ProductTemp;
 use Moksafowo\Order\Meta\Keys;
@@ -72,6 +73,16 @@ final class CreateOrderUnified {
 
 		$supported_temps = array_map( 'intval', array_keys( $method->supported_temperatures() ) );
 
+		$share = PackageShare::for_provider( $order, 'moksafowo_payuni_shipping_' );
+		if ( null !== $share && '' !== $share['error'] ) {
+			// 自動建單不顯示回傳的訊息，要留在訂單備註。
+			$order->add_order_note( sprintf( /* translators: %s: error message */ __( 'None of the PAYUNi shipments could be created: %s', 'moksa-for-woocommerce' ), $share['error'] ) );
+			return [
+				'ok'      => false,
+				'message' => $share['error'],
+			];
+		}
+
 		$unknown = SplitByTemp::unknown_message( $order, $supported_temps );
 		if ( '' !== $unknown ) {
 			// 訂單動作和自動建單都不顯示回傳的訊息，要留在訂單備註。
@@ -82,7 +93,7 @@ final class CreateOrderUnified {
 			];
 		}
 
-		$packages = SplitByTemp::for_order( $order, $supported_temps, $method instanceof \Moksafowo\Modules\Shipping\Methods\AbstractShippingMethod ? $method : null );
+		$packages = SplitByTemp::for_order( $order, $supported_temps, $method instanceof \Moksafowo\Modules\Shipping\Methods\AbstractShippingMethod ? $method : null, $share );
 		if ( empty( $packages ) ) {
 			return [
 				'ok'      => false,
@@ -209,6 +220,10 @@ final class CreateOrderUnified {
 					(string) $r['odno']
 				)
 			);
+		}
+
+		if ( $created ) {
+			PackageShare::add_note( $order, $share );
 		}
 
 		if ( ! empty( $errors ) ) {

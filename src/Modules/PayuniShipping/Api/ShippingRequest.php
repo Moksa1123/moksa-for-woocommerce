@@ -12,6 +12,7 @@ use DOMDocument;
 
 
 use Moksafowo\Modules\Shared\Frontend\Interstitial;
+use Moksafowo\Modules\Shipping\Order\PackageShare;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -113,6 +114,13 @@ class ShippingRequest {
 			return;
 		}
 
+		$share = PackageShare::for_provider( $order, 'moksafowo_payuni_shipping_' );
+		if ( null !== $share && '' !== $share['error'] ) {
+			/* translators: %s: error message */
+			$order->add_order_note( sprintf( __( 'None of the PAYUNi shipments could be created: %s', 'moksa-for-woocommerce' ), $share['error'] ) );
+			return;
+		}
+
 		$has_previous_shipping_order = ! empty( $order->get_meta( OrderMeta::ShipTradeNo ) );
 
 		try {
@@ -156,6 +164,7 @@ class ShippingRequest {
 
 			/* translators: %s: PAYUNi ship trade number */
 			$order->add_order_note( sprintf( __( 'PAYUNi shipment created, tracking number %s', 'moksa-for-woocommerce' ), $resp_info['ShipTradeNo'] ) );
+			PackageShare::add_note( $order, $share );
 
 		} catch ( \Exception $e ) {
 			PayuniShipping::log( __( 'PAYUNi could not create the shipment:', 'moksa-for-woocommerce' ) . ' ' . $e->getMessage(), 'error' );
@@ -808,7 +817,8 @@ class ShippingRequest {
 	public static function get_trade_amt( \WC_Order $order ) {
 		if ( $order->get_payment_method() === 'cod' ) {
 			// PAYUNi 只收整數。
-			$total = (int) round( (float) $order->get_total() - (float) $order->get_total_refunded() );
+			$share = PackageShare::for_provider( $order, 'moksafowo_payuni_shipping_' );
+			$total = null !== $share && '' === $share['error'] ? $share['amount'] : (int) round( (float) $order->get_total() - (float) $order->get_total_refunded() );
 		} else {
 			if ( (float) $order->get_total() === 0.0 ) {
 				$total = $order->get_subtotal() + $order->get_shipping_total() - $order->get_total_refunded();

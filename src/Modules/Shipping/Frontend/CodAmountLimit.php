@@ -30,32 +30,14 @@ final class CodAmountLimit {
 		if ( ! is_array( $gateways ) || ! isset( $gateways['cod'] ) || ( is_admin() && ! wp_doing_ajax() ) ) {
 			return $gateways;
 		}
-		// 重付頁的購物車是空的，改用那張訂單的運送方式與金額。
-		$pay_order = is_wc_endpoint_url( 'order-pay' ) ? wc_get_order( absint( get_query_var( 'order-pay' ) ) ) : null;
-		if ( $pay_order instanceof \WC_Order ) {
-			$method = '';
-			foreach ( $pay_order->get_shipping_methods() as $item ) {
-				$method = (string) $item->get_method_id();
-				break;
-			}
-			$total = (float) $pay_order->get_total();
-		} else {
-			if ( ! WC()->session || ! WC()->cart ) {
-				return $gateways;
-			}
-			$chosen = (array) WC()->session->get( 'chosen_shipping_methods', [] );
-			$method = (string) ( $chosen[0] ?? '' );
-			$total  = (float) WC()->cart->get_total( 'edit' );
-		}
-		if ( '' === $method ) {
-			return $gateways;
-		}
-		foreach ( self::limits() as $prefix => $range ) {
-			if ( str_starts_with( $method, (string) $prefix ) ) {
-				if ( $total < (float) $range[0] || $total > (float) $range[1] ) {
-					unset( $gateways['cod'] );
+		foreach ( CodPackages::amounts() as $method => $amount ) {
+			foreach ( self::limits() as $prefix => $range ) {
+				if ( str_starts_with( $method, (string) $prefix ) ) {
+					if ( $amount < (float) $range[0] || $amount > (float) $range[1] ) {
+						unset( $gateways['cod'] );
+					}
+					break;
 				}
-				break;
 			}
 		}
 		return $gateways;

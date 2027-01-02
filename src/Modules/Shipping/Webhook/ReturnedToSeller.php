@@ -87,5 +87,24 @@ final class ReturnedToSeller {
 		return false;
 	}
 
+	/** 包裹還在寄回賣家的路上：不取消、不動庫存，只提醒一次收到後要做什麼。 */
+	public static function note_on_the_way_back( \WC_Order $order, string $code ): void {
+		if ( StatusGuard::is_terminal( $order->get_status() ) || 'yes' === $order->get_meta( self::NOTED ) ) {
+			return;
+		}
+		$order->update_meta_data( self::NOTED, 'yes' );
+		$order->save();
+		$order->add_order_note(
+			sprintf(
+				PayOnDelivery::is_pay_on_delivery( $order )
+					/* translators: %s: shipping status code */
+					? __( 'The uncollected parcel is on its way back to you by home delivery (status code %s). It has not arrived yet, so the order was not cancelled and the stock was not changed. Once you have the parcel, cancel the order to restore the stock.', 'moksa-for-woocommerce' )
+					/* translators: %s: shipping status code */
+					: __( 'The uncollected parcel is on its way back to you by home delivery (status code %s). This order was already paid: once you have the parcel, contact the customer and either refund it (tick "Restock refunded items") or ship it again.', 'moksa-for-woocommerce' ),
+				$code
+			)
+		);
+	}
+
 	private function __construct() {}
 }

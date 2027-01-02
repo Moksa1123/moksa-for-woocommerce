@@ -4,7 +4,7 @@ Tags: woocommerce, taiwan, payment, shipping, invoice
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.40.3
+Stable tag: 1.40.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -193,6 +193,14 @@ Yes, once customer-service messages have moved (see above). Versions before 1.22
 
 == Changelog ==
 
+= 1.40.4 - 2027-01-02 =
+* Fixed: when a cash on delivery order used two shipping methods, such as store pickup for one parcel and home delivery for the other, each carrier was asked to collect the full order total, so the customer could be charged twice. Each parcel now collects only its own items and shipping cost, and the parcels together collect the order total. This affects ECPay, NewebPay, PAYUNi, SmilePay, Kerry TJ and SF Express.
+* Changed: if the amount for each parcel cannot be worked out, for example for orders placed before this update, orders with items added in the admin, or two different methods from the same carrier, the shipment is not created and a message shows the total to collect, so you can create it in the carrier dashboard.
+* Please check: for cash on delivery orders with two shipping methods that you have not handed over yet, check the amount each existing shipment collects.
+* Changed: at checkout, whether cash on delivery is offered now depends on the amount of each parcel.
+* Fixed: PAYUNi status 56 means an uncollected parcel is still on its way back to you by home delivery. The order is no longer cancelled and the stock is no longer added back at that point; a note asks you to cancel the order once you have the parcel.
+* Fixed: ECPay shipping in test mode said no credentials were set when the test credential fields were left empty. It now uses the public ECPay test account.
+
 = 1.40.3 - 2027-01-01 =
 * Fixed: PAYUNi, ECPay and NewebPay. When the carrier reported a delivery problem, such as a blocked road, a failed delivery attempt or a lost parcel, a shipped order was changed to Failed, its stock was added back and the failed order email was sent. The order status and stock now stay as they are, and the order gets a note asking you to check with the carrier. If the parcel then reaches the store or is collected, the order moves on as usual.
 * Please check: orders that were already changed to Failed this way are not corrected by this update. Look for failed orders with a shipping status note and change them back to Shipped. Leave the product stock as it is: WooCommerce deducts it again when the order is completed.
@@ -251,6 +259,9 @@ Changed in earlier versions, not mentioned then
 The changelog of earlier versions is in https://plugins.svn.wordpress.org/moksa-for-woocommerce/tags/1.39.11/readme.txt
 
 == Upgrade Notice ==
+
+= 1.40.4 =
+Cash on delivery orders with two shipping methods no longer ask each carrier to collect the full order total. Check the amounts on existing shipments of such orders that you have not handed over yet.
 
 = 1.40.3 =
 Shipped orders are no longer changed to Failed, and their stock is no longer added back, when PAYUNi, ECPay or NewebPay reports a delivery problem. Orders already changed this way need to be corrected by hand.
