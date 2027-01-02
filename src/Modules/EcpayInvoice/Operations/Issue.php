@@ -4,6 +4,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Modules\EcpayInvoice\Operations;
 
 use Moksafowo\Modules\EcpayInvoice\Api\Helper;
+use Moksafowo\Modules\Shared\Invoice\PendingIssue;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -60,6 +61,7 @@ final class Issue {
 		}
 
 		$relate_no = (string) $order->get_meta( Keys::ECPAY_INVOICE_RELATE_NUMBER );
+		$again     = '' !== $relate_no;
 		if ( '' === $relate_no ) {
 			$relate_no = Helper::generate_relate_number( $order->get_id() );
 			$order->update_meta_data( Keys::ECPAY_INVOICE_RELATE_NUMBER, $relate_no );
@@ -126,7 +128,10 @@ final class Issue {
 			'vat'                => '1',
 		];
 
-		$result = Helper::post( '/B2CInvoice/Issue', $data );
+		$result = PendingIssue::send( $order, 'ecpay', $relate_no, $amount, static fn(): array => Helper::post( '/B2CInvoice/Issue', $data ), $again );
+		if ( ! empty( $result['held'] ) || ! empty( $result['adopted'] ) ) {
+			return $result;
+		}
 		if ( ! $result['ok'] ) {
 			$order->add_order_note(
 				sprintf(
@@ -145,6 +150,7 @@ final class Issue {
 		$inv  = (string) ( $resp['InvoiceNo'] ?? '' );
 		$rand = (string) ( $resp['RandomNumber'] ?? '' );
 
+		PendingIssue::clear( $order );
 		$order->update_meta_data( Keys::ECPAY_INVOICE_NUMBER, $inv );
 		$order->update_meta_data( Keys::ECPAY_INVOICE_RANDOM, $rand );
 		// 用綠界回傳的開立日期：站台時區不是台灣時會差一天。
@@ -178,52 +184,16 @@ final class Issue {
 	}
 
 	private static function build_items( \WC_Order $order, int $total ): array {
-		$items    = [];
-		$index    = 1;
-		$line_sum = 0;
-		foreach ( $order->get_items() as $item ) {
-			$qty       = (float) $item->get_quantity();
-			$total_amt = (int) round( (float) $item->get_total() + (float) $item->get_total_tax() );
-			$unit      = $qty > 0 ? (int) round( $total_amt / $qty ) : 0;
-			$line_sum += $total_amt;
-			$items[]   = [
-				'ItemSeq'     => $index++,
-				'ItemName'    => mb_substr( $item->get_name(), 0, 100 ),
-				'ItemCount'   => (int) $qty,
-				'ItemWord'    => '批',
-				'ItemPrice'   => $unit,
-				'ItemTaxType' => '1',
-				'ItemAmount'  => $total_amt,
-			];
-		}
-
-		foreach ( $order->get_shipping_methods() as $shipping ) {
-			$amt = (int) round( (float) $shipping->get_total() + (float) $shipping->get_total_tax() );
-			if ( 0 === $amt ) {
-				continue;
-			}
-			$line_sum += $amt;
-			$items[]   = [
-				'ItemSeq'     => $index++,
-				'ItemName'    => $shipping->get_name(),
-				'ItemCount'   => 1,
-				'ItemWord'    => '式',
-				'ItemPrice'   => $amt,
-				'ItemTaxType' => '1',
-				'ItemAmount'  => $amt,
-			];
-		}
-
-		if ( $line_sum !== $total ) {
-			$diff    = $total - $line_sum;
+		$items = [];
+		foreach ( \Moksafowo\Modules\Shared\Invoice\InvoiceLines::of( $order, $total ) as $i => $line ) {
 			$items[] = [
-				'ItemSeq'     => $index++,
-				'ItemName'    => __( 'Other', 'moksa-for-woocommerce' ),
-				'ItemCount'   => 1,
-				'ItemWord'    => '式',
-				'ItemPrice'   => $diff,
+				'ItemSeq'     => $i + 1,
+				'ItemName'    => mb_substr( $line['title'], 0, 100 ),
+				'ItemCount'   => $line['qty'],
+				'ItemWord'    => 'line_item' === $line['type'] ? '批' : '式',
+				'ItemPrice'   => \Moksafowo\Modules\Shared\Invoice\InvoiceLines::price( $line, 4 ),
 				'ItemTaxType' => '1',
-				'ItemAmount'  => $diff,
+				'ItemAmount'  => $line['amount'],
 			];
 		}
 		return $items;

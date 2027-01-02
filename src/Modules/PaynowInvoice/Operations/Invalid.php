@@ -37,7 +37,8 @@ final class Invalid {
 		);
 
 		$resp = Request::cancel_invoice( Helper::mem_cid(), Helper::mem_password(), $invoice_no );
-		if ( ! $resp['ok'] ) {
+		// 沒收到答覆或說不能作廢時，先看對方那邊是不是已經作廢。
+		if ( ! $resp['ok'] && ! \Moksafowo\Modules\Shared\Invoice\InvoiceLookup::is_voided( $order, 'paynow' ) ) {
 			$msg = sprintf(
 				/* translators: 1: invoice number, 2: error */
 				__( 'The PayNow invoice could not be voided (#%1$s): %2$s', 'moksa-for-woocommerce' ),

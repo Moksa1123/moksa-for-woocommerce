@@ -249,6 +249,13 @@ final class IpnHandler {
 			self::redirect_to_received( $order );
 		}
 
+		// 店家取消或退款後，顧客重新整理同一頁、或又送來失敗結果，都不改訂單；另一張卡授權成功仍要轉保留請店家核對。
+		$is_authorized = 'A' === $classif && '1' === $response_id;
+		if ( ( ! $is_authorized || $smseid === (string) $order->get_transaction_id() ) && ! $order->is_paid()
+			&& ! \Moksafowo\Modules\Shared\Gateways\UnpaidNotice::applies( $order, 'SmilePay', '', $smseid, $is_authorized ? 'A' : 'failed' ) ) {
+			self::redirect_to_received( $order );
+		}
+
 		if ( 'A' === $classif && '1' === $response_id ) {
 			// 只有授權成功才記追蹤碼；回呼網址顧客看得到，已付款的單不再覆寫。
 			if ( ! $order->is_paid() ) {

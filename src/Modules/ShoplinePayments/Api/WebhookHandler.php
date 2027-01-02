@@ -6,6 +6,7 @@ namespace Moksafowo\Modules\ShoplinePayments\Api;
 use Moksafowo\Http\Response;
 use Moksafowo\Compatibility\Subscriptions;
 use Moksafowo\Modules\Shared\Gateways\PaidOrder;
+use Moksafowo\Modules\Shared\Gateways\UnpaidNotice;
 use Moksafowo\Modules\Shared\Gateways\TradeLog;
 use Moksafowo\Order\Meta\Keys;
 
@@ -150,6 +151,8 @@ final class WebhookHandler {
 		} elseif ( ! $is_success && ! str_starts_with( $type, 'trade.refund.' ) && PaidOrder::holds_other_payment( $order, $trade_id ) ) {
 			// 取消後已收到一筆錢、等店家核對的單，別筆沒付成的通知不影響它。
 			Helper::log( 'webhook for another unpaid trade on an order held for review — order not changed', [ 'order_id' => $order->get_id() ] );
+		} elseif ( ! $is_success && ! str_starts_with( $type, 'trade.refund.' ) && ! $order->is_paid() && ! self::unpaid_event_applies( $order, $type, $data ) ) {
+			Helper::log( 'webhook for an earlier attempt or a closed order — order not changed', [ 'order_id' => $order->get_id() ] );
 		} elseif ( $is_success && self::is_other_trade( $order, $trade_id ) ) {
 			// 已付款又收到另一筆成功：不覆寫原交易（退款要打原交易），通知店家。
 			PaidOrder::duplicate_payment( $order, 'Shopline Payments', $trade_id, Helper::is_sandbox() );
@@ -169,6 +172,21 @@ final class WebhookHandler {
 		$order->save();
 
 		self::reply( 200, 'ok' );
+	}
+
+	/** 沒付成的事件只有目前這次付款的才改訂單；有單號用單號比，沒有才比 session。 */
+	private static function unpaid_event_applies( \WC_Order $order, string $type, array $data ): bool {
+		$sent    = (string) ( $data['referenceId'] ?? $data['referenceOrderId'] ?? '' );
+		$current = (string) $order->get_meta( Keys::SLP_REFERENCE_ID );
+		if ( '' === $sent || '' === $current ) {
+			$sent    = (string) ( $data['sessionId'] ?? '' );
+			$current = (string) $order->get_meta( Keys::SLP_SESSION_ID );
+		}
+		if ( ! in_array( $type, [ 'trade.failed', 'trade.expired', 'session.expired' ], true ) ) {
+			// 其他事件不改狀態，舊的不覆寫交易資料就好。
+			return ! UnpaidNotice::is_earlier( $current, $sent );
+		}
+		return UnpaidNotice::applies( $order, 'Shopline Payments', $current, $sent, $type );
 	}
 
 	private static function verify_signature( string $timestamp, string $raw_body, string $sign ): bool {
@@ -271,7 +289,7 @@ final class WebhookHandler {
 		}
 		// 同一筆事件可能同時重送兩次。
 		$lock = 'slp-change-' . $subscription->get_id();
-		if ( ! Subscriptions::lock( $lock ) ) {
+		if ( ! Subscriptions::lock( $lock, 60, true ) ) {
 			return;
 		}
 		try {

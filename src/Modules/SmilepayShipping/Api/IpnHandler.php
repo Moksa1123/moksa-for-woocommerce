@@ -105,7 +105,11 @@ final class IpnHandler {
 		if ( '' !== $paymentno ) {
 			$order->update_meta_data( Keys::SMILEPAY_SHIPPING_PAY_NO, $paymentno );
 		}
-		$returned = $is_tcat ? [] : self::record_status( $order, $smseid, $ship_status );
+		[ $returned, $codes ] = self::record_status( $order, $smseid, $ship_status, $is_tcat );
+		if ( $is_tcat ) {
+			$returned = [];
+		}
+		$wc_status = self::slowest( $wc_status, $codes, $is_tcat );
 		$order->save();
 
 		// 沒有 key 的舊單只記貨態，不轉訂單狀態、不寄信。
@@ -115,7 +119,9 @@ final class IpnHandler {
 			&& '' !== $wc_status
 			&& $keyed
 			&& \Moksafowo\Modules\Shipping\Statuses\StatusGuard::may_transition( $order->get_status(), $wc_status )
+			&& ! \Moksafowo\Modules\Shipping\Statuses\StatusHistory::is_past( $order, $wc_status )
 			&& \Moksafowo\Modules\Shipping\Statuses\Registrar::is_usable( $wc_status ) ) {
+			\Moksafowo\Modules\Shipping\Statuses\StatusHistory::record( $order, $wc_status );
 			$order->update_status(
 				$wc_status,
 				sprintf(
@@ -186,22 +192,51 @@ final class IpnHandler {
 	/**
 	 * 把貨態記到那一包上。
 	 *
-	 * @return bool[] 每一包是否已由賣家領回；只有一包時回空陣列。
+	 * @return array{0:bool[],1:int[]} 每一包是否已由賣家領回、每一包的貨態碼；只有一包時都是空陣列。
 	 */
-	private static function record_status( \WC_Order $order, string $smseid, int $status ): array {
+	private static function record_status( \WC_Order $order, string $smseid, int $status, bool $is_tcat ): array {
 		$records = array_filter( (array) $order->get_meta( Keys::SMILEPAY_SHIPPING_RECORDS ), 'is_array' );
 		if ( count( $records ) < 2 ) {
-			return [];
+			return [ [], [] ];
 		}
 		$returned = [];
+		$codes    = [];
 		foreach ( $records as $i => $record ) {
 			if ( (string) ( $record['smseid'] ?? '' ) === $smseid ) {
 				$records[ $i ]['ship_status'] = $status;
 			}
-			$returned[] = self::CVS_RETURNED === (int) ( $records[ $i ]['ship_status'] ?? 0 );
+			$code       = $records[ $i ]['ship_status'] ?? null;
+			$returned[] = self::CVS_RETURNED === (int) $code;
+			// 黑貓建單時就會記 0；連欄位都沒有的是沒記過貨態的舊單，不知道進度，不拿來比。
+			if ( null !== $code || ! $is_tcat ) {
+				$codes[] = (int) $code;
+			}
 		}
 		$order->update_meta_data( Keys::SMILEPAY_SHIPPING_RECORDS, $records );
-		return $returned;
+		return [ $returned, $codes ];
+	}
+
+	/**
+	 * 多包時整單只走到最慢那一包的進度；有一包還沒出貨或停在異常就不往前推。
+	 *
+	 * @param string $target  這次通知對應的訂單狀態。
+	 * @param int[]  $codes   每一包的貨態碼；空陣列表示單一包裹。
+	 * @param bool   $is_tcat 黑貓的貨態碼和超商不同。
+	 */
+	private static function slowest( string $target, array $codes, bool $is_tcat ): string {
+		$progress = [ 'moksa-shipped', 'moksa-cvs-arrived', 'completed' ];
+		$step     = array_search( $target, $progress, true );
+		if ( false === $step ) {
+			return $target;
+		}
+		foreach ( $codes as $code ) {
+			$at = array_search( ( $is_tcat ? self::map_tcat_status( $code ) : self::map_status( $code ) )[1], $progress, true );
+			if ( false === $at ) {
+				return '';
+			}
+			$step = min( $step, $at );
+		}
+		return $progress[ $step ];
 	}
 
 	/** 這一件取號時送給速買配的金額；沒有記錄的回空字串。 */

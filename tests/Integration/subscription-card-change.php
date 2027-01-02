@@ -44,7 +44,7 @@ $ok   = static function ( bool $pass, string $label ) use ( &$fail ): void {
 // 次數上限的名額鎖先清掉（同一會員反覆跑測試）。
 foreach ( [ CreditBind::GATEWAY_ID, TappayCredit::GATEWAY_ID ] as $gw ) {
 	for ( $n = 1; $n <= 3; $n++ ) {
-		Subscriptions::unlock( 'card-change-' . $gw . '-' . $user_id . '-' . $n );
+		\Moksafowo\Modules\Shared\Lock::clear( 'moksafowo_lock_' . md5( 'card-change-' . $gw . '-' . $user_id . '-' . $n ) );
 	}
 }
 
@@ -88,7 +88,7 @@ for ( $n = 1; $n <= 4; $n++ ) {
 }
 $ok( [ true, true, true, false ] === $slots, '名額鎖：同一會員一天第 4 次換卡被擋' );
 for ( $n = 1; $n <= 3; $n++ ) {
-	Subscriptions::unlock( 'card-change-' . CreditBind::GATEWAY_ID . '-' . $user_id . '-' . $n );
+	\Moksafowo\Modules\Shared\Lock::clear( 'moksafowo_lock_' . md5( 'card-change-' . CreditBind::GATEWAY_ID . '-' . $user_id . '-' . $n ) );
 }
 
 // 別人的訂閱不能用。
@@ -214,7 +214,7 @@ if ( '' === SlpHelper::sign_key() ) {
 	$slp = WC()->payment_gateways()->payment_gateways()[ SlpCard::GATEWAY_ID ];
 	$ok( $slp->supports( 'subscription_payment_method_change_customer' ), 'SLP：開放顧客換卡' );
 	for ( $n = 1; $n <= 3; $n++ ) {
-		Subscriptions::unlock( 'card-change-' . SlpCard::GATEWAY_ID . '-' . $user_id . '-' . $n );
+		\Moksafowo\Modules\Shared\Lock::clear( 'moksafowo_lock_' . md5( 'card-change-' . SlpCard::GATEWAY_ID . '-' . $user_id . '-' . $n ) );
 	}
 	wc_clear_notices();
 	$r = $slp->process_payment( $sub_id );

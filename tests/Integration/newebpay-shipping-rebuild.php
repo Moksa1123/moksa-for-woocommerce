@@ -145,7 +145,12 @@ $reply['createShipment'] = [ 'SUCCESS', [ 'TradeNo' => 'T400', 'LgsType' => 'C2C
 $run( $cod );
 $reply['createShipment'] = [ 'SUCCESS', [ 'TradeNo' => 'T401', 'LgsType' => 'C2C' ] ];
 $r                       = $run( $cod );
-$ok( $r['ok'] && 'T401' === $r['lgs_no'], '取貨付款：可以重建，每次用新單號', $r );
+$ok( ! $r['ok'] && [] === $calls && str_contains( $r['message'], 'T400' ), '取貨付款：已有物流單又按一次，不送出', [ $r, $calls ] );
+$again = wc_get_order( $cod->get_id() );
+$again->delete_meta_data( Keys::NEWEBPAY_SHIPPING_LGS_NO );
+$again->save();
+$r = $run( $cod );
+$ok( $r['ok'] && 'T401' === $r['lgs_no'], '取貨付款：刪掉紀錄後可以重建，用新單號', $r );
 
 // 2. 沒有錢要收時的說明。
 $free = $make( 'cod', 0 );

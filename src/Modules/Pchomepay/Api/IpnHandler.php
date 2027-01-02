@@ -152,6 +152,14 @@ final class IpnHandler {
 			exit;
 		}
 
+		if ( in_array( $notify_type, [ 'order_expired', 'order_failed', 'order_audit' ], true )
+			&& ! \Moksafowo\Modules\Shared\Gateways\UnpaidNotice::applies( $order, 'PChomePay', \Moksafowo\Modules\Shared\Gateways\UnpaidNotice::latest( $order, Keys::PCHOMEPAY_ORDER_ID ), $pchome_order_id, $notify_type ) ) {
+			status_header( 200 );
+			header( 'Content-Type: text/plain; charset=utf-8' );
+			echo 'success';
+			exit;
+		}
+
 		// 以查詢回應優先，通知內容只補沒回的欄位。
 		$message = array_merge( $message, array_filter( $authoritative, static fn( $v ) => null !== $v && '' !== $v ) );
 

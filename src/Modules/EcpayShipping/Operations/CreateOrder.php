@@ -20,6 +20,10 @@ final class CreateOrder {
 
 
 	public static function run( \WC_Order $order ): array {
+		return \Moksafowo\Modules\Shipping\Order\BookingGuard::run( $order, 'ecpay', static fn( \WC_Order $fresh ): array => self::book( $fresh ) );
+	}
+
+	private static function book( \WC_Order $order ): array {
 		$method_id = self::detect_method_id( $order );
 		if ( '' === $method_id ) {
 			return [
@@ -93,9 +97,14 @@ final class CreateOrder {
 		$now            = current_time( 'mysql' );
 		$existing_temps = [];
 		foreach ( self::get_records( $order ) as $er ) {
-			if ( isset( $er['temp'] ) && '' !== (string) $er['temp'] ) {
-				$existing_temps[ (int) $er['temp'] ] = true;
+			// 沒記溫層的舊紀錄分不出是哪一包，要先刪掉才能重建。
+			if ( '' === (string) ( $er['temp'] ?? '' ) ) {
+				return [
+					'ok'      => false,
+					'message' => self::exists_message( [ (string) ( $er['id'] ?? '' ) ] ),
+				];
 			}
+			$existing_temps[ (int) $er['temp'] ] = true;
 		}
 
 		$created = [];
@@ -138,6 +147,7 @@ final class CreateOrder {
 				$method_in_order instanceof HomeTcat ? $method_in_order->package_spec() : '1'
 			);
 
+			\Moksafowo\Modules\Shipping\Order\BookingGuard::begin( $order, 'ecpay', $mtn );
 			$response = wp_safe_remote_post(
 				Helper::create_endpoint(),
 				[
@@ -146,24 +156,20 @@ final class CreateOrder {
 				]
 			);
 
-			if ( is_wp_error( $response ) ) {
+			$body = is_wp_error( $response ) ? '' : (string) wp_remote_retrieve_body( $response );
+			// 正常的答覆一定是「代碼|內容」。
+			if ( \Moksafowo\Modules\Shipping\Order\BookingGuard::unclear_response( $response ) || ! str_contains( $body, '|' ) ) {
 				Helper::log(
-					'Express/Create wp_error',
+					'Express/Create unclear',
 					[
 						'temp' => $temp,
-						'msg'  => $response->get_error_message(),
+						'msg'  => is_wp_error( $response ) ? $response->get_error_message() : substr( $body, 0, 200 ),
 					]
 				);
-				$errors[] = sprintf(
-					/* translators: 1: temp label, 2: error message */
-					__( 'The %1$s shipment could not be created: %2$s', 'moksa-for-woocommerce' ),
-					ProductTemp::label( $temp ),
-					$response->get_error_message()
-				);
-				continue;
+				$errors[] = \Moksafowo\Modules\Shipping\Order\BookingGuard::hold( $order, 'ecpay' );
+				break;
 			}
-
-			$body = (string) wp_remote_retrieve_body( $response );
+			\Moksafowo\Modules\Shipping\Order\BookingGuard::clear( $order, 'ecpay' );
 			Helper::log(
 				'Express/Create response',
 				[
@@ -221,11 +227,7 @@ final class CreateOrder {
 		if ( empty( $created ) && ! empty( $skipped ) && empty( $errors ) ) {
 			return [
 				'ok'      => false,
-				'message' => sprintf(
-					/* translators: %s: 溫層列表 */
-					__( 'The shipments for this order already exist (%s), so nothing was booked again. To rebuild them all, delete the existing records first.', 'moksa-for-woocommerce' ),
-					implode( '、', $skipped )
-				),
+				'message' => self::exists_message( $skipped ),
 			];
 		}
 
@@ -320,6 +322,12 @@ final class CreateOrder {
 			$result['warning'] = implode( ' / ', $errors );
 		}
 		return $result;
+	}
+
+	// $which 是溫層名稱或物流編號。
+	private static function exists_message( array $which ): string {
+		/* translators: %s: 溫層列表 */
+		return sprintf( __( 'The shipments for this order already exist (%s), so nothing was booked again. To rebuild them all, delete the existing records first.', 'moksa-for-woocommerce' ), implode( '、', $which ) );
 	}
 
 	private static function resolve_subtype_for_temp( string $base_subtype, int $temp ): string {

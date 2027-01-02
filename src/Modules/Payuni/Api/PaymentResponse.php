@@ -91,7 +91,7 @@ class PaymentResponse {
 		if ( self::is_settled( $order, $decrypted_info ) ) {
 			self::note_settled_result( $order, $decrypted_info );
 			PayuniPayment::log( sprintf( 'PAYUNi Notify: Order %s already paid or transaction status has already set as success. Skip duplicate note.', $woo_order_id ) );
-		} else {
+		} elseif ( ! self::is_ignored( $order, $decrypted_info ) ) {
 			$order->add_order_note( self::payment_note( __( 'PAYUNi payment notice', 'moksa-for-woocommerce' ), $decrypted_info ) );
 			self::update_order_meta_and_order_status( $order, $decrypted_info );
 		}
@@ -149,7 +149,7 @@ class PaymentResponse {
 		if ( self::is_settled( $order, $decrypted_info ) ) {
 			self::note_settled_result( $order, $decrypted_info );
 			PayuniPayment::log( sprintf( 'PAYUNi Return: Order %s already paid or transaction status has already set as success. Skip duplicate note.', $woo_order_id ) );
-		} else {
+		} elseif ( ! self::is_ignored( $order, $decrypted_info ) ) {
 			$order->add_order_note( self::payment_note( __( 'PAYUNi payment return', 'moksa-for-woocommerce' ), $decrypted_info ) );
 			self::update_order_meta_and_order_status( $order, $decrypted_info );
 		}
@@ -394,21 +394,17 @@ class PaymentResponse {
 		return true;
 	}
 
+	/** 沒付成的結果只有目前這次付款的能改訂單；不能改的已留過備註。 */
+	private static function is_ignored( \WC_Order $order, array $info ): bool {
+		$status = (string) ( $info['TradeStatus'] ?? '' );
+		return TradeStatus::PAID !== $status
+			&& ! \Moksafowo\Modules\Shared\Gateways\UnpaidNotice::applies( $order, 'PAYUNi', \Moksafowo\Modules\Shared\Gateways\UnpaidNotice::latest( $order, OrderMeta::PAYUNI_ORDER_NO ), (string) ( $info['MerTradeNo'] ?? '' ), $status );
+	}
+
 	private static function update_order_meta_and_order_status( $order, $decrypted_info ) {
 		$trade_status = ( $decrypted_info['TradeStatus'] ?? '' );
 
-		// 只有目前這次付款嘗試的結果能改訂單；舊編號的未付款結果只記備註。
-		$current = (string) $order->get_meta( OrderMeta::PAYUNI_ORDER_NO );
-		$sent_no = (string) ( $decrypted_info['MerTradeNo'] ?? '' );
-		if ( TradeStatus::PAID !== $trade_status && '' !== $current && '' !== $sent_no && ! hash_equals( $current, $sent_no ) ) {
-			$order->add_order_note(
-				sprintf(
-					/* translators: %s: store order number sent to PAYUNi */
-					__( 'PAYUNi sent a result for an earlier payment attempt (%s). The order status was not changed.', 'moksa-for-woocommerce' ),
-					$sent_no
-				)
-			);
-			$order->save();
+		if ( self::is_ignored( $order, $decrypted_info ) ) {
 			return;
 		}
 

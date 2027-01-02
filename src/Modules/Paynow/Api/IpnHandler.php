@@ -131,6 +131,10 @@ final class IpnHandler {
 			self::reply( 200, 'OK' );
 		}
 
+		if ( ! $is_success && ! \Moksafowo\Modules\Shared\Gateways\UnpaidNotice::applies( $order, 'PayNow', \Moksafowo\Modules\Shared\Gateways\UnpaidNotice::latest( $order, Keys::PAYNOW_ORDER_NO ), $order_no, '' !== $tran ? $tran : $pay_type ) ) {
+			self::reply( 200, 'OK' );
+		}
+
 		$unpaid = $is_success && self::is_unpaid_number( $order );
 		if ( $is_success && ! $unpaid && \Moksafowo\Modules\Shared\Gateways\PaidOrder::second_payment( $order, 'PayNow', $buysafe_no, Helper::is_sandbox() ) ) {
 			self::reply( 200, 'OK' );

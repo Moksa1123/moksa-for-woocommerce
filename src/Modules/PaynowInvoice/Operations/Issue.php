@@ -5,6 +5,7 @@ namespace Moksafowo\Modules\PaynowInvoice\Operations;
 
 use Moksafowo\Modules\PaynowInvoice\Api\Helper;
 use Moksafowo\Modules\PaynowInvoice\Api\Request;
+use Moksafowo\Modules\Shared\Invoice\PendingIssue;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -73,7 +74,10 @@ final class Issue {
 			]
 		);
 
-		$resp = Request::upload_invoice_patch( Helper::mem_cid(), Helper::mem_password(), $csv_b64 );
+		$resp = PendingIssue::send( $order, 'paynow', $orderno, $total, static fn(): array => Request::upload_invoice_patch( Helper::mem_cid(), Helper::mem_password(), $csv_b64 ) );
+		if ( ! empty( $resp['held'] ) || ! empty( $resp['adopted'] ) ) {
+			return $resp;
+		}
 
 		if ( ! $resp['ok'] ) {
 			$msg = sprintf(
@@ -119,6 +123,7 @@ final class Issue {
 			];
 		}
 
+		PendingIssue::clear( $order );
 		$order->update_meta_data( Keys::PAYNOW_INVOICE_NUMBER, $invoice_no );
 		$order->update_meta_data( Keys::PAYNOW_INVOICE_ORDER_NO, $orderno );
 		$order->update_meta_data( Keys::PAYNOW_INVOICE_STATUS, 'S' );
@@ -196,61 +201,14 @@ final class Issue {
 			$buyer_name = '' !== $company ? $company : $buyer_name;
 		}
 
-		// 明細要等於實際應開金額：扣掉已退的、加上費用項目，沒對到項目的退款列一筆負數。
-		$total_refunded = (float) $order->get_total_refunded();
-
-		$rows = [];
-		foreach ( $order->get_items( [ 'line_item' ] ) as $item ) {
-			$item_refunded   = (float) $order->get_total_refunded_for_item( $item->get_id(), 'line_item' );
-			$total_refunded -= $item_refunded;
-			$qty             = (int) $item->get_quantity() + (int) $order->get_qty_refunded_for_item( $item->get_id(), 'line_item' );
-			$total           = (float) $item->get_total() - $item_refunded;
-			if ( $qty <= 0 || 0.0 === $total ) {
+		$total = (int) round( (float) $order->get_total() - (float) $order->get_total_refunded(), 0 );
+		$rows  = [];
+		foreach ( \Moksafowo\Modules\Shared\Invoice\InvoiceLines::of( $order, $total ) as $line ) {
+			if ( 0 === $line['amount'] ) {
 				continue;
 			}
-			$unit_price = $qty > 0 ? round( $total / $qty, 0 ) : 0;
-			$rows[]     = self::format_csv_row(
-				[
-					$orderno,
-					$buyer_id,
-					mb_substr( $buyer_name, 0, 30 ),
-					mb_substr( $buyer_add, 0, 100 ),
-					mb_substr( $buyer_phone, 0, 10 ),
-					mb_substr( $buyer_email, 0, 80 ),
-					$carrier_t,
-					$carrier_1,
-					$carrier_2,
-					$love_param,
-					mb_substr( str_replace( [ "'", ',', "\n" ], '', (string) $item->get_name() ), 0, 50 ),
-					(string) $qty,
-					(string) (int) $unit_price,
-					(string) (int) round( $total, 0 ),
-					'',  // Remark
-					'1', // ItemTaxtype 1=應稅
-					'',  // IsPassCustoms
-				]
-			);
-		}
-
-		$extra           = [];
-		$shipping        = (float) $order->get_shipping_total() - (float) $order->get_total_shipping_refunded();
-		$total_refunded -= (float) $order->get_total_shipping_refunded();
-		if ( $shipping > 0 ) {
-			$extra[] = [ __( 'Shipping', 'moksa-for-woocommerce' ), $shipping ];
-		}
-		foreach ( $order->get_items( [ 'fee' ] ) as $fee ) {
-			$fee_refunded    = (float) $order->get_total_refunded_for_item( $fee->get_id(), 'fee' );
-			$total_refunded -= $fee_refunded;
-			$fee_total       = (float) $fee->get_total() - $fee_refunded;
-			if ( 0.0 !== $fee_total ) {
-				$extra[] = [ str_replace( [ "'", ',', "\n" ], '', (string) $fee->get_name() ), $fee_total ];
-			}
-		}
-		if ( round( $total_refunded, 0 ) > 0 ) {
-			$extra[] = [ __( 'Refund', 'moksa-for-woocommerce' ), -$total_refunded ];
-		}
-		foreach ( $extra as [ $name, $amount ] ) {
-			$amount = (string) (int) round( $amount, 0 );
+			// 單價連小數點最多 9 碼。
+			$whole  = strlen( (string) (int) ( $line['amount'] / $line['qty'] ) );
 			$rows[] = self::format_csv_row(
 				[
 					$orderno,
@@ -263,13 +221,13 @@ final class Issue {
 					$carrier_1,
 					$carrier_2,
 					$love_param,
-					mb_substr( $name, 0, 50 ),
-					'1',
-					$amount,
-					$amount,
-					'',
-					'1',
-					'',
+					mb_substr( str_replace( [ "'", ',', "\n" ], '', $line['name'] ), 0, 50 ),
+					(string) $line['qty'],
+					(string) \Moksafowo\Modules\Shared\Invoice\InvoiceLines::price( $line, max( 0, min( 4, 8 - $whole ) ) ),
+					(string) $line['amount'],
+					'',  // Remark
+					'1', // ItemTaxtype 1=應稅
+					'',  // IsPassCustoms
 				]
 			);
 		}

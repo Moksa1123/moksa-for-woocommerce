@@ -5,6 +5,8 @@ namespace Moksafowo\Modules\AmegoInvoice\Operations;
 
 use Moksafowo\Modules\AmegoInvoice\Api\Helper;
 use Moksafowo\Modules\AmegoInvoice\Api\Request;
+use Moksafowo\Modules\Shared\Invoice\InvoiceLock;
+use Moksafowo\Modules\Shared\Invoice\IssueGuard;
 use Moksafowo\Modules\Shared\Invoice\PendingAllowance;
 use Moksafowo\Order\Meta\Keys;
 
@@ -18,14 +20,35 @@ final class Invalid {
 
 	private const RETRY_MAX = 8;
 
-	/** 折讓作廢處理完之前發票作廢會被拒，隔一段時間再試。 */
-	public static function retry( int $order_id, string $reason = '', int $attempt = 1 ): void {
+	/**
+	 * 折讓作廢處理完之前發票作廢會被拒，隔一段時間再試。
+	 *
+	 * @param int    $order_id 訂單 ID。
+	 * @param string $reason   作廢原因。
+	 * @param int    $attempt  第幾次。
+	 * @param string $target   要作廢的發票號碼；訂單已換成別張發票就不做。
+	 */
+	public static function retry( int $order_id, string $reason = '', int $attempt = 1, string $target = '' ): void {
 		$order = wc_get_order( $order_id );
-		if ( ! $order instanceof \WC_Order || $order->get_meta( Keys::AMEGO_INVOICE_INVALID_AT ) ) {
+		if ( ! $order instanceof \WC_Order ) {
 			return;
 		}
-		$invoice_no = (string) $order->get_meta( Keys::AMEGO_INVOICE_NUMBER );
-		AutoInvalid::report_failure( $order_id, $invoice_no, self::run( $order, $reason, $attempt ) );
+		$result = InvoiceLock::with(
+			$order_id,
+			static function () use ( $order, $reason, $attempt, $target ): array {
+				$current    = IssueGuard::fresh( $order );
+				$invoice_no = (string) $current->get_meta( Keys::AMEGO_INVOICE_NUMBER );
+				if ( $current->get_meta( Keys::AMEGO_INVOICE_INVALID_AT ) || ( '' !== $target && $target !== $invoice_no ) ) {
+					return [ 'ok' => true ];
+				}
+				return self::run( $current, $reason, $attempt ) + [ 'invoice_no' => $invoice_no ];
+			}
+		);
+		if ( null === $result ) {
+			as_schedule_single_action( time() + 5 * MINUTE_IN_SECONDS, self::RETRY_HOOK, [ $order_id, $reason, $attempt, $target ], 'moksa-for-woocommerce' );
+			return;
+		}
+		AutoInvalid::report_failure( $order_id, (string) ( $result['invoice_no'] ?? $target ), $result );
 	}
 
 	/** 到上限回 null，呼叫端照一般失敗處理。 */
@@ -33,7 +56,13 @@ final class Invalid {
 		if ( $attempt >= self::RETRY_MAX || ! function_exists( 'as_schedule_single_action' ) ) {
 			return null;
 		}
-		as_schedule_single_action( time() + self::RETRY_INTERVAL, self::RETRY_HOOK, [ $order->get_id(), $reason, $attempt + 1 ], 'moksa-for-woocommerce' );
+		if ( 0 === $attempt ) {
+			// 同一張發票只留一條重試。
+			for ( $i = 1; $i <= self::RETRY_MAX; $i++ ) {
+				as_unschedule_all_actions( self::RETRY_HOOK, [ $order->get_id(), $reason, $i, $invoice_no ], 'moksa-for-woocommerce' );
+			}
+		}
+		as_schedule_single_action( time() + self::RETRY_INTERVAL, self::RETRY_HOOK, [ $order->get_id(), $reason, $attempt + 1, $invoice_no ], 'moksa-for-woocommerce' );
 		if ( 0 === $attempt ) {
 			$order->add_order_note(
 				sprintf(
@@ -103,7 +132,8 @@ final class Invalid {
 			}
 		}
 
-		if ( ! $resp['ok'] ) {
+		// 沒收到答覆或說不能作廢時，先看對方那邊是不是已經作廢。
+		if ( ! $resp['ok'] && ! \Moksafowo\Modules\Shared\Invoice\InvoiceLookup::is_voided( $order, 'amego' ) ) {
 			$msg = sprintf(
 				/* translators: 1: invoice number, 2: error */
 				__( 'The Amego invoice could not be voided (#%1$s): %2$s', 'moksa-for-woocommerce' ),

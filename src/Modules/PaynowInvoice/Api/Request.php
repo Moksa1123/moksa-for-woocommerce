@@ -22,6 +22,7 @@ final class Request {
 		if ( ! $resp['ok'] ) {
 			return [
 				'ok'      => false,
+				'unclear' => ! empty( $resp['unclear'] ),
 				'message' => $resp['message'],
 				'raw'     => $resp['raw'],
 				'count'   => 0,
@@ -36,6 +37,7 @@ final class Request {
 		if ( 'S' !== $head[0] ) {
 			return [
 				'ok'      => false,
+				'unclear' => '' === $raw,
 				'message' => $raw,
 				'raw'     => $raw,
 				'count'   => 0,
@@ -66,6 +68,7 @@ final class Request {
 		if ( ! $resp['ok'] ) {
 			return [
 				'ok'      => false,
+				'unclear' => ! empty( $resp['unclear'] ),
 				'message' => $resp['message'],
 				'raw'     => $resp['raw'],
 			];
@@ -75,6 +78,7 @@ final class Request {
 		if ( 'S' !== $raw ) {
 			return [
 				'ok'      => false,
+				'unclear' => '' === $raw,
 				'message' => str_starts_with( $raw, 'F_' ) ? substr( $raw, 2 ) : $raw,
 				'raw'     => $raw,
 			];
@@ -100,6 +104,7 @@ final class Request {
 		if ( ! $resp['ok'] ) {
 			return [
 				'ok'      => false,
+				'unclear' => ! empty( $resp['unclear'] ),
 				'message' => $resp['message'],
 				'raw'     => $resp['raw'],
 			];
@@ -109,6 +114,7 @@ final class Request {
 		if ( ! in_array( $parts[0], [ '開立', '作廢', '折讓' ], true ) ) {
 			return [
 				'ok'      => false,
+				'unclear' => '' === $raw,
 				'message' => $raw,
 				'raw'     => $raw,
 			];
@@ -145,6 +151,7 @@ final class Request {
 		if ( is_wp_error( $resp ) ) {
 			return [
 				'ok'      => false,
+				'unclear' => true,
 				'message' => $resp->get_error_message(),
 				'raw'     => '',
 				'body'    => '',
@@ -158,6 +165,7 @@ final class Request {
 		if ( ! $loaded ) {
 			return [
 				'ok'      => false,
+				'unclear' => \Moksafowo\Modules\Shared\Invoice\PendingAllowance::http_unclear( $code ),
 				'message' => "HTTP $code",
 				'raw'     => substr( $xml, 0, 500 ),
 				'body'    => '',
@@ -168,6 +176,7 @@ final class Request {
 			$fault = $doc->getElementsByTagName( 'faultstring' )->item( 0 );
 			return [
 				'ok'      => false,
+				'unclear' => \Moksafowo\Modules\Shared\Invoice\PendingAllowance::http_unclear( $code ),
 				'message' => null !== $fault ? trim( $fault->textContent ) : "HTTP $code",
 				'raw'     => substr( $xml, 0, 500 ),
 				'body'    => '',

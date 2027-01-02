@@ -14,6 +14,10 @@ final class CreateShipment {
 
 
 	public static function run( \WC_Order $order ): array {
+		return \Moksafowo\Modules\Shipping\Order\BookingGuard::run( $order, 'newebpay', static fn( \WC_Order $fresh ): array => self::book( $fresh ) );
+	}
+
+	private static function book( \WC_Order $order ): array {
 		$store_id = (string) $order->get_meta( Keys::NEWEBPAY_SHIPPING_STORE_ID );
 		if ( '' === $store_id ) {
 			$store_id = (string) $order->get_meta( Keys::SHIPPING_CVS_STORE_ID );
@@ -64,6 +68,14 @@ final class CreateShipment {
 
 		// 取貨不付款的物流單要掛在藍新金流已付款的那筆交易上，商店訂單編號必須相同，否則藍新回 1107。
 		if ( $is_cod ) {
+			$lgs_no = (string) $order->get_meta( Keys::NEWEBPAY_SHIPPING_LGS_NO );
+			if ( '' !== $lgs_no ) {
+				return [
+					'ok'      => false,
+					/* translators: %s: shipping tracking number */
+					'message' => sprintf( __( 'NewebPay shipment %s already exists for this order. Delete its record first if you need to create another one.', 'moksa-for-woocommerce' ), $lgs_no ),
+				];
+			}
 			$mtn = self::generate_mtn( $order->get_id() );
 		} else {
 			[ $mtn, $reason ] = self::paid_newebpay_mtn( $order );
@@ -122,7 +134,15 @@ final class CreateShipment {
 			]
 		);
 
+		\Moksafowo\Modules\Shipping\Order\BookingGuard::begin( $order, 'newebpay', $mtn );
 		$result = ShippingRequest::create_shipment( $args );
+		if ( ! empty( $result['unclear'] ) ) {
+			return [
+				'ok'      => false,
+				'message' => \Moksafowo\Modules\Shipping\Order\BookingGuard::hold( $order, 'newebpay' ),
+			];
+		}
+		\Moksafowo\Modules\Shipping\Order\BookingGuard::clear( $order, 'newebpay' );
 		// 1103 已存在相同的商店訂單編號、1116 該交易已建立寄貨單資訊。
 		if ( ! $is_cod && in_array( $result['code'] ?? '', [ '1103', '1116' ], true ) ) {
 			$result['message'] = self::relink( $order, $mtn );

@@ -20,13 +20,21 @@ final class PayuniNotifyAttemptTest extends TestCase {
 
 	public function test_earlier_attempt_cannot_change_status(): void {
 		$body = self::body();
-		$gate = strpos( $body, 'hash_equals( $current, $sent_no )' );
+		$gate = strpos( $body, 'self::is_ignored( $order, $decrypted_info )' );
 		$save = strpos( $body, 'self::save_payuni_order_data(' );
 		$fail = strpos( $body, "update_status( 'failed' )" );
 		$this->assertNotFalse( $gate );
 		$this->assertLessThan( $save, $gate );
 		$this->assertLessThan( $fail, $gate );
-		$this->assertStringContainsString( 'TradeStatus::PAID !== $trade_status', $body );
+		$src = (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/Modules/Payuni/Api/PaymentResponse.php' );
+		$this->assertStringContainsString( 'return TradeStatus::PAID !== $status', $src );
+	}
+
+	public function test_only_a_different_number_is_earlier(): void {
+		$this->assertTrue( \Moksafowo\Modules\Shared\Gateways\UnpaidNotice::is_earlier( '12-2', '12-1' ) );
+		$this->assertFalse( \Moksafowo\Modules\Shared\Gateways\UnpaidNotice::is_earlier( '12-2', '12-2' ) );
+		$this->assertFalse( \Moksafowo\Modules\Shared\Gateways\UnpaidNotice::is_earlier( '', '12-1' ) );
+		$this->assertFalse( \Moksafowo\Modules\Shared\Gateways\UnpaidNotice::is_earlier( '12-2', '' ) );
 	}
 
 	public function test_paid_result_needs_trade_no(): void {

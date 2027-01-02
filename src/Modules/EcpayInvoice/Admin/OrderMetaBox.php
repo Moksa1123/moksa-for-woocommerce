@@ -24,6 +24,7 @@ final class OrderMetaBox {
 
 	public static function init(): void {
 		OrderInfoLayout::boot();
+		\Moksafowo\Modules\Shared\Invoice\PendingIssue::init();
 		add_filter( 'moksafowo_order_info_cards', [ __CLASS__, 'add_card' ], 30, 2 );
 
 		// WC Blocks merges order-location fields into the shipping fields, duplicating our invoice section.
@@ -160,7 +161,7 @@ final class OrderMetaBox {
 	}
 
 	private static function render_issue_controls( \WC_Order $order ): void {
-		if ( \Moksafowo\Modules\Shared\Compat\LegacyOrderData::render_issue_blocked( $order ) ) {
+		if ( \Moksafowo\Modules\Shared\Compat\LegacyOrderData::render_issue_blocked( $order ) || \Moksafowo\Modules\Shared\Invoice\PendingIssue::render( $order ) ) {
 			return;
 		}
 		AdminIssueForm::render( $order, 'moksafowo_ecpay_invoice' );
@@ -319,7 +320,7 @@ final class OrderMetaBox {
 			wp_send_json_error( [ 'message' => __( 'The order could not be found.', 'moksa-for-woocommerce' ) ], 404 );
 		}
 
-		$result = \Moksafowo\Modules\Shared\Invoice\AllowanceGuard::run( $order, 'ecpay', $amount, [ Allowance::class, 'run' ] );
+		$result = \Moksafowo\Modules\Shared\Invoice\AllowanceGuard::run_manual( $order, 'ecpay', $amount, [ Allowance::class, 'run' ] );
 		$result['ok'] ? wp_send_json_success( $result ) : wp_send_json_error( $result );
 	}
 

@@ -71,6 +71,22 @@ final class AllowanceGuard {
 		return $result;
 	}
 
+	/** 店家在訂單頁手動開：同一張訂單、同一個金額，一分鐘內只送一次，連按或重送不會開兩張。 */
+	public static function run_manual( \WC_Order $order, string $provider, int $amount, callable $allowance ): array {
+		$lock = 'moksafowo_allowance_' . $order->get_id() . '_' . $amount;
+		if ( ! \Moksafowo\Modules\Shared\Lock::acquire( $lock, MINUTE_IN_SECONDS ) ) {
+			return [
+				'ok'      => false,
+				'message' => __( 'An allowance for the same amount was just sent for this order. Reload the page and check the allowance list. If you need another one, wait a minute and try again.', 'moksa-for-woocommerce' ),
+			];
+		}
+		$result = self::run( $order, $provider, $amount, $allowance );
+		if ( empty( $result['ok'] ) ) {
+			\Moksafowo\Modules\Shared\Lock::release( $lock );
+		}
+		return $result;
+	}
+
 	// 可折讓金額＝訂單總額（取整數元）− 已成立的折讓 − 其他退款還在排隊的折讓。
 	public static function remaining( \WC_Order $order, string $provider, int $refund_id = 0 ): int {
 		$total = (int) round( (float) $order->get_total() );

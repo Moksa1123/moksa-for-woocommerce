@@ -286,28 +286,9 @@ final class Subscriptions {
 		return $subscription->has_status( [ 'cancelled', 'expired', 'trash' ] );
 	}
 
-	/** 付款結果可能從三個方向同時進來，用 add_option 當互斥鎖；值固定 '1'，因為值不同時 ON DUPLICATE KEY UPDATE 也算成功。 */
-	public static function lock( string $name, int $ttl = 60 ): bool {
-		$option = 'moksafowo_lock_' . md5( $name );
-		if ( add_option( $option, '1', '', false ) ) {
-			update_option( $option . '_t', (string) time(), false );
-			return true;
-		}
-		$since = (int) get_option( $option . '_t', 0 );
-		if ( 0 === $since ) {
-			// 時間還沒寫入不能當逾時搶走，補寫讓鎖仍會照 TTL 逾時。
-			add_option( $option . '_t', (string) time(), '', false );
-			return false;
-		}
-		if ( time() - $since > $ttl ) {
-			// 持有者當掉沒解鎖：清掉重搶。
-			delete_option( $option );
-			if ( add_option( $option, '1', '', false ) ) {
-				update_option( $option . '_t', (string) time(), false );
-				return true;
-			}
-		}
-		return false;
+	/** 付款結果可能從好幾個方向同時進來，同一個名稱同時只讓一個請求處理。$wait 為 true 時最多等 5 秒。 */
+	public static function lock( string $name, int $ttl = 60, bool $wait = false ): bool {
+		return \Moksafowo\Modules\Shared\Lock::acquire_wait( self::lock_name( $name ), $ttl, $wait ? 20 : 1, $wait ? 250 : 0 );
 	}
 
 	/** 換卡會向發卡行驗卡，不限次數就能被拿來試盜刷卡號。 */
@@ -324,8 +305,10 @@ final class Subscriptions {
 	}
 
 	public static function unlock( string $name ): void {
-		$option = 'moksafowo_lock_' . md5( $name );
-		delete_option( $option );
-		delete_option( $option . '_t' );
+		\Moksafowo\Modules\Shared\Lock::release( self::lock_name( $name ) );
+	}
+
+	private static function lock_name( string $name ): string {
+		return 'moksafowo_lock_' . md5( $name );
 	}
 }

@@ -8,6 +8,7 @@ use Moksafowo\Compatibility\Subscriptions;
 use Moksafowo\Modules\Linepay\Api\Currency;
 use Moksafowo\Modules\Linepay\Api\PaymentRequest;
 use Moksafowo\Modules\Shared\Gateways\PaidOrder;
+use Moksafowo\Modules\Shared\Gateways\RenewalCharge;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -38,10 +39,13 @@ final class SubscriptionRenewal {
 	}
 
 	public static function charge( $amount, $renewal ): void {
-		if ( ! $renewal instanceof \WC_Order || ! $renewal->needs_payment() ) {
-			return;
-		}
+		RenewalCharge::run(
+			$renewal,
+			static fn( \WC_Order $order ) => self::send( $order )
+		);
+	}
 
+	private static function send( \WC_Order $renewal ): void {
 		$reg_key = (string) $renewal->get_meta( Keys::LINEPAY_REGKEY );
 		$gateway = self::gateway();
 		if ( '' === $reg_key || ! $gateway ) {
@@ -188,8 +192,9 @@ final class SubscriptionRenewal {
 
 	private static function complete( \WC_Order $renewal, string $transaction_id ): void {
 		self::save_payment( $renewal, $transaction_id, self::total_of( $renewal ) );
-		PaidOrder::remember( $renewal, $transaction_id, null, (float) $renewal->get_total() );
-		$renewal->payment_complete( $transaction_id );
+		if ( ! PaidOrder::complete( $renewal, $transaction_id ) ) {
+			return;
+		}
 		$renewal->add_order_note(
 			sprintf(
 				/* translators: %s: LINE Pay transaction ID */

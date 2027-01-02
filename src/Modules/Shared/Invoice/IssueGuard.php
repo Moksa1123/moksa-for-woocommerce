@@ -35,6 +35,11 @@ final class IssueGuard {
 					'message' => $blocked,
 				];
 			}
+			$earlier = PendingIssue::check( $current, $provider );
+			if ( null !== $earlier ) {
+				$order->read_meta_data( true );
+				return $earlier;
+			}
 			// 用重讀的物件開：上一個開立可能已存了自訂編號等欄位，沿用它才不會換新編號重開。
 			$result = (array) $issue( $current );
 			// 呼叫端的物件跟著重讀，之後再存檔才不會寫回開立前的舊值。

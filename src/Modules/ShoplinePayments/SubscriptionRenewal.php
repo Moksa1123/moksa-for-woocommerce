@@ -7,6 +7,7 @@ use Moksafowo\Compatibility\Subscriptions;
 use Moksafowo\Modules\ShoplinePayments\Api\Client;
 use Moksafowo\Modules\ShoplinePayments\Api\Helper;
 use Moksafowo\Modules\ShoplinePayments\Gateways\CardGateway;
+use Moksafowo\Modules\Shared\Gateways\RenewalCharge;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -80,10 +81,13 @@ final class SubscriptionRenewal {
 	}
 
 	public static function charge( $amount, $renewal ): void {
-		if ( ! $renewal instanceof \WC_Order || ! $renewal->needs_payment() ) {
-			return;
-		}
+		RenewalCharge::run(
+			$renewal,
+			static fn( \WC_Order $order ) => self::send( $order )
+		);
+	}
 
+	private static function send( \WC_Order $renewal ): void {
 		$customer_id   = (string) $renewal->get_meta( Keys::SLP_CUSTOMER_ID );
 		$instrument_id = (string) $renewal->get_meta( Keys::SLP_INSTRUMENT_ID );
 		// 官方建議扣款前先查付款工具狀態。
@@ -130,6 +134,7 @@ final class SubscriptionRenewal {
 		];
 
 		Helper::remember_reference( $renewal, $reference_id );
+		RenewalCharge::begin( $renewal, $reference_id );
 		$resp = Client::create_payment( $body, Helper::idempotent_key( 'recurring-' . $reference_id ) );
 		$data = (array) $resp['data'];
 		Helper::log(
@@ -183,8 +188,9 @@ final class SubscriptionRenewal {
 		}
 
 		if ( 'SUCCEEDED' === $status ) {
-			\Moksafowo\Modules\Shared\Gateways\PaidOrder::remember( $renewal, $trade_order_id );
-			$renewal->payment_complete( $trade_order_id );
+			if ( ! \Moksafowo\Modules\Shared\Gateways\PaidOrder::complete( $renewal, $trade_order_id ) ) {
+				return;
+			}
 			$renewal->add_order_note(
 				sprintf(
 					/* translators: %s: Shopline Payments transaction ID */

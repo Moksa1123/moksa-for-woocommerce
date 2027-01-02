@@ -52,6 +52,10 @@ final class CreateOrderUnified {
 	}
 
 	public static function run( \WC_Order $order ): array {
+		return \Moksafowo\Modules\Shipping\Order\BookingGuard::run( $order, 'payuni', static fn( \WC_Order $fresh ): array => self::book( $fresh ) );
+	}
+
+	private static function book( \WC_Order $order ): array {
 		$method = self::detect_method( $order );
 		if ( null === $method ) {
 			return [
@@ -137,8 +141,14 @@ final class CreateOrderUnified {
 				continue;
 			}
 
-			$args     = self::build_request_args_for_package( $order, $pkg, $method );
+			$args = self::build_request_args_for_package( $order, $pkg, $method );
+			\Moksafowo\Modules\Shipping\Order\BookingGuard::begin( $order, 'payuni', (string) $args['MerTradeNo'] );
 			$response = self::call_api( $args, $method );
+			if ( ! empty( $response['unclear'] ) ) {
+				$errors[] = \Moksafowo\Modules\Shipping\Order\BookingGuard::hold( $order, 'payuni' );
+				break;
+			}
+			\Moksafowo\Modules\Shipping\Order\BookingGuard::clear( $order, 'payuni' );
 			if ( ! $response['ok'] ) {
 				$errors[] = sprintf(
 					/* translators: 1: temp label, 2: msg */
@@ -416,6 +426,7 @@ final class CreateOrderUnified {
 			PayuniShipping::log( 'CreateOrderUnified wp_error: ' . $msg, 'error' );
 			return [
 				'ok'      => false,
+				'unclear' => true,
 				'message' => $msg,
 			];
 		}
@@ -427,6 +438,7 @@ final class CreateOrderUnified {
 		if ( ! is_array( $json ) ) {
 			return [
 				'ok'      => false,
+				'unclear' => true,
 				'message' => 'Invalid JSON response: ' . substr( $body, 0, 200 ),
 			];
 		}

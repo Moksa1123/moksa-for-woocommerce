@@ -337,6 +337,7 @@ class PayuniPayment {
 		$order->update_meta_data( OrderMeta::ORDER_SERIAL_NO, $order_serial_no );
 		// 通知沒送到時查單要用它。
 		$order->update_meta_data( OrderMeta::PAYUNI_ORDER_NO, $payuni_order_no );
+		\Moksafowo\Modules\Shared\Gateways\UnpaidNotice::started( $order, $payuni_order_no );
 		$order->update_meta_data( OrderMeta::PLUGIN_VERSION, MOKSAFOWO_VERSION );
 		$order->save();
 

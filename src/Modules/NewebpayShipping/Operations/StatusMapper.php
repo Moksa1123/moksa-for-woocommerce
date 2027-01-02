@@ -5,6 +5,7 @@ namespace Moksafowo\Modules\NewebpayShipping\Operations;
 
 use Moksafowo\Modules\Shipping\Statuses\Registrar;
 use Moksafowo\Modules\Shipping\Statuses\StatusGuard;
+use Moksafowo\Modules\Shipping\Statuses\StatusHistory;
 use Moksafowo\Modules\Shipping\Webhook\ReturnedToSeller;
 
 defined( 'ABSPATH' ) || exit;
@@ -35,9 +36,11 @@ final class StatusMapper {
 		if ( '' === $target
 			|| ( 'completed' === $current && in_array( $retld, self::RETURNING, true ) )
 			|| ! Registrar::is_usable( $target )
-			|| ! StatusGuard::may_transition( $current, $target ) ) {
+			|| ! StatusGuard::may_transition( $current, $target )
+			|| StatusHistory::is_past( $order, $target ) ) {
 			return false;
 		}
+		StatusHistory::record( $order, $target );
 		$order->update_status( $target, $note );
 		if ( str_starts_with( $target, 'moksa-' ) ) {
 			do_action( 'moksafowo_shipping_status_' . $target . '_notification', $order->get_id(), $order );

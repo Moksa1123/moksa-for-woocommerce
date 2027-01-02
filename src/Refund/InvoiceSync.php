@@ -109,7 +109,7 @@ final class InvoiceSync {
 
 		// 其他退款還在等的折讓也要算，否則同一張發票會同時待折讓又待作廢。
 		$prior = AllowanceGuard::allowed_so_far( $order, $slug ) + AllowanceGuard::queued( $order, $refund->get_id() );
-		if ( $full && 0 === $prior && self::same_period( (string) $order->get_meta( self::ISSUED_AT[ $slug ] ) ) ) {
+		if ( $full && 0 === $prior && self::same_period( self::issued_at( $order, $slug ) ) ) {
 			return [ 'todo_void', '' ];
 		}
 		if ( null === $p['allowance'] ) {
@@ -145,6 +145,9 @@ final class InvoiceSync {
 					'ok'      => false,
 					'message' => __( 'No e-invoice module is enabled.', 'moksa-for-woocommerce' ),
 				];
+			} elseif ( 'todo_void' === $state && '' !== (string) $order->get_meta( self::INVALID_AT[ $p['slug'] ] ) ) {
+				// 發票商排隊重試時已經作廢了。
+				$result = [ 'ok' => true ];
 			} elseif ( 'todo_void' === $state ) {
 				/* translators: %s: refund ID */
 				$result = (array) call_user_func( [ $p['invalid'], 'run' ], $order, sprintf( __( 'Refund #%s', 'moksa-for-woocommerce' ), $refund->get_id() ) );
@@ -241,6 +244,12 @@ final class InvoiceSync {
 		PendingPage::mark( $order->get_id(), $open );
 	}
 
+	/** 光貿存的開立時間是 UTC，其他家是台灣時間；標明時區，申報期才不會差一天。 */
+	private static function issued_at( \WC_Order $order, string $slug ): string {
+		$at = (string) $order->get_meta( self::ISSUED_AT[ $slug ] );
+		return 'amego' === $slug && '' !== $at ? $at . ' UTC' : $at;
+	}
+
 	/** 是否同一個雙月申報期。 */
 	public static function same_period( string $issued_at, ?int $now = null ): bool {
 		if ( '' === $issued_at ) {
@@ -249,7 +258,7 @@ final class InvoiceSync {
 		// 申報期固定用台北時區。
 		$tz = new \DateTimeZone( 'Asia/Taipei' );
 		try {
-			$issued = ctype_digit( $issued_at ) ? ( new \DateTimeImmutable( '@' . $issued_at ) )->setTimezone( $tz ) : new \DateTimeImmutable( $issued_at, $tz );
+			$issued = ctype_digit( $issued_at ) ? ( new \DateTimeImmutable( '@' . $issued_at ) )->setTimezone( $tz ) : ( new \DateTimeImmutable( $issued_at, $tz ) )->setTimezone( $tz );
 		} catch ( \Exception $e ) {
 			return false;
 		}

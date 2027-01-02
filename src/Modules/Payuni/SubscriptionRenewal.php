@@ -4,6 +4,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Modules\Payuni;
 
 use Moksafowo\Compatibility\Subscriptions;
+use Moksafowo\Modules\Shared\Gateways\RenewalCharge;
 use Moksafowo\Compatibility\WpSubscription;
 use Moksafowo\Modules\Payuni\Api\PaymentRequest;
 use Moksafowo\Modules\Payuni\Api\PaymentResponse;
@@ -54,16 +55,21 @@ final class SubscriptionRenewal {
 	}
 
 	public static function charge( $amount, $renewal ): void {
-		if ( ! $renewal instanceof \WC_Order || ! $renewal->needs_payment() ) {
-			return;
-		}
+		RenewalCharge::run(
+			$renewal,
+			static fn( \WC_Order $order ) => self::send( $order ),
+			static fn( \WC_Order $order ) => self::schedule_check( $order->get_id(), 1 )
+		);
+	}
 
+	private static function send( \WC_Order $renewal ): void {
 		$credit_hash = (string) $renewal->get_meta( OrderMeta::CREDIT_TOKEN_ID );
 		if ( '' === $credit_hash ) {
 			$renewal->update_status( 'failed', __( 'PAYUNi renewal failed: no agreed card is linked to this subscription.', 'moksa-for-woocommerce' ) );
 			return;
 		}
 
+		RenewalCharge::begin( $renewal );
 		$result = PaymentRequest::charge_token( $renewal, $credit_hash, WC()->api_request_url( 'moksafowo_payuni_payment' ) );
 		$info   = $result['info'];
 		$state  = (string) ( $info['TradeStatus'] ?? '' );

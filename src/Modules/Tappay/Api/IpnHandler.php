@@ -179,6 +179,8 @@ final class IpnHandler {
 					(string) ( $payload['status'] ?? '-' )
 				)
 			);
+		} elseif ( ! $reports_paid && ! \Moksafowo\Modules\Shared\Gateways\UnpaidNotice::applies( $order, 'TapPay', '', $order_number, (string) ( $payload['status'] ?? '-' ) ) ) {
+			return [ 200, 'OK' ];
 		} elseif ( $order->has_status( 'refunded' ) ) {
 			// 站長已在 WooCommerce 退款，不因通知改回已付款。
 			$order->add_order_note(

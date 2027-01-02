@@ -94,6 +94,11 @@ final class CreditLifecycleBox {
 			}
 		}
 
+		$token = sanitize_key( wp_unslash( $_POST['token'] ?? '' ) );
+		if ( ! \Moksafowo\Refund\Guard::consume_token( $token, $order->get_id() ) ) {
+			wp_send_json_error( [ 'message' => __( 'This action was already sent, or the page has expired. Check the transaction status again before trying once more.', 'moksa-for-woocommerce' ) ] );
+		}
+
 		// 走 WC 退款，WC 才知道退過，不會再從退款按鈕退一次。
 		if ( 'R' === $action ) {
 			$refund = wc_create_refund(
@@ -253,7 +258,7 @@ final class CreditLifecycleBox {
 			<?php endif; ?>
 		</div>
 
-		<div class="moksafowo-ecpay-credit-lifecycle__actions" style="margin-top:12px;border-top:1px solid #e0e0e0;padding-top:10px;">
+		<div class="moksafowo-ecpay-credit-lifecycle__actions" data-token="<?php echo esc_attr( \Moksafowo\Refund\Guard::issue_token( $order->get_id() ) ); ?>" style="margin-top:12px;border-top:1px solid #e0e0e0;padding-top:10px;">
 			<?php if ( 'Authorized' === $status ) : ?>
 				<p style="margin:0 0 6px;color:#646970;font-size:11px;">
 					<?php esc_html_e( 'This payment is authorized but not captured. Capture it to charge the customer, or cancel the authorization to release the hold.', 'moksa-for-woocommerce' ); ?>

@@ -53,7 +53,8 @@ final class Invalid {
 		];
 
 		$result = Helper::post( '/B2CInvoice/Invalid', $data );
-		if ( ! $result['ok'] ) {
+		// 沒收到答覆或說不能作廢時，先看對方那邊是不是已經作廢。
+		if ( ! $result['ok'] && ! \Moksafowo\Modules\Shared\Invoice\InvoiceLookup::is_voided( $order, 'ecpay' ) ) {
 			$order->add_order_note(
 				sprintf(
 				/* translators: %s: error message */

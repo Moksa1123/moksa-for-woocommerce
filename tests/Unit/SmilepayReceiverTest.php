@@ -18,6 +18,11 @@ use PHPUnit\Framework\TestCase;
  */
 final class SmilepayReceiverTest extends TestCase {
 
+	/** 只測建單內容；鎖和重讀訂單由整合測試負責。 */
+	private static function book( $order, bool $checked = false ): array {
+		return ( new \ReflectionMethod( CreateOrder::class, 'book' ) )->invoke( null, $order, $checked );
+	}
+
 	private const SHIP = [
 		'shipping_last_name'  => '王',
 		'shipping_first_name' => '小明',
@@ -118,7 +123,7 @@ final class SmilepayReceiverTest extends TestCase {
 		$order = self::order( $data, $meta );
 		require_once __DIR__ . '/../Stubs/address-request.php';
 		ShippingRequest::$calls = [];
-		return [ CreateOrder::run( $order, $checked ), $order ];
+		return [ self::book( $order, $checked ), $order ];
 	}
 
 	#[RunInSeparateProcess]
@@ -178,7 +183,7 @@ final class SmilepayReceiverTest extends TestCase {
 		$order = self::order( [ 'method' => self::METHODS[0] ] + self::SHIP + self::BILL );
 		require_once __DIR__ . '/../Stubs/address-request.php';
 		ShippingRequest::$confirm_ok = false;
-		$this->assertFalse( CreateOrder::run( $order )['ok'] );
+		$this->assertFalse( self::book( $order )['ok'] );
 		$this->assertSame( '台中市西屯區文心路1號5樓', $order->get_meta( Keys::SMILEPAY_SHIPPING_SENT_ADDR ) );
 
 		// 取號時送出的金額也要留著，驗證碼用它計算。
@@ -186,13 +191,13 @@ final class SmilepayReceiverTest extends TestCase {
 
 		// 地址沒改就直接重試。
 		ShippingRequest::$confirm_ok = true;
-		$this->assertTrue( CreateOrder::run( clone $order )['ok'] );
+		$this->assertTrue( self::book( clone $order )['ok'] );
 
 		$edited = self::order(
 			[ 'method' => self::METHODS[0], 'shipping_address_1' => '文心路9號' ] + self::SHIP + self::BILL,
 			[ Keys::SMILEPAY_SHIPPING_NO => 'S1', Keys::SMILEPAY_SHIPPING_SENT_ADDR => '台中市西屯區文心路1號5樓' ]
 		);
-		$this->assertSame( 'address', CreateOrder::run( $edited )['code'] );
+		$this->assertSame( 'address', self::book( $edited )['code'] );
 	}
 
 	#[RunInSeparateProcess]

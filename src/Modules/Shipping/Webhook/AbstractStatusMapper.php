@@ -107,6 +107,9 @@ abstract class AbstractStatusMapper {
 		$slug = apply_filters( 'moksafowo_shipping_lgs_status_map', $slug, $code, $order, $provider );
 
 		$slug = $this->aggregate_slug( $order, $slug );
+		if ( null !== $slug && \Moksafowo\Modules\Shipping\Statuses\StatusHistory::is_past( $order, $slug ) ) {
+			return;
+		}
 
 		$is_exception = null === $slug && in_array( $code, $this->exception_codes(), true );
 		if ( ! $is_exception && ( null === $slug || $order->get_status() === $slug ) ) {
@@ -140,6 +143,7 @@ abstract class AbstractStatusMapper {
 			$order->add_order_note( $note );
 			return;
 		}
+		\Moksafowo\Modules\Shipping\Statuses\StatusHistory::record( $order, $slug );
 		$order->update_status( $slug, $note );
 
 		do_action( "moksafowo_shipping_status_changed_{$slug}", $order, $provider, $code );

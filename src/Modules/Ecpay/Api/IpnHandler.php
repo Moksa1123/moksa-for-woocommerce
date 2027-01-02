@@ -125,6 +125,11 @@ final class IpnHandler {
 			exit;
 		}
 
+		if ( 1 !== $rtn_code && ! $order->is_paid() && ! \Moksafowo\Modules\Shared\Gateways\UnpaidNotice::applies( $order, 'ECPay', \Moksafowo\Modules\Shared\Gateways\UnpaidNotice::latest( $order, Keys::ECPAY_MERCHANT_TRADE_NO ), $merchant_trade_no, (string) $rtn_code ) ) {
+			echo '1|OK';
+			exit;
+		}
+
 		$order->update_meta_data( Keys::ECPAY_TRADE_NO, $trade_no );
 		$order->update_meta_data( Keys::ECPAY_MERCHANT_TRADE_NO, $merchant_trade_no );
 		$order->update_meta_data( Keys::ECPAY_PAYMENT_TYPE, $payment_type );

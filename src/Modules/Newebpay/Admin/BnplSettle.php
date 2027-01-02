@@ -38,6 +38,21 @@ final class BnplSettle {
 		if ( ! current_user_can( 'edit_shop_orders' ) || ! self::can_settle( $order ) ) {
 			return;
 		}
+		$lock = 'moksafowo_bnpl_settle_' . $order->get_id();
+		if ( ! \Moksafowo\Modules\Shared\Lock::acquire( $lock, 120 ) ) {
+			return;
+		}
+		try {
+			// 等鎖的期間可能已請過款。
+			if ( self::can_settle( \Moksafowo\Modules\Shared\FreshOrder::get( $order ) ) ) {
+				self::send( $order );
+			}
+		} finally {
+			\Moksafowo\Modules\Shared\Lock::release( $lock );
+		}
+	}
+
+	private static function send( \WC_Order $order ): void {
 		$mtn    = \Moksafowo\Modules\Newebpay\Api\Helper::paid_mtn( $order );
 		$amount = (int) round( (float) $order->get_total() - (float) $order->get_total_refunded() );
 		$result = PaymentRequest::bnpl_settle(

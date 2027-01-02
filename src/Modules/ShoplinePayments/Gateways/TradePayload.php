@@ -28,8 +28,9 @@ trait TradePayload {
 		}
 
 		// 退款單號要唯一：用 WC 已建好的退款 ID，網路重試時相同（冪等）；開頭的訂單號給 webhook 反查。
-		$refunds            = $order->get_refunds();
-		$refund_id          = ! empty( $refunds ) ? (string) $refunds[0]->get_id() : (string) time();
+		// 同一秒建的退款排序不固定，取編號最大的那筆。
+		$refund_ids         = array_map( static fn( $refund ): int => (int) $refund->get_id(), $order->get_refunds() );
+		$refund_id          = (string) ( $refund_ids ? max( $refund_ids ) : time() );
 		$reference_order_id = $order_id . '-R' . $refund_id;
 		$idempotent_key     = Helper::idempotent_key( sprintf( 'refund-%d-%s', $order_id, $refund_id ) );
 

@@ -72,6 +72,7 @@ abstract class AbstractAdminMetaBox {
 
 	public static function init(): void {
 		OrderInfoLayout::boot();
+		PendingIssue::init();
 		add_filter( 'moksafowo_order_info_cards', [ static::class, 'add_card' ], 30, 2 );
 		// WC Blocks 會把 location=order 欄位併進後台 shipping 區，跟發票區重複。
 		add_filter( 'woocommerce_admin_shipping_fields', [ static::class, 'hide_invoice_in_admin_shipping' ], 11 );
@@ -80,9 +81,10 @@ abstract class AbstractAdminMetaBox {
 		add_action( "wp_ajax_{$prefix}_save", [ static::class, 'ajax_save' ] );
 		add_action( "wp_ajax_{$prefix}_issue", [ static::class, 'ajax_issue' ] );
 		add_action( "wp_ajax_{$prefix}_invalid", [ static::class, 'ajax_invalid' ] );
+		// 開票結果待確認也走這支，不支援折讓的服務一樣要有。
+		add_action( "wp_ajax_{$prefix}_allowance_resolve", [ static::class, 'ajax_allowance_resolve' ] );
 		if ( static::supports_allowance() ) {
 			add_action( "wp_ajax_{$prefix}_allowance", [ static::class, 'ajax_allowance' ] );
-			add_action( "wp_ajax_{$prefix}_allowance_resolve", [ static::class, 'ajax_allowance_resolve' ] );
 		}
 		if ( null !== static::query_callable() ) {
 			add_action( "wp_ajax_{$prefix}_query", [ static::class, 'ajax_query' ] );
@@ -221,7 +223,7 @@ abstract class AbstractAdminMetaBox {
 	}
 
 	protected static function render_issue_controls( \WC_Order $order ): void {
-		if ( \Moksafowo\Modules\Shared\Compat\LegacyOrderData::render_issue_blocked( $order ) ) {
+		if ( \Moksafowo\Modules\Shared\Compat\LegacyOrderData::render_issue_blocked( $order ) || PendingIssue::render( $order ) ) {
 			return;
 		}
 		AdminIssueForm::render( $order, static::option_prefix() );
@@ -366,17 +368,23 @@ abstract class AbstractAdminMetaBox {
 		if ( null === $callable ) {
 			wp_send_json_error( [ 'message' => __( 'This service does not support allowances.', 'moksa-for-woocommerce' ) ] );
 		}
-		$result = AllowanceGuard::run( $order, static::provider_key(), $amount, $callable );
+		$result = AllowanceGuard::run_manual( $order, static::provider_key(), $amount, $callable );
 		$result['ok'] ? wp_send_json_success( $result ) : wp_send_json_error( $result );
 	}
 
 
 	public static function ajax_allowance_resolve(): void {
 		[ $order, $fields ] = self::ajax_authenticate();
+		$ref                = (string) ( $fields['allowance_ref'] ?? '' );
+		// 待確認的是開票，不是折讓。
+		if ( '' !== $ref && ( PendingIssue::get( $order )['ref'] ?? '' ) === $ref ) {
+			$result = PendingIssue::resolve( $order, (string) ( $fields['outcome'] ?? '' ), $ref, (string) ( $fields['issued_no'] ?? '' ) );
+			$result['ok'] ? wp_send_json_success( $result ) : wp_send_json_error( $result );
+		}
 		if ( ! \Moksafowo\Modules\Shared\Caps::user_can( \Moksafowo\Modules\Shared\Caps::INVOICE_ALLOWANCE ) ) {
 			wp_send_json_error( [ 'message' => __( 'You do not have permission to do this.', 'moksa-for-woocommerce' ) ], 403 );
 		}
-		$result = PendingAllowance::resolve( $order, static::provider_key(), (string) ( $fields['outcome'] ?? '' ), (string) ( $fields['allowance_ref'] ?? '' ), (string) ( $fields['issued_no'] ?? '' ) );
+		$result = PendingAllowance::resolve( $order, static::provider_key(), (string) ( $fields['outcome'] ?? '' ), $ref, (string) ( $fields['issued_no'] ?? '' ) );
 		$result['ok'] ? wp_send_json_success( $result ) : wp_send_json_error( $result );
 	}
 

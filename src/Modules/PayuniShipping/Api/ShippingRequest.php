@@ -121,18 +121,41 @@ class ShippingRequest {
 			return;
 		}
 
+		$is_auto = in_array( $action, [ 'woocommerce_order_status_processing', self::ASYNC_CREATE_HOOK ], true );
+		$result  = \Moksafowo\Modules\Shipping\Order\BookingGuard::run( $order, 'payuni', static fn( \WC_Order $fresh ): array => self::book( $fresh, $share, $is_auto ) );
+		if ( '' !== (string) ( $result['message'] ?? '' ) ) {
+			$order->add_order_note( $result['message'] );
+		}
+	}
+
+	/**
+	 * 在建單鎖裡執行，收到的是重讀過的訂單。
+	 *
+	 * @throws \Exception 物流商退件；在這裡接住，只寫 log.
+	 */
+	private static function book( \WC_Order $order, ?array $share, bool $is_auto ): array {
+		if ( $is_auto && ! empty( $order->get_meta( OrderMeta::ShipTradeNo ) ) ) {
+			return [ 'ok' => true ];
+		}
+
 		$has_previous_shipping_order = ! empty( $order->get_meta( OrderMeta::ShipTradeNo ) );
 
 		try {
 
 			$response = self::create_order( $order );
 			$resp_obj = json_decode( wp_remote_retrieve_body( $response ) );
+			if ( \Moksafowo\Modules\Shipping\Order\BookingGuard::unclear_response( $response ) || ! is_object( $resp_obj ) ) {
+				\Moksafowo\Modules\Shipping\Order\BookingGuard::hold( $order, 'payuni' );
+				return [ 'ok' => false ];
+			}
+			\Moksafowo\Modules\Shipping\Order\BookingGuard::clear( $order, 'payuni' );
 			PayuniShipping::log( 'PAYUNi shipping order ' . $order->get_id() . ' response:' . wc_print_r( $resp_obj, true ) );
 
-			$resp_info = PayuniShipping::decrypt( $resp_obj->EncryptInfo );
+			// 有些退件只有明文狀態，沒有加密內容。
+			$resp_info = empty( $resp_obj->EncryptInfo ) ? (array) $resp_obj : PayuniShipping::decrypt( $resp_obj->EncryptInfo );
 			PayuniShipping::log( 'PAYUNi shipping order ' . $order->get_id() . ' response decrypted:' . wc_print_r( $resp_info, true ) );
 
-			if ( 'SUCCESS' !== $resp_info['Status'] ) {
+			if ( 'SUCCESS' !== ( $resp_info['Status'] ?? '' ) ) {
 				$order->add_order_note(
 					sprintf(
 					/* translators: 1: PAYUNi status code, 2: error message */
@@ -141,7 +164,7 @@ class ShippingRequest {
 						(string) ( $resp_info['Message'] ?? '' )
 					)
 				);
-				throw new \Exception( $resp_info['Message'] );
+				throw new \Exception( (string) ( $resp_info['Message'] ?? '' ) );
 			}
 
 			$order->update_meta_data( OrderMeta::ShipTradeNo, $resp_info['ShipTradeNo'] );
@@ -165,10 +188,12 @@ class ShippingRequest {
 			/* translators: %s: PAYUNi ship trade number */
 			$order->add_order_note( sprintf( __( 'PAYUNi shipment created, tracking number %s', 'moksa-for-woocommerce' ), $resp_info['ShipTradeNo'] ) );
 			PackageShare::add_note( $order, $share );
+			return [ 'ok' => true ];
 
 		} catch ( \Exception $e ) {
 			PayuniShipping::log( __( 'PAYUNi could not create the shipment:', 'moksa-for-woocommerce' ) . ' ' . $e->getMessage(), 'error' );
 		}
+		return [ 'ok' => false ];
 	}
 
 	public static function moksafowo_payuni_ajax_query_delivery_status() {
@@ -613,6 +638,7 @@ class ShippingRequest {
 
 		$request_args = self::build_request_args( $order );
 		PayuniShipping::log( 'Create PAYUNi shipping order request args:' . wc_print_r( $request_args, true ), 'info' );
+		\Moksafowo\Modules\Shipping\Order\BookingGuard::begin( $order, 'payuni', (string) ( $request_args['MerTradeNo'] ?? '' ) );
 		$encrypted_args = PayuniShipping::encrypt( $request_args );
 		$url            = self::get_api_url( $order, 'trade' );
 
@@ -636,9 +662,7 @@ class ShippingRequest {
 		);
 
 		if ( is_wp_error( $response ) ) {
-			$order->add_order_note( sprintf( /* translators: %s: error message */ __( 'PAYUNi could not create the shipment: %s', 'moksa-for-woocommerce' ), $response->get_error_message() ) );
 			PayuniShipping::log( 'Create PAYUNi shipping order:' . wc_print_r( $response, true ), 'error' );
-			throw new \Exception( esc_html( $response->get_error_message() ), (int) $response->get_error_code() );
 		}
 
 		return $response;

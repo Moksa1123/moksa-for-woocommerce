@@ -4,6 +4,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Modules\SmilepayInvoice\Operations;
 
 use Moksafowo\Modules\SmilepayInvoice\Api\Helper;
+use Moksafowo\Modules\Shared\Invoice\PendingIssue;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -69,7 +70,10 @@ final class Issue {
 			]
 		);
 
-		$result = Helper::post( Helper::PATH_ISSUE, $args );
+		$result = PendingIssue::send( $order, 'smilepay', (string) $args['orderid'], (int) $args['AllAmount'], static fn(): array => Helper::post( Helper::PATH_ISSUE, $args ) );
+		if ( ! empty( $result['held'] ) || ! empty( $result['adopted'] ) ) {
+			return $result;
+		}
 
 		if ( ! $result['ok'] ) {
 			$msg = sprintf(
@@ -119,6 +123,7 @@ final class Issue {
 			$issue_at = current_time( 'mysql' );
 		}
 
+		PendingIssue::clear( $order );
 		$order->update_meta_data( Keys::SMILEPAY_INVOICE_NUMBER, $invoice_no );
 		$order->update_meta_data( Keys::INVOICE_PROVIDER, 'smilepay' );
 		$order->update_meta_data( Keys::SMILEPAY_INVOICE_RANDOM, $random );
@@ -238,56 +243,13 @@ final class Issue {
 				break;
 		}
 
-		$total_refunded = (float) $order->get_total_refunded();
-		foreach ( $order->get_items( [ 'line_item' ] ) as $item ) {
-			$item_total      = (float) $item->get_total();
-			$item_refunded   = (float) $order->get_total_refunded_for_item( $item->get_id(), $item->get_type() );
-			$total_refunded -= $item_refunded;
-			$line_total      = $item_total - $item_refunded;
-			$qty             = $item->get_quantity() + $order->get_qty_refunded_for_item( $item->get_id(), $item->get_type() );
-			if ( 0.0 === $line_total && 0 === $qty ) {
-				continue;
-			}
-			$args['Description'][] = mb_substr( str_replace( '|', '', (string) $item->get_name() ), 0, 80 );
-			$args['Quantity'][]    = $qty <= 0 ? 1 : (string) $qty;
-			$args['Amount'][]      = $line_total;
-		}
-
-		$shipping_fee    = (float) $order->get_shipping_total() - (float) $order->get_total_shipping_refunded();
-		$total_refunded -= (float) $order->get_total_shipping_refunded();
-		if ( 0.0 !== $shipping_fee ) {
-			$args['Description'][] = __( 'Shipping', 'moksa-for-woocommerce' );
-			$args['Quantity'][]    = '1';
-			$args['Amount'][]      = $shipping_fee;
-		}
-
-		// AllAmount 含費用項目，明細不列會驗算錯誤（-10066）。
-		foreach ( $order->get_items( [ 'fee' ] ) as $fee ) {
-			$fee_refunded    = (float) $order->get_total_refunded_for_item( $fee->get_id(), 'fee' );
-			$total_refunded -= $fee_refunded;
-			$fee_total       = (float) $fee->get_total() - $fee_refunded;
-			if ( 0.0 === $fee_total ) {
-				continue;
-			}
-			$args['Description'][] = mb_substr( str_replace( '|', '', (string) $fee->get_name() ), 0, 80 );
-			$args['Quantity'][]    = '1';
-			$args['Amount'][]      = $fee_total;
-		}
-
-		if ( 0.0 !== $total_refunded ) {
-			$args['Description'][] = __( 'Refund', 'moksa-for-woocommerce' );
-			$args['Quantity'][]    = '1';
-			$args['Amount'][]      = -$total_refunded;
-		}
-
-		foreach ( $args['Description'] as $i => $name ) {
-			$amt                     = (float) $args['Amount'][ $i ];
-			$count                   = (float) $args['Quantity'][ $i ];
-			$price                   = $count > 0 ? round( $amt / $count, 6 ) : 0;
-			$args['UnitPrice'][ $i ] = (string) $price;
-			$args['Amount'][ $i ]    = (string) (int) round( $count * $price, 0 );
-			$args['Quantity'][ $i ]  = (string) $count;
-			$args['Unit'][ $i ]      = '件'; // 送給財政部的品項單位，不隨網站語系變動。
+		// 明細加總要等於 AllAmount，否則會被退件（-10066）。
+		foreach ( \Moksafowo\Modules\Shared\Invoice\InvoiceLines::of( $order, $total ) as $line ) {
+			$args['Description'][] = mb_substr( str_replace( '|', '', $line['name'] ), 0, 80 );
+			$args['Quantity'][]    = (string) $line['qty'];
+			$args['UnitPrice'][]   = (string) \Moksafowo\Modules\Shared\Invoice\InvoiceLines::price( $line, 6 );
+			$args['Amount'][]      = (string) $line['amount'];
+			$args['Unit'][]        = '件'; // 送給財政部的品項單位，不隨網站語系變動。
 		}
 
 		$args['MainRemark']         = mb_substr( $args['MainRemark'], 0, 100 );

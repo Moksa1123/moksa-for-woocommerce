@@ -39,6 +39,7 @@ final class ShippingRequest {
 		if ( is_wp_error( $response ) ) {
 			return [
 				'ok'      => false,
+				'unclear' => true,
 				'message' => $response->get_error_message(),
 			];
 		}
@@ -49,6 +50,7 @@ final class ShippingRequest {
 		if ( ! $xml ) {
 			return [
 				'ok'      => false,
+				'unclear' => true,
 				'message' => 'XML parse failed: ' . substr( $body, 0, 200 ),
 			];
 		}
@@ -109,6 +111,7 @@ final class ShippingRequest {
 		if ( is_wp_error( $response ) ) {
 			return [
 				'ok'      => false,
+				'unclear' => true,
 				'message' => $response->get_error_message(),
 			];
 		}
@@ -118,6 +121,7 @@ final class ShippingRequest {
 		if ( ! $xml ) {
 			return [
 				'ok'      => false,
+				'unclear' => true,
 				'message' => 'XML parse failed: ' . substr( $body, 0, 200 ),
 			];
 		}
@@ -182,6 +186,7 @@ final class ShippingRequest {
 		if ( is_wp_error( $response ) ) {
 			return [
 				'ok'      => false,
+				'unclear' => true,
 				'message' => $response->get_error_message(),
 			];
 		}
@@ -191,6 +196,7 @@ final class ShippingRequest {
 		if ( ! $xml ) {
 			return [
 				'ok'      => false,
+				'unclear' => true,
 				'message' => 'XML parse failed: ' . substr( $body, 0, 200 ),
 			];
 		}

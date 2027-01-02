@@ -8,6 +8,9 @@ defined( 'ABSPATH' ) || exit;
 
 final class Keys {
 
+	public const RENEWAL_CHARGE_SENT         = '_moksafowo_renewal_charge_sent'; // 續扣已送出、還沒處理完 {no, at}.
+	public const SHIPMENT_STATUS_PASSED      = '_moksafowo_shipment_status_passed'; // 物流通知帶訂單走過的狀態 {of: 物流單號識別碼, list}.
+	public const SHIPMENT_PENDING            = '_moksafowo_shipment_pending'; // 已送出、結果不明的物流單 {物流商: {no, at}}.
 	public const SHIPPING_CVS_STORE_ID       = '_moksafowo_shipping_cvs_store_id';
 	public const SHIPPING_CVS_STORE_NAME     = '_moksafowo_shipping_cvs_store_name';
 	public const SHIPPING_CVS_STORE_ADDRESS  = '_moksafowo_shipping_cvs_store_address';
@@ -25,6 +28,7 @@ final class Keys {
 	public const INVOICE_LOVE_CODE          = '_moksafowo_invoice_love_code';
 	public const INVOICE_PROVIDER           = '_moksafowo_invoice_provider';        // ecpay|ezpay|paynow.
 	public const INVOICE_BUYER_ORDER        = '_moksafowo_invoice_buyer_order';     // 續扣單的買受人資料只有舊外掛記得時，存在哪一張訂單.
+	public const INVOICE_ISSUE_PENDING      = '_moksafowo_invoice_issue_pending';   // 已送出、結果不明的開票 {ref, provider, no, amount, at}.
 	public const INVOICE_LAST_ERROR         = '_moksafowo_invoice_last_error';      // { provider, message, time }，開立成功即刪除.
 	public const LEGACY_INVOICE_VOIDED_AT   = '_moksafowo_legacy_invoice_voided_at';   // 舊外掛開的發票由 Moksa 作廢的時間（舊外掛的 meta 不改）.
 	public const LEGACY_INVOICE_VOID_REASON = '_moksafowo_legacy_invoice_void_reason';
@@ -177,6 +181,7 @@ final class Keys {
 	public const SMILEPAY_SHIPPING_TRACK_NO   = '_moksafowo_smilepay_shipping_track_no';    // 黑貓追蹤號 (TCAT TrackNo).
 	public const SMILEPAY_SHIPPING_STATUS     = '_moksafowo_smilepay_shipping_status';      // 物流狀態 (送貨中 / 已抵店 / 已取件 / 退回等).
 	public const SMILEPAY_SHIPPING_PAY_NO     = '_moksafowo_smilepay_shipping_pay_no';      // CVS 取貨付款編號 (B2C / 貨到付款用).
+	public const SMILEPAY_SHIPPING_SERIALS    = '_moksafowo_smilepay_shipping_serials'; // 已取號、託運單結果不明的黑貓序號 {溫層: 序號}.
 	public const SMILEPAY_SHIPPING_RECORDS    = '_moksafowo_smilepay_shipping_records';
 	public const SMILEPAY_SHIPPING_SENT_ADDR  = '_moksafowo_smilepay_shipping_sent_addr';   // 單溫層黑貓取號時送出的收件地址.
 	public const SMILEPAY_SHIPPING_SENT_AMT   = '_moksafowo_smilepay_shipping_sent_amount'; // 取號時送出的金額（多溫層記在 RECORDS 各件的 amount）.
@@ -474,6 +479,8 @@ final class Keys {
 
 	// 已寄信通知站長的重複付款交易編號（逗號分隔）.
 	public const DUPLICATE_PAYMENT_ALERTED = '_moksafowo_duplicate_payment_alerted';
+	public const UNPAID_NOTICE_SEEN        = '_moksafowo_unpaid_notice_seen'; // 已留過備註、沒改訂單的未付款通知.
+	public const LATEST_PAYMENT_NO         = '_moksafowo_latest_payment_no'; // 最近一次送去付款的單號；各家的單號欄位會被較早那次的付款成功改掉，這個不會.
 
 	// 已通知站長的金額不符「交易編號:金額」.
 	public const AMOUNT_MISMATCH_ALERTED = '_moksafowo_amount_mismatch_alerted';

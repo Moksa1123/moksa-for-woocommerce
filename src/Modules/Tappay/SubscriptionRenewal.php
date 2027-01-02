@@ -8,6 +8,7 @@ use Moksafowo\Modules\Tappay\Api;
 use Moksafowo\Modules\Tappay\Api\Client;
 use Moksafowo\Modules\Tappay\Api\Helper;
 use Moksafowo\Modules\Tappay\Gateways\Credit;
+use Moksafowo\Modules\Shared\Gateways\RenewalCharge;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -99,10 +100,14 @@ final class SubscriptionRenewal {
 	}
 
 	public static function charge( $amount, $renewal ): void {
-		if ( ! $renewal instanceof \WC_Order || ! $renewal->needs_payment() ) {
-			return;
-		}
+		RenewalCharge::run(
+			$renewal,
+			static fn( \WC_Order $order ) => self::send( $order, (float) $amount ),
+			static fn( \WC_Order $order ) => Api\IpnHandler::schedule_pending_check( $order )
+		);
+	}
 
+	private static function send( \WC_Order $renewal, float $amount ): void {
 		$card_key   = (string) $renewal->get_meta( Keys::TAPPAY_CARD_KEY );
 		$card_token = (string) $renewal->get_meta( Keys::TAPPAY_CARD_TOKEN );
 		if ( '' === $card_key || '' === $card_token ) {
@@ -112,9 +117,10 @@ final class SubscriptionRenewal {
 
 		$retry        = '' !== (string) $renewal->get_meta( Keys::TAPPAY_ORDER_NUMBER );
 		$order_number = Helper::build_order_number( $renewal, $retry );
-		$amt          = (int) round( (float) $amount );
+		$amt          = (int) round( $amount );
 
 		Helper::remember_order_number( $renewal, $order_number );
+		RenewalCharge::begin( $renewal, $order_number );
 		$resp = Client::pay_by_token(
 			[
 				'card_key'                          => $card_key,
@@ -195,8 +201,9 @@ final class SubscriptionRenewal {
 		}
 		$renewal->update_meta_data( Keys::TAPPAY_THREE_DOMAIN_SECURE, 'no' );
 		$renewal->save();
-		\Moksafowo\Modules\Shared\Gateways\PaidOrder::remember( $renewal, $rec_trade_id, null, (float) $amt );
-		$renewal->payment_complete( $rec_trade_id );
+		if ( ! \Moksafowo\Modules\Shared\Gateways\PaidOrder::complete( $renewal, $rec_trade_id ) ) {
+			return;
+		}
 		$renewal->add_order_note(
 			sprintf(
 				/* translators: 1: amount, 2: rec_trade_id */

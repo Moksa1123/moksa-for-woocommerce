@@ -24,6 +24,7 @@ final class BindHandler {
 	/** 每次開付款頁都換新編號；舊分頁完成付款時也要對得回這張訂單。 */
 	public static function remember_mtn( \WC_Order $order, string $mtn ): void {
 		$order->update_meta_data( Keys::ECPAY_MERCHANT_TRADE_NO, $mtn );
+		\Moksafowo\Modules\Shared\Gateways\UnpaidNotice::started( $order, $mtn );
 		$history = $order->get_meta( Keys::ECPAY_BIND_MTN_HISTORY );
 		$history = is_array( $history ) ? $history : [];
 		if ( ! in_array( $mtn, $history, true ) ) {
@@ -208,7 +209,7 @@ final class BindHandler {
 		// 多個來源可能同時到，排隊處理。
 		$fresh = PaidOrder::take_turn( $order );
 		$lock  = 'ecpay-bind-' . $order->get_id();
-		if ( ! Subscriptions::lock( $lock ) ) {
+		if ( ! Subscriptions::lock( $lock, 60, true ) ) {
 			PaidOrder::end_turn( $order );
 			return;
 		}

@@ -297,6 +297,13 @@ final class IpnHandler {
 			exit;
 		}
 
+		// 超商取貨付款確認後不會有付款時間，另外處理。
+		if ( ! $is_received && ! $order->is_paid() && ! ( 'SUCCESS' === $status && 'CVSCOM' === $payment_type )
+			&& ! \Moksafowo\Modules\Shared\Gateways\UnpaidNotice::applies( $order, 'NewebPay', (string) $order->get_meta( Keys::NEWEBPAY_MERCHANT_ORDER_NO ), $mtn, $status ) ) {
+			echo '1|OK';
+			exit;
+		}
+
 		if ( '' !== $trade_no ) {
 			$order->update_meta_data( Keys::NEWEBPAY_TRADE_NO, $trade_no );
 			$order->set_transaction_id( $trade_no );
@@ -442,7 +449,8 @@ final class IpnHandler {
 		}
 
 		$order = PaidOrder::take_turn( $order );
-		if ( ! $order->is_paid() && ! PaidOrder::holds_other_payment( $order, (string) ( $result['TradeNo'] ?? '' ) ) && ! PaidOrder::is_closed( $order, (string) ( $result['TradeNo'] ?? '' ) ) ) {
+		if ( ! $order->is_paid() && ! PaidOrder::holds_other_payment( $order, (string) ( $result['TradeNo'] ?? '' ) ) && ! PaidOrder::is_closed( $order, (string) ( $result['TradeNo'] ?? '' ) )
+			&& \Moksafowo\Modules\Shared\Gateways\UnpaidNotice::applies( $order, 'NewebPay', (string) $order->get_meta( Keys::NEWEBPAY_MERCHANT_ORDER_NO ), $mtn, $status ) ) {
 			$payment_type = (string) ( $result['PaymentType'] ?? '' );
 			$trade_no     = (string) ( $result['TradeNo'] ?? '' );
 			if ( '' !== $trade_no ) {

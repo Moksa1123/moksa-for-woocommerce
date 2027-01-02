@@ -37,6 +37,7 @@ final class Module {
 		}
 		\Moksafowo\Support\RequestScope::order_screen( [ ShippingCardSection::class, 'init' ] );
 		\Moksafowo\Support\RequestScope::order_screen( [ Admin\TempChangeNotice::class, 'init' ] );
+		\Moksafowo\Support\RequestScope::order_screen( [ Order\BookingGuard::class, 'init' ] );
 		add_shortcode( 'moksafowo_addfee', [ AddFee::class, 'render' ] );
 		// 傳統結帳和區塊結帳都會觸發。
 		add_action( 'woocommerce_checkout_create_order_line_item', [ ProductTemp::class, 'remember' ], 10, 4 );

@@ -5,6 +5,7 @@ namespace Moksafowo\Modules\AmegoInvoice\Operations;
 
 use Moksafowo\Modules\AmegoInvoice\Api\Helper;
 use Moksafowo\Modules\AmegoInvoice\Api\Request;
+use Moksafowo\Modules\Shared\Invoice\PendingIssue;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -51,7 +52,7 @@ final class Issue {
 			];
 		}
 
-		$order_id_str = Helper::generate_order_id( $order->get_id() );
+		$order_id_str = PendingIssue::number( $order, 'amego' ) ?: Helper::generate_order_id( $order->get_id() );
 		$args         = self::build_args( $order, $order_id_str, $total );
 
 		Helper::log(
@@ -64,7 +65,10 @@ final class Issue {
 			]
 		);
 
-		$resp = Request::post( '/json/f0401', $args );
+		$resp = PendingIssue::send( $order, 'amego', $order_id_str, $total, static fn(): array => Request::post( '/json/f0401', $args ) );
+		if ( ! empty( $resp['held'] ) || ! empty( $resp['adopted'] ) ) {
+			return $resp;
+		}
 
 		if ( ! $resp['ok'] ) {
 			$msg = sprintf(
@@ -105,10 +109,11 @@ final class Issue {
 			];
 		}
 
+		PendingIssue::clear( $order );
 		$order->update_meta_data( Keys::AMEGO_INVOICE_NUMBER, $invoice_no );
 		$order->update_meta_data( Keys::AMEGO_INVOICE_ORDER_ID, $order_id_str );
 		$order->update_meta_data( Keys::AMEGO_INVOICE_RANDOM_NUM, $random );
-		$order->update_meta_data( Keys::AMEGO_INVOICE_ISSUED_AT, $issued_ts > 0 ? gmdate( 'Y-m-d H:i:s', $issued_ts ) : current_time( 'mysql' ) );
+		$order->update_meta_data( Keys::AMEGO_INVOICE_ISSUED_AT, gmdate( 'Y-m-d H:i:s', $issued_ts > 0 ? $issued_ts : time() ) );
 		$order->update_meta_data( Keys::AMEGO_INVOICE_BARCODE, $barcode );
 		$order->update_meta_data( Keys::AMEGO_INVOICE_QRCODE_L, $qrcode_l );
 		$order->update_meta_data( Keys::AMEGO_INVOICE_QRCODE_R, $qrcode_r );
@@ -184,52 +189,16 @@ final class Issue {
 				break;
 		}
 
-		$items          = [];
-		$total_taxable  = 0;
-		$total_refunded = (float) $order->get_total_refunded();
-		foreach ( $order->get_items( [ 'line_item' ] ) as $item ) {
-			$item_total      = (float) $item->get_total();
-			$item_refunded   = (float) $order->get_total_refunded_for_item( $item->get_id(), $item->get_type() );
-			$total_refunded -= $item_refunded;
-			$line_total      = $item_total - $item_refunded;
-			$qty             = (int) $item->get_quantity() + (int) $order->get_qty_refunded_for_item( $item->get_id(), $item->get_type() );
-			if ( $qty <= 0 || 0.0 === $line_total ) {
+		$items = [];
+		foreach ( \Moksafowo\Modules\Shared\Invoice\InvoiceLines::of( $order, $total ) as $line ) {
+			if ( 0 === $line['amount'] ) {
 				continue;
 			}
-			$amount         = (int) round( $line_total, 0 );
-			$unit_price     = rtrim( rtrim( number_format( $amount / max( $qty, 1 ), 7, '.', '' ), '0' ), '.' );
-			$items[]        = [
-				'Description' => mb_substr( (string) $item->get_name(), 0, 256 ),
-				'Quantity'    => (string) $qty,
-				'UnitPrice'   => $unit_price,
-				'Amount'      => (string) $amount,
-				'Remark'      => '',
-				'TaxType'     => 1,
-			];
-			$total_taxable += $amount;
-		}
-
-		$shipping = (int) round( (float) $order->get_shipping_total() - (float) $order->get_total_shipping_refunded(), 0 );
-		if ( $shipping > 0 ) {
-			$items[]        = [
-				'Description' => __( 'Shipping', 'moksa-for-woocommerce' ),
-				'Quantity'    => '1',
-				'UnitPrice'   => (string) $shipping,
-				'Amount'      => (string) $shipping,
-				'Remark'      => '',
-				'TaxType'     => 1,
-			];
-			$total_taxable += $shipping;
-		}
-
-		// 總額與小計不符時補一行。
-		if ( $total_taxable !== $total ) {
-			$diff    = $total - $total_taxable;
 			$items[] = [
-				'Description' => $diff >= 0 ? __( 'Tax and discount adjustments', 'moksa-for-woocommerce' ) : __( 'Discount adjustment', 'moksa-for-woocommerce' ),
-				'Quantity'    => '1',
-				'UnitPrice'   => (string) $diff,
-				'Amount'      => (string) $diff,
+				'Description' => mb_substr( $line['name'], 0, 256 ),
+				'Quantity'    => (string) $line['qty'],
+				'UnitPrice'   => rtrim( rtrim( number_format( $line['amount'] / $line['qty'], 7, '.', '' ), '0' ), '.' ),
+				'Amount'      => (string) $line['amount'],
 				'Remark'      => '',
 				'TaxType'     => 1,
 			];

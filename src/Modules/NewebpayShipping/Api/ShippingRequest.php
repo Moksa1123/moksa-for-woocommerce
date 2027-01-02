@@ -129,6 +129,7 @@ final class ShippingRequest {
 		if ( is_wp_error( $resp ) ) {
 			return [
 				'ok'      => false,
+				'unclear' => true,
 				'message' => $resp->get_error_message(),
 			];
 		}
@@ -137,6 +138,7 @@ final class ShippingRequest {
 		if ( 200 !== $code ) {
 			return [
 				'ok'      => false,
+				'unclear' => \Moksafowo\Modules\Shared\Invoice\PendingAllowance::http_unclear( (int) $code ),
 				'message' => 'HTTP ' . $code,
 			];
 		}
@@ -144,6 +146,7 @@ final class ShippingRequest {
 		if ( ! is_array( $decoded ) ) {
 			return [
 				'ok'      => false,
+				'unclear' => true,
 				'message' => __( 'NewebPay shipping returned an unexpected format', 'moksa-for-woocommerce' ),
 			];
 		}

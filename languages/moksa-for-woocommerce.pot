@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2027-01-02T05:30:39+00:00\n"
-"Project-Id-Version: Moksa for WooCommerce 1.40.5\n"
+"POT-Creation-Date: 2027-01-02T08:12:48+00:00\n"
+"Project-Id-Version: Moksa for WooCommerce 1.40.6\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-woocommerce\n"
 "X-Domain: moksa-for-woocommerce\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -242,12 +242,12 @@ msgstr ""
 #: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:52
 #: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:71
 #: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:81
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:243
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:262
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:290
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:313
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:329
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:344
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:244
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:263
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:291
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:314
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:330
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:345
 #: src/Modules/EcpayInvoice/Operations/LegacyAllowance.php:74
 #: src/Modules/EcpayInvoice/Operations/LegacyInvalid.php:25
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:406
@@ -275,10 +275,10 @@ msgstr ""
 #: src/Modules/Sf/Admin/OrderCard.php:246
 #: src/Modules/Shared/Admin/PaymentQuery.php:51
 #: src/Modules/Shared/Gateways/PaymentReview.php:395
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:344
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:362
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:377
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:413
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:345
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:363
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:384
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:420
 #: src/Modules/Shared/Invoice/OrderListColumn.php:106
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:316
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:407
@@ -377,7 +377,7 @@ msgstr ""
 
 #: src/Mcp/Provider.php:467
 #: src/Mcp/Provider.php:468
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:335
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:340
 #: src/Modules/Linepay/Admin/OrderMetaBox.php:41
 #: src/Modules/Shared/Admin/CardRenderers.php:649
 #: src/Refund/PendingPage.php:139
@@ -2405,11 +2405,11 @@ msgstr ""
 
 #: src/Modules/Address/FieldManager.php:95
 #: src/Modules/Address/FieldManager.php:111
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:180
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:181
 #: src/Modules/Payuni/Admin/OrderMetaBoxes.php:106
 #: src/Modules/Shared/Compat/LegacyOrderData.php:106
 #: src/Modules/Shared/Compat/LegacyOrderData.php:225
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:238
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:239
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:87
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:124
 msgid "Company"
@@ -2758,8 +2758,8 @@ msgstr ""
 
 #: src/Modules/AiAssistant/Module.php:81
 #: src/Modules/CustomerService/Module.php:118
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:415
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:470
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:440
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:495
 msgid "Send"
 msgstr ""
 
@@ -2809,10 +2809,10 @@ msgid "Confirm"
 msgstr ""
 
 #: src/Modules/AiAssistant/Module.php:94
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:120
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:125
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:185
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:191
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:121
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:126
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:186
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:192
 #: src/Modules/Shipping/Admin/BatchPrintAdminUI.php:253
 #: src/Settings/KitScreen.php:657
 msgid "Cancel"
@@ -2881,7 +2881,7 @@ msgstr ""
 #: src/Modules/AmegoInvoice/Module.php:41
 #: src/Modules/AmegoInvoice/Settings/SettingsTab.php:80
 #: src/Modules/AmegoInvoice/Settings/SettingsTab.php:107
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:382
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:383
 #: src/Modules/EcpayInvoice/Module.php:39
 #: src/Modules/EcpayInvoice/Settings/SettingsTab.php:155
 #: src/Modules/EzpayInvoice/Module.php:39
@@ -2896,7 +2896,7 @@ msgstr ""
 #: src/Modules/Shared/Admin/CardRenderers.php:328
 #: src/Modules/Shared/Admin/CardRenderers.php:393
 #: src/Modules/Shared/Compat/LegacyOrderData.php:234
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:246
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:247
 #: src/Modules/Shared/Invoice/AdminIssueForm.php:41
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:135
 #: src/Modules/SmilepayInvoice/Module.php:39
@@ -2908,7 +2908,7 @@ msgstr ""
 #: src/Modules/AmegoInvoice/Module.php:42
 #: src/Modules/AmegoInvoice/Settings/SettingsTab.php:87
 #: src/Modules/AmegoInvoice/Settings/SettingsTab.php:108
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:383
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:384
 #: src/Modules/EcpayInvoice/Module.php:40
 #: src/Modules/EcpayInvoice/Settings/SettingsTab.php:162
 #: src/Modules/EzpayInvoice/Module.php:40
@@ -2924,7 +2924,7 @@ msgstr ""
 #: src/Modules/Shared/Admin/CardRenderers.php:329
 #: src/Modules/Shared/Admin/CardRenderers.php:394
 #: src/Modules/Shared/Compat/LegacyOrderData.php:235
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:247
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:248
 #: src/Modules/Shared/Invoice/AdminIssueForm.php:42
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:136
 #: src/Modules/SmilepayInvoice/Module.php:40
@@ -2942,11 +2942,11 @@ msgid "Donation by love code"
 msgstr ""
 
 #: src/Modules/AmegoInvoice/Module.php:45
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:109
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:110
 #: src/Modules/EcpayInvoice/Module.php:44
 #: src/Modules/EzpayInvoice/Module.php:43
 #: src/Modules/PaynowInvoice/Module.php:44
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:170
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:171
 #: src/Modules/SmilepayInvoice/Module.php:43
 msgid "Void invoice"
 msgstr ""
@@ -2958,29 +2958,29 @@ msgstr ""
 msgid "The invoice was not issued because the order was cancelled, refunded or failed before it was due."
 msgstr ""
 
-#: src/Modules/AmegoInvoice/Operations/Allowance.php:22
+#: src/Modules/AmegoInvoice/Operations/Allowance.php:23
 msgid "This order has no Amego invoice to raise an allowance against."
 msgstr ""
 
-#: src/Modules/AmegoInvoice/Operations/Allowance.php:28
-#: src/Modules/EcpayInvoice/Operations/Allowance.php:26
-#: src/Modules/EzpayInvoice/Operations/Allowance.php:26
-#: src/Modules/SmilepayInvoice/Operations/Allowance.php:32
+#: src/Modules/AmegoInvoice/Operations/Allowance.php:29
+#: src/Modules/EcpayInvoice/Operations/Allowance.php:27
+#: src/Modules/EzpayInvoice/Operations/Allowance.php:27
+#: src/Modules/SmilepayInvoice/Operations/Allowance.php:33
 msgid "The allowance amount must be greater than 0."
 msgstr ""
 
-#: src/Modules/AmegoInvoice/Operations/Allowance.php:43
+#: src/Modules/AmegoInvoice/Operations/Allowance.php:40
 msgid "The Amego invoice date for this order was not found, so an allowance cannot be raised here. Please raise it in the Amego dashboard."
 msgstr ""
 
 #. translators: %s: error
-#: src/Modules/AmegoInvoice/Operations/Allowance.php:100
+#: src/Modules/AmegoInvoice/Operations/Allowance.php:97
 #, php-format
 msgid "The Amego allowance failed: %s"
 msgstr ""
 
 #. translators: 1: allowance no, 2: amount
-#: src/Modules/AmegoInvoice/Operations/Allowance.php:118
+#: src/Modules/AmegoInvoice/Operations/Allowance.php:115
 #, php-format
 msgid "Amego allowance %1$s was issued for NT$%2$d"
 msgstr ""
@@ -3011,120 +3011,94 @@ msgid "Amego"
 msgstr ""
 
 #. translators: %s: invoice number
-#: src/Modules/AmegoInvoice/Operations/Invalid.php:41
+#: src/Modules/AmegoInvoice/Operations/Invalid.php:70
 #, php-format
 msgid "The Amego allowance void is still being processed. Invoice #%s will be voided automatically once it finishes."
 msgstr ""
 
-#: src/Modules/AmegoInvoice/Operations/Invalid.php:50
+#: src/Modules/AmegoInvoice/Operations/Invalid.php:79
 msgid "The allowance void is still being processed by Amego. The invoice will be voided automatically shortly."
 msgstr ""
 
-#: src/Modules/AmegoInvoice/Operations/Invalid.php:59
+#: src/Modules/AmegoInvoice/Operations/Invalid.php:88
 msgid "This order has no Amego invoice to void."
 msgstr ""
 
-#: src/Modules/AmegoInvoice/Operations/Invalid.php:65
+#: src/Modules/AmegoInvoice/Operations/Invalid.php:94
 #: src/Modules/PaynowInvoice/Operations/Invalid.php:26
 msgid "This invoice has already been voided."
 msgstr ""
 
 #. translators: 1: invoice number, 2: error
-#: src/Modules/AmegoInvoice/Operations/Invalid.php:109
+#: src/Modules/AmegoInvoice/Operations/Invalid.php:139
 #, php-format
 msgid "The Amego invoice could not be voided (#%1$s): %2$s"
 msgstr ""
 
 #. translators: 1: invoice number, 2: reason
-#: src/Modules/AmegoInvoice/Operations/Invalid.php:126
+#: src/Modules/AmegoInvoice/Operations/Invalid.php:156
 #, php-format
 msgid "Amego invoice #%1$s was voided: %2$s"
 msgstr ""
 
-#: src/Modules/AmegoInvoice/Operations/Invalid.php:128
+#: src/Modules/AmegoInvoice/Operations/Invalid.php:158
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:146
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:171
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:196
-#: src/Modules/Paynow/Api/IpnHandler.php:372
+#: src/Modules/Paynow/Api/IpnHandler.php:376
 #: src/Modules/Paynow/Gateways/AbstractPaynowGateway.php:153
-#: src/Modules/PaynowInvoice/Operations/Invalid.php:62
+#: src/Modules/PaynowInvoice/Operations/Invalid.php:63
 #: src/Modules/Pchomepay/Gateways/AbstractPchomepayGateway.php:164
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:519
-#: src/Modules/ShoplinePayments/Gateways/TradePayload.php:84
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:537
+#: src/Modules/ShoplinePayments/Gateways/TradePayload.php:85
 #: src/Modules/Smilepay/Gateways/AbstractSmilepayGateway.php:258
 #: src/Modules/Tappay/Gateways/Credit.php:407
 msgid "No reason given"
 msgstr ""
 
-#: src/Modules/AmegoInvoice/Operations/Issue.php:24
-#: src/Modules/EcpayInvoice/Operations/Issue.php:30
-#: src/Modules/Shared/Invoice/IssueGuard.php:51
+#: src/Modules/AmegoInvoice/Operations/Issue.php:25
+#: src/Modules/EcpayInvoice/Operations/Issue.php:31
+#: src/Modules/Shared/Invoice/IssueGuard.php:56
 #: src/Modules/Shared/Invoice/OrderListColumn.php:118
 msgid "This order already has an invoice."
 msgstr ""
 
-#: src/Modules/AmegoInvoice/Operations/Issue.php:32
-#: src/Modules/EzpayInvoice/Operations/Issue.php:31
-#: src/Modules/PaynowInvoice/Operations/Issue.php:32
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:31
+#: src/Modules/AmegoInvoice/Operations/Issue.php:33
+#: src/Modules/EzpayInvoice/Operations/Issue.php:32
+#: src/Modules/PaynowInvoice/Operations/Issue.php:33
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:32
 msgid "No invoice type is set on this order."
 msgstr ""
 
-#: src/Modules/AmegoInvoice/Operations/Issue.php:39
+#: src/Modules/AmegoInvoice/Operations/Issue.php:40
 msgid "The Amego invoice credentials are not set."
 msgstr ""
 
-#: src/Modules/AmegoInvoice/Operations/Issue.php:46
+#: src/Modules/AmegoInvoice/Operations/Issue.php:47
 msgid "The order total is zero or negative, so no Amego invoice was issued."
 msgstr ""
 
-#: src/Modules/AmegoInvoice/Operations/Issue.php:50
-#: src/Modules/PaynowInvoice/Operations/Issue.php:50
+#: src/Modules/AmegoInvoice/Operations/Issue.php:51
+#: src/Modules/PaynowInvoice/Operations/Issue.php:51
 msgid "The order total is zero or negative."
 msgstr ""
 
 #. translators: 1: error message, 2: code
-#: src/Modules/AmegoInvoice/Operations/Issue.php:72
+#: src/Modules/AmegoInvoice/Operations/Issue.php:76
 #, php-format
 msgid "The Amego invoice could not be issued: %1$s (code %2$d)"
 msgstr ""
 
 #. translators: %s: raw API response text from Amego
-#: src/Modules/AmegoInvoice/Operations/Issue.php:97
+#: src/Modules/AmegoInvoice/Operations/Issue.php:101
 #, php-format
 msgid "Amego returned code=0 but no invoice number. Raw response: %s"
 msgstr ""
 
 #. translators: 1: invoice number, 2: random num
-#: src/Modules/AmegoInvoice/Operations/Issue.php:122
+#: src/Modules/AmegoInvoice/Operations/Issue.php:127
 #, php-format
 msgid "Amego invoice issued — number %1$s, random code %2$s"
-msgstr ""
-
-#: src/Modules/AmegoInvoice/Operations/Issue.php:215
-#: src/Modules/EzpayInvoice/Operations/Issue.php:234
-#: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:237
-#: src/Modules/PaynowInvoice/Operations/Issue.php:239
-#: src/Modules/PayuniShipping/Settings/SevenEleven/B2CFrozenFields.php:21
-#: src/Modules/PayuniShipping/Settings/SevenEleven/B2CNormalFields.php:25
-#: src/Modules/PayuniShipping/Settings/SevenEleven/C2CFrozenFields.php:25
-#: src/Modules/PayuniShipping/Settings/SevenEleven/C2CNormalFields.php:25
-#: src/Modules/PayuniShipping/Settings/TCat/HDFrozenFields.php:22
-#: src/Modules/PayuniShipping/Settings/TCat/HDNormalFields.php:22
-#: src/Modules/PayuniShipping/Settings/TCat/HDRefrigeratedFields.php:22
-#: src/Modules/Shared/Compat/LegacyOrderCards.php:179
-#: src/Modules/Shipping/Methods/AbstractShippingMethod.php:106
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:259
-msgid "Shipping"
-msgstr ""
-
-#: src/Modules/AmegoInvoice/Operations/Issue.php:229
-#: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:248
-msgid "Tax and discount adjustments"
-msgstr ""
-
-#: src/Modules/AmegoInvoice/Operations/Issue.php:229
-msgid "Discount adjustment"
 msgstr ""
 
 #: src/Modules/AmegoInvoice/Settings/SettingsTab.php:13
@@ -3259,7 +3233,7 @@ msgstr ""
 
 #: src/Modules/AmegoInvoice/Settings/SettingsTab.php:94
 #: src/Modules/AmegoInvoice/Settings/SettingsTab.php:109
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:384
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:385
 #: src/Modules/EzpayInvoice/Settings/SettingsTab.php:95
 #: src/Modules/EzpayInvoice/Settings/SettingsTab.php:110
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:28
@@ -3489,16 +3463,16 @@ msgid "Billing email"
 msgstr ""
 
 #: src/Modules/CustomerService/Module.php:98
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:111
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:112
 #: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:285
 #: src/Modules/Payuni/Admin/OrderMetaBoxes.php:127
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:172
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:175
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:176
 msgid "Look up"
 msgstr ""
 
 #: src/Modules/CustomerService/Module.php:99
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:192
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:197
 msgid "Looking that up…"
 msgstr ""
 
@@ -3702,50 +3676,54 @@ msgstr ""
 msgid "Invalid action."
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:103
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:99
+msgid "This action was already sent, or the page has expired. Check the transaction status again before trying once more."
+msgstr ""
+
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:108
 msgid "Refunded from the ECPay card panel"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:112
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:168
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:117
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:173
 msgid "The action succeeded, but the latest status could not be fetched. Please refresh the page."
 msgstr ""
 
 #. translators: 1: action label, 2: error msg
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:124
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:129
 #, php-format
 msgid "ECPay %1$s failed: %2$s"
 msgstr ""
 
 #. translators: 1: action label, 2: ECPay msg, 3: code
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:137
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:142
 #, php-format
 msgid "ECPay %1$s failed: %2$s (code %3$d)"
 msgstr ""
 
 #. translators: 1: action label, 2: amount
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:149
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:154
 #, php-format
 msgid "ECPay %1$s succeeded (NT$%2$d)."
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:160
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:165
 msgid "ECPay authorization cancelled"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:193
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:198
 msgid "Cancel this authorization? The hold on the customer's card is released and this cannot be undone."
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:194
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:199
 msgid "Capture this payment? The customer's card will actually be charged."
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:195
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:200
 msgid "Issue a refund? Amount:"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:196
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:201
 #: src/Modules/Ecpay/Gateways/AbstractEcpayGateway.php:73
 #: src/Modules/Ecpay/Gateways/CreditBind.php:278
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:49
@@ -3755,25 +3733,25 @@ msgstr ""
 msgid "The refund amount must be greater than 0."
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:197
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:202
 msgid "The action failed:"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:221
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:226
 #: src/Modules/Linepay/Admin/OrderMetaBox.php:52
 msgid "Transaction status"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:227
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:232
 msgid "Authorized amount"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:230
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:235
 #: src/Modules/Payuni/Api/PaymentRequest.php:350
 msgid "Captured amount"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:234
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:239
 #: src/Modules/Payuni/Gateways/ApplePay.php:61
 #: src/Modules/Payuni/Gateways/Credit.php:183
 #: src/Modules/Payuni/Gateways/CreditUnionPay.php:60
@@ -3783,72 +3761,70 @@ msgstr ""
 msgid "Authorized at"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:240
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:245
 msgid "Transaction history"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:259
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:264
 msgid "This payment is authorized but not captured. Capture it to charge the customer, or cancel the authorization to release the hold."
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:262
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:321
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:267
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:326
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:116
 msgid "Cancel authorization"
 msgstr ""
 
 #. translators: %d: 請款金額
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:268
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:273
 #, php-format
 msgid "Capture NT$%d"
 msgstr ""
 
 #. translators: %d: 已請款金額
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:275
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:280
 #, php-format
 msgid "NT$%d captured. You can refund part or all of it."
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:283
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:323
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:288
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:328
 #: src/Modules/EcpayInvoice/Operations/LegacyAllowance.php:153
-#: src/Modules/EzpayInvoice/Operations/Issue.php:254
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:132
-#: src/Modules/PaynowInvoice/Operations/Issue.php:250
+#: src/Modules/Shared/Invoice/InvoiceLines.php:99
 #: src/Modules/Shipping/Statuses/Registrar.php:75
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:278
 msgid "Refund"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:287
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:292
 msgid "No actions are available in this state."
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:294
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:299
 msgid "Check again"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:322
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:327
 msgid "Capture"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:329
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:334
 msgid "Authorized (not captured)"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:330
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:335
 #: src/Modules/Linepay/Admin/OrderMetaBox.php:38
 #: src/Modules/Payuni/Utils/CloseStatus.php:19
 #: src/Modules/Shared/Admin/CardRenderers.php:646
 msgid "Captured"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:331
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:336
 #: src/Modules/Payuni/Utils/CloseStatus.php:23
 msgid "Capture in progress"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:332
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:337
 #: src/Modules/Linepay/Admin/OrderMetaBox.php:40
 #: src/Modules/Newebpay/Module.php:126
 #: src/Modules/Shared/Admin/CardRenderers.php:648
@@ -3857,12 +3833,12 @@ msgstr ""
 msgid "Refunded"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:333
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:334
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:338
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:339
 msgid "Authorization cancelled"
 msgstr ""
 
-#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:337
+#: src/Modules/Ecpay/Admin/CreditLifecycleBox.php:342
 msgid "Unknown"
 msgstr ""
 
@@ -3979,7 +3955,7 @@ msgstr ""
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:366
 #: src/Modules/Paynow/Gateways/AbstractPaynowGateway.php:142
 #: src/Modules/Pchomepay/Gateways/AbstractPchomepayGateway.php:184
-#: src/Modules/ShoplinePayments/Gateways/TradePayload.php:126
+#: src/Modules/ShoplinePayments/Gateways/TradePayload.php:127
 #: src/Modules/Tappay/Gateways/Credit.php:509
 #, php-format
 msgid "%s order"
@@ -3989,12 +3965,12 @@ msgstr ""
 #: src/Modules/Ecpay/Api/BindHandler.php:90
 #: src/Modules/Ecpay/Gateways/AbstractEcpayGateway.php:48
 #: src/Modules/Ecpay/Gateways/CreditBind.php:274
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:248
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:267
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:296
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:319
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:334
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:349
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:249
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:268
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:297
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:320
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:335
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:350
 #: src/Modules/EcpayInvoice/Operations/LegacyAllowance.php:78
 #: src/Modules/EcpayInvoice/Operations/LegacyAllowance.php:101
 #: src/Modules/EcpayInvoice/Operations/LegacyInvalid.php:31
@@ -4017,11 +3993,11 @@ msgstr ""
 #: src/Modules/OrderLookup/ShipmentRecordOps.php:144
 #: src/Modules/OrderLookup/TrackingLookup.php:56
 #: src/Modules/OrderLookup/UpdateOrderStatus.php:57
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:197
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:222
 #: src/Modules/PayuniShipping/Operations/PrintProxy.php:96
 #: src/Modules/PayuniShipping/Returns/Admin.php:316
 #: src/Modules/Shared/Admin/PaymentQuery.php:56
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:420
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:427
 #: src/Modules/Shared/Invoice/OrderListColumn.php:111
 #: src/Modules/Shipping/Admin/ListCreateButton.php:75
 #: src/Modules/SmilepayShipping/Operations/PrintProxy.php:139
@@ -4088,7 +4064,7 @@ msgstr ""
 
 #. translators: 1: paid amount, 2: order total
 #: src/Modules/Ecpay/Api/BindHandler.php:325
-#: src/Modules/Ecpay/Api/IpnHandler.php:151
+#: src/Modules/Ecpay/Api/IpnHandler.php:156
 #, php-format
 msgid "ECPay reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order."
 msgstr ""
@@ -4112,13 +4088,13 @@ msgid "A card change result from ECPay could not be confirmed (status %1$s, amou
 msgstr ""
 
 #: src/Modules/Ecpay/Api/BindHandler.php:405
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:303
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:321
 msgid "A card change finished after this subscription ended, so the card was not saved."
 msgstr ""
 
 #. translators: %s: card last four digits
 #: src/Modules/Ecpay/Api/BindHandler.php:423
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:332
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:350
 #, php-format
 msgid "The customer changed the card for this subscription. Renewals now use the card ending %s."
 msgstr ""
@@ -4206,26 +4182,26 @@ msgstr ""
 
 #. translators: %s: 中文化的付款方式名稱
 #. translators: %s: pay method
-#: src/Modules/Ecpay/Api/IpnHandler.php:162
-#: src/Modules/Smilepay/Api/IpnHandler.php:281
-#: src/Modules/Smilepay/Api/IpnHandler.php:314
+#: src/Modules/Ecpay/Api/IpnHandler.php:167
+#: src/Modules/Smilepay/Api/IpnHandler.php:288
+#: src/Modules/Smilepay/Api/IpnHandler.php:321
 #: src/Modules/Smilepay/Gateways/AbstractSmilepayGateway.php:181
 #, php-format
 msgid "Payment method: %s"
 msgstr ""
 
 #. translators: 1: 中文化的付款方式名稱, 2: rtn code
-#: src/Modules/Ecpay/Api/IpnHandler.php:171
+#: src/Modules/Ecpay/Api/IpnHandler.php:176
 #, php-format
 msgid "ECPay issued a payment code (%1$s, awaiting payment. Status code %2$s)"
 msgstr ""
 
-#: src/Modules/Ecpay/Api/IpnHandler.php:184
+#: src/Modules/Ecpay/Api/IpnHandler.php:189
 msgid "ECPay is still confirming this payment (status code 10300066). Do not ship yet; the order will update when ECPay sends the final result."
 msgstr ""
 
 #. translators: 1: rtn message, 2: rtn code
-#: src/Modules/Ecpay/Api/IpnHandler.php:194
+#: src/Modules/Ecpay/Api/IpnHandler.php:199
 #, php-format
 msgid "ECPay payment failed: %1$s (status code %2$s)"
 msgstr ""
@@ -4521,7 +4497,7 @@ msgstr ""
 #: src/Modules/OrderLookup/InvoiceOps.php:37
 #: src/Modules/Shared/Invoice/InvoiceNumber.php:67
 #: src/Modules/Shipping/Admin/ShipmentCreator.php:20
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:117
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:120
 #: assets/blocks/build/methods/ecpay/index.js:1
 msgid "ECPay"
 msgstr ""
@@ -5101,76 +5077,76 @@ msgstr ""
 msgid "For a free trial or when a customer changes the card on a subscription, the card is checked with this amount and the authorization is then cancelled. It must be at least the minimum transaction amount in your ECPay contract."
 msgstr ""
 
-#: src/Modules/Ecpay/SubscriptionRenewal.php:62
+#: src/Modules/Ecpay/SubscriptionRenewal.php:66
 msgid "ECPay renewal failed: no saved card is linked to this subscription."
 msgstr ""
 
-#: src/Modules/Ecpay/SubscriptionRenewal.php:74
+#: src/Modules/Ecpay/SubscriptionRenewal.php:78
 msgid "ECPay renewal skipped: this saved card was declined before, and ECPay does not allow charging it again. Ask the customer to pay this order and save a new card."
 msgstr ""
 
 #. translators: 1: ECPay merchant trade number, 2: message
-#: src/Modules/Ecpay/SubscriptionRenewal.php:109
+#: src/Modules/Ecpay/SubscriptionRenewal.php:114
 #, php-format
 msgid "The ECPay renewal charge (trade number %1$s) is not confirmed yet: %2$s. Check it in the ECPay dashboard before charging again."
 msgstr ""
 
 #. translators: 1: ECPay message, 2: code
-#: src/Modules/Ecpay/SubscriptionRenewal.php:127
+#: src/Modules/Ecpay/SubscriptionRenewal.php:132
 #, php-format
 msgid "The ECPay renewal charge failed: %1$s (code %2$d)."
 msgstr ""
 
 #. translators: 1: ECPay message, 2: code
-#: src/Modules/Ecpay/SubscriptionRenewal.php:146
+#: src/Modules/Ecpay/SubscriptionRenewal.php:151
 #, php-format
 msgid "The ECPay renewal charge was declined: %1$s (code %2$d). This card will not be charged again; ask the customer to pay this order and save a new card."
 msgstr ""
 
-#: src/Modules/Ecpay/SubscriptionRenewal.php:182
+#: src/Modules/Ecpay/SubscriptionRenewal.php:187
 msgid "The saved card was deleted from ECPay because no subscription uses it any more."
 msgstr ""
 
-#: src/Modules/Ecpay/SubscriptionRenewal.php:184
+#: src/Modules/Ecpay/SubscriptionRenewal.php:189
 #, php-format
 msgid "The saved card could not be deleted from ECPay: %s"
 msgstr ""
 
-#: src/Modules/Ecpay/SubscriptionRenewal.php:193
+#: src/Modules/Ecpay/SubscriptionRenewal.php:198
 msgid "ECPay saved card ID (BindCardID)"
 msgstr ""
 
-#: src/Modules/Ecpay/SubscriptionRenewal.php:197
+#: src/Modules/Ecpay/SubscriptionRenewal.php:202
 msgid "ECPay member ID (MerchantMemberID)"
 msgstr ""
 
-#: src/Modules/Ecpay/SubscriptionRenewal.php:207
+#: src/Modules/Ecpay/SubscriptionRenewal.php:212
 msgid "Enter both the ECPay saved card ID and member ID."
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:70
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:71
 #: src/Modules/Shared/Admin/CardRenderers.php:284
 #: src/Modules/Shared/Admin/CardRenderers.php:357
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:130
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:131
 msgid "Invoice number:"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:72
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:73
 #: src/Modules/Shared/Admin/CardRenderers.php:286
 #: src/Modules/Shared/Admin/CardRenderers.php:359
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:132
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:133
 msgid "Issued at:"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:75
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:76
 #: src/Modules/Shared/Admin/CardRenderers.php:289
 #: src/Modules/Shared/Admin/CardRenderers.php:362
 msgid "Random code:"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:78
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:80
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:82
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:79
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:81
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:83
 #: src/Modules/Shared/Admin/CardRenderers.php:293
 #: src/Modules/Shared/Admin/CardRenderers.php:307
 #: src/Modules/Shared/Admin/CardRenderers.php:366
@@ -5178,13 +5154,13 @@ msgstr ""
 msgid "Invoice type:"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:80
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:81
 msgid "Company tax ID"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:82
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:182
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:374
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:83
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:183
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:375
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:29
 #: src/Modules/OrderLookup/InvoiceOps.php:102
 #: src/Modules/Payuni/Admin/OrderMetaBoxes.php:105
@@ -5192,92 +5168,92 @@ msgstr ""
 #: src/Modules/Shared/Admin/CardRenderers.php:321
 #: src/Modules/Shared/Compat/LegacyOrderData.php:107
 #: src/Modules/Shared/Compat/LegacyOrderData.php:228
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:239
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:240
 #: src/Modules/Shared/Invoice/AdminIssueForm.php:29
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:88
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:125
 msgid "Donation"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:86
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:146
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:87
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:147
 msgid "Love code:"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:93
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:94
 msgid "Issued to:"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:95
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:96
 #: src/Modules/Shared/Admin/CardRenderers.php:296
 #: src/Modules/Shared/Admin/CardRenderers.php:369
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:136
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:137
 msgid "Tax ID:"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:98
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:99
 #: src/Modules/Shared/Admin/CardRenderers.php:299
 #: src/Modules/Shared/Admin/CardRenderers.php:372
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:142
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:143
 msgid "Carrier number:"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:101
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:102
 #: src/Modules/Shared/Admin/CardRenderers.php:302
 #: src/Modules/Shared/Admin/CardRenderers.php:375
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:162
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:163
 msgid "Voided:"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:103
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:164
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:104
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:165
 msgid "Reissue invoice"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:110
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:172
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:111
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:173
 msgid "Issue allowance"
-msgstr ""
-
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:118
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:183
-msgid "Reason for voiding (up to 20 characters)"
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:119
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:184
-msgid "Confirm void"
+msgid "Reason for voiding (up to 20 characters)"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:123
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:189
-msgid "Allowance amount (whole numbers only)"
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:120
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:185
+msgid "Confirm void"
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:124
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:190
+msgid "Allowance amount (whole numbers only)"
+msgstr ""
+
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:125
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:191
 msgid "Confirm allowance"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:130
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:199
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:131
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:200
 msgid "Allowance number:"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:130
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:131
 #: src/Modules/Shared/Admin/CardRenderers.php:466
 #: src/Modules/Shared/Admin/CardRenderers.php:511
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:201
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:202
 msgid "Amount:"
 msgstr ""
 
 #. translators: %s: date and time
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:142
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:143
 #, php-format
 msgid "Scheduled: the invoice will be issued automatically on %s. If you issue it manually now, the scheduled run is skipped."
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:156
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:157
 #: src/Modules/Shared/Admin/CardRenderers.php:91
 #: src/Modules/Shared/Admin/OrderInfoLayout.php:212
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:35
@@ -5286,208 +5262,208 @@ msgstr ""
 msgid "Invoice details"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:167
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:228
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:168
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:229
 msgid "The fields have changed. Save them with Update before issuing the invoice."
-msgstr ""
-
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:169
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:230
-msgid "Update"
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:170
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:231
+msgid "Update"
+msgstr ""
+
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:171
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:232
 #: src/Modules/Shared/Invoice/OrderListColumn.php:168
 msgid "Issue invoice"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:178
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:179
 #: src/Modules/Shared/Compat/LegacyOrderData.php:105
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:237
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:238
 #: src/Modules/Shared/Invoice/CustomerInvoiceInfo.php:86
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:123
 msgid "Individual"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:207
-#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:58
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:280
-msgid "Updating…"
-msgstr ""
-
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:208
+#: src/Modules/PayuniShipping/Frontend/EnqueueScripts.php:58
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:281
-msgid "Updated. The invoice can now be issued."
+msgid "Updating…"
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:209
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:282
-msgid "Could not update:"
+msgid "Updated. The invoice can now be issued."
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:210
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:274
-#: src/Modules/Shared/Invoice/OrderListColumn.php:74
-msgid "Issuing…"
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:283
+msgid "Could not update:"
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:211
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:275
-msgid "The invoice was issued."
+#: src/Modules/Shared/Invoice/OrderListColumn.php:74
+msgid "Issuing…"
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:212
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:276
-msgid "Could not issue:"
+msgid "The invoice was issued."
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:213
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:277
-msgid "Please choose a charity, or enter a love code."
+msgid "Could not issue:"
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:214
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:278
-msgid "Please enter a tax ID."
+msgid "Please choose a charity, or enter a love code."
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:215
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:279
-msgid "Please enter a carrier number."
+msgid "Please enter a tax ID."
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:216
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:283
-#: src/Modules/Shared/Invoice/AdminIssueForm.php:60
-msgid "Mobile barcode (/ followed by 7 characters from 0-9, A-Z, ., + and -)"
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:280
+msgid "Please enter a carrier number."
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:217
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:284
+#: src/Modules/Shared/Invoice/AdminIssueForm.php:60
+msgid "Mobile barcode (/ followed by 7 characters from 0-9, A-Z, ., + and -)"
+msgstr ""
+
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:218
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:285
 #: src/Modules/Shared/Invoice/AdminIssueForm.php:62
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:474
 msgid "Citizen Digital Certificate (2 uppercase letters followed by 14 digits)"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:218
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:285
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:219
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:286
 msgid "Voiding…"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:219
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:220
 #: src/Modules/EcpayInvoice/Operations/Invalid.php:33
 #: src/Modules/EcpayInvoice/Operations/LegacyInvalid.php:51
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:286
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:287
 msgid "Please enter a reason for voiding."
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:220
-#: src/Modules/EcpayInvoice/Operations/Invalid.php:26
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:287
-msgid "The invoice was voided."
-msgstr ""
-
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:221
+#: src/Modules/EcpayInvoice/Operations/Invalid.php:26
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:288
-msgid "Could not void:"
+msgid "The invoice was voided."
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:222
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:289
-msgid "Issuing the allowance…"
+msgid "Could not void:"
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:223
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:290
-msgid "Please enter an allowance amount."
+msgid "Issuing the allowance…"
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:224
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:291
-msgid "The allowance was issued."
+msgid "Please enter an allowance amount."
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:225
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:292
-msgid "Could not issue the allowance:"
+msgid "The allowance was issued."
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:226
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:293
-msgid "Saving…"
+msgid "Could not issue the allowance:"
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:227
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:294
-msgid "Saved."
+msgid "Saving…"
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:228
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:295
-msgid "Could not save:"
+msgid "Saved."
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:229
-#: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:346
-#: src/Modules/Shared/Admin/PaymentQuery.php:110
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:296
-msgid "Looking up…"
+msgid "Could not save:"
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:230
+#: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:346
+#: src/Modules/Shared/Admin/PaymentQuery.php:110
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:297
-msgid "Looked up. See the order notes for what the provider reported."
+msgid "Looking up…"
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:231
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:298
-msgid "Could not look up:"
+msgid "Looked up. See the order notes for what the provider reported."
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:232
-#: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:349
 #: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:299
+msgid "Could not look up:"
+msgstr ""
+
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:233
+#: src/Modules/EcpayShipping/Admin/OrderMetaBox.php:349
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:300
 msgid "Something went wrong. Please try again later, or check the logs."
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:256
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:314
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:257
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:315
 msgid "Updated."
 msgstr ""
 
 #. translators: 1: invoice number, 2: plugin name
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:281
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:282
 #: src/Modules/OrderLookup/InvoiceOps.php:123
 #: src/Modules/OrderLookup/InvoiceOps.php:171
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:334
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:335
 #, php-format
 msgid "This order already has invoice %1$s, issued by the %2$s. Void it there first if you need a new one."
 msgstr ""
 
 #. translators: 1: status sentence, 2: the invoice details returned by ECPay
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:361
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:362
 #, php-format
 msgid "Invoice status looked up at ECPay — %1$s %2$s"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:373
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:374
 #: src/Modules/OrderLookup/InvoiceOps.php:101
 #: src/Modules/Shared/Invoice/AdminIssueForm.php:28
 msgid "Company (tax ID)"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:375
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:376
 #: src/Modules/OrderLookup/InvoiceOps.php:104
 #: src/Modules/Shared/Invoice/AdminIssueForm.php:27
 msgid "Individual (carrier)"
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:385
+#: src/Modules/EcpayInvoice/Admin/OrderMetaBox.php:386
 #: src/Modules/EcpayInvoice/Frontend/CheckoutFields.php:19
 #: src/Modules/EcpayInvoice/Module.php:41
 #: src/Modules/OrderLookup/InvoiceChannelOps.php:25
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:249
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:250
 #: src/Modules/Shared/Invoice/AdminIssueForm.php:40
 #: src/Modules/Shared/Invoice/InvoiceCheckoutFields.php:132
 msgid "Member carrier"
@@ -5561,18 +5537,18 @@ msgstr ""
 msgid "The scheduled ECPay invoice was cancelled because the order was cancelled, refunded or failed."
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Operations/Allowance.php:20
+#: src/Modules/EcpayInvoice/Operations/Allowance.php:21
 msgid "This order has no invoice, so no allowance can be issued."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/EcpayInvoice/Operations/Allowance.php:68
+#: src/Modules/EcpayInvoice/Operations/Allowance.php:65
 #, php-format
 msgid "The ECPay allowance failed: %s"
 msgstr ""
 
 #. translators: 1: allowance no, 2: amount
-#: src/Modules/EcpayInvoice/Operations/Allowance.php:85
+#: src/Modules/EcpayInvoice/Operations/Allowance.php:82
 #, php-format
 msgid "ECPay allowance %1$s was issued for %2$d"
 msgstr ""
@@ -5598,52 +5574,44 @@ msgid "This order has no invoice to void."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/EcpayInvoice/Operations/Invalid.php:60
+#: src/Modules/EcpayInvoice/Operations/Invalid.php:61
 #, php-format
 msgid "The ECPay invoice could not be voided: %s"
 msgstr ""
 
 #. translators: 1: invoice number, 2: reason
-#: src/Modules/EcpayInvoice/Operations/Invalid.php:75
+#: src/Modules/EcpayInvoice/Operations/Invalid.php:76
 #, php-format
 msgid "ECPay invoice %1$s was voided — reason: %2$s"
 msgstr ""
 
 #. translators: 1: invoice number or marker, 2: plugin or system name
-#: src/Modules/EcpayInvoice/Operations/Issue.php:39
+#: src/Modules/EcpayInvoice/Operations/Issue.php:40
 #: src/Modules/Shared/Compat/LegacyOrderData.php:142
 #, php-format
 msgid "This order already has invoice %1$s, issued by the %2$s, so it cannot be issued here."
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Operations/Issue.php:48
-#: src/Modules/EzpayInvoice/Operations/Issue.php:44
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:43
+#: src/Modules/EcpayInvoice/Operations/Issue.php:49
+#: src/Modules/EzpayInvoice/Operations/Issue.php:45
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:44
 msgid "The order total is 0, so nothing was issued."
 msgstr ""
 
-#: src/Modules/EcpayInvoice/Operations/Issue.php:99
+#: src/Modules/EcpayInvoice/Operations/Issue.php:101
 msgid "A printed invoice needs the buyer’s address, but this order has no billing or shipping address. Add an address to the order and issue the invoice again."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/EcpayInvoice/Operations/Issue.php:134
+#: src/Modules/EcpayInvoice/Operations/Issue.php:139
 #, php-format
 msgid "The ECPay invoice could not be issued: %s"
 msgstr ""
 
 #. translators: 1: invoice number, 2: random
-#: src/Modules/EcpayInvoice/Operations/Issue.php:157
+#: src/Modules/EcpayInvoice/Operations/Issue.php:163
 #, php-format
 msgid "ECPay invoice issued — number %1$s, random code %2$s"
-msgstr ""
-
-#: src/Modules/EcpayInvoice/Operations/Issue.php:221
-#: src/Modules/EcpayInvoice/Settings/SettingsTab.php:195
-#: src/Modules/EcpayShipping/Settings/SettingsTab.php:179
-#: src/Modules/NewebpayShipping/Settings/SettingsTab.php:155
-#: src/Modules/SmilepayShipping/Settings/SettingsTab.php:136
-msgid "Other"
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Operations/LegacyAllowance.php:92
@@ -5848,7 +5816,7 @@ msgstr ""
 #: src/Modules/OrderLookup/InvoiceOps.php:103
 #: src/Modules/Shared/Admin/CardRenderers.php:330
 #: src/Modules/Shared/Admin/CardRenderers.php:395
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:248
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:249
 #: src/Modules/Shared/Invoice/AdminIssueForm.php:43
 msgid "Paper"
 msgstr ""
@@ -5863,6 +5831,13 @@ msgstr ""
 
 #: src/Modules/EcpayInvoice/Settings/SettingsTab.php:184
 msgid "Paper (no carrier)"
+msgstr ""
+
+#: src/Modules/EcpayInvoice/Settings/SettingsTab.php:195
+#: src/Modules/EcpayShipping/Settings/SettingsTab.php:179
+#: src/Modules/NewebpayShipping/Settings/SettingsTab.php:155
+#: src/Modules/SmilepayShipping/Settings/SettingsTab.php:136
+msgid "Other"
 msgstr ""
 
 #: src/Modules/EcpayInvoice/Settings/SettingsTab.php:204
@@ -6482,97 +6457,89 @@ msgstr ""
 msgid "ECPay home delivery labels"
 msgstr ""
 
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:27
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:31
 msgid "This order does not use ECPay shipping."
 msgstr ""
 
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:39
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:43
 msgid "Unsupported shipping type."
 msgstr ""
 
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:70
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:100
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:167
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:74
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:104
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:180
 msgid "The order has no items to create a shipment from."
 msgstr ""
 
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:79
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:69
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:83
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:73
 #: src/Modules/SmilepayShipping/Frontend/StoreSelector.php:154
 msgid "No pickup store has been chosen yet."
 msgstr ""
 
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:89
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:93
 msgid "Chunghwa Post cannot collect cash on delivery. Change the payment method or the shipping method before creating the shipment."
 msgstr ""
 
 #. translators: 1: temp label, 2: c2c|b2c
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:119
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:128
 #, php-format
 msgid "The %1$s zone (%2$s merchant account) has no credentials set."
 msgstr ""
 
-#. translators: 1: temp label, 2: error message
-#. translators: 1: temp label, 2: msg
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:159
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:145
-#, php-format
-msgid "The %1$s shipment could not be created: %2$s"
-msgstr ""
-
 #. translators: 1: temp label, 2: msg, 3: code
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:179
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:197
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:185
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:203
 #, php-format
 msgid "The %1$s shipment could not be created: %2$s (status code %3$s)"
 msgstr ""
 
-#. translators: %s: 溫層列表
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:226
-#, php-format
-msgid "The shipments for this order already exist (%s), so nothing was booked again. To rebuild them all, delete the existing records first."
-msgstr ""
-
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:233
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:172
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:254
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:235
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:182
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:280
 msgid "Could not create the shipment"
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:234
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:236
 #, php-format
 msgid "None of the ECPay shipments could be created: %s"
 msgstr ""
 
 #. translators: 1: count, 2: list of records
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:277
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:279
 #, php-format
 msgid "ECPay shipments created, split into %1$d parcels by temperature zone: %2$s"
 msgstr ""
 
 #. translators: 1: logistics id, 2: rtn_msg
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:287
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:289
 #, php-format
 msgid "ECPay shipment created — shipping ID %1$s (%2$s)"
 msgstr ""
 
 #. translators: %s: error messages
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:297
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:230
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:314
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:299
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:240
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:340
 #, php-format
 msgid "Some temperature zones could not be created: %s"
 msgstr ""
 
 #. translators: %s: 溫層列表
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:304
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:306
 #, php-format
 msgid "Zones that already had shipments were skipped to avoid booking twice: %s"
 msgstr ""
 
+#. translators: %s: 溫層列表
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:330
+#, php-format
+msgid "The shipments for this order already exist (%s), so nothing was booked again. To rebuild them all, delete the existing records first."
+msgstr ""
+
 #. translators: %s: AllPayLogisticsID
-#: src/Modules/EcpayShipping/Operations/CreateOrder.php:495
+#: src/Modules/EcpayShipping/Operations/CreateOrder.php:503
 #, php-format
 msgid "Shipment record #%s was deleted from this site only. ECPay is not notified."
 msgstr ""
@@ -6750,7 +6717,7 @@ msgstr ""
 #: src/Modules/EcpayShipping/Webhook/StatusMapper.php:97
 #: src/Modules/NewebpayShipping/Api/IpnHandler.php:117
 #: src/Modules/PayuniShipping/Admin/OrderMetaBox.php:132
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:128
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:131
 msgid "Shipping status"
 msgstr ""
 
@@ -6771,7 +6738,7 @@ msgstr ""
 #: src/Modules/PayuniShipping/Api/ShippingResponse.php:366
 #: src/Modules/PayuniShipping/Api/ShippingResponse.php:378
 #: src/Modules/PayuniShipping/Returns/Notice.php:84
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:129
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:132
 msgid "Status code"
 msgstr ""
 
@@ -6832,22 +6799,22 @@ msgstr ""
 msgid "B2C, B2B, carriers and donations — part of NewebPay"
 msgstr ""
 
-#: src/Modules/EzpayInvoice/Operations/Allowance.php:20
+#: src/Modules/EzpayInvoice/Operations/Allowance.php:21
 msgid "This order has no ezPay invoice to raise an allowance against."
 msgstr ""
 
-#: src/Modules/EzpayInvoice/Operations/Allowance.php:35
+#: src/Modules/EzpayInvoice/Operations/Allowance.php:36
 msgid "The ezPay invoice reference for this order was not found, so an allowance cannot be raised here. Please raise it in the ezPay dashboard."
 msgstr ""
 
 #. translators: %s: error
-#: src/Modules/EzpayInvoice/Operations/Allowance.php:83
+#: src/Modules/EzpayInvoice/Operations/Allowance.php:80
 #, php-format
 msgid "The ezPay allowance failed: %s"
 msgstr ""
 
 #. translators: 1: allowance no, 2: amount
-#: src/Modules/EzpayInvoice/Operations/Allowance.php:101
+#: src/Modules/EzpayInvoice/Operations/Allowance.php:98
 #, php-format
 msgid "ezPay allowance %1$s was issued for NT$%2$d"
 msgstr ""
@@ -6871,48 +6838,48 @@ msgid "Order cancelled"
 msgstr ""
 
 #. translators: 1: error message, 2: status code
-#: src/Modules/EzpayInvoice/Operations/Invalid.php:72
+#: src/Modules/EzpayInvoice/Operations/Invalid.php:73
 #, php-format
 msgid "The ezPay invoice could not be voided: %1$s (%2$s)"
 msgstr ""
 
 #. translators: 1: invoice number, 2: reason
-#: src/Modules/EzpayInvoice/Operations/Invalid.php:89
+#: src/Modules/EzpayInvoice/Operations/Invalid.php:90
 #, php-format
 msgid "ezPay invoice %1$s was voided — reason: %2$s"
 msgstr ""
 
-#: src/Modules/EzpayInvoice/Operations/Issue.php:23
-#: src/Modules/PaynowInvoice/Operations/Issue.php:24
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:23
+#: src/Modules/EzpayInvoice/Operations/Issue.php:24
+#: src/Modules/PaynowInvoice/Operations/Issue.php:25
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:24
 msgid "This order already has an invoice, so another cannot be issued."
 msgstr ""
 
-#: src/Modules/EzpayInvoice/Operations/Issue.php:40
+#: src/Modules/EzpayInvoice/Operations/Issue.php:41
 msgid "The order total is 0, so no ezPay invoice was issued."
 msgstr ""
 
-#: src/Modules/EzpayInvoice/Operations/Issue.php:50
+#: src/Modules/EzpayInvoice/Operations/Issue.php:51
 msgid "The order total is negative, so an ezPay invoice cannot be issued — use an allowance instead."
 msgstr ""
 
-#: src/Modules/EzpayInvoice/Operations/Issue.php:54
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:53
+#: src/Modules/EzpayInvoice/Operations/Issue.php:55
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:54
 msgid "The order total is negative, so nothing can be issued."
 msgstr ""
 
 #. translators: 1: error message, 2: status code
-#: src/Modules/EzpayInvoice/Operations/Issue.php:78
+#: src/Modules/EzpayInvoice/Operations/Issue.php:82
 #, php-format
 msgid "The ezPay invoice could not be issued: %1$s (%2$s)"
 msgstr ""
 
-#: src/Modules/EzpayInvoice/Operations/Issue.php:97
+#: src/Modules/EzpayInvoice/Operations/Issue.php:101
 msgid "ezPay reported success but returned no invoice number. Please check the ezPay dashboard."
 msgstr ""
 
 #. translators: 1: invoice number, 2: random number, 3: create time
-#: src/Modules/EzpayInvoice/Operations/Issue.php:116
+#: src/Modules/EzpayInvoice/Operations/Issue.php:121
 #, php-format
 msgid "ezPay invoice issued — number %1$s, random code %2$s (%3$s)"
 msgstr ""
@@ -7390,7 +7357,7 @@ msgstr ""
 
 #: src/Modules/Ktj/Local/Actions.php:510
 #: src/Modules/Ktj/Local/Actions.php:627
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:277
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:302
 #: src/Modules/Sf/Admin/OrderCard.php:251
 #: src/Modules/Shipping/Admin/CvsStoreEditor.php:262
 #: src/Modules/Shipping/Admin/CvsStoreEditor.php:291
@@ -7771,7 +7738,7 @@ msgstr ""
 #. translators: 1: delivery status, 2: station and time, e.g. "Hsinchu, 2026-12-11 14:30"
 #. translators: 1: error message, 2: status code
 #: src/Modules/Ktj/Support/View.php:56
-#: src/Modules/SmilepayInvoice/Operations/Allowance.php:210
+#: src/Modules/SmilepayInvoice/Operations/Allowance.php:207
 #: src/Modules/SmilepayInvoice/Operations/AllowanceInvalid.php:67
 #, php-format
 msgid "%1$s (%2$s)"
@@ -7825,7 +7792,7 @@ msgstr ""
 #: src/Modules/Pchomepay/Module.php:100
 #: src/Modules/Shared/Gateways/PaidOrder.php:143
 #: src/Modules/ShoplinePayments/Module.php:148
-#: src/Modules/Tappay/Api/IpnHandler.php:564
+#: src/Modules/Tappay/Api/IpnHandler.php:566
 #: src/Modules/Tappay/Module.php:95
 msgid "Transaction ID"
 msgstr ""
@@ -8325,59 +8292,59 @@ msgstr ""
 msgid "View logs"
 msgstr ""
 
-#: src/Modules/Linepay/SubscriptionRenewal.php:48
+#: src/Modules/Linepay/SubscriptionRenewal.php:52
 msgid "LINE Pay renewal failed: no automatic payment key is linked to this subscription."
 msgstr ""
 
 #. translators: 1: LINE Pay return code, 2: message
-#: src/Modules/Linepay/SubscriptionRenewal.php:91
+#: src/Modules/Linepay/SubscriptionRenewal.php:95
 #, php-format
 msgid "LINE Pay rejected the automatic payment key (return code %1$s): %2$s. Ask the customer to pay this order with LINE Pay again to authorize a new key."
 msgstr ""
 
 #. translators: 1: LINE Pay return code, 2: message
-#: src/Modules/Linepay/SubscriptionRenewal.php:103
+#: src/Modules/Linepay/SubscriptionRenewal.php:107
 #, php-format
 msgid "The LINE Pay renewal charge failed (return code %1$s): %2$s"
 msgstr ""
 
 #. translators: %s: LINE Pay order ID
-#: src/Modules/Linepay/SubscriptionRenewal.php:145
+#: src/Modules/Linepay/SubscriptionRenewal.php:149
 #, php-format
 msgid "LINE Pay could not be reached to check order ID %s. Check the payment in the LINE Pay merchant center before charging the customer again."
 msgstr ""
 
 #. translators: %s: LINE Pay order ID
-#: src/Modules/Linepay/SubscriptionRenewal.php:154
+#: src/Modules/Linepay/SubscriptionRenewal.php:158
 #, php-format
 msgid "LINE Pay has no payment for order ID %s. If the customer was not charged, change this order to Failed so the subscription can retry."
 msgstr ""
 
 #. translators: %s: LINE Pay transaction ID
-#: src/Modules/Linepay/SubscriptionRenewal.php:196
+#: src/Modules/Linepay/SubscriptionRenewal.php:201
 #, php-format
 msgid "LINE Pay renewal charge completed — transaction ID %s"
 msgstr ""
 
 #. translators: %s: LINE Pay order ID
-#: src/Modules/Linepay/SubscriptionRenewal.php:207
+#: src/Modules/Linepay/SubscriptionRenewal.php:212
 #, php-format
 msgid "The LINE Pay renewal charge (order ID %s) could not be confirmed. It will be checked again automatically; do not charge the customer again until then."
 msgstr ""
 
-#: src/Modules/Linepay/SubscriptionRenewal.php:277
+#: src/Modules/Linepay/SubscriptionRenewal.php:282
 msgid "The LINE Pay automatic payment key was discarded because no subscription uses it any more."
 msgstr ""
 
-#: src/Modules/Linepay/SubscriptionRenewal.php:278
+#: src/Modules/Linepay/SubscriptionRenewal.php:283
 msgid "The LINE Pay automatic payment key could not be discarded. It can be removed in the LINE Pay merchant center."
 msgstr ""
 
-#: src/Modules/Linepay/SubscriptionRenewal.php:287
+#: src/Modules/Linepay/SubscriptionRenewal.php:292
 msgid "LINE Pay automatic payment key (regKey)"
 msgstr ""
 
-#: src/Modules/Linepay/SubscriptionRenewal.php:296
+#: src/Modules/Linepay/SubscriptionRenewal.php:301
 msgid "Enter the LINE Pay automatic payment key (regKey)."
 msgstr ""
 
@@ -8386,13 +8353,13 @@ msgid "Request AFTEE capture from NewebPay"
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/Newebpay/Admin/BnplSettle.php:54
+#: src/Modules/Newebpay/Admin/BnplSettle.php:69
 #, php-format
 msgid "The AFTEE capture request failed: %s"
 msgstr ""
 
 #. translators: %s: amount
-#: src/Modules/Newebpay/Admin/BnplSettle.php:64
+#: src/Modules/Newebpay/Admin/BnplSettle.php:79
 #, php-format
 msgid "AFTEE capture of NT$%s was requested from NewebPay."
 msgstr ""
@@ -8410,50 +8377,50 @@ msgid "NewebPay sent a %1$s notice (%2$s) for this already paid order. The order
 msgstr ""
 
 #. translators: 1: paid amount, 2: order total
-#: src/Modules/Newebpay/Api/IpnHandler.php:325
+#: src/Modules/Newebpay/Api/IpnHandler.php:332
 #: src/Modules/Newebpay/Api/PeriodHandler.php:299
-#: src/Modules/Newebpay/Api/PeriodHandler.php:461
+#: src/Modules/Newebpay/Api/PeriodHandler.php:477
 #: src/Modules/Newebpay/Api/WpsPeriod.php:164
 #, php-format
 msgid "NewebPay reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/IpnHandler.php:334
+#: src/Modules/Newebpay/Api/IpnHandler.php:341
 msgid "NewebPay store pickup order confirmed. The customer pays when collecting the parcel."
 msgstr ""
 
 #. translators: %s: payment type
-#: src/Modules/Newebpay/Api/IpnHandler.php:347
+#: src/Modules/Newebpay/Api/IpnHandler.php:354
 #, php-format
 msgid "NewebPay reported that the %s payment failed."
 msgstr ""
 
 #. translators: %s: payment type
-#: src/Modules/Newebpay/Api/IpnHandler.php:353
+#: src/Modules/Newebpay/Api/IpnHandler.php:360
 #, php-format
 msgid "NewebPay has not confirmed the %s payment yet. Do not ship until it is paid."
 msgstr ""
 
 #. translators: 1: payment type, 2: trade no
-#: src/Modules/Newebpay/Api/IpnHandler.php:365
+#: src/Modules/Newebpay/Api/IpnHandler.php:372
 #, php-format
 msgid "NewebPay payment completed — %1$s (transaction ID %2$s)"
 msgstr ""
 
 #. translators: 1: status, 2: message
-#: src/Modules/Newebpay/Api/IpnHandler.php:377
+#: src/Modules/Newebpay/Api/IpnHandler.php:384
 #, php-format
 msgid "The NewebPay payment failed: %1$s (%2$s)"
 msgstr ""
 
 #. translators: 1: status, 2: message
-#: src/Modules/Newebpay/Api/IpnHandler.php:434
+#: src/Modules/Newebpay/Api/IpnHandler.php:441
 #, php-format
 msgid "NewebPay could not issue the payment details: %1$s (%2$s)"
 msgstr ""
 
 #. translators: %s: payment type
-#: src/Modules/Newebpay/Api/IpnHandler.php:484
+#: src/Modules/Newebpay/Api/IpnHandler.php:492
 #, php-format
 msgid "NewebPay issued the %s payment details and is waiting for the customer to pay."
 msgstr ""
@@ -8506,99 +8473,105 @@ msgstr ""
 msgid "A NewebPay renewal notice (%s) did not match the mandate status at NewebPay, so no renewal order was created. Check the mandate in the NewebPay dashboard."
 msgstr ""
 
+#. translators: 1: payment number, 2: NewebPay trade number, 3: error message
+#: src/Modules/Newebpay/Api/PeriodHandler.php:431
+#, php-format
+msgid "NewebPay charged payment %1$d (trade number %2$s), but the renewal order could not be created: %3$s. Create the renewal order yourself, or refund the payment in the NewebPay dashboard."
+msgstr ""
+
 #. translators: 1: payment number, 2: NewebPay trade number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:441
+#: src/Modules/Newebpay/Api/PeriodHandler.php:457
 #: src/Modules/Newebpay/Api/WpsPeriod.php:150
 #, php-format
 msgid "NewebPay charged payment %1$d (trade number %2$s) although this subscription was already cancelled. Refund this order and make sure the mandate is terminated in the NewebPay dashboard."
 msgstr ""
 
 #. translators: 1: payment number, 2: total payments, 3: NewebPay trade number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:471
+#: src/Modules/Newebpay/Api/PeriodHandler.php:487
 #: src/Modules/Newebpay/Api/WpsPeriod.php:178
 #, php-format
 msgid "NewebPay recurring payment %1$d of %2$d completed — trade number %3$s"
 msgstr ""
 
 #. translators: 1: payment number, 2: NewebPay message
-#: src/Modules/Newebpay/Api/PeriodHandler.php:484
+#: src/Modules/Newebpay/Api/PeriodHandler.php:500
 #: src/Modules/Newebpay/Api/WpsPeriod.php:139
 #, php-format
 msgid "NewebPay recurring payment %1$d failed: %2$s. NewebPay will still try the next scheduled payment."
 msgstr ""
 
 #. translators: %d: number of payments
-#: src/Modules/Newebpay/Api/PeriodHandler.php:514
+#: src/Modules/Newebpay/Api/PeriodHandler.php:530
 #: src/Modules/Newebpay/Api/WpsPeriod.php:194
 #, php-format
 msgid "The NewebPay mandate has finished all %d payments, so nothing more will be charged. Ask the customer to subscribe again to continue."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:527
+#: src/Modules/Newebpay/Api/PeriodHandler.php:543
 #: src/Modules/Newebpay/Api/WpsPeriod.php:204
 msgid "NewebPay updated the card expiry date for this subscription. Payments continue as scheduled."
 msgstr ""
 
 #. translators: %s: NewebPay card status
-#: src/Modules/Newebpay/Api/PeriodHandler.php:536
+#: src/Modules/Newebpay/Api/PeriodHandler.php:552
 #, php-format
 msgid "NewebPay stopped this recurring payment because the card can no longer be charged (%s). Ask the customer to subscribe again with another card."
 msgstr ""
 
 #. translators: %s: NewebPay mandate number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:557
+#: src/Modules/Newebpay/Api/PeriodHandler.php:573
 #, php-format
 msgid "NewebPay could not confirm recurring payment mandate %s, so this order was not marked as paid. Check it in the NewebPay dashboard before fulfilling the order."
 msgstr ""
 
 #. translators: 1: NewebPay mandate number, 2: NewebPay trade number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:591
+#: src/Modules/Newebpay/Api/PeriodHandler.php:607
 #, php-format
 msgid "The second NewebPay mandate %1$s charged the card again (trade number %2$s). Terminate it in the NewebPay dashboard and refund this payment."
 msgstr ""
 
 #. translators: 1: NewebPay mandate number, 2: result, 3: NewebPay trade number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:613
+#: src/Modules/Newebpay/Api/PeriodHandler.php:629
 #, php-format
 msgid "NewebPay created a second mandate (%1$s) for this order. Termination: %2$s. If it charged the card (trade number %3$s), refund that payment in the NewebPay dashboard."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:615
+#: src/Modules/Newebpay/Api/PeriodHandler.php:631
 msgid "done"
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:615
+#: src/Modules/Newebpay/Api/PeriodHandler.php:631
 msgid "failed"
 msgstr ""
 
 #. translators: %s: order number
-#: src/Modules/Newebpay/Api/PeriodHandler.php:628
+#: src/Modules/Newebpay/Api/PeriodHandler.php:644
 #, php-format
 msgid "[NewebPay] Order #%s needs a refund check"
 msgstr ""
 
 #. translators: %s: order edit URL
-#: src/Modules/Newebpay/Api/PeriodHandler.php:633
+#: src/Modules/Newebpay/Api/PeriodHandler.php:649
 #, php-format
 msgid "NewebPay charged a recurring payment that should not have been charged. Open the order, read the latest note and refund the payment in the NewebPay dashboard if needed: %s"
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:683
+#: src/Modules/Newebpay/Api/PeriodHandler.php:699
 msgid "This subscription cannot be reactivated because its NewebPay mandate has ended. Ask the customer to subscribe again."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:695
+#: src/Modules/Newebpay/Api/PeriodHandler.php:711
 #: src/Modules/Newebpay/Api/WpsPeriod.php:302
 msgid "The NewebPay mandate could not be restarted, so the subscription was put back on hold. Restart it in the NewebPay dashboard first."
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:742
+#: src/Modules/Newebpay/Api/PeriodHandler.php:758
 #: src/Modules/Newebpay/Api/WpsPeriod.php:325
 #, php-format
 msgid "NewebPay mandate updated (%1$s): %2$s"
 msgstr ""
 
-#: src/Modules/Newebpay/Api/PeriodHandler.php:744
+#: src/Modules/Newebpay/Api/PeriodHandler.php:760
 #: src/Modules/Newebpay/Api/WpsPeriod.php:327
 #, php-format
 msgid "The NewebPay mandate could not be updated (%1$s): %2$s. Update it in the NewebPay dashboard so the customer is charged correctly."
@@ -8845,6 +8818,26 @@ msgstr ""
 #: src/Modules/Newebpay/PaymentTypeCatalog.php:26
 #: src/Modules/Newebpay/Settings/SettingsTab.php:169
 msgid "Alipay"
+msgstr ""
+
+#: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:237
+#: src/Modules/PayuniShipping/Settings/SevenEleven/B2CFrozenFields.php:21
+#: src/Modules/PayuniShipping/Settings/SevenEleven/B2CNormalFields.php:25
+#: src/Modules/PayuniShipping/Settings/SevenEleven/C2CFrozenFields.php:25
+#: src/Modules/PayuniShipping/Settings/SevenEleven/C2CNormalFields.php:25
+#: src/Modules/PayuniShipping/Settings/TCat/HDFrozenFields.php:22
+#: src/Modules/PayuniShipping/Settings/TCat/HDNormalFields.php:22
+#: src/Modules/PayuniShipping/Settings/TCat/HDRefrigeratedFields.php:22
+#: src/Modules/Shared/Compat/LegacyOrderCards.php:179
+#: src/Modules/Shared/Invoice/AllowanceItem.php:20
+#: src/Modules/Shared/Invoice/InvoiceLines.php:32
+#: src/Modules/Shipping/Methods/AbstractShippingMethod.php:106
+msgid "Shipping"
+msgstr ""
+
+#: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:248
+#: src/Modules/Shared/Invoice/InvoiceLines.php:97
+msgid "Tax and discount adjustments"
 msgstr ""
 
 #: src/Modules/Newebpay/Gateways/AbstractNewebpayGateway.php:261
@@ -9120,11 +9113,11 @@ msgid "This order has no NewebPay transaction to look up yet."
 msgstr ""
 
 #: src/Modules/Newebpay/Module.php:124
-#: src/Modules/Pchomepay/Api/IpnHandler.php:269
+#: src/Modules/Pchomepay/Api/IpnHandler.php:277
 #: src/Modules/Pchomepay/Module.php:87
 #: src/Modules/Shared/Admin/CardRenderers.php:497
 #: src/Modules/ShoplinePayments/Api/Helper.php:47
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:142
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:143
 msgid "Payment failed"
 msgstr ""
 
@@ -9236,11 +9229,11 @@ msgstr ""
 msgid "NewebPay shipping status update"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Api/ShippingRequest.php:147
+#: src/Modules/NewebpayShipping/Api/ShippingRequest.php:150
 msgid "NewebPay shipping returned an unexpected format"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Api/ShippingRequest.php:172
+#: src/Modules/NewebpayShipping/Api/ShippingRequest.php:175
 msgid "NewebPay shipping response failed verification"
 msgstr ""
 
@@ -9363,56 +9356,62 @@ msgstr ""
 msgid "For convenience store pickup, please enter a mobile number starting with 09 (10 digits) so the store can text you when the parcel arrives."
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:24
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:28
 msgid "This order has no pickup store. Ask the customer to choose one, or set it yourself."
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:61
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:65
 msgid "First fill in a name and phone number under WooCommerce → Moksa → NewebPay shipping → Sender details."
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:75
+#. translators: %s: shipping tracking number
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:76
+#, php-format
+msgid "NewebPay shipment %s already exists for this order. Delete its record first if you need to create another one."
+msgstr ""
+
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:87
 msgid "NewebPay only creates pickup-without-payment shipments for orders paid through NewebPay. This order was paid another way, so use cash on pickup or another shipping service."
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:76
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:88
 msgid "The customer chose to pay at store pickup on the NewebPay payment page, so this order cannot be sent as a pickup-without-payment shipment. Manage its shipment in the NewebPay merchant dashboard."
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:77
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:89
 msgid "This order has been fully refunded, so there is nothing to collect at pickup and NewebPay cannot create a shipment for it."
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:78
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:90
 msgid "This order has nothing to pay. NewebPay only ships orders paid through NewebPay or paid at pickup, so use another shipping service."
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:79
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:91
 msgid "The NewebPay payment for this order has not been completed, so a pickup-without-payment shipment cannot be created yet."
 msgstr ""
 
 #. translators: %s: error
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:134
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:154
 #, php-format
 msgid "The NewebPay shipment could not be created: %s"
 msgstr ""
 
 #. translators: 1: shipping tracking number, 2: logistics service type
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:158
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:178
 #, php-format
 msgid "NewebPay shipment created — tracking number %1$s (service type %2$s)"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:196
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:216
 msgid "It has been linked to this order again. Reload the page to print or track it."
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:201
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:221
 msgid "NewebPay already has a shipment for this payment and accepts only one per payment. Check it, or change its store, in the NewebPay merchant dashboard."
 msgstr ""
 
 #. translators: %s: shipping tracking number
-#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:205
+#: src/Modules/NewebpayShipping/Operations/CreateShipment.php:225
 #, php-format
 msgid "NewebPay already has shipment %s for this payment and accepts only one per payment. To change its store or cancel it, use the NewebPay merchant dashboard."
 msgstr ""
@@ -9454,108 +9453,108 @@ msgstr ""
 msgid "Order #%s: NewebPay has no shipment for this order. It may have been created with another merchant ID or in test mode."
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:52
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:55
 msgid "Order not yet processed"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:57
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:60
 msgid "Shipping number expired, request a new one"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:62
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:65
 msgid "Shipment cancelled"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:68
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:71
 msgid "Order being processed"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:73
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:76
 msgid "Received by the store"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:78
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:81
 msgid "Store reselected, waiting to be shipped again"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:83
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:86
 msgid "Checked in at the distribution center"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:88
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:91
 msgid "Pickup store closed, choose another store"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:94
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:97
 #: src/Modules/Shipping/Statuses/Registrar.php:70
 msgid "Arrived at the store, waiting for pickup"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:99
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:224
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:102
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:255
 msgid "Collected by the customer"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:104
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:107
 msgid "Returned to the seller"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:109
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:112
 msgid "Home delivery return requested"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:114
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:117
 msgid "Problem found at the distribution center, waiting for a reply"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:120
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:123
 msgid "Return arrived at the original store"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:125
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:128
 msgid "Return checked in at the distribution center"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:130
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:133
 msgid "Not collected, returning to the distribution center"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:135
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:138
 msgid "Not collected, about to be returned"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:140
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:143
 msgid "Compensation claim filed or approved"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:145
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:150
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:175
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:148
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:153
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:178
 msgid "Parcel destroyed or discarded"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:155
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:158
 msgid "About to be returned"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:160
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:163
 msgid "Return store closed, choose another store"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:165
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:168
 msgid "Not collected by the seller, returning to the distribution center"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:170
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:173
 msgid "Request a home delivery return"
 msgstr ""
 
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:180
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:183
 msgid "Confirm the remittance account"
 msgstr ""
 
 #. translators: %s: NewebPay Retld status code
-#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:187
+#: src/Modules/NewebpayShipping/Operations/StatusMapper.php:190
 #, php-format
 msgid "Unknown status (Retld %s)"
 msgstr ""
@@ -10238,7 +10237,7 @@ msgstr ""
 #: src/Modules/PayuniShipping/Settings/SettingsTab.php:14
 #: src/Modules/Shared/Invoice/InvoiceNumber.php:72
 #: src/Modules/Shipping/Admin/ShipmentCreator.php:21
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:118
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:121
 #: src/Settings/SettingsPage.php:203
 #: assets/blocks/build/methods/payuni/index.js:1
 msgid "PAYUNi"
@@ -10758,7 +10757,7 @@ msgstr ""
 #: src/Modules/Payuni/Gateways/GooglePay.php:63
 #: src/Modules/Payuni/Gateways/SamsungPay.php:63
 #: src/Modules/Payuni/Gateways/TraitCreditInstallment.php:69
-#: src/Modules/Tappay/Api/IpnHandler.php:565
+#: src/Modules/Tappay/Api/IpnHandler.php:567
 #: src/Settings/SettingsPage.php:756
 msgid "Last four card digits"
 msgstr ""
@@ -10939,25 +10938,25 @@ msgid "A late PayNow notice (status %s) arrived for an order that is already pai
 msgstr ""
 
 #. translators: 1: paid amount, 2: order total
-#: src/Modules/Paynow/Api/IpnHandler.php:149
+#: src/Modules/Paynow/Api/IpnHandler.php:153
 #, php-format
 msgid "PayNow reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order."
 msgstr ""
 
 #. translators: %s: payment type
-#: src/Modules/Paynow/Api/IpnHandler.php:344
+#: src/Modules/Paynow/Api/IpnHandler.php:348
 #, php-format
 msgid "PayNow payment completed — %s"
 msgstr ""
 
 #. translators: %s: payment type
-#: src/Modules/Paynow/Api/IpnHandler.php:359
+#: src/Modules/Paynow/Api/IpnHandler.php:363
 #, php-format
 msgid "PayNow issued the %s payment details and is waiting for the customer to pay."
 msgstr ""
 
 #. translators: 1: payment type, 2: error
-#: src/Modules/Paynow/Api/IpnHandler.php:370
+#: src/Modules/Paynow/Api/IpnHandler.php:374
 #, php-format
 msgid "The PayNow %1$s payment failed: %2$s"
 msgstr ""
@@ -11200,43 +11199,43 @@ msgid "This order has no PayNow invoice to void."
 msgstr ""
 
 #. translators: 1: invoice number, 2: error
-#: src/Modules/PaynowInvoice/Operations/Invalid.php:43
+#: src/Modules/PaynowInvoice/Operations/Invalid.php:44
 #, php-format
 msgid "The PayNow invoice could not be voided (#%1$s): %2$s"
 msgstr ""
 
 #. translators: 1: invoice number, 2: reason
-#: src/Modules/PaynowInvoice/Operations/Invalid.php:60
+#: src/Modules/PaynowInvoice/Operations/Invalid.php:61
 #, php-format
 msgid "PayNow invoice #%1$s was voided: %2$s"
 msgstr ""
 
-#: src/Modules/PaynowInvoice/Operations/Issue.php:39
+#: src/Modules/PaynowInvoice/Operations/Issue.php:40
 msgid "The PayNow invoice credentials are not set."
 msgstr ""
 
-#: src/Modules/PaynowInvoice/Operations/Issue.php:46
+#: src/Modules/PaynowInvoice/Operations/Issue.php:47
 msgid "The order total is zero or negative, so no PayNow invoice was issued."
 msgstr ""
 
-#: src/Modules/PaynowInvoice/Operations/Issue.php:59
+#: src/Modules/PaynowInvoice/Operations/Issue.php:60
 msgid "The order has no items to invoice."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/PaynowInvoice/Operations/Issue.php:81
+#: src/Modules/PaynowInvoice/Operations/Issue.php:85
 #, php-format
 msgid "The PayNow invoice could not be issued: %s"
 msgstr ""
 
 #. translators: %s: raw API response text from PayNow
-#: src/Modules/PaynowInvoice/Operations/Issue.php:111
+#: src/Modules/PaynowInvoice/Operations/Issue.php:115
 #, php-format
 msgid "PayNow reported success but the invoice number could not be read. Raw response: %s"
 msgstr ""
 
 #. translators: 1: invoice number, 2: orderno
-#: src/Modules/PaynowInvoice/Operations/Issue.php:132
+#: src/Modules/PaynowInvoice/Operations/Issue.php:137
 #, php-format
 msgid "PayNow invoice issued — number %1$s (submission number %2$s)"
 msgstr ""
@@ -11556,23 +11555,17 @@ msgstr ""
 msgid "PAYUNi renewal charge"
 msgstr ""
 
-#. translators: %s: store order number sent to PAYUNi
-#: src/Modules/Payuni/Api/PaymentResponse.php:407
-#, php-format
-msgid "PAYUNi sent a result for an earlier payment attempt (%s). The order status was not changed."
-msgstr ""
-
 #. translators: 1: paid amount, 2: order total
-#: src/Modules/Payuni/Api/PaymentResponse.php:438
+#: src/Modules/Payuni/Api/PaymentResponse.php:434
 #, php-format
 msgid "PAYUNi reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order."
 msgstr ""
 
-#: src/Modules/Payuni/Api/PaymentResponse.php:448
+#: src/Modules/Payuni/Api/PaymentResponse.php:444
 msgid "PAYUNi reported a payment without a transaction ID, so the order was not marked as paid. Please check the payment in the PAYUNi back office."
 msgstr ""
 
-#: src/Modules/Payuni/Api/PaymentResponse.php:454
+#: src/Modules/Payuni/Api/PaymentResponse.php:450
 msgid "PAYUNi issued the payment details and is waiting for the customer to pay."
 msgstr ""
 
@@ -11739,7 +11732,7 @@ msgid "PAYUNi has not confirmed this card payment yet (%s). It will be checked a
 msgstr ""
 
 #: src/Modules/Payuni/Embed/Trade.php:263
-#: src/Modules/Payuni/SubscriptionRenewal.php:121
+#: src/Modules/Payuni/SubscriptionRenewal.php:127
 msgid "Confirmed by transaction lookup"
 msgstr ""
 
@@ -12436,39 +12429,39 @@ msgstr ""
 msgid "Go to Payment Settings"
 msgstr ""
 
-#: src/Modules/Payuni/SubscriptionRenewal.php:63
+#: src/Modules/Payuni/SubscriptionRenewal.php:68
 msgid "PAYUNi renewal failed: no agreed card is linked to this subscription."
 msgstr ""
 
 #. translators: 1: PAYUNi status code, 2: message
-#: src/Modules/Payuni/SubscriptionRenewal.php:82
+#: src/Modules/Payuni/SubscriptionRenewal.php:88
 #, php-format
 msgid "The PAYUNi renewal charge failed (%1$s): %2$s"
 msgstr ""
 
-#: src/Modules/Payuni/SubscriptionRenewal.php:93
+#: src/Modules/Payuni/SubscriptionRenewal.php:99
 msgid "PAYUNi has not confirmed the renewal charge yet. It will be checked again automatically; do not charge the customer again until then."
 msgstr ""
 
-#: src/Modules/Payuni/SubscriptionRenewal.php:135
+#: src/Modules/Payuni/SubscriptionRenewal.php:141
 msgid "PAYUNi still has not confirmed this renewal charge. Check it in the PAYUNi dashboard before charging the customer again."
 msgstr ""
 
-#: src/Modules/Payuni/SubscriptionRenewal.php:164
-#: src/Modules/Payuni/SubscriptionRenewal.php:191
+#: src/Modules/Payuni/SubscriptionRenewal.php:170
+#: src/Modules/Payuni/SubscriptionRenewal.php:197
 msgid "The agreed card was cancelled at PAYUNi because no subscription uses it any more."
 msgstr ""
 
-#: src/Modules/Payuni/SubscriptionRenewal.php:165
-#: src/Modules/Payuni/SubscriptionRenewal.php:192
+#: src/Modules/Payuni/SubscriptionRenewal.php:171
+#: src/Modules/Payuni/SubscriptionRenewal.php:198
 msgid "The agreed card could not be cancelled at PAYUNi. Cancel it in the PAYUNi dashboard."
 msgstr ""
 
-#: src/Modules/Payuni/SubscriptionRenewal.php:201
+#: src/Modules/Payuni/SubscriptionRenewal.php:207
 msgid "PAYUNi CreditHash"
 msgstr ""
 
-#: src/Modules/Payuni/SubscriptionRenewal.php:210
+#: src/Modules/Payuni/SubscriptionRenewal.php:216
 msgid "Enter the PAYUNi CreditHash."
 msgstr ""
 
@@ -12689,120 +12682,114 @@ msgstr ""
 
 #. translators: %s: error message
 #: src/Modules/PayuniShipping/Api/ShippingRequest.php:120
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:79
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:89
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:173
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:83
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:93
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:183
 #, php-format
 msgid "None of the PAYUNi shipments could be created: %s"
 msgstr ""
 
 #. translators: 1: PAYUNi status code, 2: error message
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:139
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:162
 #, php-format
 msgid "PAYUNi could not create the shipment: %1$s (%2$s)"
 msgstr ""
 
 #. translators: %s: PAYUNi ship trade number
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:166
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:189
 #, php-format
 msgid "PAYUNi shipment created, tracking number %s"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:170
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:194
 msgid "PAYUNi could not create the shipment:"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:177
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:255
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:318
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:485
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:202
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:280
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:343
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:510
 #: src/Modules/PayuniShipping/Returns/Admin.php:248
 #: src/Modules/PayuniShipping/Returns/Admin.php:293
 msgid "Permission denied."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:183
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:261
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:208
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:286
 #: src/Modules/PayuniShipping/Returns/Admin.php:251
 #: src/Modules/PayuniShipping/Returns/Admin.php:296
 msgid "Invalid security token sent."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:190
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:268
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:324
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:492
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:215
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:293
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:349
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:517
 msgid "Missing Ajax Parameter."
 msgstr ""
 
 #. translators: 1: status, 2: lgs status code, 3: description
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:213
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:238
 #, php-format
 msgid "PAYUNi tracking result: %1$s — %2$s %3$s"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:290
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:315
 msgid "Invalid package spec for this goods type."
 msgstr ""
 
 #. translators: %s: package spec label (e.g. 60cm / 90cm)
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:307
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:332
 #, php-format
 msgid "The parcel size is now %s"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:311
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:336
 msgid "Package spec updated successfully."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:321
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:488
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:346
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:513
 msgid "Invalid security token."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:337
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:362
 msgid "Unsupported shipping service."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:347
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:372
 msgid "No such Orders"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:407
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:462
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:432
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:487
 msgid "Sending the print request…"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:500
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:525
 msgid "Unsupported Ship Type"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:509
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:534
 msgid "Cant find Order."
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:560
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:585
 msgid "Download shipping label"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:561
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:586
 msgid "Downloading the PAYUNi shipping label…"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:586
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:590
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:611
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:615
 #: src/Modules/PayuniShipping/Returns/Api.php:125
 msgid "PAYUNi returned an unexpected response."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:639
-#, php-format
-msgid "PAYUNi could not create the shipment: %s"
-msgstr ""
-
-#. translators: %s: error message
-#: src/Modules/PayuniShipping/Api/ShippingRequest.php:674
+#: src/Modules/PayuniShipping/Api/ShippingRequest.php:698
 #, php-format
 msgid "The PAYUNi shipment lookup failed: %s"
 msgstr ""
@@ -13167,36 +13154,42 @@ msgstr ""
 msgid "T-Cat frozen"
 msgstr ""
 
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:59
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:63
 msgid "This is not a PAYUNi unified method order."
 msgstr ""
 
 #. translators: %s: package amount
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:113
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:117
 #, php-format
 msgid "Cash on pickup only works for parcels between NT$30 and NT$20,000, but one parcel of this order is NT$%s. Change the payment or shipping method, or create the shipment manually."
 msgstr ""
 
+#. translators: 1: temp label, 2: msg
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:155
+#, php-format
+msgid "The %1$s shipment could not be created: %2$s"
+msgstr ""
+
 #. translators: 1: temperature zone, 2: PAYUNi shipping ID, 3: sender code
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:198
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:208
 #, php-format
 msgid "%1$s — shipping ID %2$s, sender code %3$s"
 msgstr ""
 
 #. translators: 1: count, 2: list
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:207
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:217
 #, php-format
 msgid "PAYUNi created the T-Cat shipments, split into %1$d parcels by temperature zone: %2$s"
 msgstr ""
 
 #. translators: 1: temp label, 2: PAYUNi ship trade no, 3: pickup no
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:217
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:227
 #, php-format
 msgid "PAYUNi created the T-Cat home delivery shipment — %1$s (shipping ID %2$s, pickup number %3$s)"
 msgstr ""
 
 #. translators: %s: PAYUNi shipment trade number
-#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:323
+#: src/Modules/PayuniShipping/Operations/CreateOrderUnified.php:333
 #, php-format
 msgid "Shipment record #%s was deleted from this site only. PAYUNi is not notified."
 msgstr ""
@@ -14018,50 +14011,50 @@ msgid "PChomePay sent a “%1$s” notice (%2$s) for this already paid order. Th
 msgstr ""
 
 #. translators: 1: pay type, 2: amount
-#: src/Modules/Pchomepay/Api/IpnHandler.php:183
+#: src/Modules/Pchomepay/Api/IpnHandler.php:191
 #, php-format
 msgid "PChomePay payment completed — %1$s (NT$%2$s)"
 msgstr ""
 
 #. translators: %s: pay type
-#: src/Modules/Pchomepay/Api/IpnHandler.php:197
+#: src/Modules/Pchomepay/Api/IpnHandler.php:205
 #, php-format
 msgid "PChomePay issued the %s payment details and is waiting for the customer to pay."
 msgstr ""
 
-#: src/Modules/Pchomepay/Api/IpnHandler.php:204
+#: src/Modules/Pchomepay/Api/IpnHandler.php:212
 msgid "The PChomePay order expired without being paid."
 msgstr ""
 
 #. translators: %s: status code
-#: src/Modules/Pchomepay/Api/IpnHandler.php:212
+#: src/Modules/Pchomepay/Api/IpnHandler.php:220
 #, php-format
 msgid "The PChomePay payment failed (status code %s)."
 msgstr ""
 
 #. translators: 1: refund id, 2: amount
-#: src/Modules/Pchomepay/Api/IpnHandler.php:224
+#: src/Modules/Pchomepay/Api/IpnHandler.php:232
 #, php-format
 msgid "PChomePay refunded NT$%2$s — refund number %1$s"
 msgstr ""
 
 #. translators: %s: logistic stage
-#: src/Modules/Pchomepay/Api/IpnHandler.php:238
+#: src/Modules/Pchomepay/Api/IpnHandler.php:246
 #, php-format
 msgid "PChomePay shipping status update: %s"
 msgstr ""
 
 #. translators: %s: notify type
-#: src/Modules/Pchomepay/Api/IpnHandler.php:248
+#: src/Modules/Pchomepay/Api/IpnHandler.php:256
 #, php-format
 msgid "PChomePay notification: %s"
 msgstr ""
 
-#: src/Modules/Pchomepay/Api/IpnHandler.php:268
+#: src/Modules/Pchomepay/Api/IpnHandler.php:276
 msgid "Payment deadline passed"
 msgstr ""
 
-#: src/Modules/Pchomepay/Api/IpnHandler.php:270
+#: src/Modules/Pchomepay/Api/IpnHandler.php:278
 msgid "Payment details issued"
 msgstr ""
 
@@ -14210,7 +14203,7 @@ msgid "Arrived at the drop-off store"
 msgstr ""
 
 #: src/Modules/Pchomepay/PaymentTypeCatalog.php:28
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:229
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:260
 msgid "Arrived at the return store"
 msgstr ""
 
@@ -14324,7 +14317,7 @@ msgstr ""
 
 #: src/Modules/Sf/Admin/OrderCard.php:196
 #: src/Modules/Sf/Module.php:49
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:120
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:123
 #: src/Settings/SettingsPage.php:232
 msgid "SF Express"
 msgstr ""
@@ -14342,7 +14335,7 @@ msgid "Out for delivery"
 msgstr ""
 
 #: src/Modules/Sf/Admin/OrderCard.php:213
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:160
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:166
 msgid "Delivered"
 msgstr ""
 
@@ -15295,40 +15288,58 @@ msgstr ""
 msgid "This was not saved, because the list was being updated at the same time. Go back and click “I have checked it” again."
 msgstr ""
 
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:134
+#. translators: %s: trade number sent to the payment provider
+#: src/Modules/Shared/Gateways/RenewalCharge.php:48
+#, php-format
+msgid "The last renewal charge (trade number %s) stopped before its result was saved, so the customer may already have been charged. It was not charged again. Check it in the payment provider's dashboard before charging again."
+msgstr ""
+
+#. translators: 1: payment provider, 2: store order number sent to the provider
+#: src/Modules/Shared/Gateways/UnpaidNotice.php:30
+#, php-format
+msgid "%1$s sent a result for an earlier payment attempt (%2$s). The order status was not changed."
+msgstr ""
+
+#. translators: 1: payment provider, 2: status code
+#: src/Modules/Shared/Gateways/UnpaidNotice.php:43
+#, php-format
+msgid "%1$s sent a notice (%2$s) for this cancelled or refunded order. The order was not changed."
+msgstr ""
+
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:135
 msgid "Invoice issued:"
 msgstr ""
 
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:139
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:140
 msgid "Carrier type:"
 msgstr ""
 
 #. translators: %s: field label
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:158
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:159
 #, php-format
 msgid "%s:"
 msgstr ""
 
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:206
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:207
 msgid "The order total is zero or negative, so no invoice was issued."
 msgstr ""
 
 #. translators: %s: provider label
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:217
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:218
 #, php-format
 msgid "%s invoice details"
 msgstr ""
 
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:367
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:368
 msgid "This service does not support allowances."
 msgstr ""
 
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:387
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:394
 msgid "This service does not support looking invoices up."
 msgstr ""
 
 #. translators: 1: provider name, 2: the details returned by the provider
-#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:399
+#: src/Modules/Shared/Invoice/AbstractAdminMetaBox.php:406
 #, php-format
 msgid "Invoice status looked up at %1$s — %2$s"
 msgstr ""
@@ -15407,8 +15418,12 @@ msgstr ""
 msgid "This order has no valid invoice to raise an allowance against."
 msgstr ""
 
+#: src/Modules/Shared/Invoice/AllowanceGuard.php:80
+msgid "An allowance for the same amount was just sent for this order. Reload the page and check the allowance list. If you need another one, wait a minute and try again."
+msgstr ""
+
 #. translators: 1: requested allowance amount, 2: amount still available for allowances
-#: src/Modules/Shared/Invoice/AllowanceGuard.php:137
+#: src/Modules/Shared/Invoice/AllowanceGuard.php:153
 #, php-format
 msgid "The allowance of NT$%1$d is more than the NT$%2$d this invoice can still take. Allowances already issued and refund allowances still waiting to be issued both count. If you have checked that the amount is right, issue the allowance directly in your e-invoice provider's dashboard."
 msgstr ""
@@ -15487,13 +15502,17 @@ msgstr ""
 msgid "Mobile barcode (/ followed by 7 uppercase letters or digits)"
 msgstr ""
 
+#: src/Modules/Shared/Invoice/InvoiceLines.php:99
+msgid "Discount adjustment"
+msgstr ""
+
 #: src/Modules/Shared/Invoice/InvoiceLock.php:43
 #: src/Modules/Shared/Invoice/IssueGuard.php:24
 msgid "Another invoice request for this order is still running. Please try again in a moment."
 msgstr ""
 
 #. translators: 1: invoice number, 2: e-invoice service name, 3: e-invoice service name
-#: src/Modules/Shared/Invoice/IssueGuard.php:55
+#: src/Modules/Shared/Invoice/IssueGuard.php:60
 #, php-format
 msgid "This order already has a valid invoice %1$s from %2$s, so no invoice was issued through %3$s. If the invoice should come from another service, void that one first."
 msgstr ""
@@ -15535,10 +15554,12 @@ msgid "Allowance number (needed if it was issued)"
 msgstr ""
 
 #: src/Modules/Shared/Invoice/PendingAllowance.php:167
+#: src/Modules/Shared/Invoice/PendingIssue.php:192
 msgid "It was issued"
 msgstr ""
 
 #: src/Modules/Shared/Invoice/PendingAllowance.php:168
+#: src/Modules/Shared/Invoice/PendingIssue.php:193
 msgid "It was not issued"
 msgstr ""
 
@@ -15568,6 +15589,50 @@ msgstr ""
 #: src/Modules/Shared/Invoice/PendingAllowance.php:208
 #, php-format
 msgid "%1$s checked the %2$s dashboard: the allowance of NT$%3$d was not issued. Allowances can be issued again."
+msgstr ""
+
+#: src/Modules/Shared/Invoice/PendingIssue.php:137
+msgid "Please choose whether the invoice was issued."
+msgstr ""
+
+#: src/Modules/Shared/Invoice/PendingIssue.php:147
+msgid "This invoice is no longer waiting to be confirmed. Reload the page."
+msgstr ""
+
+#: src/Modules/Shared/Invoice/PendingIssue.php:154
+msgid "Please enter the invoice number shown in the e-invoice dashboard: two letters and eight digits."
+msgstr ""
+
+#: src/Modules/Shared/Invoice/PendingIssue.php:169
+msgid "Invoice was not issued: allow issuing it again"
+msgstr ""
+
+#: src/Modules/Shared/Invoice/PendingIssue.php:190
+msgid "Invoice number (needed if it was issued)"
+msgstr ""
+
+#. translators: 1: user name, 2: e-invoice service name, 3: submission number
+#: src/Modules/Shared/Invoice/PendingIssue.php:223
+#, php-format
+msgid "%1$s checked the %2$s dashboard: invoice request %3$s was not issued. The invoice can be issued again."
+msgstr ""
+
+#. translators: 1: e-invoice service name, 2: invoice number, 3: amount
+#: src/Modules/Shared/Invoice/PendingIssue.php:289
+#, php-format
+msgid "%1$s had already issued invoice %2$s (NT$%3$d) for this order. It has been added to the order, and no second invoice was issued."
+msgstr ""
+
+#. translators: 1: e-invoice service name, 2: submission number
+#: src/Modules/Shared/Invoice/PendingIssue.php:303
+#, php-format
+msgid "%1$s did not confirm invoice request %2$s, so the invoice may or may not have been issued. Issue the invoice again in a few minutes: the same request is looked up first, so no second invoice is issued."
+msgstr ""
+
+#. translators: 1: e-invoice service name, 2: submission number
+#: src/Modules/Shared/Invoice/PendingIssue.php:310
+#, php-format
+msgid "%1$s did not confirm invoice request %2$s, so the invoice may or may not have been issued. Look it up in the %1$s dashboard, then choose \"It was issued\" or \"It was not issued\" in the invoice box on the order page. Until then no invoice can be issued for this order."
 msgstr ""
 
 #: src/Modules/Shipping/Admin/AbstractAdminActions.php:48
@@ -16190,10 +16255,30 @@ msgstr ""
 msgid "Attributes: <code>temp_1</code> = ambient base, <code>temp_2</code> = chilled base, <code>temp_3</code> = frozen base, <code>cool</code> = added when anything needs refrigeration, <code>cool_2</code> = extra for chilled, <code>cool_3</code> = extra for frozen, <code>qty</code> = per item, <code>weight</code> = per kilogram."
 msgstr ""
 
-#: src/Modules/Shipping/Module.php:145
-#: src/Modules/Shipping/Module.php:156
+#: src/Modules/Shipping/Module.php:146
+#: src/Modules/Shipping/Module.php:157
 #: src/Modules/Shipping/Tracking/TrackingLink.php:231
 msgid "Copied"
+msgstr ""
+
+#: src/Modules/Shipping/Order/BookingGuard.php:45
+msgid "A shipment for this order is already being created. Wait a moment, then reload the page."
+msgstr ""
+
+#: src/Modules/Shipping/Order/BookingGuard.php:104
+msgid "Shipment was not created: allow creating it again"
+msgstr ""
+
+#. translators: 1: user name, 2: shipment numbers
+#: src/Modules/Shipping/Order/BookingGuard.php:122
+#, php-format
+msgid "%1$s checked that shipment %2$s was not created. It can be created again."
+msgstr ""
+
+#. translators: 1: shipping service name, 2: shipment number
+#: src/Modules/Shipping/Order/BookingGuard.php:132
+#, php-format
+msgid "%1$s did not confirm shipment %2$s, so it may or may not have been created. Look it up in the %1$s dashboard. If it is there, send the parcel with it and do not create another. If it is not there, choose \"Shipment was not created: allow creating it again\" under Order actions."
 msgstr ""
 
 #. translators: %s: amount
@@ -16316,14 +16401,14 @@ msgstr[1] ""
 
 #: src/Modules/Shipping/Statuses/Registrar.php:68
 #: src/Modules/ShoplinePayments/Api/Helper.php:45
-#: src/Modules/ShoplinePayments/Gateways/TradePayload.php:83
+#: src/Modules/ShoplinePayments/Gateways/TradePayload.php:84
 msgid "Processing"
 msgstr ""
 
 #: src/Modules/Shipping/Statuses/Registrar.php:69
 #: src/Modules/Shipping/Statuses/Registrar.php:197
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:158
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:220
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:164
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:251
 #: src/Settings/SettingsPage.php:489
 msgid "Shipped"
 msgstr ""
@@ -16470,12 +16555,12 @@ msgstr ""
 msgid "Open %s tracking"
 msgstr ""
 
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:119
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:122
 msgid "Kerry TJ"
 msgstr ""
 
 #. translators: %s: provider label
-#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:126
+#: src/Modules/Shipping/Webhook/AbstractStatusMapper.php:129
 #, php-format
 msgid "%s shipping status update"
 msgstr ""
@@ -16533,8 +16618,8 @@ msgid "Zingala instalments"
 msgstr ""
 
 #: src/Modules/ShoplinePayments/Api/Helper.php:48
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:143
 #: src/Modules/ShoplinePayments/Api/WebhookHandler.php:144
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:145
 msgid "Expired"
 msgstr ""
 
@@ -16543,72 +16628,72 @@ msgid "Refund in progress"
 msgstr ""
 
 #. translators: 1: notice type, 2: raw event type
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:140
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:141
 #, php-format
 msgid "Shopline Payments sent a “%1$s” notice (%2$s) for this already paid order. The order was not changed."
 msgstr ""
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:145
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:146
 msgid "Payment page created"
 msgstr ""
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:299
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:317
 msgid "The customer tried to change the card, but Shopline Payments could not check the new card. The subscription still uses the current payment method."
 msgstr ""
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:312
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:330
 msgid "Shopline Payments reported a card change without the saved card details, so the subscription still uses the current payment method."
 msgstr ""
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:465
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:483
 msgid "The card was saved with Shopline Payments for subscription renewals."
 msgstr ""
 
 #. translators: 1: paid amount, 2: order total
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:478
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:496
 #, php-format
 msgid "Shopline Payments reported a payment of %1$s, which does not match the order total of %2$s. Please check the payment before fulfilling the order."
 msgstr ""
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:494
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:512
 msgid "Shopline Payments reported a successful payment without an amount. Please check the payment in the Shopline Payments dashboard before fulfilling the order."
 msgstr ""
 
 #. translators: %s: payment method
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:505
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:523
 #, php-format
 msgid "The Shopline Payments payment completed (%s)."
 msgstr ""
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:508
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:526
 msgid "The Shopline Payments payment completed."
 msgstr ""
 
 #. translators: %s: sub status
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:518
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:536
 #, php-format
 msgid "The Shopline Payments payment failed (%s)."
 msgstr ""
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:527
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:545
 msgid "The Shopline Payments transaction expired before it completed."
 msgstr ""
 
 #. translators: %s: refund order id
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:535
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:553
 #, php-format
 msgid "Shopline Payments refunded the payment (refund number %s)."
 msgstr ""
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:536
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:554
 msgid "No number"
 msgstr ""
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:542
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:560
 msgid "The Shopline Payments refund failed. Please check the Shopline Payments dashboard."
 msgstr ""
 
-#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:547
+#: src/Modules/ShoplinePayments/Api/WebhookHandler.php:565
 msgid "The Shopline Payments transaction was cancelled before payment."
 msgstr ""
 
@@ -16665,13 +16750,13 @@ msgid "The order has no Shopline Payments transaction ID (tradeOrderId)."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/ShoplinePayments/Gateways/TradePayload.php:67
+#: src/Modules/ShoplinePayments/Gateways/TradePayload.php:68
 #, php-format
 msgid "The Shopline Payments refund failed: %s"
 msgstr ""
 
 #. translators: 1: amount, 2: refund order id, 3: reason
-#: src/Modules/ShoplinePayments/Gateways/TradePayload.php:81
+#: src/Modules/ShoplinePayments/Gateways/TradePayload.php:82
 #, php-format
 msgid "The Shopline Payments refund of NT$%1$s was submitted (refund number %2$s) — %3$s"
 msgstr ""
@@ -16773,50 +16858,50 @@ msgstr ""
 msgid "Limits which methods are offered on the payment page. Leave blank for no limit. What actually appears depends on what Shopline Payments has activated for you."
 msgstr ""
 
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:72
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:73
 msgid "The saved card was unbound from Shopline Payments because no subscription uses it any more."
 msgstr ""
 
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:74
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:75
 #, php-format
 msgid "The saved card could not be unbound from Shopline Payments: %s"
 msgstr ""
 
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:92
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:96
 msgid "Shopline Payments renewal failed: the saved card is missing, expired or no longer usable. Ask the customer to pay with a new card."
 msgstr ""
 
 #. translators: 1: merchant order number, 2: error message
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:165
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:170
 #, php-format
 msgid "The Shopline Payments renewal charge (order number %1$s) could not be confirmed: %2$s. Wait for the payment notice or check the Shopline Payments dashboard before charging again."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:178
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:183
 #, php-format
 msgid "The Shopline Payments renewal charge failed: %s"
 msgstr ""
 
 #. translators: %s: Shopline Payments transaction ID
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:191
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:197
 #, php-format
 msgid "Shopline Payments renewal charge completed — transaction ID %s"
 msgstr ""
 
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:199
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:205
 msgid "Shopline Payments is still processing the renewal charge. The order will be updated when the result arrives."
 msgstr ""
 
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:239
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:245
 msgid "Shopline Payments customer ID"
 msgstr ""
 
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:243
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:249
 msgid "Shopline Payments payment instrument ID"
 msgstr ""
 
-#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:252
+#: src/Modules/ShoplinePayments/SubscriptionRenewal.php:258
 msgid "Enter the Shopline Payments customer ID."
 msgstr ""
 
@@ -16898,60 +16983,60 @@ msgid "SmilePay reported another authorized card payment (tracking number %s) fo
 msgstr ""
 
 #. translators: 1: reported amount, 2: order total
-#: src/Modules/Smilepay/Api/IpnHandler.php:268
+#: src/Modules/Smilepay/Api/IpnHandler.php:275
 #, php-format
 msgid "SmilePay authorized %1$s, which does not match the order total of %2$s. Please contact the store."
 msgstr ""
 
-#: src/Modules/Smilepay/Api/IpnHandler.php:274
+#: src/Modules/Smilepay/Api/IpnHandler.php:281
 msgid "There is a problem with the order total. Please contact the store or place the order again."
 msgstr ""
 
 #. translators: %s: pay method
-#: src/Modules/Smilepay/Api/IpnHandler.php:282
+#: src/Modules/Smilepay/Api/IpnHandler.php:289
 #, php-format
 msgid "Authorized amount: %s"
 msgstr ""
 
 #. translators: %s: amount
-#: src/Modules/Smilepay/Api/IpnHandler.php:283
+#: src/Modules/Smilepay/Api/IpnHandler.php:290
 #, php-format
 msgid "Transaction time: %s"
 msgstr ""
 
 #. translators: %s: pay method
-#: src/Modules/Smilepay/Api/IpnHandler.php:296
+#: src/Modules/Smilepay/Api/IpnHandler.php:303
 #, php-format
 msgid "SmilePay reported that the card payment (%s) was authorized. SmilePay card results cannot be verified automatically, so confirm the authorization in the SmilePay back office, then change the order to Processing."
 msgstr ""
 
 #. translators: %s: reason
-#: src/Modules/Smilepay/Api/IpnHandler.php:307
+#: src/Modules/Smilepay/Api/IpnHandler.php:314
 #, php-format
 msgid "SmilePay sent a failed-authorization notice for this already paid order. The order status was not changed; please check it in the SmilePay back office. Reason: %s"
 msgstr ""
 
 #. translators: %s: pay method
-#: src/Modules/Smilepay/Api/IpnHandler.php:315
+#: src/Modules/Smilepay/Api/IpnHandler.php:322
 #, php-format
 msgid "Authorization failed: %s"
 msgstr ""
 
 #. translators: %s: reason
-#: src/Modules/Smilepay/Api/IpnHandler.php:321
+#: src/Modules/Smilepay/Api/IpnHandler.php:328
 #, php-format
 msgid "SmilePay could not authorize the card payment: %s"
 msgstr ""
 
-#: src/Modules/Smilepay/Api/IpnHandler.php:389
+#: src/Modules/Smilepay/Api/IpnHandler.php:396
 msgid "Several SmilePay payment notices for this order failed verification, so automatic payment confirmation has been stopped for it. Please check the payment in the SmilePay back office and update the order manually."
 msgstr ""
 
-#: src/Modules/Smilepay/Api/IpnHandler.php:464
+#: src/Modules/Smilepay/Api/IpnHandler.php:471
 msgid "SmilePay sent a payment notice for this order without a tracking number, so it was not marked as paid. Please check the payment in the SmilePay back office."
 msgstr ""
 
-#: src/Modules/Smilepay/Api/IpnHandler.php:466
+#: src/Modules/Smilepay/Api/IpnHandler.php:473
 msgid "No Smseid"
 msgstr ""
 
@@ -17219,27 +17304,27 @@ msgstr ""
 msgid "B2C, B2B, carriers and donations — part of SmilePay"
 msgstr ""
 
-#: src/Modules/SmilepayInvoice/Operations/Allowance.php:20
+#: src/Modules/SmilepayInvoice/Operations/Allowance.php:21
 msgid "This order has no SmilePay invoice to raise an allowance against."
 msgstr ""
 
-#: src/Modules/SmilepayInvoice/Operations/Allowance.php:26
+#: src/Modules/SmilepayInvoice/Operations/Allowance.php:27
 #: src/Modules/SmilepayInvoice/Operations/Invalid.php:34
 msgid "The SmilePay invoice was voided."
 msgstr ""
 
-#: src/Modules/SmilepayInvoice/Operations/Allowance.php:39
+#: src/Modules/SmilepayInvoice/Operations/Allowance.php:40
 msgid "The SmilePay invoice date for this order was not found, so an allowance cannot be raised here. Please raise it in the SmilePay dashboard."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/SmilepayInvoice/Operations/Allowance.php:89
+#: src/Modules/SmilepayInvoice/Operations/Allowance.php:86
 #, php-format
 msgid "The SmilePay allowance failed: %s"
 msgstr ""
 
 #. translators: 1: allowance number, 2: amount
-#: src/Modules/SmilepayInvoice/Operations/Allowance.php:102
+#: src/Modules/SmilepayInvoice/Operations/Allowance.php:99
 #, php-format
 msgid "SmilePay allowance %1$s was issued for NT$%2$d"
 msgstr ""
@@ -17276,26 +17361,26 @@ msgstr ""
 msgid "SmilePay invoice %1$s was voided — reason: %2$s"
 msgstr ""
 
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:39
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:40
 msgid "The order total is 0, so no SmilePay invoice was issued."
 msgstr ""
 
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:49
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:50
 msgid "The order total is negative, so a SmilePay invoice cannot be issued."
 msgstr ""
 
 #. translators: 1: error message, 2: status code
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:77
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:81
 #, php-format
 msgid "The SmilePay invoice could not be issued: %1$s (%2$s)"
 msgstr ""
 
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:96
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:100
 msgid "SmilePay reported success but returned no invoice number. Please check the SmilePay dashboard."
 msgstr ""
 
 #. translators: 1: invoice number, 2: random number, 3: create time
-#: src/Modules/SmilepayInvoice/Operations/Issue.php:132
+#: src/Modules/SmilepayInvoice/Operations/Issue.php:137
 #, php-format
 msgid "SmilePay invoice issued — number %1$s, random code %2$s (%3$s)"
 msgstr ""
@@ -17389,72 +17474,72 @@ msgid "%1$s (exception: %2$s)"
 msgstr ""
 
 #. translators: %s: SmilePay status label
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:123
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:134
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:129
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:140
 #, php-format
 msgid "SmilePay shipping status: %s"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:162
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:168
 msgid "Being returned to you"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:164
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:170
 msgid "Returned to you"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:166
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:172
 msgid "Pickup by T-Cat failed"
 msgstr ""
 
 #. translators: %d: SmilePay status code
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:169
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:236
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:175
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:267
 #, php-format
 msgid "Status code %d"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:175
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:181
 msgid "recipient not home"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:176
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:182
 msgid "damaged"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:177
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:183
 msgid "address unclear"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:178
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:184
 msgid "recipient moved"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:179
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:185
 msgid "refused by the recipient"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:180
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:186
 msgid "lost"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:181
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:187
 msgid "wrong address"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:222
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:253
 msgid "Arrived at the store"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:227
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:258
 msgid "Returned by the customer"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:231
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:262
 msgid "Return collected"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Api/IpnHandler.php:233
+#: src/Modules/SmilepayShipping/Api/IpnHandler.php:264
 msgid "Return arrived at the distribution center"
 msgstr ""
 
@@ -17568,102 +17653,102 @@ msgstr ""
 msgid "SmilePay T-Cat labels"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:28
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:32
 msgid "Test mode is on but the SmilePay test credentials are empty. SmilePay no longer offers a public test account: ask your account manager for test credentials, or turn off test mode."
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:40
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:44
 msgid "This order has no SmilePay shipping method."
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:48
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:52
 msgid "First fill in a name and mobile number under WooCommerce → Moksa → SmilePay shipping → Sender details."
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:60
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:64
 msgid "There is nothing to collect for this parcel, so it cannot be sent as cash on delivery. Create this shipment in the SmilePay dashboard."
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:72
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:76
 msgid "That SmilePay shipping method is not recognized."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:103
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:147
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:255
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:107
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:160
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:281
 #, php-format
 msgid "The SmilePay shipment could not be created: %s"
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:119
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:123
 msgid "The SmilePay shipment could not be created: no shipping serial number was returned."
 msgstr ""
 
 #. translators: 1: temp label, 2: msg
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:214
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:234
 #, php-format
 msgid "No serial number was returned for the %1$s zone: %2$s"
 msgstr ""
 
 #. translators: %s: temperature layer label
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:223
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:243
 #, php-format
 msgid "The %s shipment could not be created: no shipping serial number was returned."
 msgstr ""
 
 #. translators: 1: temp label, 2: msg
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:232
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:258
 #, php-format
 msgid "The waybill for the %1$s zone could not be fetched: %2$s"
 msgstr ""
 
 #. translators: 1: count, 2: list
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:290
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:316
 #, php-format
 msgid "SmilePay created the T-Cat shipments, split into %1$d parcels by temperature zone: %2$s"
 msgstr ""
 
 #. translators: 1: temp label, 2: smilepay order no, 3: tracking no
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:300
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:326
 #, php-format
 msgid "SmilePay created the T-Cat home delivery shipment — %1$s (serial number %2$s, waybill number %3$s)"
 msgstr ""
 
 #. translators: %s: SmilePay shipment number
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:369
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:395
 #, php-format
 msgid "Shipment record #%s was deleted from this site only. SmilePay is not notified."
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:421
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:447
 msgid "This store pickup order has no store yet. Ask the customer to choose one at checkout, or set it yourself."
 msgstr ""
 
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:429
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:455
 msgid "SmilePay does not offer FamilyMart bulk (B2C) shipping. Switch the store pickup type to store-to-store (C2C)."
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:469
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:495
 #, php-format
 msgid "The SmilePay store pickup shipment could not be created: %s"
 msgstr ""
 
 #. translators: 1: smilepay order no, 2: pickup code
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:481
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:507
 #, php-format
 msgid "SmilePay store pickup shipment created (serial number %1$s, pickup code %2$s)"
 msgstr ""
 
 #. translators: %s: error message
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:507
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:533
 #, php-format
 msgid "The SmilePay T-Cat home delivery shipment could not be created: %s"
 msgstr ""
 
 #. translators: 1: smilepay order no, 2: tracking no
-#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:516
+#: src/Modules/SmilepayShipping/Operations/CreateOrder.php:542
 #, php-format
 msgid "SmilePay T-Cat home delivery shipment created (serial number %1$s, waybill number %2$s)"
 msgstr ""
@@ -17859,69 +17944,69 @@ msgid "TapPay sent a notice (status code %s) for this already paid order. The or
 msgstr ""
 
 #. translators: %s: TapPay status code
-#: src/Modules/Tappay/Api/IpnHandler.php:187
+#: src/Modules/Tappay/Api/IpnHandler.php:189
 #, php-format
 msgid "TapPay sent a notice (status code %s) for this refunded order. The order was not changed."
 msgstr ""
 
-#: src/Modules/Tappay/Api/IpnHandler.php:267
+#: src/Modules/Tappay/Api/IpnHandler.php:269
 msgid "Your payment is still being confirmed. We will update the order as soon as TapPay confirms it, so there is no need to pay again."
 msgstr ""
 
-#: src/Modules/Tappay/Api/IpnHandler.php:277
+#: src/Modules/Tappay/Api/IpnHandler.php:279
 msgid "The 3-D Secure check did not finish, or the payment failed. Please try again."
 msgstr ""
 
-#: src/Modules/Tappay/Api/IpnHandler.php:313
+#: src/Modules/Tappay/Api/IpnHandler.php:315
 msgid "The TapPay transaction returned for this order does not match its order number or amount, so it was not used to mark the order as paid."
 msgstr ""
 
 #. translators: %s: payment method name
-#: src/Modules/Tappay/Api/IpnHandler.php:383
+#: src/Modules/Tappay/Api/IpnHandler.php:385
 #, php-format
 msgid "No result came back from TapPay for this %s payment, so the customer may already have been charged. The order is on hold while the transaction is looked up at TapPay. Do not ask the customer to pay again before the result is in."
 msgstr ""
 
-#: src/Modules/Tappay/Api/IpnHandler.php:392
+#: src/Modules/Tappay/Api/IpnHandler.php:394
 msgid "We did not get a reply from the payment service in time. Your payment is being confirmed and the order will be updated automatically, so there is no need to pay again."
 msgstr ""
 
-#: src/Modules/Tappay/Api/IpnHandler.php:436
+#: src/Modules/Tappay/Api/IpnHandler.php:438
 msgid "TapPay still has no confirmed transaction for this order. Check it in the TapPay portal; if the customer was not charged, change this order to Failed so it can be paid again."
 msgstr ""
 
-#: src/Modules/Tappay/Api/IpnHandler.php:536
+#: src/Modules/Tappay/Api/IpnHandler.php:538
 #, php-format
 msgid "Transaction %s was partially refunded in the TapPay dashboard."
 msgstr ""
 
-#: src/Modules/Tappay/Api/IpnHandler.php:538
+#: src/Modules/Tappay/Api/IpnHandler.php:540
 #, php-format
 msgid "Transaction %s was refunded in the TapPay dashboard."
 msgstr ""
 
 #. translators: %s: transaction ID the order was paid with
-#: src/Modules/Tappay/Api/IpnHandler.php:542
+#: src/Modules/Tappay/Api/IpnHandler.php:544
 #, php-format
 msgid "This order was paid with transaction %s, which is not affected."
 msgstr ""
 
 #. translators: %s: payment method title
-#: src/Modules/Tappay/Api/IpnHandler.php:560
+#: src/Modules/Tappay/Api/IpnHandler.php:562
 #, php-format
 msgid "%s payment completed"
 msgstr ""
 
-#: src/Modules/Tappay/Api/IpnHandler.php:575
+#: src/Modules/Tappay/Api/IpnHandler.php:577
 msgid "TapPay is waiting for the payment to be confirmed."
 msgstr ""
 
-#: src/Modules/Tappay/Api/IpnHandler.php:580
+#: src/Modules/Tappay/Api/IpnHandler.php:582
 msgid "The TapPay transaction was cancelled."
 msgstr ""
 
 #. translators: 1: status code, 2: message
-#: src/Modules/Tappay/Api/IpnHandler.php:590
+#: src/Modules/Tappay/Api/IpnHandler.php:592
 #: src/Modules/Tappay/Gateways/Credit.php:302
 #, php-format
 msgid "The TapPay payment failed (status code %1$d): %2$s"
@@ -18269,46 +18354,46 @@ msgstr ""
 msgid "Worth turning on: it shifts liability and cuts down on chargeback disputes. Customers are sent to their bank's verification page and returned here once it is done."
 msgstr ""
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:91
+#: src/Modules/Tappay/SubscriptionRenewal.php:92
 msgid "The saved TapPay card was removed from TapPay because no subscription uses it any more."
 msgstr ""
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:93
+#: src/Modules/Tappay/SubscriptionRenewal.php:94
 #, php-format
 msgid "The saved TapPay card could not be removed from TapPay: %s"
 msgstr ""
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:109
+#: src/Modules/Tappay/SubscriptionRenewal.php:114
 msgid "TapPay renewal failed: no saved card is linked to this subscription."
 msgstr ""
 
 #. translators: %s: TapPay order number
-#: src/Modules/Tappay/SubscriptionRenewal.php:161
+#: src/Modules/Tappay/SubscriptionRenewal.php:167
 #, php-format
 msgid "The TapPay renewal charge (order number %s) could not be confirmed. It will be checked again automatically; do not charge the customer again until then."
 msgstr ""
 
 #. translators: 1: status code, 2: message
-#: src/Modules/Tappay/SubscriptionRenewal.php:175
+#: src/Modules/Tappay/SubscriptionRenewal.php:181
 #, php-format
 msgid "The TapPay renewal charge failed (status code %1$d): %2$s"
 msgstr ""
 
 #. translators: 1: amount, 2: rec_trade_id
-#: src/Modules/Tappay/SubscriptionRenewal.php:203
+#: src/Modules/Tappay/SubscriptionRenewal.php:210
 #, php-format
 msgid "TapPay renewal charge of NT$%1$s completed — transaction ID %2$s"
 msgstr ""
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:215
+#: src/Modules/Tappay/SubscriptionRenewal.php:222
 msgid "TapPay card key"
 msgstr ""
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:219
+#: src/Modules/Tappay/SubscriptionRenewal.php:226
 msgid "TapPay card token"
 msgstr ""
 
-#: src/Modules/Tappay/SubscriptionRenewal.php:230
+#: src/Modules/Tappay/SubscriptionRenewal.php:237
 msgid "Enter both the TapPay card key and card token."
 msgstr ""
 
@@ -18345,52 +18430,52 @@ msgstr ""
 msgid "Refunded through the payment provider"
 msgstr ""
 
-#: src/Refund/Guard.php:80
+#: src/Refund/Guard.php:83
 #: src/Refund/PendingPage.php:148
 #: src/Refund/PendingPage.php:220
 msgid "You do not have permission to refund orders."
 msgstr ""
 
-#: src/Refund/Guard.php:83
-#: src/Refund/Guard.php:310
+#: src/Refund/Guard.php:86
+#: src/Refund/Guard.php:333
 msgid "An earlier refund on this order has an unconfirmed result. Check it under WooCommerce > Refunds to review before refunding again."
 msgstr ""
 
-#: src/Refund/Guard.php:88
+#: src/Refund/Guard.php:91
 msgid "Enter the last 4 characters of the order number to confirm this refund."
 msgstr ""
 
-#: src/Refund/Guard.php:93
+#: src/Refund/Guard.php:96
 msgid "This refund was already sent, or the page has expired. Reload the order page and check the refunds before trying again."
 msgstr ""
 
-#: src/Refund/Guard.php:97
-#: src/Refund/Guard.php:314
+#: src/Refund/Guard.php:100
+#: src/Refund/Guard.php:337
 msgid "Another refund on this order is being processed. Wait a moment and reload the page."
 msgstr ""
 
 #. translators: 1: amount, 2: error message
-#: src/Refund/Guard.php:174
+#: src/Refund/Guard.php:178
 #, php-format
 msgid "The refund of %1$s did not go through: %2$s"
 msgstr ""
 
 #. translators: %s: amount
-#: src/Refund/Guard.php:195
+#: src/Refund/Guard.php:199
 #, php-format
 msgid "The refund of %s could not be confirmed with the payment provider (connection problem). It may have been refunded already. New refunds on this order are blocked until it is checked under WooCommerce > Refunds to review."
 msgstr ""
 
-#: src/Refund/Guard.php:224
+#: src/Refund/Guard.php:228
 msgid "To confirm, enter the last 4 characters of the order number"
 msgstr ""
 
-#: src/Refund/Guard.php:225
+#: src/Refund/Guard.php:229
 msgid "An earlier refund on this order has an unconfirmed result. Review it under WooCommerce > Refunds to review before refunding again."
 msgstr ""
 
 #. translators: %s: order number
-#: src/Refund/Guard.php:339
+#: src/Refund/Guard.php:362
 #, php-format
 msgid "A refund needs your attention (order #%s)"
 msgstr ""
@@ -18420,29 +18505,29 @@ msgid "This e-invoice service has no allowance API here. Issue the allowance in 
 msgstr ""
 
 #. translators: %s: refund ID
-#: src/Refund/InvoiceSync.php:150
+#: src/Refund/InvoiceSync.php:153
 #, php-format
 msgid "Refund #%s"
 msgstr ""
 
-#: src/Refund/InvoiceSync.php:170
+#: src/Refund/InvoiceSync.php:173
 msgid "The scheduled invoice could not be cancelled. Check it in the e-invoice dashboard."
 msgstr ""
 
 #. translators: 1: refund ID, 2: error message
-#: src/Refund/InvoiceSync.php:278
+#: src/Refund/InvoiceSync.php:287
 #, php-format
 msgid "The e-invoice step for refund #%1$s failed: %2$s. It is listed under WooCommerce > Refunds to review."
 msgstr ""
 
 #. translators: %s: order number
-#: src/Refund/InvoiceSync.php:286
+#: src/Refund/InvoiceSync.php:295
 #, php-format
 msgid "Refund invoice needs attention (order #%s)"
 msgstr ""
 
 #. translators: 1: order number, 2: error message, 3: admin URL
-#: src/Refund/InvoiceSync.php:289
+#: src/Refund/InvoiceSync.php:298
 #, php-format
 msgid ""
 "The e-invoice step for a refund on order #%1$s failed: %2$s\n"

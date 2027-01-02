@@ -153,8 +153,8 @@ $drivers = array(
 		'key'     => Keys::ECPAY_TRADE_NO,
 		'refs'    => static function ( WC_Order $order ): array {
 			$refs = array( Ecpay::generate_merchant_trade_no( $order->get_id() ), Ecpay::generate_merchant_trade_no( $order->get_id() ) );
-			$order->update_meta_data( Keys::ECPAY_MTN_HISTORY, $refs );
-			$order->update_meta_data( Keys::ECPAY_MERCHANT_TRADE_NO, $refs[1] );
+			Ecpay::remember_mtn( $order, $refs[0] );
+			Ecpay::remember_mtn( $order, $refs[1] );
 			return $refs;
 		},
 		'notify'  => static function ( string $ref, string $txn, string $state, bool $forged ) use ( $post ): array {

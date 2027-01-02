@@ -143,7 +143,7 @@ final class PeriodHandler {
 		// 導回與幕後通知可能同時到，排隊處理。
 		$order = PaidOrder::take_turn( $order );
 		$lock  = 'newebpay-period-' . $order->get_id();
-		if ( ! Subscriptions::lock( $lock ) ) {
+		if ( ! Subscriptions::lock( $lock, 60, true ) ) {
 			PaidOrder::end_turn( $order );
 			return;
 		}
@@ -419,6 +419,20 @@ final class PeriodHandler {
 		if ( is_wp_error( $renewal ) ) {
 			self::$syncing = false;
 			Helper::log( 'period notify: renewal order not created', [ 'error' => $renewal->get_error_message() ] );
+			// 仍算處理過：店家照備註自己建單後，同一期再通知也不會多建一張。
+			if ( $success ) {
+				PaidOrder::note_once(
+					$subscription,
+					'period:' . $ref,
+					sprintf(
+						/* translators: 1: payment number, 2: NewebPay trade number, 3: error message */
+						__( 'NewebPay charged payment %1$d (trade number %2$s), but the renewal order could not be created: %3$s. Create the renewal order yourself, or refund the payment in the NewebPay dashboard.', 'moksa-for-woocommerce' ),
+						$times,
+						$trade_no,
+						$renewal->get_error_message()
+					)
+				);
+			}
 			return;
 		}
 		$renewal->set_payment_method( CreditPeriod::GATEWAY_ID );

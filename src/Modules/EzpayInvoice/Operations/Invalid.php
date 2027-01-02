@@ -66,7 +66,8 @@ final class Invalid {
 
 		$result = Helper::post( '/Api/invoice_invalid', $args );
 
-		if ( ! $result['ok'] ) {
+		// 沒收到答覆或說不能作廢時，先看對方那邊是不是已經作廢。
+		if ( ! $result['ok'] && ! \Moksafowo\Modules\Shared\Invoice\InvoiceLookup::is_voided( $order, 'ezpay' ) ) {
 			$msg = sprintf(
 				/* translators: 1: error message, 2: status code */
 				__( 'The ezPay invoice could not be voided: %1$s (%2$s)', 'moksa-for-woocommerce' ),

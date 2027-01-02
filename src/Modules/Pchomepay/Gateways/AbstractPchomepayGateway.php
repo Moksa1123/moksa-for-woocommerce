@@ -82,6 +82,7 @@ abstract class AbstractPchomepayGateway extends AbstractMowcGateway {
 		}
 
 		$order->update_meta_data( Keys::PCHOMEPAY_ORDER_ID, $pchome_order_id );
+		\Moksafowo\Modules\Shared\Gateways\UnpaidNotice::started( $order, $pchome_order_id );
 		$order->update_meta_data( Keys::PCHOMEPAY_PAYMENT_URL, $resp['payment_url'] );
 		$order->update_meta_data( Keys::PCHOMEPAY_PAY_TYPE, implode( ',', $this->pay_types() ) );
 		$order->update_status( 'pending', __( 'Waiting for the customer to pay at PChomePay.', 'moksa-for-woocommerce' ) );

@@ -22,6 +22,10 @@ final class CreateOrder {
 
 	/** $address_checked：店家已確認速買配那邊的地址，不再提醒。 */
 	public static function run( \WC_Order $order, bool $address_checked = false ): array {
+		return \Moksafowo\Modules\Shipping\Order\BookingGuard::run( $order, 'smilepay', static fn( \WC_Order $fresh ): array => self::book( $fresh, $address_checked ) );
+	}
+
+	private static function book( \WC_Order $order, bool $address_checked ): array {
 		if ( Helper::sandbox_missing() ) {
 			return [
 				'ok'      => false,
@@ -138,6 +142,15 @@ final class CreateOrder {
 		return '';
 	}
 
+	private static function store_serials( \WC_Order $order, array $serials ): void {
+		if ( $serials ) {
+			$order->update_meta_data( Keys::SMILEPAY_SHIPPING_SERIALS, $serials );
+		} else {
+			$order->delete_meta_data( Keys::SMILEPAY_SHIPPING_SERIALS );
+		}
+		$order->save_meta_data();
+	}
+
 	private static function reject_low_cod( \WC_Order $order, int $amount ): array {
 		return self::reject( $order, TcatCod::too_low_message( $amount ) );
 	}
@@ -206,8 +219,15 @@ final class CreateOrder {
 				continue;  // 此溫層 record 已存在，跳過
 			}
 
-			$args  = self::build_smseid_args_for_package( $order, $pkg );
-			$step1 = ShippingRequest::request_smseid( $args );
+			// 上次取到序號、但不知道託運單開了沒：沿用同一個序號，不會開出第二張。
+			$serials = (array) ( $order->get_meta( Keys::SMILEPAY_SHIPPING_SERIALS ) ?: [] );
+			$kept    = (string) ( $serials[ $temp ] ?? '' );
+			$step1   = '' !== $kept
+				? [
+					'ok'     => true,
+					'smseid' => $kept,
+				]
+				: ShippingRequest::request_smseid( self::build_smseid_args_for_package( $order, $pkg ) );
 			if ( ! $step1['ok'] ) {
 				$errors[] = sprintf(
 					/* translators: 1: temp label, 2: msg */
@@ -224,8 +244,20 @@ final class CreateOrder {
 				continue;
 			}
 
+			$serials[ $temp ] = $smseid;
+			self::store_serials( $order, $serials );
 			$temperature_code = self::temp_to_temperature_code( $temp );
 			$step2            = ShippingRequest::confirm_tcat( $smseid, $temperature_code );
+			if ( '' !== $kept && ! $step2['ok'] && empty( $step2['unclear'] ) ) {
+				// 沿用的序號被退回，可能是上次其實已經開好；換新序號會多開一張，先讓店家查。
+				\Moksafowo\Modules\Shipping\Order\BookingGuard::begin( $order, 'smilepay', $smseid );
+				$errors[] = \Moksafowo\Modules\Shipping\Order\BookingGuard::hold( $order, 'smilepay', false );
+				continue;
+			}
+			if ( empty( $step2['unclear'] ) ) {
+				unset( $serials[ $temp ] );
+				self::store_serials( $order, $serials );
+			}
 			if ( ! $step2['ok'] ) {
 				$errors[] = sprintf(
 					/* translators: 1: temp label, 2: msg */
@@ -237,16 +269,17 @@ final class CreateOrder {
 			}
 
 			$created[] = [
-				'smseid'     => $smseid,
-				'track_num'  => (string) ( $step2['track_num'] ?? '' ),
-				'type'       => 'TCAT',
-				'subtype'    => 'TCAT',
-				'temp'       => (string) $temp,
-				'amount'     => (string) (int) $pkg['amount'],
-				'goods_name' => (string) $pkg['goods_name'],
-				'pay_zg'     => Tcat::payzg_for_temp( $temp, $is_cod && (int) $pkg['amount'] > 0 ),
-				'rtn_msg'    => 'OK',
-				'created_at' => $now,
+				'smseid'      => $smseid,
+				'track_num'   => (string) ( $step2['track_num'] ?? '' ),
+				'type'        => 'TCAT',
+				'subtype'     => 'TCAT',
+				'temp'        => (string) $temp,
+				'ship_status' => 0,
+				'amount'      => (string) (int) $pkg['amount'],
+				'goods_name'  => (string) $pkg['goods_name'],
+				'pay_zg'      => Tcat::payzg_for_temp( $temp, $is_cod && (int) $pkg['amount'] > 0 ),
+				'rtn_msg'     => 'OK',
+				'created_at'  => $now,
 			];
 		}
 

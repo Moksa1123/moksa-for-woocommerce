@@ -43,6 +43,7 @@ abstract class AbstractPaynowGateway extends AbstractMowcGateway {
 
 		$order_no = Helper::generate_order_no( (int) $order_id );
 		$order->update_meta_data( Keys::PAYNOW_ORDER_NO, $order_no );
+		\Moksafowo\Modules\Shared\Gateways\UnpaidNotice::started( $order, $order_no );
 		$order->update_meta_data( Keys::PAYNOW_PAY_TYPE, $this->pay_type() );
 		$order->save();
 
@@ -62,6 +63,7 @@ abstract class AbstractPaynowGateway extends AbstractMowcGateway {
 		if ( '' === $order_no ) {
 			$order_no = Helper::generate_order_no( $order_id );
 			$order->update_meta_data( Keys::PAYNOW_ORDER_NO, $order_no );
+			\Moksafowo\Modules\Shared\Gateways\UnpaidNotice::started( $order, $order_no );
 			$order->save();
 		}
 

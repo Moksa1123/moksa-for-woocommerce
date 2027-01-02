@@ -24,6 +24,9 @@ final class Guard {
 
 	private static int $active_order = 0;
 
+	// 目前這筆不是從後台退款按鈕來的。
+	private static bool $direct = false;
+
 	private static bool $succeeded = false;
 
 	private static string $http_problem = '';
@@ -154,6 +157,7 @@ final class Guard {
 			return;
 		}
 		self::$active_order = 0;
+		self::$direct       = false;
 
 		// WC 的回應可能在之後開的緩衝裡，先倒進我們這層。
 		if ( self::$buffer_level > 0 ) {
@@ -298,10 +302,29 @@ final class Guard {
 		if ( ! $order instanceof \WC_Order ) {
 			return;
 		}
+		// 同一個請求退好幾張（批次）時，先結算上一張。
+		if ( self::$direct ) {
+			self::finish();
+		}
 		$problem = self::not_ready( $order );
 		if ( null !== $problem ) {
 			throw new \Exception( esc_html( $problem ) );
 		}
+		if ( ! self::$active_order && ! empty( $args['refund_payment'] ) ) {
+			self::watch_direct( $order_id, (string) wc_format_decimal( $args['amount'] ?? 0 ) );
+		}
+	}
+
+	/** 不是從後台退款按鈕來的（REST API、其他外掛）：一樣要留意連線失敗，請求結束時記成結果未知。 */
+	private static function watch_direct( int $order_id, string $amount ): void {
+		self::$direct       = true;
+		self::$active_order = $order_id;
+		self::$api_refund   = true;
+		self::$amount       = $amount;
+		self::$succeeded    = false;
+		self::$http_problem = '';
+		add_action( 'http_api_debug', [ __CLASS__, 'watch_http' ], 10, 5 );
+		add_action( 'shutdown', [ __CLASS__, 'finish' ], 0 );
 	}
 
 	/** 回傳擋下的原因；可以退就拿鎖並回 null。 */
@@ -341,7 +364,8 @@ final class Guard {
 		);
 	}
 
-	private static function consume_token( string $token, int $order_id ): bool {
+	/** 一次性憑證：同一個只能用一次，重送、連按兩下都擋掉。 */
+	public static function consume_token( string $token, int $order_id ): bool {
 		if ( '' === $token ) {
 			return false;
 		}

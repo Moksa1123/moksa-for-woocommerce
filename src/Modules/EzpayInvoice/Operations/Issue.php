@@ -4,6 +4,7 @@ declare( strict_types=1 );
 namespace Moksafowo\Modules\EzpayInvoice\Operations;
 
 use Moksafowo\Modules\EzpayInvoice\Api\Helper;
+use Moksafowo\Modules\Shared\Invoice\PendingIssue;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -70,7 +71,10 @@ final class Issue {
 			]
 		);
 
-		$result = Helper::post( '/Api/invoice_issue', $args );
+		$result = PendingIssue::send( $order, 'ezpay', (string) $args['MerchantOrderNo'], (int) $args['TotalAmt'], static fn(): array => Helper::post( '/Api/invoice_issue', $args ) );
+		if ( ! empty( $result['held'] ) || ! empty( $result['adopted'] ) ) {
+			return $result;
+		}
 
 		if ( ! $result['ok'] ) {
 			$msg = sprintf(
@@ -102,6 +106,7 @@ final class Issue {
 			];
 		}
 
+		PendingIssue::clear( $order );
 		$order->update_meta_data( Keys::EZPAY_INVOICE_NUMBER, $invoice_no );
 		$order->update_meta_data( Keys::INVOICE_PROVIDER, 'ezpay' );
 		$order->update_meta_data( Keys::EZPAY_RANDOM_NUM, $random );
@@ -148,7 +153,7 @@ final class Issue {
 			'RespondType'     => 'JSON',
 			'Version'         => '1.5',
 			'TimeStamp'       => (string) $now->getTimestamp(),
-			'MerchantOrderNo' => Helper::generate_merchant_order_no( $order->get_id() ),
+			'MerchantOrderNo' => PendingIssue::number( $order, 'ezpay' ) ?: Helper::generate_merchant_order_no( $order->get_id() ),
 			'Status'          => '1',          // 1 = 立即開立
 			'Category'        => 'B2C',        // 預設個人，b2b 下面覆蓋
 			'CarrierType'     => '',
@@ -213,60 +218,17 @@ final class Issue {
 				break;
 		}
 
-		$total_refunded = (float) $order->get_total_refunded();
-		foreach ( $order->get_items( [ 'line_item' ] ) as $item ) {
-			$item_total      = (float) $item->get_total();
-			$item_refunded   = (float) $order->get_total_refunded_for_item( $item->get_id(), $item->get_type() );
-			$total_refunded -= $item_refunded;
-			$line_total      = $item_total - $item_refunded;
-			$qty             = $item->get_quantity() + $order->get_qty_refunded_for_item( $item->get_id(), $item->get_type() );
-			if ( 0.0 === $line_total && 0 === $qty ) {
-				continue;
-			}
-			$args['ItemName'][]  = mb_substr( str_replace( '|', '', (string) $item->get_name() ), 0, 30 );
-			$args['ItemCount'][] = $qty <= 0 ? 1 : (string) $qty;
-			$args['ItemAmt'][]   = $line_total;
+		$lines = \Moksafowo\Modules\Shared\Invoice\InvoiceLines::of( $order, $total );
+		// 統編發票的單價和小計是未稅。
+		if ( 'B2B' === $args['Category'] ) {
+			$lines = \Moksafowo\Modules\Shared\Invoice\InvoiceLines::untaxed( $lines, $args['Amt'] );
 		}
-
-		$shipping_fee    = (float) $order->get_shipping_total() - (float) $order->get_total_shipping_refunded();
-		$total_refunded -= (float) $order->get_total_shipping_refunded();
-		if ( 0.0 !== $shipping_fee ) {
-			$args['ItemName'][]  = __( 'Shipping', 'moksa-for-woocommerce' );
-			$args['ItemCount'][] = '1';
-			$args['ItemAmt'][]   = $shipping_fee;
-		}
-
-		// 總額含費用項目，明細不列就對不上。
-		foreach ( $order->get_items( [ 'fee' ] ) as $fee ) {
-			$fee_refunded    = (float) $order->get_total_refunded_for_item( $fee->get_id(), 'fee' );
-			$total_refunded -= $fee_refunded;
-			$fee_total       = (float) $fee->get_total() - $fee_refunded;
-			if ( 0.0 === $fee_total ) {
-				continue;
-			}
-			$args['ItemName'][]  = mb_substr( str_replace( '|', '', (string) $fee->get_name() ), 0, 30 );
-			$args['ItemCount'][] = '1';
-			$args['ItemAmt'][]   = $fee_total;
-		}
-
-		// 部分退款超過商品與運費的部分。
-		if ( 0.0 !== $total_refunded ) {
-			$args['ItemName'][]  = __( 'Refund', 'moksa-for-woocommerce' );
-			$args['ItemCount'][] = '1';
-			$args['ItemAmt'][]   = -$total_refunded;
-		}
-
-		foreach ( $args['ItemName'] as $i => $name ) {
-			$amt   = (float) $args['ItemAmt'][ $i ];
-			$count = (float) $args['ItemCount'][ $i ];
-			if ( 'B2B' === $args['Category'] ) {
-				$amt = $amt / 1.05;  // B2B 含稅金額拆分
-			}
-			$price                   = $count > 0 ? round( $amt / $count, 6 ) : 0;
-			$args['ItemPrice'][ $i ] = (string) $price;
-			$args['ItemAmt'][ $i ]   = (string) (int) round( $count * $price, 0 );
-			$args['ItemCount'][ $i ] = (string) $count;
-			$args['ItemUnit'][ $i ]  = '件'; // 送給財政部的品項單位，不隨網站語系變動。
+		foreach ( $lines as $line ) {
+			$args['ItemName'][]  = mb_substr( str_replace( '|', '', $line['name'] ), 0, 30 );
+			$args['ItemCount'][] = (string) $line['qty'];
+			$args['ItemPrice'][] = (string) \Moksafowo\Modules\Shared\Invoice\InvoiceLines::price( $line, 6 );
+			$args['ItemAmt'][]   = (string) $line['amount'];
+			$args['ItemUnit'][]  = '件'; // 送給財政部的品項單位，不隨網站語系變動。
 		}
 
 		$args['Comment'] = mb_substr( $args['Comment'], 0, 100 );

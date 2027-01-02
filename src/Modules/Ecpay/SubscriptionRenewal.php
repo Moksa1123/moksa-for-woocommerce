@@ -8,6 +8,7 @@ use Moksafowo\Modules\Ecpay\Api\BindHandler;
 use Moksafowo\Modules\Ecpay\Api\Ecpg;
 use Moksafowo\Modules\Ecpay\Api\Helper;
 use Moksafowo\Modules\Ecpay\Gateways\CreditBind;
+use Moksafowo\Modules\Shared\Gateways\RenewalCharge;
 use Moksafowo\Order\Meta\Keys;
 
 defined( 'ABSPATH' ) || exit;
@@ -52,10 +53,13 @@ final class SubscriptionRenewal {
 	}
 
 	public static function charge( $amount, $renewal ): void {
-		if ( ! $renewal instanceof \WC_Order || ! $renewal->needs_payment() ) {
-			return;
-		}
+		RenewalCharge::run(
+			$renewal,
+			static fn( \WC_Order $order ) => self::send( $order )
+		);
+	}
 
+	private static function send( \WC_Order $renewal ): void {
 		$bind_card_id = (string) $renewal->get_meta( Keys::ECPAY_BIND_CARD_ID );
 		$member_id    = (string) $renewal->get_meta( Keys::ECPAY_BIND_MEMBER_ID );
 		if ( '' === $bind_card_id || '' === $member_id ) {
@@ -78,6 +82,7 @@ final class SubscriptionRenewal {
 		$mtn = Helper::generate_merchant_trade_no( $renewal->get_id() );
 		$renewal->update_meta_data( Keys::ECPAY_MERCHANT_TRADE_NO, $mtn );
 		$renewal->save();
+		RenewalCharge::begin( $renewal, $mtn );
 		$resp     = Ecpg::pay_with_card_id(
 			[
 				'PlatformID'   => '',

@@ -95,6 +95,7 @@
       nonce: nonce,
       credit_action: action,
       amount: amount,
+      token: $btn.closest('.moksafowo-ecpay-credit-lifecycle__actions').data('token'),
     })
       .done(function (resp) {
         if (resp && resp.success && resp.data && resp.data.html) {
